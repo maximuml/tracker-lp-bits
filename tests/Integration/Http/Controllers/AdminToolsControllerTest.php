@@ -11,6 +11,8 @@ use App\Http\Requests\UserBanLogRequest;
 use App\Models\User;
 use App\Repositories\UserModerationRepository;
 use App\Support\CurrentUser;
+use App\ViewModels\LocationPageViewModel;
+use App\ViewModels\UserBanLogPageViewModel;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -271,6 +273,213 @@ final class AdminToolsControllerTest extends TestCase
             'location_main' => 'NewMain',
             'start_ip' => '10.3.0.1',
         ]);
+    }
+
+
+    public function test_user_ban_log_denies_authenticated_user_below_moderator_class(): void
+    {
+        $this->loginAsClass(\constant('UC_MODERATOR') - 1);
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/user-ban-log', 'GET');
+        app()->instance('request', $request);
+
+        $response = $controller->userBanLog($request);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+    }
+
+    public function test_user_ban_log_moderator_receives_all_header_columns(): void
+    {
+        $this->loginAsClass(\constant('UC_MODERATOR'));
+
+        $repository = Mockery::mock(UserModerationRepository::class);
+        $repository->shouldReceive('countBanLogs')->once()->andReturn(0);
+        $repository->shouldReceive('listBanLogs')->once()->andReturn(new Collection);
+        app()->instance(UserModerationRepository::class, $repository);
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/user-ban-log', 'GET');
+        app()->instance('request', $request);
+
+        $response = $controller->userBanLog($request);
+
+        $this->assertInstanceOf(View::class, $response);
+        $vm = $response->getData()['vm'] ?? null;
+        $this->assertInstanceOf(UserBanLogPageViewModel::class, $vm);
+        $this->assertSame(
+            ['id', 'uid', 'username', 'reason', 'created_at'],
+            array_keys($vm->header),
+        );
+    }
+
+    public function test_user_ban_log_casts_integer_search_input_to_string(): void
+    {
+        $this->loginAsClass(\constant('UC_MODERATOR'));
+
+        $repository = Mockery::mock(UserModerationRepository::class);
+        $repository->shouldReceive('countBanLogs')->once()
+            ->withArgs(fn ($q) => $q === '123' && \is_string($q))
+            ->andReturn(0);
+        $repository->shouldReceive('listBanLogs')->once()
+            ->withArgs(fn ($q) => $q === '123' && \is_string($q))
+            ->andReturn(new Collection);
+        app()->instance(UserModerationRepository::class, $repository);
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/user-ban-log', 'GET', ['q' => 123]);
+        app()->instance('request', $request);
+
+        $response = $controller->userBanLog($request);
+
+        $this->assertInstanceOf(View::class, $response);
+    }
+
+    public function test_clear_cache_denies_authenticated_user_below_moderator_class(): void
+    {
+        $this->loginAsClass(\constant('UC_MODERATOR') - 1);
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/clearcache', 'GET');
+        app()->instance('request', $request);
+
+        $response = $controller->clearCache($request);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+    }
+
+    public function test_clear_cache_allows_moderator_class(): void
+    {
+        $this->loginAsClass(\constant('UC_MODERATOR'));
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/clearcache', 'GET');
+        app()->instance('request', $request);
+
+        $response = $controller->clearCache($request);
+
+        $this->assertInstanceOf(View::class, $response);
+    }
+
+    public function test_clear_cache_submit_denies_authenticated_user_below_moderator_class(): void
+    {
+        $this->loginAsClass(\constant('UC_MODERATOR') - 1);
+
+        $controller = app(AdminToolsController::class);
+        $request = \App\Http\Requests\ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'x']);
+        app()->instance('request', $request);
+
+        $response = $controller->clearCacheSubmit($request);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+    }
+
+    public function test_clear_cache_submit_allows_moderator_class(): void
+    {
+        $this->loginAsClass(\constant('UC_MODERATOR'));
+
+        $controller = app(AdminToolsController::class);
+        $request = \App\Http\Requests\ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'some_cache']);
+        app()->instance('request', $request);
+
+        $response = $controller->clearCacheSubmit($request);
+
+        $this->assertNotInstanceOf(Response::class, $response);
+    }
+
+    public function test_location_denies_authenticated_user_below_sysop_class(): void
+    {
+        $this->loginAsClass(\constant('UC_SYSOP') - 1);
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/location', 'GET');
+        app()->instance('request', $request);
+
+        $response = $controller->location($request);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Access denied', (string) $response->getContent());
+    }
+
+    public function test_location_get_delete_attempt_with_sure_is_denied(): void
+    {
+        $this->loginAsSysop();
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/location', 'GET', ['sure' => 'yes', 'delid' => 5]);
+        app()->instance('request', $request);
+
+        $response = $controller->location($request);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+    }
+
+    public function test_location_list_has_no_success_state_by_default(): void
+    {
+        $this->loginAsSysop();
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/location', 'GET');
+        app()->instance('request', $request);
+
+        $response = $controller->location($request);
+
+        $this->assertInstanceOf(View::class, $response);
+        $vm = $response->getData()['vm'] ?? null;
+        $this->assertInstanceOf(LocationPageViewModel::class, $vm);
+        $this->assertFalse($vm->success);
+    }
+
+    public function test_location_range_filter_uses_query_params(): void
+    {
+        $this->loginAsSysop();
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/location', 'GET', [
+            'check_range' => 'true',
+            'range_start_ip' => '10.0.0.1',
+            'range_end_ip' => '10.0.0.10',
+        ]);
+        app()->instance('request', $request);
+
+        $response = $controller->location($request);
+
+        $this->assertInstanceOf(View::class, $response);
+        $vm = $response->getData()['vm'] ?? null;
+        $this->assertInstanceOf(LocationPageViewModel::class, $vm);
+        $this->assertTrue($vm->hasRangeFilter);
+        $this->assertSame('10.0.0.1', $vm->rangeStartIp);
+        $this->assertSame('10.0.0.10', $vm->rangeEndIp);
+    }
+
+    public function test_location_range_filter_casts_numeric_params_to_string(): void
+    {
+        $this->loginAsSysop();
+
+        $controller = app(AdminToolsController::class);
+        $request = Request::create('/location', 'GET', [
+            'check_range' => 'true',
+            'range_start_ip' => 167772161,
+            'range_end_ip' => 167772170,
+        ]);
+        app()->instance('request', $request);
+
+        $response = $controller->location($request);
+
+        $this->assertInstanceOf(View::class, $response);
+    }
+
+    private function loginAsClass(int $class): void
+    {
+        /** @var User $user */
+        $user = User::factory()->class($class)->create();
+        $this->actingAs($user);
+        app(CurrentUser::class)->set($user->toLegacyArray());
+        app()->instance(ActorContext::class, ActorContext::fromAuth($user));
     }
 
     private function loginAsSysop(): void

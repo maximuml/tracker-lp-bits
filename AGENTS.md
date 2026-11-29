@@ -452,7 +452,7 @@ Decision → Consequences). Add new ADRs here as numbered subsections.
   `must_change_password`; `users:legacy-hash-report` measures the
   remaining population and `users:force-reset-legacy` flags stragglers.
 - **Decision:** Retire by schedule, not by guess — production numbers
-  decide the cut. Deadline **2026-10-17** (30 days):
+  decide the cut. Deadline **2027-04-17**:
   1. Ops runs `php artisan users:legacy-hash-report` on production and
      records the md5 count in `release-notes.md`.
   2. If md5 users are ≤1% of total **or** none logged in for 6+ months:
@@ -460,10 +460,19 @@ Decision → Consequences). Add new ADRs here as numbered subsections.
      set a new password via `RequirePasswordChange`), then the md5
      branch in `WebAuthService`/`PasswordHasher::verifyMd5` is removed
      in the following release.
-  3. If the share is larger, extend once by 30 days and re-measure —
-     the branch is not kept indefinitely.
+  3. If the share is larger, the deadline may only move again through a
+     recorded amendment backed by fresh measurements — the branch is
+     not kept indefinitely.
   After removal, md5-only accounts authenticate exclusively through the
   password-reset flow. Semgrep `md5-for-security` floor drops to 13.
+- **Amendment (2026-11-29):** the original deadline **2026-10-17**
+  passed without the production measurement being taken. The maintainer
+  extended the deadline by six months to **2027-04-17**, superseding the
+  one-time 30-day extension clause. The measurement step is unchanged
+  and not gated on the deadline: `users:legacy-hash-report` should still
+  be run on production and recorded in `release-notes.md` as early as
+  practical — a near-zero count allows immediate retirement well ahead
+  of the deadline.
 - **Consequences:** md5 verification can never be re-enabled silently —
   removing the branch is a one-way door guarded by the dated deadline.
   Local/dev databases are fixture-seeded (≈98% md5) and are not a
@@ -813,9 +822,10 @@ match the connection used by HTTP requests through OpenResty.
 2. **W9 — Documentation & runbooks (background):** `DocsConsistencyTest`
    keeps AGENTS.md/README.md honest; ADRs for new decisions recorded
    here (0006–0034); `RUNBOOKS.md` covers 10 operational scenarios.
-3. **Release hygiene (overdue):** the md5 retirement schedule (ADR 0015)
-   passed its 2026-10-17 deadline — execute the report → force-reset →
-   branch-removal steps. Release v2.3.0 is drafted in `release-notes.md`;
+3. **Release hygiene:** the md5 retirement schedule (ADR 0015) now runs
+   to the amended 2027-04-17 deadline — the production
+   `users:legacy-hash-report` measurement is still pending and should be
+   taken early. Release v2.3.0 is drafted in `release-notes.md`;
    tagging it requires regenerating the previous-release fixture (still
    `v2.0.1` — regeneration was skipped for v2.1.0/v2.2.1/v2.2.2) and
    updating `PREVIOUS_RELEASE` in `.github/workflows/ci.yml` per the

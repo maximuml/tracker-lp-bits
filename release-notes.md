@@ -285,16 +285,20 @@ if the data matters.
 
 ### Pending security deprecation — legacy `md5` password hashes
 
-Per ADR 0015 the md5 verification branch was scheduled for removal with
-deadline **2026-10-17**. That date has passed and the branch is still
-present — the retirement steps are overdue:
+Per ADR 0015 the md5 verification branch is scheduled for removal with
+the amended deadline **2027-04-17** (the original 2026-10-17 deadline
+passed without the production measurement; the maintainer extended it
+by six months — see the ADR 0015 amendment in `AGENTS.md`). The
+measurement step is independent of the deadline and should happen early:
 
 1. Run `php artisan users:legacy-hash-report` on production and record
    the md5 count here: **TODO (operator)**.
 2. If md5 users are ≤1% of total or all inactive 6+ months, run
    `php artisan users:force-reset-legacy --apply`, then remove the md5
-   branch in the following release.
-3. If the share is larger, extend once by 30 days and re-measure.
+   branch in the following release — a near-zero count allows retiring
+   the branch well ahead of the deadline.
+3. If the share is larger, the deadline may only move again through a
+   recorded ADR amendment backed by fresh measurements.
 
 ### Release-cut checklist for the maintainer
 

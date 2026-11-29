@@ -614,6 +614,7 @@ jobs:
       contents: read
       security-events: write
       actions: read    # codeql-action upload-sarif/analyze fingerprinting hits the Actions API
+      pull-requests: write
 
     steps:
       - name: Checkout code
@@ -670,6 +671,44 @@ jobs:
         with:
           sarif_file: trivy-openresty-results.sarif
           category: trivy-openresty
+
+      # Compact re-summary as the final step: the gate's ::error lines sit
+      # deep in the log, this keeps the actionable CVE list in the tail.
+      - name: Summarize actionable vulnerabilities
+        if: always()
+        run: bash scripts/ci/trivy-check-results.sh || true
+
+      # On failure, post the gate output plus the exact SARIF matches to
+      # the PR — the mid-log detail is hard to reach otherwise.
+      - name: Comment scan details on the PR
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "### Trivy container scan — failure details"
+            echo '```'
+            bash scripts/ci/trivy-check-results.sh 2>&1 || true
+            echo '```'
+            for sarif in trivy-php-results.sarif trivy-openresty-results.sarif; do
+              [ -f "$sarif" ] || continue
+              echo "<details><summary>$sarif matches</summary>"
+              echo '```json'
+              python3 -c "
+          import json
+          with open('$sarif') as f:
+              data = json.load(f)
+          for run in data.get('runs', []):
+              for result in run.get('results', []):
+                  if result.get('level') in ('error', 'warning'):
+                      msg = result.get('message', {}).get('text', '')[:300]
+                      print(result.get('ruleId', ''), '|', msg)
+          " 2>/dev/null || true
+              echo '```'
+              echo '</details>'
+            done
+          } | gh pr comment "$PR_NUMBER" --body-file - || true
 
   sbom:
     name: SBOM generation

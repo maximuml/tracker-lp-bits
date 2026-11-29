@@ -120,9 +120,8 @@ RUN apk add --no-cache \
 # libxml2 2.13.9-r2 (CVE-2026-11979, CVE-2026-86138/-86139/-86140/
 # -86142/-86143/-86144); the alpine 3.24 repo carries fixed versions,
 # so upgrade explicitly until the official php image is rebuilt against
-# them. `apk add` never upgrades packages already installed in the base
-# image, so the explicit upgrade is required even though libxml2 is
-# listed in the apk add step above.
+# them. `apk add` does not upgrade packages already installed in the
+# base image.
 RUN apk upgrade --no-cache nghttp2-libs pcre2 zlib libxml2
 
 # Configure PHP-FPM: log PHP errors to storage/logs/php_errors.log, tune for production

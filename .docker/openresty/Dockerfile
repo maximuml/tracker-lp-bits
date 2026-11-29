@@ -1,8 +1,8 @@
 # T-13: Digest-pinned for reproducible builds. Update via Renovate.
-FROM openresty/openresty:alpine@sha256:b3a6f1f432eabdbda4adcb6ec3e6461e621782eaa82dbe67154ddd1afd109569
+FROM openresty/openresty:alpine@sha256:67f5110f14e1f51038f0adc19505a01b6868588692d22e291ccb3dd1dfcbeb04
 
 # 安装基础依赖
-RUN apk add --no-cache gettext~=0.24 bash~=5.3 curl~=8.23 openssl~=3.5 socat~=1.8
+RUN apk add --no-cache gettext~=1.0 bash~=5.3 curl~=8.23 openssl~=3.5 socat~=1.8
 
 # CVE-2026-93990: base image ships libexpat 2.8.4; apk add does not
 # upgrade packages already present in the base layer, so pull the fix
@@ -33,6 +33,10 @@ RUN apk upgrade --no-cache musl musl-utils
 # confusion and use-after-free; upgrade to 1.1.43-r4 until the pinned
 # digest moves past it.
 RUN apk upgrade --no-cache libxslt
+
+# CVE-2026-11979 / CVE-2026-86138..44: libxml2 (seven HIGH, fixed in
+# 2.13.9-r5); upgrade until the pinned digest moves past it.
+RUN apk upgrade --no-cache libxml2
 
 # 拷贝 entrypoint
 COPY .docker/openresty/entrypoint.sh /usr/local/bin/entrypoint.sh

@@ -45,7 +45,7 @@ class AdminToolsController extends BasePageController
             return redirect('/web/user-ban-log'.($qs ? '?'.$qs : ''));
         }
 
-        if (UserDisplay::currentClass() < (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0)) {
+        if (UserDisplay::currentClass() < UC_MODERATOR) {
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
@@ -85,7 +85,7 @@ class AdminToolsController extends BasePageController
 
     public function clearCache(Request $request): View|RedirectResponse|Response
     {
-        if (UserDisplay::currentClass() < (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0)) {
+        if (UserDisplay::currentClass() < UC_MODERATOR) {
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
@@ -99,7 +99,7 @@ class AdminToolsController extends BasePageController
 
     public function clearCacheSubmit(ClearCacheRequest $request): View|RedirectResponse|Response
     {
-        if (UserDisplay::currentClass() < (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0)) {
+        if (UserDisplay::currentClass() < UC_MODERATOR) {
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
@@ -124,7 +124,7 @@ class AdminToolsController extends BasePageController
 
     public function location(Request $request): View|RedirectResponse|Response
     {
-        $sysopClass = defined('UC_SYSOP') ? \constant('UC_SYSOP') : 0;
+        $sysopClass = UC_SYSOP;
         if (UserDisplay::currentClass() < $sysopClass) {
             return $this->abortResponse('Error', 'Access denied.');
         }
@@ -183,7 +183,7 @@ class AdminToolsController extends BasePageController
 
     public function locationSubmit(LocationPostRequest $request): View|RedirectResponse|Response
     {
-        $sysopClass = defined('UC_SYSOP') ? \constant('UC_SYSOP') : 0;
+        $sysopClass = UC_SYSOP;
         if (UserDisplay::currentClass() < $sysopClass) {
             return $this->abortResponse('Error', 'Access denied.');
         }
@@ -344,7 +344,7 @@ class AdminToolsController extends BasePageController
 
     public function testip(Request $request): View|RedirectResponse|Response
     {
-        $moderatorClass = defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0;
+        $moderatorClass = UC_MODERATOR;
         if (UserDisplay::currentClass() < $moderatorClass) {
             return $this->abortResponse('Error', 'Permission denied');
         }

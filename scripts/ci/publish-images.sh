@@ -18,6 +18,16 @@ docker build -f .docker/openresty/Dockerfile \
     $OCI_LABELS \
     -t "${NS}/openresty:sha-${SHORT}" -t "${NS}/openresty:latest" .
 
+# The PR-level Trivy gate scans the dev Compose image; the production
+# artifacts published here must not ship signed without the same check.
+# Scan before the first push — a failing scan aborts the release.
+TRIVY_IMAGE=aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 # v0.74.0
+for ref in "${NS}/php:sha-${SHORT}" "${NS}/openresty:sha-${SHORT}"; do
+    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+        "$TRIVY_IMAGE" image --scanners vuln --severity CRITICAL,HIGH \
+        --ignore-unfixed --exit-code 1 --quiet "$ref"
+done
+
 # GHCR blob pushes flake intermittently ("unknown blob", "blob upload
 # invalid", resets) — retry a few times; already-uploaded layers skip
 # instantly on retry so this stays cheap. Same pattern as dex()/gh_retry.

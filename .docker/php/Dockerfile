@@ -71,8 +71,14 @@ RUN apk add --no-cache \
 # nghttp2-libs 1.69.0-r0 has CVE-2026-58055 (fixed in 1.70.0-r0),
 # pcre2 10.48-r0 has CVE-2026-103111 (fixed in 10.49-r0),
 # zlib 1.3.1.x has CVE-2026-85091 (fixed in 1.3.2-r1+),
-# brotli-libs 1.2.0-r1 has CVE-2026-111497 (fixed in 1.2.1-r0).
-RUN apk upgrade --no-cache curl libcurl nghttp2-libs pcre2 zlib brotli-libs
+# brotli-libs 1.2.0-r1 has CVE-2026-111497 (fixed in 1.2.1-r0),
+# libxml2 2.13.9-r2 has CVE-2026-11979 (fixed in 2.13.9-r5) and
+# CVE-2026-86138/-86139/-86140/-86142/-86143 (fixed in 2.13.9-r4),
+# CVE-2026-86144 (fixed in 2.13.9-r3).
+# NOTE: `apk add` never upgrades packages already installed in the base
+# image, so the explicit upgrade is required even though libxml2 is
+# listed in the apk add step above.
+RUN apk upgrade --no-cache curl libcurl nghttp2-libs pcre2 zlib brotli-libs libxml2
 
 # 配置 www.conf
 RUN sed -i \

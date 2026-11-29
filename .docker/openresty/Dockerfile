@@ -38,6 +38,10 @@ RUN apk upgrade --no-cache libxslt
 # 2.13.9-r5); upgrade until the pinned digest moves past it.
 RUN apk upgrade --no-cache libxml2
 
+# CVE-2026-124317 / CVE-2026-128241 / CVE-2026-134703: libexpat (fixed
+# in 2.11.0-r0); upgrade until the pinned digest moves past it.
+RUN apk upgrade --no-cache libexpat
+
 # 拷贝 entrypoint
 COPY .docker/openresty/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY .docker/openresty/render-config.sh /usr/local/bin/render-config.sh

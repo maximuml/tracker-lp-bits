@@ -275,7 +275,6 @@ final class AdminToolsControllerTest extends TestCase
         ]);
     }
 
-
     public function test_user_ban_log_denies_authenticated_user_below_moderator_class(): void
     {
         $this->loginAsClass(\constant('UC_MODERATOR') - 1);

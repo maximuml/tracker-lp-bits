@@ -6,6 +6,7 @@ namespace Tests\Integration\Http\Controllers;
 
 use App\DTOs\Auth\ActorContext;
 use App\Http\Controllers\AdminToolsController;
+use App\Http\Requests\ClearCacheRequest;
 use App\Http\Requests\LocationPostRequest;
 use App\Http\Requests\UserBanLogRequest;
 use App\Models\User;
@@ -367,7 +368,7 @@ final class AdminToolsControllerTest extends TestCase
         $this->loginAsClass(\constant('UC_MODERATOR') - 1);
 
         $controller = app(AdminToolsController::class);
-        $request = \App\Http\Requests\ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'x']);
+        $request = ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'x']);
         app()->instance('request', $request);
 
         $response = $controller->clearCacheSubmit($request);
@@ -381,7 +382,7 @@ final class AdminToolsControllerTest extends TestCase
         $this->loginAsClass(\constant('UC_MODERATOR'));
 
         $controller = app(AdminToolsController::class);
-        $request = \App\Http\Requests\ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'some_cache']);
+        $request = ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'some_cache']);
         app()->instance('request', $request);
 
         $response = $controller->clearCacheSubmit($request);

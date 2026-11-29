@@ -826,10 +826,10 @@ match the connection used by HTTP requests through OpenResty.
    to the amended 2027-04-17 deadline — the production
    `users:legacy-hash-report` measurement is still pending and should be
    taken early. Release v2.3.0 is drafted in `release-notes.md`;
-   tagging it requires regenerating the previous-release fixture (still
-   `v2.0.1` — regeneration was skipped for v2.1.0/v2.2.1/v2.2.2) and
-   updating `PREVIOUS_RELEASE` in `.github/workflows/ci.yml` per the
-   release process documented there.
+   after tagging, the previous-release fixture must be regenerated at
+   the v2.3.0 tag (it is still `v2.0.1` — regeneration was skipped for
+   v2.1.0/v2.2.1/v2.2.2) and `PREVIOUS_RELEASE` updated in
+   `.github/workflows/ci.yml` per the documented release process.
 
 ## PHP version
 

@@ -117,8 +117,7 @@
 
 ## Highlights
 
-**Draft — unreleased, target version v2.3.0** (see the version discussion in
-the PR description before tagging). Covers `v2.2.2..HEAD` — 422 pull
+**v2.3.0 — 2026-11-29.** Covers `v2.2.2..v2.3.0` — 422 pull
 requests (#1029–#1514) and ~1550 commits.
 
 This release completes the legacy-UI modernization wave: every page now
@@ -300,16 +299,16 @@ measurement step is independent of the deadline and should happen early:
 3. If the share is larger, the deadline may only move again through a
    recorded ADR amendment backed by fresh measurements.
 
-### Release-cut checklist for the maintainer
+### Post-release checklist for the maintainer
 
-- [ ] Regenerate the previous-release fixture **at the v2.2.2 tag** (or
-  decide v2.3.0 becomes the new baseline): the fixture is still
-  `v2.0.1` — the regeneration step was skipped for v2.1.0, v2.2.1 and
-  v2.2.2, so the upgrade-parity CI job has not tested the real upgrade
-  path for three release cycles.
-- [ ] Update `PREVIOUS_RELEASE` in `.github/workflows/ci.yml`.
-- [ ] Confirm the GitHub-release notes copy of this file's content
-  sections.
+- [ ] Regenerate the previous-release fixture **at the v2.3.0 tag** per
+  the release process above and update `PREVIOUS_RELEASE` in
+  `.github/workflows/ci.yml`: the fixture is still `v2.0.1` — the
+  regeneration step was skipped for v2.1.0, v2.2.1 and v2.2.2, so the
+  upgrade-parity CI job has not tested the real upgrade path for three
+  release cycles.
+- [ ] Run `php artisan users:legacy-hash-report` on production and
+  record the md5 count in the deprecation section above.
 
 ## Full Changelog
 

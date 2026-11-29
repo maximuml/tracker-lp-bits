@@ -117,88 +117,204 @@
 
 ## Highlights
 
-This release ships the shoutbox modernization, MeiliSearch-by-default, setlist lookup on upload, and several runtime hardening fixes across the `php8` branch.
+**Draft — unreleased, target version v2.3.0** (see the version discussion in
+the PR description before tagging). Covers `v2.2.2..HEAD` — 422 pull
+requests (#1029–#1514) and ~1550 commits.
+
+This release completes the legacy-UI modernization wave: every page now
+renders on the shared `x-page` shell, the legacy chrome variant and the
+vendored layui/DataTables assets are gone, and the interactive widgets
+(shoutbox, comments, poll, bookmarks, bbcode editor, expanders) are
+Livewire components. It also ships major security hardening, removes the
+exam/medal/watermark feature set, and retires Laravel Octane — PHP-FPM is
+the only web runtime (ADR 0033).
 
 ## New Features
 
-- **Shoutbox modernization**
-  - BBCode toolbar with bold, italic, spoiler, code, quote, link and an emoji picker.
-  - Relative timestamps (e.g. "5 min ago") with a tooltip showing the exact date.
-  - Edit and delete your own messages within 2 minutes (staff are exempt from the time limit).
-  - Discord/Slack-style reactions (👍 🔥 ❤️ 😂 😮 😢) with per-message counts.
-  - Shoutbox history page with filters by user, date, text and type, plus pagination.
-  - Real-time delivery over Server-Sent Events (`shoutbox_sse.php`) with a polling fallback.
+- **Modern chrome everywhere (Phases 8–10)**
+  - All page batches (A–D, forum, auth, staff/admin, remaining legacy
+    shells) moved to the shared `x-page` shell with tabs, section cards
+    and `x-std-message`/`x-notice` shells.
+  - Legacy chrome variant removed together with the vendored layui and
+    DataTables assets; CSS cascade unified, Classic/dark themes are
+    design-token driven.
+  - Slim HUD header: one bar, stats in the avatar card, pill navigation,
+    single-row scrollable tabs.
+  - a11y pass: localized chrome strings, semantic notification bell,
+    native `<dialog>` confirms, labelled form fields across bonus shop,
+    upload and usercp.
 
-- **MeiliSearch enabled by default**
-  - Dedicated `meilisearch` service in Docker Compose, bound to `127.0.0.1` and running in production mode with a configurable master key.
-  - All PHP services receive the same `MEILISEARCH_MASTER_KEY`.
-  - Search/autocomplete falls back to SQL when MeiliSearch is unreachable or the index is missing.
-  - Torrent import is deterministic (`orderBy('id')`) and waits for index updates.
+- **Livewire widget conversion** (ADR 0034 — Livewire is the mechanism
+  for DOM-updating widgets embedded in server-rendered pages)
+  - Shoutbox, torrent/offer comments, poll voting, row bookmark toggle,
+    bbcode editor (shared `livewire:bbcode-editor` with `wire:model`
+    binding), thanks/magic-award rows, file/peer list expanders,
+    description/search-panel/news collapses, upload setlist lookup.
 
-- **Upload setlist lookup**
-  - New "Fill setlist" button next to the Torrent name field on `upload.php`.
-  - Parses the torrent name into artist / city / state / country / event / date, then fetches the setlist from Linkinpedia (MediaWiki API) with a setlist.fm fallback.
-  - Inserts a structured track list into the Description field.
+- **Torrents listing redesign**
+  - Poster-grid listing view with persisted per-user preference.
+  - Applied-filter chips with remove links and reset-all, redesigned
+    search panel, result count with current sort, friendlier empty state,
+    unified catalog table frame with sort indicators and shared pager.
 
-## Fixes & Hardening
+- **Page redesigns**
+  - Index: Latest Torrents as a cover strip/grid, Slim HUD stats.
+  - Offers: modern list/detail/forms — cards, chips, score bar,
+    collapsible rules, Livewire voting.
+  - Messages: inbox navigation and filters redesign, inline quick reply,
+    compose card with labelled fields and send bar.
+  - Upload: section cards, field hints, collapsed smilies, Livewire
+    setlist lookup + description editor.
+  - Usercp: personal/forum/security/tracker settings as section cards
+    with sticky save bars; 2FA and passkeys restructured.
+  - Bonus shop: grouped cards with balance summary and progress-to-price.
+  - `/web/myhr`: status cards, rule summary and seeding progress.
 
-- **Markup/escaping regressions (hotfix)**
-  - `layouts/auth.blade.php` renders appended assets via `AssetAppender::getAppendHeadersSafe()`/`getAppendFootersSafe()` — previously appended `<script>` tags were escaped and printed as visible text, which broke signup (`auth-form.js` never loaded) and passkey login. The unsafe `getAppendHeaders()`/`getAppendFooters()` accessors were removed.
-  - The passkey login inline script no longer calls `layer.*` (layer.js is not loaded on the auth layout — it threw `layer is not defined` once `passkey.js` loaded again); alerts use native `alert()` and the button disables while the WebAuthn prompt is open.
-  - `Time` output is split into `Time::timeParts()` (data for a semantic `<time datetime="…" title="…">` element rendered by the new `<x-time>` Blade component) and `Time::formatText()` (plain text), so time markup no longer leaks as visible `&lt;span&gt;` text on topten, index forum posts, userdetails and complains pages.
-  - Markup-bearing legacy translation values render through `SafeHtml::fromUntrustedHtml()` at their call sites (sanitising boundary) instead of being escaped to visible entities; `<font class="…">` in the promotion legend became `<span class="…">` so the sanitizer keeps the class colours.
-  - Plain-text legacy translation values had `&nbsp;` entities normalised to spaces, fixing `alt="Time&amp;nbsp;Alive"`-style attribute leaks.
-  - Removed 95 confirmed-dead English legacy translation keys (dynamic `__('legacy/x.'.$var)` accesses accounted for) and the dead `vendor/jquery-loading/jquery.loading.min.js` registration.
-  - Forums whose `forid` references a missing or hidden overforum now render in a fallback "Forums" group instead of being silently dropped; `minclassread` visibility still applies.
-  - Regression coverage: `AuthPagesRenderAssetsTest`, `NoLeakedMarkupTest`, `LegacyLangMarkupTest` (ratchet), extended `TimeTest`, new `TimeLegacyFormatTest` and orphan-forum tests.
-  - `EscapedHtmlHelpersTest` (architecture ratchet): any `App\Support::*` call inside `{{ }}` must return `Htmlable`, a markup-free scalar, or be explicitly allowlisted as plain text — a signature regression (`SafeHtml` → `string`) or a new raw-string HTML helper now fails CI. `{{ e()/htmlspecialchars() }}` double-escaping is forbidden too.
+- **Catalog artwork**
+  - SVG country flags, crisp pixel-art class badges on HiDPI, new sprite
+    icons for the reworked music-tracker category set (Pro Shot /
+    Audience Shot etc.).
 
-- **Feature tests run under the production legacy context**
-  - `tests/bootstrap.php` defines `IN_NEXUS=true` when `NEXUS_LEGACY_CONTEXT=1`, so the Feature suite exercises the same constant-gated branches as `public/index.php`; Unit/Integration keep `IN_NEXUS=false` (they define the constant themselves where a legacy branch is under test).
-  - `composer test`/`make test` run Feature separately after the other suites because the constant is process-global; `composer test` no longer passes `--parallel`, which required the uninstalled `brianium/paratest` package and failed at runtime.
-  - `HealthEndpointsTest` now authenticates via `withNexusCookie()` (the real `c_secure_pass` path that populates `CurrentUser`) instead of `actingAs`, which only set the guard and returned 403 under `IN_NEXUS=true`.
-  - CI Feature runs (coverage and E2E) set `NEXUS_LEGACY_CONTEXT=1`.
+## Removed features
 
-- **PHP 8.4 runtime cleanup**
-  - Raised PHP requirement to `>=8.4 <8.6`.
-  - Replaced deprecated `strftime()` in `public/mysql_stats.php` with a `DateTime`-based locale formatter.
+- **Exam/assignment system removed** — `drop_exam_tables` migration drops
+  the exam tables. Export exam data before upgrading if it matters.
+- **Medals removed** — `drop_medals_tables` migration drops the medal
+  tables.
+- **Watermark feature** and the **Chevereto/Lsky image-hosting drivers**
+  removed from attachments.
+- **Retired rank tiers** removed entirely (enum, selects, chips, stats).
+- **reCAPTCHA / Cloudflare Turnstile integrations removed** — the
+  built-in image captcha is the remaining driver; the `RECAPTCHA_*` and
+  `TURNSTILE_*` env keys are gone from `.env.example`.
+- **Crowdin integration** env keys removed.
+- Legacy chrome variant, vendored layui/DataTables, dead public
+  `GET /page` endpoint, the Misc settings section.
 
-- **Environment / tracker fixes**
-  - `Setting::getBaseUrl()` and `include/config.php` now fall back to `$_SERVER['HTTP_HOST']` / `localhost` when `basic.BASEURL` is empty, preventing invalid announce URLs like `http:///announce.php`.
-  - Fixed the BiglyBT 3.x peer-id regex in the agent-allowed family seed and migration.
-  - MeiliSearch import query now selects the required fields in a deterministic order.
+## Security hardening
 
-- **Release blockers**
-  - `App\Support\Shoutbox` CSRF helpers fall back to `getenv('APP_KEY')` and then `nexus_env('APP_KEY')` when `config('app.key')` is not yet loaded in legacy/FPM pages.
-  - `public/takesignup.php` accepts both the `sha256(password)` value sent by the browser and plain passwords used by tests/CLI, eliminating a double-hash bug.
-  - `App\Jobs\CalculateUserSeedBonus` no longer applies a shared `WithoutOverlapping` lock when dispatched without a coordination key.
-  - `shoutbox_reactions` now uses the `utf8mb4_bin` collation for the `reaction` column, so different 4-byte emoji no longer match each other and multi-emoji reactions work correctly.
-  - CI smoke test now clears the Laravel config cache before the Feature test suite.
+- DOM-based HTML sanitizer + signature/BBCode/CSP hardening (phase 2);
+  stage-3 PM render default and downhash flag hardening.
+- GET mutations closed — state changes are POST-only; the last live POST
+  dispatchers (usercp security, offer votes, log modes) retired.
+- Audit fixes: friends IDOR, challenge oracle, FAQ XSS, image bombs,
+  bonus race conditions (TOCTOU locks), passkey cache-key hashing
+  (passkeys no longer appear in cache key names or logs).
+- Privacy: peer IP leak closed, anonymous/strong-privacy API disclosure
+  fixed, RSS cache isolation per user.
+- SSRF: cover-thumbnail fetch pins the validated IP (DNS-rebinding).
+- `returnto` filtering in href/redirect sinks; `SafeReturnUrl` in
+  comment/torrent-edit redirects; `/ajax` no longer leaks internal
+  errors.
+- Monotonic announce counters + forum post authorization hardening.
+- **`SESSION_ENCRYPT=true` by default** — session payloads are encrypted
+  at rest. All existing sessions are invalidated on upgrade: every user
+  is logged out once.
+- Filament resource `canAccess` gates, class-ladder delete gates.
+
+## Performance
+
+- Count/list query deduplication on offers, viewforum and mailbox
+  listings; `UserDisplay` row preloading batched on Filament lists and
+  per-row loops.
+- userdetails torrent sections lazy-fetched instead of 5 eager Livewire
+  snapshots; per-row Livewire bookmark icons replaced with fetch toggle.
+- Magic/thanks aggregates cached per torrent.
+- Successful announce/scrape responses now log at debug level (hot-path
+  log volume reduction).
+
+## Platform & operations
+
+- **Octane/RoadRunner removed (ADR 0033)** — PHP-FPM is the only web
+  runtime. Custom Octane deployments must migrate to the Compose stack.
+- `LOG_FILE` defaults to `php://stdout`; `TIMEZONE` env value renamed
+  (`Asia/Shanghai`); `ALLOW_LEGACY_COOKIE_FALLBACK` retired.
+- Local JS/CSS appends are cache-versioned with `?v=filemtime`.
+- Shim-hit metrics: `/ajax` shim hits counted per action and legacy-URI
+  shim hits per route+status — telemetry for the eventual retirement of
+  the compatibility layer.
+- Responsive hardening: fixed-width shells capped, code blocks scroll.
+- 20 new migrations since v2.2.2 (plus the removal of the
+  deleted medal/exam create-migrations).
+
+## Architecture (internal)
+
+- ~230 refactoring commits: controllers/services/repositories/views/DI
+  decomposition, `BonusService` split into focused exchange services,
+  `ForumPostingService` extracted, typed view models completed for forum,
+  usercp, torrent list/search and bonus pages (ADR 0021–0028).
+- Legacy-lang cleanup: 18 `refactor(lang)` commits — dead keys removed,
+  staff/unconfirmed pages localized.
+- Architecture ratchets at zero for raw output, `@php` blocks, inline
+  handlers, superglobals, `<table>` layout tags and trusted-HTML surface
+  in views.
+
+## Fixes
+
+219 `fix` commits since v2.2.2. Notable themes: bbcode `[list=1]`
+parsing, attachment path/callback handling, pluralization, passkey cache
+invalidation, invitee pending counts, bonus atomicity, category rework
+follow-ups, Docker/CI deflaking, dependency CVE bumps (symfony,
+league/csv).
 
 ## Upgrade Notes
 
-- **Security deprecation — legacy `md5` password hashes (step 3.2, ADR 0015).**
-  The `ALGO_MD5` verification branch (`md5(secret+password+secret)`,
-  only reachable for accounts with empty `auth_key`) is scheduled for
-  removal. Deadline **2026-10-17**: before that date run
-  `php artisan users:legacy-hash-report` on production and record the
-  md5 count here. If md5 users are ≤1% of total or all inactive 6+
-  months, run `php artisan users:force-reset-legacy --apply` — flagged
-  accounts are forced through password change on next request
-  (`must_change_password` + `RequirePasswordChange`), and the md5
-  branch is removed in the following release. If the share is larger,
-  extend once by 30 days and re-measure; the branch is not kept
-  indefinitely.
-- Run `php artisan migrate` to apply the BiglyBT agent regex and shoutbox reaction collation migrations.
-- Run `php artisan meilisearch:import` to populate the `torrents` index if you are enabling MeiliSearch for the first time.
-- Ensure `APP_KEY` is set in `.env`; it is now used by the shoutbox CSRF helpers.
+**Before upgrading: take a full backup** (`php artisan backup:all`).
+The exam and medal tables are dropped by migration — export them first
+if the data matters.
+
+1. Run `php artisan app:upgrade` (or `php artisan migrate --force`) —
+   20 new migrations apply, including the exam/medal table drops.
+2. **Sessions:** `SESSION_ENCRYPT=true` is the new default — all users
+   are logged out once on upgrade. This is expected, not a bug.
+3. **`.env` housekeeping:** remove `RECAPTCHA_*`, `TURNSTILE_*`,
+   `CROWDIN_*` and `ALLOW_LEGACY_COOKIE_FALLBACK` (dead keys); note
+   `LOG_FILE` now defaults to `php://stdout` and `TIMEZONE` uses the
+   `Asia/Shanghai` form. `app:upgrade` merges new keys automatically.
+4. **Octane deployments:** if you run a custom RoadRunner/Octane setup,
+   migrate to the FPM Compose stack — the Octane packages and config are
+   removed.
+5. **Captcha:** third-party captcha drivers are removed; verify the
+   image captcha renders on signup/login after upgrade.
+6. **Categories:** the category set was reworked for the music-tracker
+   lineup — review category assignments on existing torrents/offers if
+   you customized categories.
+7. **Chrome:** the legacy chrome variant is removed — every page renders
+   on the modern shell. If you maintained custom stylesheet overrides
+   against the legacy markup, re-check them against the `x-page` shell.
+
+### Pending security deprecation — legacy `md5` password hashes
+
+Per ADR 0015 the md5 verification branch was scheduled for removal with
+deadline **2026-10-17**. That date has passed and the branch is still
+present — the retirement steps are overdue:
+
+1. Run `php artisan users:legacy-hash-report` on production and record
+   the md5 count here: **TODO (operator)**.
+2. If md5 users are ≤1% of total or all inactive 6+ months, run
+   `php artisan users:force-reset-legacy --apply`, then remove the md5
+   branch in the following release.
+3. If the share is larger, extend once by 30 days and re-measure.
+
+### Release-cut checklist for the maintainer
+
+- [ ] Regenerate the previous-release fixture **at the v2.2.2 tag** (or
+  decide v2.3.0 becomes the new baseline): the fixture is still
+  `v2.0.1` — the regeneration step was skipped for v2.1.0, v2.2.1 and
+  v2.2.2, so the upgrade-parity CI job has not tested the real upgrade
+  path for three release cycles.
+- [ ] Update `PREVIOUS_RELEASE` in `.github/workflows/ci.yml`.
+- [ ] Confirm the GitHub-release notes copy of this file's content
+  sections.
 
 ## Full Changelog
 
-- `devin/ci-docker-improvements` (#150) — Docker healthchecks, service dependencies, CI composer/npm cache, and frontend build verification.
-- `devin/bump-php-83` (#154) — PHP 8.4 target and `strftime()` replacement.
-- `devin/meilisearch-default` (#155) — MeiliSearch Docker service, production mode and default keys.
-- `devin/upload-setlist` (#157) — setlist.fm / Linkinpedia lookup on `upload.php`.
-- `devin/fix-env-gotchas` (#159) — BASEURL fallback, BiglyBT regex and MeiliSearch import fix.
-- `devin/shoutbox-modernization` (#160) — shoutbox toolbar, relative time, edit/delete, reactions, history, SSE.
-- `devin/release-blockers` (#161) — CSRF fallback, password hash fix, seed-bonus job lock fix and CI config-cache clear.
+422 pull requests (#1029–#1514) — too long to enumerate here. Generate
+the per-PR list with:
+
+```bash
+git log --merges --format='%s' v2.2.2..HEAD | grep 'Merge pull request'
+```
+
+The thematic digest above covers all user-facing and operator-facing
+changes.

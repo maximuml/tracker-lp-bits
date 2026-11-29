@@ -800,15 +800,26 @@ match the connection used by HTTP requests through OpenResty.
 
 ### Next work (W7, W9)
 
-1. **W7 — Legacy UI & a11y (in progress):** `x-*` component layer done
-   (PR #711); page migration by priority — `settings/index` done
-   (#712), next `topten`/`user/_details` → auth pages → torrent
-   pages → forum/messages → rest. Lower `LegacyViewSurfaceTest`
-   baselines per page; axe critical/serious as a blocking gate;
-   Playwright browser tests; retire `Support\Form` (jQuery → Alpine).
+1. **W7 — Legacy UI & a11y (closing):** the page migration is complete —
+   every page renders on the shared `x-page` shell (batches A–D, forum,
+   auth, staff/admin and the remaining legacy shells), the legacy chrome
+   variant and the vendored layui/DataTables assets were removed in
+   Phase 10. The `LegacyViewSurfaceTest` baselines are all at zero;
+   `HtmlInPhpRatchetTest` is at the floor (`ob_start` 1 — the captcha
+   image driver — plus 4 residual HTML-literal lines).
+   `Support\Form` no longer exists. Remaining before the wave closes:
+   axe critical/serious as a blocking gate in the Playwright CI suite,
+   plus continued a11y polish.
 2. **W9 — Documentation & runbooks (background):** `DocsConsistencyTest`
    keeps AGENTS.md/README.md honest; ADRs for new decisions recorded
-   here (0006–0013); `RUNBOOKS.md` covers 10 operational scenarios.
+   here (0006–0034); `RUNBOOKS.md` covers 10 operational scenarios.
+3. **Release hygiene (overdue):** the md5 retirement schedule (ADR 0015)
+   passed its 2026-10-17 deadline — execute the report → force-reset →
+   branch-removal steps. Release v2.3.0 is drafted in `release-notes.md`;
+   tagging it requires regenerating the previous-release fixture (still
+   `v2.0.1` — regeneration was skipped for v2.1.0/v2.2.1/v2.2.2) and
+   updating `PREVIOUS_RELEASE` in `.github/workflows/ci.yml` per the
+   release process documented there.
 
 ## PHP version
 

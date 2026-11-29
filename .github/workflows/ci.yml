@@ -671,6 +671,12 @@ jobs:
           sarif_file: trivy-openresty-results.sarif
           category: trivy-openresty
 
+      # Compact re-summary as the final step: the gate's ::error lines sit
+      # deep in the log, this keeps the actionable CVE list in the tail.
+      - name: Summarize actionable vulnerabilities
+        if: always()
+        run: bash scripts/ci/trivy-check-results.sh || true
+
   sbom:
     name: SBOM generation
     runs-on: ubuntu-latest

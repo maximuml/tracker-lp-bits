@@ -73,7 +73,7 @@ RUN apk add --no-cache \
 # zlib 1.3.1.x has CVE-2026-85091 (fixed in 1.3.2-r1+),
 # brotli-libs 1.2.0-r1 has CVE-2026-111497 (fixed in 1.2.1-r0),
 # libxml2 2.13.9-r2 has CVE-2026-11979, CVE-2026-86138/-86139/-86140/
-# -86142/-86143/-86144 (fixed in 2.13.9-r3+; `apk add` does not upgrade
+# -86142/-86143/-86144 (fixed in 2.13.9-r5; `apk add` does not upgrade
 # packages already installed in the base image).
 RUN apk upgrade --no-cache curl libcurl nghttp2-libs pcre2 zlib brotli-libs libxml2
 

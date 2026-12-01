@@ -842,6 +842,8 @@ img.nx-smiley { max-width: 25px; }
 
 .nx-calendar { width: 100%; max-width: 960px; }
 
+.nx-calendar.fc .fc-day-other .fc-daygrid-day-top { opacity: 1; }
+
 .skip-link {
     position: absolute;
     left: -9999px;
@@ -884,7 +886,7 @@ button.nx-btn-link {
 
 .nti-kv .nti-row { display: flex; gap: 6px; padding: 1px 0; word-break: break-word; }
 
-.nti-kv .nti-k { flex: 0 0 38%; opacity: .75; }
+.nti-kv .nti-k { flex: 0 0 38%; opacity: 1; }
 
 .nti-kv .nti-v { flex: 1 1 auto; }
 

@@ -153,10 +153,10 @@ test('admin panel renders both light and dark schemes', async ({ page }) => {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   await page.goto('/nexusphp', { waitUntil: 'networkidle' });
 
-  const original = await page.evaluate(() => localStorage.getItem('theme'));
+  const original = await page.evaluate(() => localStorage.getItem('filament:theme:mode'));
   try {
     for (const scheme of SCHEMES) {
-      await page.evaluate((v) => localStorage.setItem('theme', v), scheme);
+      await page.evaluate((v) => localStorage.setItem('filament:theme:mode', v), scheme);
       await page.reload({ waitUntil: 'networkidle' });
       const isDark = await page.evaluate(
         () => document.documentElement.classList.contains('dark'),
@@ -166,7 +166,7 @@ test('admin panel renders both light and dark schemes', async ({ page }) => {
     }
   } finally {
     await page.evaluate(
-      (v) => (v === null ? localStorage.removeItem('theme') : localStorage.setItem('theme', v)),
+      (v) => (v === null ? localStorage.removeItem('filament:theme:mode') : localStorage.setItem('filament:theme:mode', v)),
       original,
     );
   }

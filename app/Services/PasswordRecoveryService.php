@@ -112,9 +112,7 @@ class PasswordRecoveryService
     public function resetPassword(int $id, string $token, string $password, string $passwordConfirmation): void
     {
         $user = DB::transaction(function () use ($id, $token, $password, $passwordConfirmation): User {
-            $tokenRow = $this->tokenService->consume(self::RECOVERY_TOKEN_TABLE, $token, [
-                'consumed_at' => now()->toDateTimeString(),
-            ]);
+            $tokenRow = $this->tokenService->consume(self::RECOVERY_TOKEN_TABLE, $token);
 
             if ($tokenRow === null || (int) $tokenRow['user_id'] !== $id) {
                 throw new AuthenticationException(__('recover.std_invalid_reset_link'));

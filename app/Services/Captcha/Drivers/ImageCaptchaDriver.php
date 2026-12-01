@@ -74,7 +74,7 @@ class ImageCaptchaDriver implements CaptchaDriverInterface
 
     public function issue(): string
     {
-        $random = Strings::randomCode((int) 6);
+        $random = Strings::randomCode(6);
         $imagehash = hash('xxh128', $random);
         $dateline = time();
         $this->regImageRepository->insert([

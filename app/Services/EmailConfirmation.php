@@ -55,9 +55,7 @@ class EmailConfirmation
         }
 
         // W1-05: Verify token via SecureTokenService (atomic consumption)
-        $tokenRow = $this->tokenService->consume(self::CONFIRMATION_TOKEN_TABLE, $confirmToken, [
-            'consumed_at' => now()->toDateTimeString(),
-        ]);
+        $tokenRow = $this->tokenService->consume(self::CONFIRMATION_TOKEN_TABLE, $confirmToken);
 
         if ($tokenRow === null || (int) $tokenRow['user_id'] !== $id) {
             abort(404);

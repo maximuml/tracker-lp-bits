@@ -198,7 +198,7 @@ final class SecureTokenService
     private function verifyLegacyEmailChange(string $storedSecret, string $email, string $token): bool
     {
         $sec = Strings::padHash($storedSecret);
-        if (preg_match('/^ *$/s', $sec)) {
+        if (preg_match('/^ *$/', $sec)) {
             return false;
         }
 

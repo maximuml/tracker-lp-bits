@@ -28,6 +28,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
 use Mockery\MockInterface;
@@ -496,6 +497,364 @@ final class SystemBulkControllerTest extends TestCase
         $this->assertStringContainsString('setlist.fm', $response->getData(true)['error']);
     }
 
+    // ─── mutation-kill: amountUpload sender/dry-run/message shape ───────
+
+    public function test_takeamountupload_system_sender_yields_null_actor(): void
+    {
+        Queue::fake();
+        $this->loginAsSysop();
+
+        $this->callTakeAmountUpload('POST', [
+            'msg' => 'hi',
+            'amount' => '1',
+            'clases' => [UserClass::USER->value],
+            'sender' => 'system',
+        ]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => $this->jobProp($job, 'actorId') === null
+            && $this->jobProp($job, 'message')['sender'] === null);
+    }
+
+    public function test_takeamountupload_user_sender_yields_actor_id(): void
+    {
+        Queue::fake();
+        $user = $this->loginAsSysop();
+
+        $this->callTakeAmountUpload('POST', [
+            'msg' => 'hi',
+            'amount' => '1',
+            'clases' => [UserClass::USER->value],
+        ]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => $this->jobProp($job, 'actorId') === $user->id
+            && array_key_exists('sender', $this->jobProp($job, 'message'))
+            && $this->jobProp($job, 'message')['sender'] === $user->id);
+    }
+
+    public function test_takeamountupload_whitespace_only_msg_is_blank_error(): void
+    {
+        $this->loginAsSysop();
+
+        $response = $this->callTakeAmountUpload('POST', ['msg' => '   ', 'amount' => '1', 'clases' => [1]]);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('leave any fields blank', (string) $response->getContent());
+    }
+
+    public function test_takeamountupload_empty_amount_is_blank_error(): void
+    {
+        $this->loginAsSysop();
+
+        $response = $this->callTakeAmountUpload('POST', ['msg' => 'hi', 'amount' => '', 'clases' => [1]]);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('leave any fields blank', (string) $response->getContent());
+    }
+
+    public function test_takeamountupload_dry_run_defaults_to_strict_false(): void
+    {
+        Queue::fake();
+        $this->loginAsSysop();
+
+        $this->callTakeAmountUpload('POST', ['msg' => 'hi', 'amount' => '1', 'clases' => [UserClass::USER->value]]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => $this->jobProp($job, 'dryRun') === false);
+    }
+
+    public function test_takeamountupload_dry_run_posted_is_strict_true(): void
+    {
+        Queue::fake();
+        $this->loginAsSysop();
+
+        $this->callTakeAmountUpload('POST', ['msg' => 'hi', 'amount' => '1', 'clases' => [UserClass::USER->value], 'dry_run' => '1']);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => $this->jobProp($job, 'dryRun') === true);
+    }
+
+    // ─── mutation-kill: sendInvite boundaries ────────────────────────────
+
+    public function test_takeinvite_twelve_char_username_passes_length_check(): void
+    {
+        $this->enableInviteSystem();
+
+        $response = $this->callTakeinvite([
+            'email' => 'not-an-email',
+            'body' => 'hi',
+            'hash' => 'permanent',
+            'pre_register_username' => str_repeat('a', 12),
+        ]);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Invalid email address', (string) $response->getContent());
+    }
+
+    public function test_takeinvite_thirteen_char_username_is_too_long(): void
+    {
+        $this->enableInviteSystem();
+
+        $response = $this->callTakeinvite([
+            'email' => 'x@example.com',
+            'body' => 'hi',
+            'hash' => 'permanent',
+            'pre_register_username' => str_repeat('a', 13),
+        ]);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('too long', (string) $response->getContent());
+    }
+
+    public function test_takeinvite_blank_email_reports_exact_required_message(): void
+    {
+        $this->enableInviteSystem();
+
+        $response = $this->callTakeinvite(['email' => '', 'body' => 'hi', 'hash' => 'permanent']);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('You must enter an email address!', (string) $response->getContent());
+    }
+
+    public function test_takeinvite_expired_hash_is_rejected(): void
+    {
+        Queue::fake();
+        $user = $this->enableInviteSystem();
+        Settings::saveBatch('smtp', ['smtptype' => 'none']);
+        Settings::resetCache();
+
+        $hash = str_repeat('c', 32);
+        DB::table('invites')->insert([
+            'inviter' => $user->id,
+            'invitee' => '',
+            'hash' => $hash,
+            'valid' => 1,
+            'expired_at' => now()->subDay(),
+        ]);
+
+        $response = $this->callTakeinvite([
+            'email' => 'invitee@example.com',
+            'body' => 'welcome aboard',
+            'hash' => $hash,
+        ]);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Hash expired', (string) $response->getContent());
+    }
+
+    // ─── mutation-kill: systemUpdate cache invalidation ──────────────────
+
+    public function test_takeupdate_setdealt_invalidates_new_report_cache(): void
+    {
+        /** @var NexusCache&MockInterface $cache */
+        $cache = Mockery::mock(NexusCache::class);
+        $cache->shouldReceive('forget')->once()->with('staff_new_report_count', true)->andReturn(1);
+        $cache->shouldReceive('forget')->never()->with('staff_report_count', true);
+        app()->instance(NexusCache::class, $cache);
+
+        $user = $this->loginAsStaffLeader();
+        $reportId = (int) DB::table('reports')->insertGetId([
+            'addedby' => $user->id,
+            'added' => now(),
+            'reportid' => 1,
+            'type' => 0,
+            'reason' => 'spam',
+            'dealtwith' => 0,
+            'dealtby' => 0,
+        ]);
+
+        $response = $this->callTakeupdate(['delreport' => [$reportId], 'setdealt' => 1]);
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+    }
+
+    public function test_takeupdate_delete_invalidates_both_report_caches(): void
+    {
+        /** @var NexusCache&MockInterface $cache */
+        $cache = Mockery::mock(NexusCache::class);
+        $cache->shouldReceive('forget')->once()->with('staff_new_report_count', true)->andReturn(1);
+        $cache->shouldReceive('forget')->once()->with('staff_report_count', true)->andReturn(1);
+        app()->instance(NexusCache::class, $cache);
+
+        $user = $this->loginAsStaffLeader();
+        $reportId = (int) DB::table('reports')->insertGetId([
+            'addedby' => $user->id,
+            'added' => now(),
+            'reportid' => 1,
+            'type' => 0,
+            'reason' => 'spam',
+            'dealtwith' => 0,
+            'dealtby' => 0,
+        ]);
+
+        $response = $this->callTakeupdate(['delreport' => [$reportId], 'delete' => 1]);
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+    }
+
+    // ─── mutation-kill: setlistLookup validation ─────────────────────────
+
+    public function test_setlist_lookup_whitespace_only_url_is_required_error(): void
+    {
+        $this->loginAsSysop();
+
+        $controller = app(SystemBulkController::class);
+        $request = Request::create('/setlist-lookup', 'POST', ['url' => '   ']);
+        app()->instance('request', $request);
+
+        $response = $controller->setlistLookup($request);
+
+        $this->assertFalse($response->getData(true)['success']);
+        $this->assertStringContainsString('required', $response->getData(true)['error']);
+    }
+
+    public function test_setlist_lookup_whitespace_only_name_is_required_error(): void
+    {
+        $this->loginAsSysop();
+
+        $controller = app(SystemBulkController::class);
+        $request = Request::create('/setlist-lookup', 'POST', ['name' => '   ']);
+        app()->instance('request', $request);
+
+        $response = $controller->setlistLookup($request);
+
+        $this->assertFalse($response->getData(true)['success']);
+        $this->assertStringContainsString('required', $response->getData(true)['error']);
+    }
+
+    public function test_setlist_lookup_valid_host_passes_validation(): void
+    {
+        Http::fake(['*' => Http::response('', 200)]);
+        $this->loginAsSysop();
+
+        $controller = app(SystemBulkController::class);
+        $request = Request::create('/setlist-lookup', 'POST', ['url' => 'https://www.setlist.fm/setlist/abc123']);
+        app()->instance('request', $request);
+
+        $response = $controller->setlistLookup($request);
+
+        $this->assertSame('Could not fetch setlist page.', $response->getData(true)['error']);
+    }
+
+    public function test_setlist_lookup_uppercase_host_passes_validation(): void
+    {
+        Http::fake(['*' => Http::response('', 200)]);
+        $this->loginAsSysop();
+
+        $controller = app(SystemBulkController::class);
+        $request = Request::create('/setlist-lookup', 'POST', ['url' => 'https://WWW.SETLIST.FM/setlist/abc123']);
+        app()->instance('request', $request);
+
+        $response = $controller->setlistLookup($request);
+
+        $this->assertSame('Could not fetch setlist page.', $response->getData(true)['error']);
+    }
+
+    public function test_setlist_lookup_invalid_host_returns_exact_allowed_error(): void
+    {
+        $this->loginAsSysop();
+
+        $controller = app(SystemBulkController::class);
+        $request = Request::create('/setlist-lookup', 'POST', ['url' => 'https://evil.example.com/setlist/1']);
+        app()->instance('request', $request);
+
+        $response = $controller->setlistLookup($request);
+
+        $this->assertSame('Only setlist.fm URLs are allowed.', $response->getData(true)['error']);
+    }
+
+    // ─── mutation-kill: incrementBulkSend ────────────────────────────────
+
+    public function test_take_increment_bulk_system_sender_yields_null_actor(): void
+    {
+        Queue::fake();
+        $this->loginAsSysop();
+
+        $this->callTakeIncrementBulk('POST', [
+            'msg' => 'hi',
+            'amount' => '100',
+            'type' => 'seedbonus',
+            'classes' => [UserClass::USER->value],
+            'sender' => 'system',
+        ]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => $this->jobProp($job, 'actorId') === null
+            && $this->jobProp($job, 'message')['sender'] === null);
+    }
+
+    public function test_take_increment_bulk_empty_amount_is_blank_error(): void
+    {
+        $this->loginAsSysop();
+
+        $response = $this->callTakeIncrementBulk('POST', ['msg' => 'hi', 'amount' => '', 'type' => 'seedbonus', 'classes' => [1]]);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('leave any fields blank', (string) $response->getContent());
+    }
+
+    public function test_take_increment_bulk_missing_amount_is_blank_error(): void
+    {
+        $this->loginAsSysop();
+
+        $response = $this->callTakeIncrementBulk('POST', ['msg' => 'hi', 'type' => 'seedbonus', 'classes' => [1]]);
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('leave any fields blank', (string) $response->getContent());
+    }
+
+    public function test_take_increment_bulk_uploaded_type_converts_amount_to_bytes(): void
+    {
+        Queue::fake();
+        $this->loginAsSysop();
+
+        $this->callTakeIncrementBulk('POST', [
+            'msg' => 'hi',
+            'amount' => '2',
+            'type' => 'uploaded',
+            'classes' => [UserClass::USER->value],
+        ]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => $this->jobProp($job, 'amount') === 2147483648);
+    }
+
+    public function test_take_increment_bulk_class_ids_are_positive_ints(): void
+    {
+        Queue::fake();
+        $this->loginAsSysop();
+
+        $this->callTakeIncrementBulk('POST', [
+            'msg' => 'hi',
+            'amount' => '100',
+            'type' => 'seedbonus',
+            'classes' => ['0', '2'],
+        ]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => array_values($this->jobProp($job, 'classIds')) === [2]);
+    }
+
+    public function test_take_increment_bulk_dry_run_defaults_to_strict_false(): void
+    {
+        Queue::fake();
+        $this->loginAsSysop();
+
+        $this->callTakeIncrementBulk('POST', ['msg' => 'hi', 'amount' => '100', 'type' => 'seedbonus', 'classes' => [UserClass::USER->value]]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => $this->jobProp($job, 'dryRun') === false);
+    }
+
+    public function test_take_increment_bulk_user_sender_message_has_sender_key(): void
+    {
+        Queue::fake();
+        $user = $this->loginAsSysop();
+
+        $this->callTakeIncrementBulk('POST', [
+            'msg' => 'hi',
+            'amount' => '100',
+            'type' => 'seedbonus',
+            'classes' => [UserClass::USER->value],
+        ]);
+
+        Queue::assertPushed(BulkUserIncrementJob::class, fn (BulkUserIncrementJob $job): bool => array_key_exists('sender', $this->jobProp($job, 'message'))
+            && $this->jobProp($job, 'message')['sender'] === $user->id);
+    }
+
     // ─── helpers ─────────────────────────────────────────────────────────
 
     private function setupLegacyEnvironment(): void
@@ -507,6 +866,11 @@ final class SystemBulkControllerTest extends TestCase
         $repo = Mockery::mock(ToolRepositoryInterface::class);
         $repo->shouldReceive('listUserAllPermissions')->andReturn([]);
         app()->instance(ToolRepositoryInterface::class, $repo);
+    }
+
+    private function jobProp(object $job, string $name): mixed
+    {
+        return (new \ReflectionProperty($job, $name))->getValue($job);
     }
 
     private function loginAsSysop(): User

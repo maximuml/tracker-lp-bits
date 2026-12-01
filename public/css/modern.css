@@ -2438,12 +2438,7 @@ html[data-theme="dark"] .nxm-main .nx-compose__help a {
 .nx-up__pair-field input[type="text"] { min-width: 0; }
 .nx-upload #technical_info { width: 100%; box-sizing: border-box; font-family: var(--nxm-mono); }
 
-/* Submit row at the end of the upload form — pinned to the viewport bottom
-   while the form scrolls so the primary action stays reachable. */
 .nx-upload__submit {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;

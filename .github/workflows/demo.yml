@@ -149,7 +149,7 @@ jobs:
           ssh demo "cd $DEMO_WEB_ROOT && git fetch origin && git checkout $DEPLOY_REF && git pull origin $DEPLOY_REF"
 
           echo "Installing composer dependencies..."
-          ssh demo "cd $DEMO_WEB_ROOT && composer install --no-interaction --optimize-autoloader"
+          ssh demo "cd $DEMO_WEB_ROOT && composer install --no-dev --no-interaction --optimize-autoloader"
 
           echo "Running migrations..."
           ssh demo "cd $DEMO_WEB_ROOT && php artisan app:upgrade"

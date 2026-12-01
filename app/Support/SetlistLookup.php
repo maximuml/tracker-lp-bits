@@ -12,8 +12,6 @@ class SetlistLookup
 {
     private const JINA_BASE = 'https://r.jina.ai/http://';
 
-    private const LINKINPEDIA_API = 'https://linkinpedia.com/w/api.php';
-
     private const USER_AGENT = 'Mozilla/5.0 (compatible; tracker-lp-bits)';
 
     private const MAX_BODY_BYTES = 5 * 1024 * 1024;
@@ -229,7 +227,6 @@ class SetlistLookup
 
     /**
      * @param  array<string, string>  $meta
-     * @param  array<string, string>  $tourdate
      * @return array<string, mixed>|null
      */
     private static function parseLinkinpediaMarkdown(string $markdown, array $meta): ?array

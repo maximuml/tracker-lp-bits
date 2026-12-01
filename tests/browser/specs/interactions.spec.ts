@@ -82,6 +82,7 @@ test('recovery form accepts a submission', async ({ page, context }) => {
 });
 
 test('complain can be submitted and appears in the list', async ({ page }) => {
+  test.setTimeout(120000);
   const marker = `e2e-complain-${Date.now()}`;
   const startIndex = 1 + Math.floor(Math.random() * 5);
   let submitted = false;

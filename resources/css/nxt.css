@@ -844,6 +844,8 @@ img.nx-smiley { max-width: 25px; }
 
 .nx-calendar.fc .fc-day-other .fc-daygrid-day-top { opacity: 1; }
 
+.nx-calendar .fc-daygrid-event { background: #1d4ed8; border-color: #1d4ed8; }
+
 .skip-link {
     position: absolute;
     left: -9999px;

@@ -1,5 +1,5 @@
 -- Migration-upgrade fixture applied on top of the previous-release schema
--- snapshot (database/schema/v2.0.1.mysql.sql) BEFORE running HEAD migrations.
+-- snapshot (database/schema/v2.3.0.mysql.sql) BEFORE running HEAD migrations.
 --
 -- Two kinds of rows:
 --   * sentinel rows with non-default enum values — asserted post-migration to

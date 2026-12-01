@@ -118,4 +118,26 @@ final class MessagePolicyTest extends TestCase
 
         $this->assertFalse($this->policy->sendTo($sender, $recipient));
     }
+
+    public function test_forward_allows_sender_with_string_typed_attribute(): void
+    {
+        /** @var User $sender */
+        $sender = User::factory()->create(['class' => 1]);
+        /** @var User $receiver */
+        $receiver = User::factory()->create();
+        $message = new Message(['sender' => (string) $sender->id, 'receiver' => $receiver->id]);
+
+        $this->assertTrue($this->policy->forward($sender, $message));
+    }
+
+    public function test_forward_allows_receiver_with_string_typed_attribute(): void
+    {
+        /** @var User $sender */
+        $sender = User::factory()->create(['class' => 1]);
+        /** @var User $receiver */
+        $receiver = User::factory()->create();
+        $message = new Message(['sender' => $sender->id, 'receiver' => (string) $receiver->id]);
+
+        $this->assertTrue($this->policy->forward($receiver, $message));
+    }
 }

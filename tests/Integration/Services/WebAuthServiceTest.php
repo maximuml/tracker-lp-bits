@@ -8,6 +8,7 @@ use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
 use App\Models\User;
 use App\Services\WebAuthService;
+use App\Support\PasswordHasher;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,37 @@ final class WebAuthServiceTest extends TestCase
         }
 
         return 'ok';
+    }
+
+    public function test_md5_hash_with_auth_key_is_not_accepted(): void
+    {
+        $password = 'legacy-password';
+        $secret = 'legacy-secret';
+        $user = User::factory()->create([
+            'secret' => $secret,
+            'passhash' => md5($secret.$password.$secret),
+            'passhash_algo' => PasswordHasher::ALGO_MD5,
+            'auth_key' => 'non-empty-auth-key',
+        ]);
+
+        $this->assertFalse(app(WebAuthService::class)->validatePassword($user, $password));
+    }
+
+    public function test_md5_hash_without_auth_key_is_accepted_and_upgraded(): void
+    {
+        $password = 'legacy-password';
+        $secret = 'legacy-secret';
+        $user = User::factory()->create([
+            'secret' => $secret,
+            'passhash' => md5($secret.$password.$secret),
+            'passhash_algo' => PasswordHasher::ALGO_MD5,
+            'auth_key' => '',
+        ]);
+
+        $this->assertTrue(app(WebAuthService::class)->validatePassword($user, $password));
+        $user->refresh();
+        $this->assertSame(PasswordHasher::ALGO_ARGON2ID, $user->passhash_algo);
+        $this->assertTrue(password_verify($password, (string) $user->passhash));
     }
 
     public function test_pending_user_with_wrong_password_gets_generic_error(): void

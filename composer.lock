@@ -6425,16 +6425,16 @@
         },
         {
             "name": "rhilip/bencode",
-            "version": "v2.5.4",
+            "version": "v2.5.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Rhilip/Bencode.git",
-                "reference": "4ea1e5eeb5363f2ebf9a7c392a49c07f6b149a6d"
+                "reference": "b06b3bf1e05c40a22383fa3030f0dcc1c06a4f99"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Rhilip/Bencode/zipball/4ea1e5eeb5363f2ebf9a7c392a49c07f6b149a6d",
-                "reference": "4ea1e5eeb5363f2ebf9a7c392a49c07f6b149a6d",
+                "url": "https://api.github.com/repos/Rhilip/Bencode/zipball/b06b3bf1e05c40a22383fa3030f0dcc1c06a4f99",
+                "reference": "b06b3bf1e05c40a22383fa3030f0dcc1c06a4f99",
                 "shasum": ""
             },
             "require": {
@@ -6471,9 +6471,9 @@
             ],
             "support": {
                 "issues": "https://github.com/Rhilip/Bencode/issues",
-                "source": "https://github.com/Rhilip/Bencode/tree/v2.5.4"
+                "source": "https://github.com/Rhilip/Bencode/tree/v2.5.6"
             },
-            "time": "2026-07-07T12:40:54+00:00"
+            "time": "2026-11-27T12:46:28+00:00"
         },
         {
             "name": "robthree/twofactorauth",

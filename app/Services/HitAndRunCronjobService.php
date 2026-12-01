@@ -10,6 +10,7 @@ use App\Models\HitAndRun;
 use App\Repositories\HitAndRunLookupRepository;
 use App\Repositories\MessageRepository;
 use App\Repositories\UserCleanupRepository;
+use App\Support\Decimal;
 use App\Support\Json;
 use App\Support\Locale;
 use App\Support\Logger;
@@ -123,7 +124,7 @@ class HitAndRunCronjobService
 
                 // check seed time
                 $targetSeedTime = $row->snatch->seedtime;
-                $requireSeedTime = bcmul((string) (float) $setting['seed_time_minimum'], '3600');
+                $requireSeedTime = bcmul(Decimal::of((float) $setting['seed_time_minimum']), '3600');
                 Logger::writeWithContext((string) "{$currentLog}, targetSeedTime: {$targetSeedTime}, requireSeedTime: {$requireSeedTime}", (string) 'info', (bool) false);
                 if ($targetSeedTime >= $requireSeedTime) {
                     $result = $this->statusService->reachedBySeedTime($row, $setting, $messages);
@@ -138,7 +139,7 @@ class HitAndRunCronjobService
                 if (isset($setting['leech_time_minimum']) && $setting['leech_time_minimum'] > 0) {
                     // use diff, other index should do also, update later @todo
                     $targetLeechTime = $row->snatch->leech_time_no_seeder - $row->leech_time_no_seeder_begin;
-                    $requireLeechTime = bcmul((string) (float) $setting['leech_time_minimum'], '3600');
+                    $requireLeechTime = bcmul(Decimal::of((float) $setting['leech_time_minimum']), '3600');
                     Logger::writeWithContext((string) "{$currentLog}, targetLeechTime: {$targetLeechTime}, requireLeechTime: {$requireLeechTime}", (string) 'info', (bool) false);
                     if ($targetLeechTime >= $requireLeechTime) {
                         $result = $this->statusService->reachedByLeechTime($row, $setting, $messages);

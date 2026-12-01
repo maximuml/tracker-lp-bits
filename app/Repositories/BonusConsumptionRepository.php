@@ -8,6 +8,7 @@ use App\Enums\BusinessType;
 use App\Models\BonusLogs;
 use App\Models\User;
 use App\Support\Cache;
+use App\Support\Decimal;
 use App\Support\Json;
 use App\Support\Logger;
 use App\Support\QueryLog;
@@ -62,7 +63,7 @@ class BonusConsumptionRepository extends BaseRepository
                 throw new \LogicException('User bonus not enough.');
             }
 
-            $newUserBonus = bcsub((string) $oldUserBonus, (string) $requireBonus);
+            $newUserBonus = bcsub(Decimal::of($oldUserBonus), Decimal::of($requireBonus));
             $log = "user: {$userId}, requireBonus: $requireBonus, oldUserBonus: $oldUserBonus, newUserBonus: $newUserBonus, logBusinessType: $logBusinessType, logComment: $logComment";
             Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
             $userUpdates['seedbonus'] = $newUserBonus;

@@ -140,31 +140,31 @@ class SetlistLookup
         [$year, $month, $day] = $parts;
         $pageBase = $year.$month.$day;
 
-        // Some dates have multiple shows (a, b, c...) — the candidate
-        // pages are fetched in one pool; the sequential "missing page
-        // means no more shows" semantics are kept when consuming them.
+        // The MediaWiki API requires login upstream, so the pages are
+        // read as rendered HTML through jina — same transport as the
+        // setlist.fm path. Some dates have multiple shows (a, b, c...) —
+        // the candidate pages are fetched in one pool; the sequential
+        // "missing page means no more shows" semantics are kept when
+        // consuming them.
         $suffixes = ['', 'a', 'b', 'c', 'd'];
         $pages = array_map(fn (string $s) => 'Live:'.$pageBase.$s, $suffixes);
         $urls = array_map(
-            fn (string $p) => self::LINKINPEDIA_API.'?action=parse&page='.urlencode($p).'&prop=wikitext&format=json',
+            fn (string $p) => self::JINA_BASE.'linkinpedia.com/wiki/'.rawurlencode($p),
             $pages
         );
-        $bodies = self::httpGetBatch($urls, 5);
+        $bodies = self::httpGetBatch($urls, 10);
 
         foreach ($pages as $i => $page) {
-            $wikitext = self::decodeLinkinpediaWikitext($bodies[$urls[$i]] ?? null);
-            if ($wikitext === null) {
+            $markdown = $bodies[$urls[$i]] ?? null;
+            if (! self::isLinkinpediaShowPage($markdown)) {
                 break;
             }
 
-            $tourdate = self::parseTemplate($wikitext, 'Tourdate');
-            $pageArtist = $tourdate['Performing Act'] ?? $tourdate['Artist'] ?? '';
-            if (! $pageArtist || ! self::artistsMatch($pageArtist, $meta['artist'])) {
+            $data = self::parseLinkinpediaMarkdown((string) $markdown, $meta);
+            if (! $data || empty($data['sets'])) {
                 continue;
             }
-
-            $data = self::parseLinkinpediaWikitext($wikitext, $meta, $tourdate);
-            if (! $data || empty($data['sets'])) {
+            if (! self::artistsMatch((string) $data['artist'], $meta['artist'])) {
                 continue;
             }
 
@@ -178,25 +178,19 @@ class SetlistLookup
     }
 
     /**
-     * Decode a Linkinpedia `action=parse` JSON body into wikitext.
+     * A valid show page renders the quick-facts box and a Setlist
+     * section; missing dates come back as the wiki's 404 shell.
      */
-    private static function decodeLinkinpediaWikitext(?string $json): ?string
+    private static function isLinkinpediaShowPage(?string $markdown): bool
     {
-        if ($json === null || $json === '') {
-            return null;
+        if ($markdown === null || $markdown === '') {
+            return false;
+        }
+        if (str_contains($markdown, 'error 404')) {
+            return false;
         }
 
-        $data = json_decode($json, true);
-        if (isset($data['error'])) {
-            return null;
-        }
-        $wikitext = $data['parse']['wikitext']['*'] ?? null;
-
-        if (! is_string($wikitext) || $wikitext === '') {
-            return null;
-        }
-
-        return $wikitext;
+        return str_contains($markdown, '## Setlist');
     }
 
     private static function artistsMatch(string $a, string $b): bool
@@ -238,114 +232,91 @@ class SetlistLookup
      * @param  array<string, string>  $tourdate
      * @return array<string, mixed>|null
      */
-    private static function parseLinkinpediaWikitext(string $wikitext, array $meta, array $tourdate): ?array
+    private static function parseLinkinpediaMarkdown(string $markdown, array $meta): ?array
     {
-        $artist = $tourdate['Performing Act'] ?? $tourdate['Artist'] ?? $meta['artist'];
-        $venue = $tourdate['Venue'] ?? $meta['event'] ?? '';
-        $city = $tourdate['City'] ?? $meta['city'] ?? '';
-        $state = $tourdate['State'] ?? $meta['state'] ?? '';
-        $country = $tourdate['Country'] ?? $meta['country'] ?? '';
-        $event = $tourdate['Event'] ?? $meta['event'] ?? $venue;
-
-        // Some Linkinpedia pages include the state in the City field (e.g. "Tempe, AZ")
-        if ($state && (str_ends_with($city, ', '.$state) || str_ends_with($city, ', '.strtoupper($state)))) {
-            $state = '';
+        // Title: "<Artist> Live - 2024.09.11 - Inglewood, CA, United States - Linkinpedia"
+        $artist = $meta['artist'] ?? '';
+        if (preg_match('/^Title:\s*(.+?)\s+Live\s+-\s+\d{4}\./m', $markdown, $m)) {
+            $artist = trim($m[1]);
         }
+
+        $facts = [];
+        foreach (['Country', 'City', 'State', 'Venue'] as $field) {
+            if (preg_match('/^'.$field.':\s*\n+\s*([^\n]+)$/m', $markdown, $m)) {
+                $value = trim((string) preg_replace('/\s*!\[.*$/', '', $m[1]));
+                if ($value !== '') {
+                    $facts[$field] = $value;
+                }
+            }
+        }
+
+        $venue = $facts['Venue'] ?? ($meta['event'] ?? '');
+        $city = $facts['City'] ?? ($meta['city'] ?? '');
+        $state = $facts['State'] ?? ($meta['state'] ?? '');
+        $country = $facts['Country'] ?? ($meta['country'] ?? '');
 
         if ($city && $state && $country) {
             $venueString = $venue ? "$venue, $city, $state, $country" : "$city, $state, $country";
         } elseif ($city && $country) {
             $venueString = $venue ? "$venue, $city, $country" : "$city, $country";
         } else {
-            $venueString = $venue ?: $event;
+            $venueString = $venue ?: ($meta['event'] ?? '');
         }
 
-        $year = $tourdate['Year'] ?? $meta['year'] ?? '';
-        $month = $tourdate['Month'] ?? '';
-        $day = $tourdate['Day'] ?? '';
-        $date = $meta['date'];
-        if ($year && $month && $day) {
-            $dateMonth = self::monthNumber($month);
-            if ($dateMonth) {
-                $date = sprintf('%04d-%02d-%02d', $year, $dateMonth, $day);
-            }
-        }
-
-        $setlistFields = self::parseTemplate($wikitext, 'Setlist');
-        if (! $setlistFields) {
+        if (! preg_match('/## Setlist\s*\n(.*?)(?=\n## |\Z)/s', $markdown, $m)) {
             return null;
-        }
-
-        // Act markers: ActNoX = act number, ActNameX = act name (act starts before song X+1)
-        // Break markers: BreakX = 'Encore' (break before song X+1)
-        $acts = [];
-        $breaks = [];
-        foreach ($setlistFields as $key => $value) {
-            if (preg_match('/^ActNo(\d+)$/', $key, $m)) {
-                $idx = (int) $m[1];
-                $acts[$idx] = $setlistFields['ActName'.$idx] ?? ('Act '.$value);
-            }
-            if (preg_match('/^Break(\d+)$/', $key, $m)) {
-                $breaks[(int) $m[1]] = $value;
-            }
         }
 
         $sets = [];
         $current = ['name' => 'Main Set', 'songs' => []];
 
-        for ($i = 1; $i <= 99; $i++) {
-            $key = "Song$i";
-            if (! isset($setlistFields[$key])) {
+        foreach (explode("\n", $m[1]) as $line) {
+            $line = trim($line);
+            if ($line === '') {
                 continue;
             }
 
-            $song = trim($setlistFields[$key]);
-            if (! $song) {
+            // Album statistics noise after the songs: "_Other_(6)* ..."
+            if (preg_match('/^_[A-Za-z].*_\(\d+\)/', $line)) {
+                break;
+            }
+
+            // Act boundary with the intro tape on the same line: "Act 1[Inception Intro A](url)_note_"
+            if (preg_match('/^Act\s+(\d+)\[(.*?)\]\([^)]*\)(.*)$/', $line, $am)) {
+                if (! empty($current['songs'])) {
+                    $sets[] = $current;
+                }
+                $current = ['name' => 'Act '.$am[1], 'songs' => []];
+                $current['songs'][] = [
+                    'name' => $am[2],
+                    'note' => trim(self::stripMarkdownLinks(trim($am[3])), " \t\n\r\0\x0B_"),
+                ];
+
                 continue;
             }
 
-            // New act / break before this song?
-            $prevIdx = $i - 1;
-            if (isset($breaks[$prevIdx]) && strtolower($breaks[$prevIdx]) === 'encore') {
-                if (! empty($current['songs'])) {
-                    $sets[] = $current;
-                }
-                $current = ['name' => 'Encore', 'songs' => []];
-            } elseif (isset($acts[$prevIdx])) {
-                if (! empty($current['songs'])) {
-                    $sets[] = $current;
-                }
-                $current = ['name' => $acts[$prevIdx], 'songs' => []];
+            // Numbered song: "1.[Somewhere I Belong](url)_note_" or "1. Plain Name"
+            if (preg_match('/^\d+\.\s*\[(.*?)\]\([^)]*\)(.*)$/', $line, $sm)) {
+                $current['songs'][] = [
+                    'name' => $sm[1],
+                    'note' => trim(self::stripMarkdownLinks(trim($sm[2])), " \t\n\r\0\x0B_"),
+                ];
+
+                continue;
+            }
+            if (preg_match('/^\d+\.\s*([^\[\s][^\[]*?)(\s*\[Play Video\].*)?$/', $line, $sm)) {
+                $current['songs'][] = ['name' => trim($sm[1]), 'note' => ''];
+
+                continue;
             }
 
-            // Strip wiki links
-            $song = preg_replace('/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/', '$1', $song);
-
-            $notes = [];
-
-            if (isset($setlistFields["TapeNote$i"])) {
-                $tn = trim($setlistFields["TapeNote$i"]);
-                if ($tn) {
-                    $notes[] = $tn;
-                }
+            // Unnumbered interlude: "[Empty Spaces](url)"
+            if (preg_match('/^\[(.*?)\]\([^)]*\)(.*)$/', $line, $sm) && ! str_starts_with($line, '[Image')) {
+                $current['songs'][] = [
+                    'name' => $sm[1],
+                    'note' => trim(self::stripMarkdownLinks(trim($sm[2])), " \t\n\r\0\x0B_"),
+                ];
             }
-
-            if (isset($setlistFields["Note$i"])) {
-                $note = trim($setlistFields["Note$i"]);
-                if ($note) {
-                    $note = preg_replace('/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/', '$1', $note);
-                    $notes[] = $note;
-                }
-            }
-
-            if (isset($setlistFields["Rotation$i"]) && strtolower(trim($setlistFields["Rotation$i"])) === 'yes') {
-                $notes[] = 'rotated';
-            }
-
-            $current['songs'][] = [
-                'name' => $song,
-                'note' => implode('; ', $notes),
-            ];
         }
 
         if (! empty($current['songs'])) {
@@ -360,92 +331,9 @@ class SetlistLookup
             'title' => $artist.' - '.$venueString,
             'artist' => $artist,
             'venue' => $venueString,
-            'date' => $date,
+            'date' => $meta['date'] ?? '',
             'sets' => $sets,
         ];
-    }
-
-    /**
-     * Parse a MediaWiki template from wikitext, handling nested {{...}} blocks.
-     *
-     * @return array<string, string>
-     */
-    private static function parseTemplate(string $wikitext, string $templateName): array
-    {
-        $body = self::extractTemplate($wikitext, $templateName);
-        if ($body === null) {
-            return [];
-        }
-
-        $fields = [];
-        $lines = preg_split('/\r?\n/', $body);
-        if ($lines === false) {
-            return $fields;
-        }
-        foreach ($lines as $line) {
-            $line = ltrim($line, '| ');
-            if (! $line) {
-                continue;
-            }
-            if (preg_match('/^([^=]+?)\s*=\s*(.*)$/', $line, $m2)) {
-                $fields[trim($m2[1])] = trim($m2[2]);
-            }
-        }
-
-        return $fields;
-    }
-
-    /**
-     * Extract the inner body of a MediaWiki template with balanced braces.
-     */
-    private static function extractTemplate(string $wikitext, string $templateName): ?string
-    {
-        if (preg_match('/\{\{\s*'.preg_quote($templateName, '/').'(?:\s*\n|\s*\|)?/s', $wikitext, $m, PREG_OFFSET_CAPTURE) !== 1) {
-            return null;
-        }
-
-        $start = $m[0][1] + strlen($m[0][0]);
-        $depth = 1;
-        $pos = $start;
-        $len = strlen($wikitext);
-
-        while ($pos < $len && $depth > 0) {
-            $two = substr($wikitext, $pos, 2);
-            if ($two === '{{') {
-                $depth++;
-                $pos += 2;
-
-                continue;
-            }
-            if ($two === '}}') {
-                $depth--;
-                $pos += 2;
-
-                continue;
-            }
-            $pos++;
-        }
-
-        if ($depth !== 0) {
-            return null;
-        }
-
-        // $pos now points just after the closing '}}'
-        return substr($wikitext, $start, $pos - $start - 2);
-    }
-
-    private static function monthNumber(string $month): int
-    {
-        $map = [
-            'january' => 1, 'february' => 2, 'march' => 3, 'april' => 4,
-            'may' => 5, 'june' => 6, 'july' => 7, 'august' => 8,
-            'september' => 9, 'october' => 10, 'november' => 11, 'december' => 12,
-            'jan' => 1, 'feb' => 2, 'mar' => 3, 'apr' => 4,
-            'jun' => 6, 'jul' => 7, 'aug' => 8,
-            'sep' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12,
-        ];
-
-        return $map[strtolower($month)] ?? 0;
     }
 
     /**

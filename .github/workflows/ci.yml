@@ -251,7 +251,7 @@ jobs:
         run: DB_DATABASE=nexusphp_feature_testing vendor/bin/phpunit --testsuite Performance --no-coverage
 
       - name: Upload coverage to Codecov (Unit + Feature flags)
-        uses: codecov/codecov-action@a99c28d3f0da835de33ff2feb2e15691c7b9641f # v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
         continue-on-error: true
         with:
           files: ./coverage-unit.xml,./coverage-feature.xml

@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Extended browser fixture data: 30 users + 55 torrents with raw MediaInfo
- * extras, comments, forum activity, offers, news, a poll and a disabled
- * account for the complain flow — the dataset behind the extended
+ * extras, comments, forum activity, offers, news, a poll and five disabled
+ * accounts for the complain flow — the dataset behind the extended
  * pre-release e2e coverage. Idempotent like BrowserSmokeSeeder.
  */
 class BrowserExtendedSeeder extends Seeder

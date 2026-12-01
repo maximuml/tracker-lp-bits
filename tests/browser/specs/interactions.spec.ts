@@ -96,6 +96,9 @@ test('complain can be submitted and appears in the list', async ({ page }) => {
     await bodyInput.locator('xpath=ancestor::form[1]').locator('button[type="submit"], input[type="submit"]').first().click();
     await page.waitForLoadState('networkidle');
     submitted = await page.locator('body').innerText().then((t) => t.includes(marker));
+    if (!submitted && attempt < 4) {
+      await page.waitForTimeout(11000);
+    }
   }
   expect(submitted, 'complaint should be created with one of the disabled accounts').toBe(true);
   await page.goto('/complains.php', { waitUntil: 'networkidle' });
@@ -107,10 +110,7 @@ test('staff log renders and paginates', async ({ page }) => {
   expect([200]).toContain(response?.status());
   await expect(page.locator('body')).not.toContainText('Error while loading');
   const next = page.locator('nav a[rel="next"], a[href*="page="]').first();
-  if ((await next.count()) === 0) {
-    test.skip(true, 'staff log fits one page');
-    return;
-  }
+  await expect(next).toBeVisible();
   await next.click();
   await page.waitForLoadState('networkidle');
   await expect(page.locator('body')).not.toContainText('Error while loading');

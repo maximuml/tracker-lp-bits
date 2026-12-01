@@ -84,7 +84,11 @@ class WebAuthService
         $algo = (string) ($user->passhash_algo ?? PasswordHasher::ALGO_SHA256);
 
         // For legacy md5 hashes, only verify if auth_key is empty (very old accounts)
-        if ($algo === PasswordHasher::ALGO_MD5 && empty($authKey)) {
+        if ($algo === PasswordHasher::ALGO_MD5) {
+            if (! empty($authKey)) {
+                return false;
+            }
+
             $ok = PasswordHasher::verify($password, $passhash, $secret, PasswordHasher::ALGO_MD5);
             if ($ok) {
                 $this->upgradePasswordHash((int) ($user->id ?? 0), $password, true);

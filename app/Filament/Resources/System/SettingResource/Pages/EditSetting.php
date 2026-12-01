@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\System\SettingResource\Pages;
 
+use App\Contracts\Repositories\ToolRepositoryInterface;
 use App\Enums\UserClass as UserClassEnum;
 use App\Filament\OptionsTrait;
 use App\Filament\Resources\System\SettingResource;
@@ -12,7 +13,6 @@ use App\Models\SearchBox;
 use App\Models\Setting;
 use App\Models\User;
 use App\Repositories\TokenRepository;
-use App\Contracts\Repositories\ToolRepositoryInterface;
 use App\Repositories\ToolRepository;
 use App\Support\Admin;
 use App\Support\Cache;

@@ -842,6 +842,17 @@ img.nx-smiley { max-width: 25px; }
 
 .nx-calendar { width: 100%; max-width: 960px; }
 
+/* FullCalendar mutes adjacent-month day numbers with opacity ~0.3, which
+   blends the accent link color to ~1.6:1 contrast (axe color-contrast).
+   Render them dim-but-legible instead. */
+.nx-calendar .fc-day-other .fc-daygrid-day-top {
+    opacity: 1 !important;
+}
+
+.nx-calendar .fc-day-other .fc-daygrid-day-number {
+    color: var(--nxm-text-dim, #666);
+}
+
 .skip-link {
     position: absolute;
     left: -9999px;

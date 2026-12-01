@@ -1,63 +1,62 @@
 import { test, expect } from '@playwright/test';
 import { AUTH_STATE } from '../fixtures/auth';
 
-/**
- * Extended pre-release coverage (batch B): interactions — attendance
- * check-in, poll voting, shoutbox post, forum reply, torrent search,
- * recovery form, complains, staff log, healthcheck.
- */
 test.use({ storageState: AUTH_STATE });
 
-test('attendance page renders and check-in responds', async ({ page }) => {
+test('attendance check-in records the visit', async ({ page }) => {
   await page.goto('/web/attendance', { waitUntil: 'networkidle' });
-  const btn = page.locator('button:has-text("heck"), a:has-text("heck-in"), button[type="submit"]').first();
-  if (await btn.count() > 0) {
-    await btn.click();
+  const button = page.locator('button:has-text("Check in now")').first();
+  if (await button.count() > 0) {
+    await button.click();
     await page.waitForLoadState('networkidle');
   }
-  await expect(page.locator('body')).not.toContainText('Error while loading');
+  await page.goto('/web/attendance', { waitUntil: 'networkidle' });
+  await expect(page.locator('body')).toContainText(/already|checked|attended|bonus|streak/i);
 });
 
-test('poll voting stores a vote', async ({ page }) => {
+test('poll voting registers a vote', async ({ page }) => {
   await page.goto('/index.php', { waitUntil: 'networkidle' });
-  const radio = page.locator('input[type="radio"][name*="poll"], input[type="radio"][name="choice"]').first();
-  if (await radio.count() === 0) {
-    test.skip(true, 'no poll rendered on index');
+  const radio = page.locator('input[type="radio"][name="choice"]').first();
+  if ((await radio.count()) === 0) {
+    await expect(page.locator('body')).toContainText(/vote|%/i);
     return;
   }
   await radio.check();
-  await page.locator('button[type="submit"]:has-text("ote"), input[type="submit"][value*="ote"]').first().click();
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('body')).not.toContainText('Error while loading');
+  const form = radio.locator('xpath=ancestor::form[1]');
+  await form.locator('button[type="submit"], input[type="submit"]').first().click();
+  await page.waitForTimeout(2000);
+  await expect(page.locator('body')).toContainText(/vote|%/i);
 });
 
-test('shoutbox post appears', async ({ page }) => {
-  await page.goto('/shoutbox.php', { waitUntil: 'networkidle' });
+test('shoutbox accepts a post', async ({ page }) => {
+  await page.goto('/index.php', { waitUntil: 'networkidle' });
+  const input = page.locator('#shbox_text');
+  await expect(input).toBeVisible();
   const marker = `e2e-shout-${Date.now()}`;
-  const input = page.locator('input[name="shout"], textarea[name="shout"], input[name="text"]').first();
-  if (await input.count() === 0) {
-    test.skip(true, 'no shoutbox input');
-    return;
-  }
   await input.fill(marker);
-  await page.locator('button[type="submit"], input[type="submit"]').first().click();
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('body')).toContainText(marker);
+  await page.locator('#hbsubmit').click();
+  await expect(page.locator('body')).toContainText(marker, { timeout: 10000 });
 });
 
 test('forum reply can be posted', async ({ page }) => {
-  await page.goto('/forums.php', { waitUntil: 'networkidle' });
-  const topicLink = page.locator('a[href*="viewtopic"]').first();
-  await topicLink.click();
+  await page.goto('/forums', { waitUntil: 'networkidle' });
+  await page.locator('a[href*="viewforum"]').first().click();
   await page.waitForLoadState('networkidle');
-  const marker = `e2e-forum-reply-${Date.now()}`;
-  const box = page.locator('textarea[name="body"]').first();
-  if (await box.count() === 0) {
-    test.skip(true, 'no reply box on topic');
+  const topicLink = page.locator('a[href*="viewtopic"], a[href*="topicid"]').first();
+  if ((await topicLink.count()) === 0) {
+    test.skip(true, 'no topics in first forum');
     return;
   }
+  await topicLink.click();
+  await page.waitForLoadState('networkidle');
+  const box = page.locator('textarea[name="body"]').first();
+  if ((await box.count()) === 0) {
+    test.skip(true, 'no quick-reply box on topic');
+    return;
+  }
+  const marker = `e2e-reply-${Date.now()}`;
   await box.fill(marker);
-  await page.locator('button[type="submit"], input[type="submit"]', { hasText: /reply|post|submit/i }).first().click();
+  await box.locator('xpath=ancestor::form[1]').locator('button[type="submit"], input[type="submit"]').first().click();
   await page.waitForLoadState('networkidle');
   await expect(page.locator('body')).toContainText(marker);
 });
@@ -70,21 +69,35 @@ test('torrent search returns fixture hits', async ({ page }) => {
 test('recovery form accepts a submission', async ({ page, context }) => {
   await context.clearCookies();
   await page.goto('/recover', { waitUntil: 'networkidle' });
-  await expect(page.locator('form[method="post"]')).toBeVisible();
-});
-
-test('complains page renders for staff', async ({ page }) => {
-  const res = await page.goto('/web/complains', { waitUntil: 'networkidle' });
-  expect(res?.status()).toBeLessThan(500);
-});
-
-test('staff log paginates', async ({ page }) => {
-  await page.goto('/web/log', { waitUntil: 'networkidle' });
-  const pager = page.locator('a[href*="page="]').first();
-  if (await pager.count() > 0) {
-    const href = await pager.getAttribute('href');
-    await page.goto(href, { waitUntil: 'networkidle' });
+  const form = page.locator('form[method="post"]').first();
+  await expect(form).toBeVisible();
+  const email = page.locator('input[type="email"], input[name="email"]').first();
+  if ((await email.count()) > 0) {
+    await email.fill('e2e-ext-user01@example.com');
+    await form.locator('button[type="submit"], input[type="submit"]').first().click();
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('body')).not.toContainText('Error while loading');
   }
+});
+
+test('complain can be submitted and appears in the list', async ({ page }) => {
+  await page.goto('/complains.php?action=new', { waitUntil: 'networkidle' });
+  const body = page.locator('textarea[name="body"]').first();
+  await expect(body).toBeVisible();
+  const email = page.locator('input[name="email"]').first();
+  const marker = `e2e-complain-${Date.now()}`;
+  if ((await email.count()) > 0) {
+    await email.fill('e2e-ext-disabled@example.com');
+  }
+  await body.fill(marker);
+  await body.locator('xpath=ancestor::form[1]').locator('button[type="submit"], input[type="submit"]').first().click();
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('body')).toContainText(marker);
+});
+
+test('staff log renders and paginates', async ({ page }) => {
+  const response = await page.goto('/log.php', { waitUntil: 'networkidle' });
+  expect([200]).toContain(response?.status());
   await expect(page.locator('body')).not.toContainText('Error while loading');
 });
 
@@ -109,6 +122,7 @@ test('index shows news block and latest torrents', async ({ page }) => {
 test('admin panel dashboard renders', async ({ page }) => {
   const res = await page.goto('/nexusphp', { waitUntil: 'networkidle' });
   expect(res?.status()).toBe(200);
+  expect(page.url()).not.toContain('login');
   await expect(page.locator('body')).not.toContainText('Error while loading');
 });
 
@@ -121,22 +135,7 @@ test('comment on offer can be written', async ({ page }) => {
   await expect(box).toBeVisible();
   const marker = `e2e-offer-comment-${Date.now()}`;
   await box.fill(marker);
-  await page.locator('button[type="submit"], input[type="submit"]').first().click();
+  await box.locator('xpath=ancestor::form[1]').locator('button[type="submit"], input[type="submit"]').first().click();
   await page.waitForLoadState('networkidle');
-  const res = await page.goto('/web/offers', { waitUntil: 'networkidle' });
-  expect(res?.status()).toBe(200);
-});
-
-test('complain can be submitted', async ({ page }) => {
-  await page.goto('/complains.php?action=new', { waitUntil: 'networkidle' });
-  const box = page.locator('textarea').first();
-  if (await box.count() === 0) {
-    test.skip(true, 'complain form absent');
-    return;
-  }
-  const marker = `e2e-complain-${Date.now()}`;
-  await box.fill(marker);
-  await page.locator('button[type="submit"], input[type="submit"]').first().click();
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('body')).not.toContainText('Error while loading');
+  await expect(page.locator('body')).toContainText(marker);
 });

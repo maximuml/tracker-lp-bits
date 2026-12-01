@@ -13,20 +13,13 @@ use App\Support\Settings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Extended browser fixture data: 30 users + 30 torrents with bbcode
- * mediainfo descriptions, comments, forum activity, offers, news and a
- * poll — the dataset behind the extended pre-release e2e coverage
- * (torrent lifecycle, interactions, staff flows, pagination). Idempotent
- * like BrowserSmokeSeeder: marker-based checks, nothing is duplicated.
- */
 class BrowserExtendedSeeder extends Seeder
 {
     private const MARKER = 'e2e-ext';
 
     public function run(): void
     {
-        Settings::saveBatch('main', ['showlastxtorrents' => 'yes']);
+        Settings::saveBatch('main', ['showlastxtorrents' => 'yes', 'enable_technical_info' => 'yes']);
         Settings::resetCache();
 
         /** @var User $owner */
@@ -35,6 +28,7 @@ class BrowserExtendedSeeder extends Seeder
             ?? User::factory()->create();
 
         $users = $this->seedUsers();
+        $this->seedDisabledUser();
         $torrents = $this->seedTorrents($owner, $users);
         $this->seedComments($torrents, $users);
         $this->seedForumActivity($owner, $users);
@@ -84,31 +78,38 @@ class BrowserExtendedSeeder extends Seeder
             return [];
         }
 
-        $mediaInfo = "[quote]General\nComplete name : concert.proshot.mkv\nFormat : Matroska\nFile size : 4.37 GiB\nDuration : 1 h 38 min\n\nVideo\nCodec : H.264\nBit rate : 5 500 kb/s\nWidth : 1 920 pixels\nHeight : 1 080 pixels\n\nAudio\nCodec : FLAC\nBit rate : 1 024 kb/s\nChannel(s) : 2 channels[/quote]";
+        $mediaInfo = "General\nComplete name : concert.proshot.mkv\nFormat : Matroska\nFile size : 4.37 GiB\nDuration : 1 h 38 min\n\nVideo\nFormat : AVC\nCodec ID : V_MPEG4/ISO/AVC\nBit rate : 5 500 kb/s\nWidth : 1 920 pixels\nHeight : 1 080 pixels\n\nAudio\nFormat : FLAC\nBit rate : 1 024 kb/s\nChannel(s) : 2 channels";
 
         $torrents = [];
-        for ($index = 1; $index <= 30; $index++) {
+        for ($index = 1; $index <= 55; $index++) {
             $name = sprintf('%s Torrent %02d - Live at the Hall', self::MARKER, $index);
             /** @var Torrent|null $existing */
             $existing = Torrent::query()->where('name', $name)->first();
             if ($existing instanceof Torrent) {
+                if ((string) ($existing->technical_info ?? '') === '') {
+                    $existing->forceFill(['technical_info' => $mediaInfo])->save();
+                }
+                $this->writeTorrentFile((int) $existing->id, $index);
                 $torrents[] = $existing;
 
                 continue;
             }
             $uploader = $index % 3 === 0 ? $owner : $users[$index % count($users)];
-            $torrents[] = Torrent::withoutSyncingToSearch(
+            $torrent = Torrent::withoutSyncingToSearch(
                 fn () => Torrent::factory()->owner($uploader)->create([
                     'name' => $name,
                     'category' => $category->id,
                     'small_descr' => 'Fixture torrent '.$index,
+                    'technical_info' => $mediaInfo,
                     'size' => 1024 * 1024 * (1000 + $index * 137),
                     'seeders' => 3 + $index % 7,
                     'leechers' => $index % 4,
                     'times_completed' => 5 + $index,
-                    'added' => now()->subDays(31 - $index)->toDateTimeString(),
+                    'added' => now()->subDays(56 - $index)->toDateTimeString(),
                 ]),
             );
+            $this->writeTorrentFile((int) $torrent->id, $index);
+            $torrents[] = $torrent;
         }
 
         foreach ($torrents as $pos => $torrent) {
@@ -136,7 +137,7 @@ class BrowserExtendedSeeder extends Seeder
                 $text = sprintf('%s comment %d on torrent %d', self::MARKER, $index + 1, $pos + 1);
                 $exists = DB::table('comments')
                     ->where('torrent', $torrent->id)
-                    ->where('text', 'like', self::MARKER.'%')
+                    ->where('ori_text', $text)
                     ->exists();
                 if ($exists) {
                     continue;
@@ -149,7 +150,8 @@ class BrowserExtendedSeeder extends Seeder
                     'ori_text' => $text,
                 ]);
             }
-            DB::table('torrents')->where('id', $torrent->id)->update(['comments' => 3]);
+            $count = DB::table('comments')->where('torrent', $torrent->id)->count();
+            DB::table('torrents')->where('id', $torrent->id)->update(['comments' => $count]);
         }
     }
 
@@ -225,5 +227,36 @@ class BrowserExtendedSeeder extends Seeder
                 'option2' => 'Audience',
             ]);
         }
+    }
+
+    private function seedDisabledUser(): void
+    {
+        $username = self::MARKER.'-disabled';
+        if (User::query()->where('username', $username)->exists()) {
+            return;
+        }
+        User::factory()->create([
+            'username' => $username,
+            'email' => $username.'@example.com',
+            'enabled' => \App\Enums\UserEnabled::NO->value,
+        ]);
+    }
+
+    private function writeTorrentFile(int $torrentId, int $index): void
+    {
+        $configured = (string) (\App\Support\Config\SiteConfig::current()->main->torrentDir() ?: 'torrents');
+        $dir = str_starts_with($configured, '/') ? $configured : base_path($configured);
+        if (! is_dir($dir)) {
+            @mkdir($dir, 0777, true);
+        }
+        $path = $dir.'/'.$torrentId.'.torrent';
+        if (is_file($path) && filesize($path) > 0) {
+            return;
+        }
+        $name = 'fixture-'.$index.'.mkv';
+        $pieces = str_repeat("\0", 20);
+        $info = 'd6:lengthi1024e4:name'.strlen($name).':'.$name.'12:piece lengthi16384e6:pieces20:'.$pieces.'e';
+        $bencode = 'd8:announce0:10:created by7:fixture4:info'.$info.'e';
+        file_put_contents($path, $bencode);
     }
 }

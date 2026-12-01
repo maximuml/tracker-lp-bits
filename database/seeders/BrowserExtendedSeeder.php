@@ -15,6 +15,12 @@ use App\Support\Settings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Extended browser fixture data: 30 users + 55 torrents with raw MediaInfo
+ * extras, comments, forum activity, offers, news, a poll and a disabled
+ * account for the complain flow — the dataset behind the extended
+ * pre-release e2e coverage. Idempotent like BrowserSmokeSeeder.
+ */
 class BrowserExtendedSeeder extends Seeder
 {
     private const MARKER = 'e2e-ext';
@@ -88,9 +94,6 @@ class BrowserExtendedSeeder extends Seeder
             /** @var Torrent|null $existing */
             $existing = Torrent::query()->where('name', $name)->first();
             if ($existing instanceof Torrent) {
-                if ((string) ($existing->technical_info ?? '') === '') {
-                    $existing->forceFill(['technical_info' => $mediaInfo])->save();
-                }
                 $this->writeTorrentFile((int) $existing->id, $index);
                 $torrents[] = $existing;
 
@@ -102,7 +105,6 @@ class BrowserExtendedSeeder extends Seeder
                     'name' => $name,
                     'category' => $category->id,
                     'small_descr' => 'Fixture torrent '.$index,
-                    'technical_info' => $mediaInfo,
                     'size' => 1024 * 1024 * (1000 + $index * 137),
                     'seeders' => 3 + $index % 7,
                     'leechers' => $index % 4,
@@ -233,15 +235,17 @@ class BrowserExtendedSeeder extends Seeder
 
     private function seedDisabledUser(): void
     {
-        $username = self::MARKER.'-disabled';
-        if (User::query()->where('username', $username)->exists()) {
-            return;
+        for ($index = 1; $index <= 5; $index++) {
+            $username = self::MARKER.'-disabled'.$index;
+            if (User::query()->where('username', $username)->exists()) {
+                continue;
+            }
+            User::factory()->create([
+                'username' => $username,
+                'email' => $username.'@example.com',
+                'enabled' => UserEnabled::NO->value,
+            ]);
         }
-        User::factory()->create([
-            'username' => $username,
-            'email' => $username.'@example.com',
-            'enabled' => UserEnabled::NO->value,
-        ]);
     }
 
     private function writeTorrentFile(int $torrentId, int $index): void

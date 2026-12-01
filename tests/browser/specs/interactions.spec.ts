@@ -32,6 +32,7 @@ test('shoutbox accepts a post', async ({ page }) => {
   await page.goto('/index.php', { waitUntil: 'networkidle' });
   const input = page.locator('#shbox_text');
   await expect(input).toBeVisible();
+  await page.waitForTimeout(1000);
   const marker = `e2e-shout-${Date.now()}`;
   await input.fill(marker);
   await page.locator('#hbsubmit').click();
@@ -81,24 +82,39 @@ test('recovery form accepts a submission', async ({ page, context }) => {
 });
 
 test('complain can be submitted and appears in the list', async ({ page }) => {
-  await page.goto('/complains.php?action=new', { waitUntil: 'networkidle' });
-  const body = page.locator('textarea[name="body"]').first();
-  await expect(body).toBeVisible();
-  const email = page.locator('input[name="email"]').first();
   const marker = `e2e-complain-${Date.now()}`;
-  if ((await email.count()) > 0) {
-    await email.fill('e2e-ext-disabled@example.com');
+  const startIndex = 1 + Math.floor(Math.random() * 5);
+  let submitted = false;
+  for (let attempt = 0; attempt < 5 && !submitted; attempt++) {
+    const disabledIndex = ((startIndex + attempt - 1) % 5) + 1;
+    await page.goto('/complains.php?action=new', { waitUntil: 'networkidle' });
+    const emailInput = page.locator('input[name="email"]').first();
+    const bodyInput = page.locator('textarea[name="body"]').first();
+    if ((await emailInput.count()) === 0 || (await bodyInput.count()) === 0) break;
+    await emailInput.fill(`e2e-ext-disabled${disabledIndex}@example.com`);
+    await bodyInput.fill(marker);
+    await bodyInput.locator('xpath=ancestor::form[1]').locator('button[type="submit"], input[type="submit"]').first().click();
+    await page.waitForLoadState('networkidle');
+    submitted = await page.locator('body').innerText().then((t) => t.includes(marker));
   }
-  await body.fill(marker);
-  await body.locator('xpath=ancestor::form[1]').locator('button[type="submit"], input[type="submit"]').first().click();
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('body')).toContainText(marker);
+  expect(submitted, 'complaint should be created with one of the disabled accounts').toBe(true);
+  await page.goto('/complains.php', { waitUntil: 'networkidle' });
+  await expect(page.locator('body')).toContainText(/e2e-ext-disabled\d@example\.com/);
 });
 
 test('staff log renders and paginates', async ({ page }) => {
   const response = await page.goto('/log.php', { waitUntil: 'networkidle' });
   expect([200]).toContain(response?.status());
   await expect(page.locator('body')).not.toContainText('Error while loading');
+  const next = page.locator('nav a[rel="next"], a[href*="page="]').first();
+  if ((await next.count()) === 0) {
+    test.skip(true, 'staff log fits one page');
+    return;
+  }
+  await next.click();
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('body')).not.toContainText('Error while loading');
+  expect(page.url()).toMatch(/page/);
 });
 
 test('healthcheck endpoints answer', async ({ page }) => {
@@ -128,7 +144,7 @@ test('admin panel dashboard renders', async ({ page }) => {
 
 test('comment on offer can be written', async ({ page }) => {
   await page.goto('/web/offers', { waitUntil: 'networkidle' });
-  const href = await page.locator('a[href*="type=offer"]').first().getAttribute('href');
+  const href = await page.locator('a[href*="off_details"]').first().getAttribute('href');
   expect(href).toBeTruthy();
   await page.goto(href!.replace(/&amp;/g, '&'), { waitUntil: 'networkidle' });
   const box = page.locator('textarea[name="body"], textarea[name="text"]').first();

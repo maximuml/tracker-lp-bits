@@ -148,6 +148,12 @@ jobs:
           echo "Pulling ref $DEPLOY_REF on demo server..."
           ssh demo "cd $DEMO_WEB_ROOT && git fetch origin && git checkout $DEPLOY_REF && git pull origin $DEPLOY_REF"
 
+          # Sync PHP dependencies before any artisan command runs — the
+          # post-autoload-dump hook also republishes filament assets, so
+          # vendor and public/ never diverge after a dependency bump.
+          echo "Installing composer dependencies..."
+          ssh demo "cd $DEMO_WEB_ROOT && composer install --no-dev --no-interaction --optimize-autoloader"
+
           echo "Running migrations..."
           ssh demo "cd $DEMO_WEB_ROOT && php artisan app:upgrade"
 

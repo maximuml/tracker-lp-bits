@@ -12,6 +12,7 @@ use App\Models\SearchBox;
 use App\Models\Setting;
 use App\Models\User;
 use App\Repositories\TokenRepository;
+use App\Contracts\Repositories\ToolRepositoryInterface;
 use App\Repositories\ToolRepository;
 use App\Support\Admin;
 use App\Support\Cache;
@@ -44,9 +45,9 @@ class EditSetting extends Page implements HasForms
 
     private TokenRepository $tokenRepository;
 
-    private ToolRepository $toolRepository;
+    private ToolRepositoryInterface $toolRepository;
 
-    public function boot(TokenRepository $tokenRepository, ToolRepository $toolRepository): void
+    public function boot(TokenRepository $tokenRepository, ToolRepositoryInterface $toolRepository): void
     {
         $this->tokenRepository = $tokenRepository;
         $this->toolRepository = $toolRepository;

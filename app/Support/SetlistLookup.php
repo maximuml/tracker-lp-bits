@@ -12,7 +12,7 @@ class SetlistLookup
 {
     private const JINA_BASE = 'https://r.jina.ai/http://';
 
-    private const LINKINPEDIA_API = 'https://linkinpedia.com/api.php';
+    private const LINKINPEDIA_API = 'https://linkinpedia.com/w/api.php';
 
     private const USER_AGENT = 'Mozilla/5.0 (compatible; tracker-lp-bits)';
 
@@ -547,7 +547,13 @@ class SetlistLookup
             return null;
         }
 
-        $content = $response->toPsrResponse()->getBody()->read(self::MAX_BODY_BYTES + 1);
+        // PSR-7 read() returns only the buffered chunk for streamed
+        // responses — loop until EOF so the cap, not the chunking, decides.
+        $body = $response->toPsrResponse()->getBody();
+        $content = '';
+        while (! $body->eof() && strlen($content) <= self::MAX_BODY_BYTES) {
+            $content .= $body->read(65536);
+        }
         if ($content === '' || strlen($content) > self::MAX_BODY_BYTES) {
             return null;
         }

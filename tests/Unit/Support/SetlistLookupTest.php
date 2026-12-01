@@ -72,7 +72,7 @@ final class SetlistLookupTest extends TestCase
     public function test_from_torrent_name_uses_pooled_fetches(): void
     {
         Http::fake([
-            'linkinpedia.com/*' => Http::response(json_encode(['error' => ['code' => 'missingtitle']])),
+            'r.jina.ai/*linkinpedia.com/wiki/*' => Http::response('Title: Live:20240607 - Linkinpedia'),
             'r.jina.ai/*search*' => Http::response('[Linkin Park](https://www.setlist.fm/setlist/linkin-park/2024/rock-im-park-12345678.html)'),
             'r.jina.ai/*setlist*' => Http::response(self::SETLIST_MARKDOWN),
             '*' => Http::response('', 404),
@@ -85,10 +85,66 @@ final class SetlistLookupTest extends TestCase
 
         // All five Linkinpedia suffix candidates went out in one batch.
         $this->assertSame(5, count(Http::recorded(
-            fn (Request $r) => str_starts_with($r->url(), 'https://linkinpedia.com/'),
+            fn (Request $r) => str_contains($r->url(), 'linkinpedia.com/wiki/Live'),
         )));
         $this->assertGreaterThan(0, count(Http::recorded(
             fn (Request $r) => str_contains($r->url(), 'search?query='),
+        )));
+    }
+
+    public function test_from_torrent_name_prefers_linkinpedia_when_show_page_exists(): void
+    {
+        $linkinpediaMarkdown = <<<'MD'
+            Title: Linkin Park Live - 2024.09.11 - Inglewood, CA, United States - Linkinpedia
+
+            Country:
+
+            United States
+
+            City:
+
+            Inglewood
+
+            State:
+
+            California
+
+            Venue:
+
+            Kia Forum
+
+            ## Setlist
+
+            Act 1[Inception Intro A](https://linkinpedia.com/wiki/Inception_Intro_A)_w/ "Castle Of Glass" Vocals_
+            1.[Somewhere I Belong](https://linkinpedia.com/wiki/Somewhere_I_Belong)_Short Intro_
+            2.[Crawling](https://linkinpedia.com/wiki/Crawling)
+            Act 2[Creation Intro A](https://linkinpedia.com/wiki/Creation_Intro_A)
+            3.[The Catalyst](https://linkinpedia.com/wiki/The_Catalyst)
+
+            _Other_(2)*   _Crawling_
+
+            ## Show Notes
+            MD;
+
+        Http::fake([
+            'r.jina.ai/*linkinpedia.com/wiki/*' => Http::response($linkinpediaMarkdown),
+            '*' => Http::response('', 404),
+        ]);
+
+        $result = SetlistLookup::fromTorrentName('Linkin Park - Inglewood, CA, USA, Kia Forum (11.09.2024)');
+
+        $this->assertTrue($result['success']);
+        $this->assertSame('Linkin Park', $result['data']['artist']);
+        $this->assertSame('Kia Forum, Inglewood, California, United States', $result['data']['venue']);
+        $this->assertSame('https://linkinpedia.com/wiki/Live:20240911', $result['data']['source']);
+        $this->assertCount(2, $result['data']['sets']);
+        $this->assertSame('Inception Intro A', $result['data']['sets'][0]['songs'][0]['name']);
+        $this->assertSame('Somewhere I Belong', $result['data']['sets'][0]['songs'][1]['name']);
+        $this->assertSame('Short Intro', $result['data']['sets'][0]['songs'][1]['note']);
+
+        // The setlist.fm fallback is never consulted when Linkinpedia hits.
+        $this->assertSame(0, count(Http::recorded(
+            fn (Request $r) => str_contains($r->url(), 'setlist.fm'),
         )));
     }
 

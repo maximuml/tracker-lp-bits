@@ -2322,7 +2322,7 @@ ul.magic li:hover { background: url("../styles/boli.png") no-repeat; }
 .nx-faq-badge--updated { background: var(--nxm-warning-bg, #fff8e5); color: var(--nxm-text, #1d2733); border: 1px solid var(--nxm-warning-border, #ffe3a3); }
 
 /* E1 upload page: section labels inside .nx-fgrid, announce copy field,
-   ghost BBCode toolbar groups, sticky submit bar. */
+   ghost BBCode toolbar groups. */
 .nx-fsection {
     grid-column: 1 / -1;
     padding: 0.9rem 5px 0.35rem;
@@ -2426,7 +2426,7 @@ html[data-theme="dark"] .nxm-main .nx-compose__help a {
 }
 
 /* Upload page: section cards (reuses .nx-ucard/.nx-setrow), paired label+control
-   sub-fields and a sticky submit bar. */
+   sub-fields. */
 .nx-upload { margin-bottom: 1rem; }
 .nx-up__pair {
     display: flex;

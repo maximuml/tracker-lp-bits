@@ -33,14 +33,14 @@ final class RegImageRepository extends BaseRepository
     }
 
     /**
-     * Dateline of the hash+answer pair — non-null only when the answer
-     * matches.
+     * Atomically consume the hash+answer pair. Returns true only for the
+     * single request that deletes the matching row.
      */
-    public function findDateline(string $imagehash, string $imagestring): int|string|null
+    public function consumeValid(string $imagehash, string $imagestring): bool
     {
         return RegImage::query()
             ->where('imagehash', $imagehash)
             ->where('imagestring', $imagestring)
-            ->value('dateline');
+            ->delete() > 0;
     }
 }

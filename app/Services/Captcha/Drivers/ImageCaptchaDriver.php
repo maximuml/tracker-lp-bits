@@ -63,11 +63,9 @@ class ImageCaptchaDriver implements CaptchaDriverInterface
             throw new CaptchaValidationException('Missing captcha parameters.');
         }
 
-        $dateline = $this->regImageRepository->findDateline($imagehash, $imagestring);
+        if (! $this->regImageRepository->consumeValid($imagehash, $imagestring)) {
+            $this->deleteByHash($imagehash);
 
-        $this->deleteByHash($imagehash);
-
-        if (empty($dateline)) {
             throw new CaptchaValidationException('Invalid captcha response.');
         }
 

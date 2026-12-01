@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserEnabled;
 use App\Models\Category;
 use App\Models\Forum;
 use App\Models\Poll;
@@ -9,6 +10,7 @@ use App\Models\Post;
 use App\Models\Topic;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\Config\SiteConfig;
 use App\Support\Settings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -238,13 +240,13 @@ class BrowserExtendedSeeder extends Seeder
         User::factory()->create([
             'username' => $username,
             'email' => $username.'@example.com',
-            'enabled' => \App\Enums\UserEnabled::NO->value,
+            'enabled' => UserEnabled::NO->value,
         ]);
     }
 
     private function writeTorrentFile(int $torrentId, int $index): void
     {
-        $configured = (string) (\App\Support\Config\SiteConfig::current()->main->torrentDir() ?: 'torrents');
+        $configured = (string) (SiteConfig::current()->main->torrentDir() ?: 'torrents');
         $dir = str_starts_with($configured, '/') ? $configured : base_path($configured);
         if (! is_dir($dir)) {
             @mkdir($dir, 0777, true);

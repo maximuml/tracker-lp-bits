@@ -61,7 +61,7 @@ class SearchBox extends NexusModel
 
     /** @var list<string> */
     protected $fillable = [
-        'name', 'catsperrow', 'catpadding', 'showsubcat', 'section_name', 'is_default',
+        'name', 'catsperrow', 'catpadding', 'showsubcat', 'section_name',
         'showsource', 'showmedium', 'showcodec', 'showstandard', 'showprocessing', 'showaudiocodec',
         'custom_fields', 'custom_fields_display_name', 'custom_fields_display',
         'extra->'.self::EXTRA_TAXONOMY_LABELS,
@@ -71,7 +71,6 @@ class SearchBox extends NexusModel
     /** @var array<string, string> */
     protected $casts = [
         'extra' => 'array',
-        'is_default' => 'boolean',
         'showsubcat' => 'boolean',
         'section_name' => 'json',
     ];

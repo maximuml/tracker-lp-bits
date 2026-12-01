@@ -206,6 +206,52 @@ final class RegistrationServiceTest extends TestCase
         }
     }
 
+    public function test_assert_can_register_rejects_at_exact_max_ip_boundary(): void
+    {
+        DB::table('settings')->updateOrInsert(
+            ['name' => 'security.maxip'],
+            ['value' => '2'],
+        );
+        $this->resetSettingsCache();
+
+        $this->insertUser(['username' => 'boundary1', 'email' => 'boundary1@test.com', 'ip' => '10.0.0.98']);
+        $this->insertUser(['username' => 'boundary2', 'email' => 'boundary2@test.com', 'ip' => '10.0.0.98']);
+
+        /** @var WebAuthService&Mockery\MockInterface $authService */
+        $authService = Mockery::mock(WebAuthService::class);
+        $authService
+            ->shouldReceive('assertNotBanned')
+            ->with('10.0.0.98')
+            ->once();
+
+        $this->expectException(AuthenticationException::class);
+
+        $this->serviceWithAuth($authService)
+            ->assertCanRegister('normal', '10.0.0.98', $this->emptyLang(), $this->emptyLang());
+    }
+
+    public function test_assert_can_register_allows_one_below_max_ip_boundary(): void
+    {
+        DB::table('settings')->updateOrInsert(
+            ['name' => 'security.maxip'],
+            ['value' => '2'],
+        );
+        $this->resetSettingsCache();
+
+        $this->insertUser(['username' => 'belowboundary', 'email' => 'belowboundary@test.com', 'ip' => '10.0.0.97']);
+
+        /** @var WebAuthService&Mockery\MockInterface $authService */
+        $authService = Mockery::mock(WebAuthService::class);
+        $authService
+            ->shouldReceive('assertNotBanned')
+            ->with('10.0.0.97')
+            ->once();
+
+        $this->serviceWithAuth($authService)
+            ->assertCanRegister('normal', '10.0.0.97', $this->emptyLang(), $this->emptyLang());
+        $this->expectNotToPerformAssertions();
+    }
+
     public function test_email_confirmation_verify_captcha_stays_public(): void
     {
         $this->assertTrue(

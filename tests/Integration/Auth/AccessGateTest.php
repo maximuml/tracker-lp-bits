@@ -97,4 +97,31 @@ final class AccessGateTest extends TestCase
             $this->context(),
         );
     }
+
+    public function test_ip_limit_aborts_at_exact_boundary(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->with('10.0.0.9')->andReturn(3);
+
+        $this->assertCheckAborts(
+            'already being used on too many account',
+            $this->context(['maxip' => 3]),
+        );
+    }
+
+    public function test_ip_limit_allows_one_below_boundary(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->with('10.0.0.9')->andReturn(2);
+
+        $this->assertTrue($this->gate->registrationCheck('normal', true, true, $this->context(['maxip' => 3])));
+    }
+
+    public function test_zero_ip_limit_means_unlimited(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->with('10.0.0.9')->andReturn(99);
+
+        $this->assertTrue($this->gate->registrationCheck('normal', true, true, $this->context(['maxip' => 0])));
+    }
 }

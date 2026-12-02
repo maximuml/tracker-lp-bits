@@ -26,11 +26,4 @@ trait HasUserScopes
      * @param  Builder<User>  $query
      * @return Builder<User>
      */
-    public function scopeDonating(Builder $query): Builder
-    {
-        return $query->where('donor', true)->where(function (Builder $query) {
-            return $query->whereNull('donoruntil')
-                ->orWhere('donoruntil', '>=', now());
-        });
-    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumIndexServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Support\Config\SiteConfig;
 use App\Support\PageResponses;
@@ -25,7 +26,7 @@ use Illuminate\Http\Request;
 final class ForumPageService
 {
     public function __construct(
-        private readonly ForumIndexService $indexService,
+        private readonly ForumIndexServiceInterface $indexService,
         private readonly ForumComposeService $composeService,
         private readonly ForumTopicViewService $topicViewService,
         private readonly ForumListingService $listingService,

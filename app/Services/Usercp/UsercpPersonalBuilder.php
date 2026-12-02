@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Usercp;
 
 use App\Contracts\Repositories\UsercpLookupRepositoryInterface;
+use App\Contracts\UsercpPersonalBuilderInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserAcceptPms;
 use App\Enums\UserGender;
@@ -19,7 +20,7 @@ use App\ViewModels\Usercp\UsercpPersonalSection;
 /**
  * Builds the usercp "personal" settings section.
  */
-final class UsercpPersonalBuilder
+final class UsercpPersonalBuilder implements UsercpPersonalBuilderInterface
 {
     public function __construct(
         private readonly UsercpLookupRepositoryInterface $usercpLookupRepository

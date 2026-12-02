@@ -956,14 +956,6 @@ button.nx-btn-link {
 
 .nx-alert__body>:last-child {margin-bottom:0}
 
-.nx-error-summary {margin:8px 0;padding:8px 12px;border:1px solid var(--nxm-danger-border,#f5c2c7);border-left-width:4px;border-radius:4px;background:var(--nxm-danger-bg,#fdf0f0);color:var(--nxm-text,#1a2430)}
-
-.nx-error-summary__title {margin:0 0 4px;font-weight:bold}
-
-.nx-error-summary__list {margin:0;padding-left:18px}
-
-.nx-error-summary__list a {color:var(--nxm-accent-text,var(--nxm-accent,#0d5aa7))}
-
 .nx-loading {display:inline-flex;align-items:center;gap:8px;color:var(--nxm-text-dim,#666)}
 
 .nx-loading__spinner {width:14px;height:14px;border:2px solid var(--nxm-border,#bbb);border-top-color:var(--nxm-accent,#0062AE);border-radius:50%;animation:nx-spin .8s linear infinite}

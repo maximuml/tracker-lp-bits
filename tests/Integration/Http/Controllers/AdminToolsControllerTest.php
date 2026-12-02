@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Http\Controllers;
 
+use App\Contracts\LocationServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Http\Controllers\AdminToolsController;
 use App\Http\Requests\ClearCacheRequest;
@@ -18,11 +19,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
+use Tests\Support\FakeLocationService;
 use Tests\TestCase;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
@@ -30,10 +31,14 @@ final class AdminToolsControllerTest extends TestCase
 {
     use MakesCurrentUser;
 
+    private FakeLocationService $locationService;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->setupMinimalLang();
+        $this->locationService = new FakeLocationService;
+        app()->instance(LocationServiceInterface::class, $this->locationService);
     }
 
     protected function tearDown(): void
@@ -185,12 +190,21 @@ final class AdminToolsControllerTest extends TestCase
         $response = $controller->locationSubmit($request);
 
         $this->assertNotInstanceOf(RedirectResponse::class, $response);
-        $this->assertDatabaseHas('locations', [
+        $calls = $this->locationService->calls();
+        $this->assertCount(1, $calls);
+        $this->assertSame('createLocation', $calls[0]['method']);
+        $this->assertSame([
             'name' => 'HQ',
+            'flagpic' => 'hq.gif',
             'location_main' => 'Main',
+            'location_sub' => 'Sub',
             'start_ip' => '10.0.0.1',
             'end_ip' => '10.0.0.10',
-        ]);
+            'theory_upspeed' => '100',
+            'practical_upspeed' => '90',
+            'theory_downspeed' => '200',
+            'practical_downspeed' => '180',
+        ], $calls[0]['data'] ?? null);
     }
 
     public function test_location_submit_ignores_query_string_fields(): void
@@ -208,19 +222,13 @@ final class AdminToolsControllerTest extends TestCase
 
         $this->assertInstanceOf(Response::class, $response);
         $this->assertStringContainsString('Permission denied', (string) $response->getContent());
-        $this->assertDatabaseMissing('locations', ['name' => 'QueryName']);
+        $this->assertSame([], $this->locationService->calls());
     }
 
     public function test_location_submit_deletes_location_from_post_body(): void
     {
         $this->loginAsSysop();
-        $id = (int) DB::table('locations')->insertGetId([
-            'name' => 'Doomed',
-            'location_main' => 'Main',
-            'location_sub' => 'Sub',
-            'start_ip' => '10.1.0.1',
-            'end_ip' => '10.1.0.10',
-        ]);
+        $id = 123;
 
         $controller = app(AdminToolsController::class);
         $request = LocationPostRequest::create('/web/system/location', 'POST', [
@@ -233,19 +241,15 @@ final class AdminToolsControllerTest extends TestCase
 
         $this->assertInstanceOf(Response::class, $response);
         $this->assertStringContainsString('Location successfully removed', (string) $response->getContent());
-        $this->assertDatabaseMissing('locations', ['id' => $id]);
+        $this->assertSame([
+            ['method' => 'deleteLocation', 'id' => $id],
+        ], $this->locationService->calls());
     }
 
     public function test_location_submit_updates_location_from_post_body(): void
     {
         $this->loginAsSysop();
-        $id = (int) DB::table('locations')->insertGetId([
-            'name' => 'Old',
-            'location_main' => 'Main',
-            'location_sub' => 'Sub',
-            'start_ip' => '10.2.0.1',
-            'end_ip' => '10.2.0.10',
-        ]);
+        $id = 456;
 
         $controller = app(AdminToolsController::class);
         $request = LocationPostRequest::create('/web/system/location', 'POST', [
@@ -268,12 +272,22 @@ final class AdminToolsControllerTest extends TestCase
 
         $this->assertInstanceOf(Response::class, $response);
         $this->assertStringContainsString('Location has been edited', (string) $response->getContent());
-        $this->assertDatabaseHas('locations', [
-            'id' => $id,
+        $calls = $this->locationService->calls();
+        $this->assertCount(1, $calls);
+        $this->assertSame('updateLocation', $calls[0]['method']);
+        $this->assertSame($id, $calls[0]['id'] ?? null);
+        $this->assertSame([
             'name' => 'NewName',
+            'flagpic' => 'new.gif',
             'location_main' => 'NewMain',
+            'location_sub' => 'NewSub',
             'start_ip' => '10.3.0.1',
-        ]);
+            'end_ip' => '10.3.0.10',
+            'theory_upspeed' => '1',
+            'practical_upspeed' => '1',
+            'theory_downspeed' => '1',
+            'practical_downspeed' => '1',
+        ], $calls[0]['data'] ?? null);
     }
 
     public function test_user_ban_log_denies_authenticated_user_below_moderator_class(): void

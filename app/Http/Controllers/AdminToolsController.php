@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\LocationServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\ClearCacheRequest;
 use App\Http\Requests\LocationPostRequest;
@@ -11,7 +12,6 @@ use App\Http\Requests\TestIpRequest;
 use App\Http\Requests\UserBanLogRequest;
 use App\Repositories\ModerationRepository;
 use App\Repositories\UserModerationRepository;
-use App\Services\LocationService;
 use App\Support\Cache\NexusCache;
 use App\Support\Html\SafeHtml;
 use App\Support\Network;
@@ -32,7 +32,7 @@ class AdminToolsController extends BasePageController
 {
     public function __construct(private readonly UserModerationRepository $userModerationRepository,
         private readonly ModerationRepository $moderationRepository,
-        private readonly LocationService $locationService,
+        private readonly LocationServiceInterface $locationService,
         private readonly ActorContext $actor,
         private readonly ?NexusCache $cache,
     ) {}

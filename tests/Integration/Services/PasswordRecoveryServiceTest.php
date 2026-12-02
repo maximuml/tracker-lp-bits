@@ -10,6 +10,7 @@ use App\Jobs\SendLegacyMail;
 use App\Models\User;
 use App\Repositories\UserAccountRepository;
 use App\Repositories\UserDetailRepository;
+use App\Services\Captcha\CaptchaManager;
 use App\Services\OutboxService;
 use App\Services\PasswordRecoveryService;
 use App\Services\PasswordSetup;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Redis;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeCaptchaManager;
 use Tests\Support\FakeSecureTokenService;
 use Tests\TestCase;
 
@@ -62,6 +64,8 @@ final class PasswordRecoveryServiceTest extends TestCase
         $authService->shouldReceive('isCaptchaEnabled')->andReturnFalse()->byDefault();
         $authService->shouldReceive('recordFailedAttempt')->byDefault();
         $this->authService = $authService;
+
+        $this->app->instance(CaptchaManager::class, new FakeCaptchaManager(false));
 
         $tokenService = new FakeSecureTokenService;
         $this->app->instance(SecureTokenServiceInterface::class, $tokenService);

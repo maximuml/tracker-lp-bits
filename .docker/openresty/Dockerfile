@@ -42,6 +42,9 @@ RUN apk upgrade --no-cache libxml2
 # in 2.11.0-r0); upgrade until the pinned digest moves past it.
 RUN apk upgrade --no-cache libexpat
 
+# CVE-2026-140044: busybox (fixed in 1.37.0-r32).
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+
 # 拷贝 entrypoint
 COPY .docker/openresty/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY .docker/openresty/render-config.sh /usr/local/bin/render-config.sh

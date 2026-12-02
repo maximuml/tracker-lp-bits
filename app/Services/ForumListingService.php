@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumIndexReaderInterface;
+use App\Contracts\ForumLookupServiceInterface;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserTimeType;
@@ -37,11 +39,11 @@ use Illuminate\Http\Request;
 final class ForumListingService
 {
     public function __construct(
-        private readonly ForumIndexService $index,
+        private readonly ForumIndexReaderInterface $index,
         private readonly ?NexusCache $cache,
         private readonly TopicRepository $topicRepository,
         private readonly PostRepositoryInterface $postRepository,
-        private readonly ForumLookupService $forumLookup,
+        private readonly ForumLookupServiceInterface $forumLookup,
     ) {}
 
     /**

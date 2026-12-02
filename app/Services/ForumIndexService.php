@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Auth\Permission;
+use App\Contracts\ForumIndexReaderInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Repositories\OverforumRepository;
@@ -23,7 +24,7 @@ use App\ViewModels\Forum\OverforumGroup;
  * Builds the default forums index (overforums + forums list + stats)
  * and provides shared helpers used by the other forum page services.
  */
-final class ForumIndexService
+final class ForumIndexService implements ForumIndexReaderInterface
 {
     /** @var array<int|string, mixed>|string|null Per-instance memo for getLastReadPostId(). */
     private array|string|null $lastReadPostList = null;

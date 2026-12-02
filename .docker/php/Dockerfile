@@ -76,8 +76,9 @@ RUN apk add --no-cache \
 # -86142/-86143/-86144 (fixed in 2.13.9-r5; `apk add` does not upgrade
 # packages already installed in the base image),
 # openssl libcrypto3/libssl3 3.5.9-r0 has CVE-2026-107494/-124709/-121482/
-# -84786 (fixed in 3.5.10-r0 / 3.5.9-r2).
-RUN apk upgrade --no-cache curl libcurl nghttp2-libs pcre2 zlib brotli-libs libxml2 libcrypto3 libssl3
+# -84786 (fixed in 3.5.10-r0 / 3.5.9-r2),
+# busybox 1.37.0-r31 has CVE-2026-140044 (fixed in 1.37.0-r32).
+RUN apk upgrade --no-cache curl libcurl nghttp2-libs pcre2 zlib brotli-libs libxml2 libcrypto3 libssl3 busybox busybox-binsh ssl_client
 
 # 配置 www.conf
 RUN sed -i \

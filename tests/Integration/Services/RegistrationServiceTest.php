@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\UserClass as UserClassEnum;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
 use App\Services\EmailConfirmation;
 use App\Services\RegistrationService;
-use App\Services\SecureTokenService;
 use App\Services\WebAuthService;
 use App\Support\Config\SiteConfig;
 use App\Support\State\SettingsState;
@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Mockery;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeSecureTokenService;
 use Tests\TestCase;
 
 /**
@@ -47,6 +48,7 @@ final class RegistrationServiceTest extends TestCase
         DB::statement('SET FOREIGN_KEY_CHECKS = 1');
 
         // Reset Settings static cache so SiteConfig reads fresh DB values
+        $this->app->instance(SecureTokenServiceInterface::class, new FakeSecureTokenService);
         $this->resetSettingsCache();
     }
 
@@ -313,7 +315,7 @@ final class RegistrationServiceTest extends TestCase
         ]);
 
         // W1-05: Generate a real secure token for this user
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('email_confirmation_tokens', $token, [
             'user_id' => $id,
@@ -342,7 +344,7 @@ final class RegistrationServiceTest extends TestCase
         ]);
 
         // Generate token for id1 but try to confirm id2
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('email_confirmation_tokens', $token, [
             'user_id' => $id1,

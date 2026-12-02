@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Exceptions\AuthenticationException;
 use App\Jobs\SendLegacyMail;
 use App\Models\User;
@@ -12,7 +13,6 @@ use App\Repositories\UserDetailRepository;
 use App\Services\OutboxService;
 use App\Services\PasswordRecoveryService;
 use App\Services\PasswordSetup;
-use App\Services\SecureTokenService;
 use App\Services\WebAuthService;
 use App\Support\Config\SiteConfig;
 use App\Support\PasswordHasher;
@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Redis;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeSecureTokenService;
 use Tests\TestCase;
 
 /**
@@ -62,10 +63,13 @@ final class PasswordRecoveryServiceTest extends TestCase
         $authService->shouldReceive('recordFailedAttempt')->byDefault();
         $this->authService = $authService;
 
+        $tokenService = new FakeSecureTokenService;
+        $this->app->instance(SecureTokenServiceInterface::class, $tokenService);
+
         $this->service = new PasswordRecoveryService(
             new UserDetailRepository,
             $this->authService,
-            app(SecureTokenService::class),
+            $tokenService,
             app(PasswordSetup::class),
             new UserAccountRepository,
             app(OutboxService::class),
@@ -200,7 +204,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_request_reset_revokes_previous_active_tokens(): void
     {
         $userId = $this->createUser(['email' => 'latest@test.com']);
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $oldToken = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $oldToken, [
             'user_id' => $userId,
@@ -247,7 +251,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_validate_reset_token_returns_row_without_consuming_it(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => $userId,
@@ -281,7 +285,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_reset_password_throws_for_user_id_mismatch(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
 
         // Generate a token for userId
         $token = $tokenService->generate();
@@ -309,7 +313,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_reset_password_throws_for_nonexistent_user(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
 
         // Generate a token for userId
         $token = $tokenService->generate();
@@ -337,7 +341,7 @@ final class PasswordRecoveryServiceTest extends TestCase
         $oldAuthVersion = (int) $user->auth_version;
 
         // Generate a valid token directly
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => $userId,
@@ -363,7 +367,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_reset_password_consumes_token_after_success(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
 
         // Generate a token
         $token = $tokenService->generate();
@@ -385,7 +389,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_reset_password_revokes_other_active_tokens_and_records_outbox(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $otherToken = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
@@ -419,7 +423,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_reset_password_leaves_token_active_when_password_confirmation_differs(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => $userId,
@@ -445,7 +449,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_reset_password_throws_for_already_consumed_token(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
 
         // Generate a token
         $token = $tokenService->generate();
@@ -480,7 +484,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     {
         Queue::fake();
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => $userId,
@@ -514,7 +518,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     {
         $userId = $this->createUser(['id' => 1]);
         $this->assertSame(1, $userId);
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => 1,
@@ -527,7 +531,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     public function test_validate_reset_token_rejects_zero_user_id(): void
     {
         $userId = $this->createUser();
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => $userId,
@@ -570,7 +574,7 @@ final class PasswordRecoveryServiceTest extends TestCase
             'auth_key' => 'original-auth-key',
             'auth_version' => 5,
         ]);
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => $userId,
@@ -591,7 +595,7 @@ final class PasswordRecoveryServiceTest extends TestCase
     {
         $username = 'reset_'.uniqid();
         $userId = $this->createUser(['username' => $username]);
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('password_recovery_tokens', $token, [
             'user_id' => $userId,

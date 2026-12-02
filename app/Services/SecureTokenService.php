@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Repositories\SecureTokenRepository;
 use App\Support\Strings;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * Legacy tokens (md5-based, 32-char hex) are still accepted during the
  * compatibility window via {@see verifyLegacyEmailChange()}.
  */
-final class SecureTokenService
+final class SecureTokenService implements SecureTokenServiceInterface
 {
     /** Token length in bytes (before hex encoding → 64 chars). */
     public const TOKEN_BYTES = 32;

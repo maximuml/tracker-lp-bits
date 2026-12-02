@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\UserStatus;
 use App\Events\UserUpdated;
 use App\Exceptions\AuthenticationException;
@@ -31,7 +32,7 @@ class EmailConfirmation
 
     public function __construct(
         private readonly WebAuthService $authService,
-        private readonly SecureTokenService $tokenService,
+        private readonly SecureTokenServiceInterface $tokenService,
         private readonly UserAccountRepository $userAccountRepository,
     ) {}
 

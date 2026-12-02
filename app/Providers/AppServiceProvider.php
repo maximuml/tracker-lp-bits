@@ -37,6 +37,7 @@ use App\Contracts\Repositories\UsercpRepositoryInterface;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\Contracts\Repositories\UserSearchRepositoryInterface;
+use App\Contracts\SecureTokenServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Models\User;
 use App\Observers\UserPartitionObserver;
@@ -74,6 +75,7 @@ use App\Repositories\UserModerationRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\UserSearchRepository;
 use App\Services\CleanupService;
+use App\Services\SecureTokenService;
 use App\Support\Cache\NexusCache;
 use App\Support\CurrentUser;
 use App\Support\DestructiveEnvironmentGuard;
@@ -151,6 +153,7 @@ class AppServiceProvider extends ServiceProvider
 
         // W3-07: Repository contracts for the 10 most-used repositories.
         $this->app->bind(CleanupServiceInterface::class, CleanupService::class);
+        $this->app->bind(SecureTokenServiceInterface::class, SecureTokenService::class);
         $this->app->bind(AttachmentRepositoryInterface::class, AttachmentRepository::class);
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);

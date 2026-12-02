@@ -507,4 +507,106 @@ final class PasswordRecoveryServiceTest extends TestCase
             );
         }
     }
+
+    // --- mutation-kill increments: boundary and security-rotation pinning ---
+
+    public function test_validate_reset_token_accepts_user_id_one(): void
+    {
+        $userId = $this->createUser(['id' => 1]);
+        $this->assertSame(1, $userId);
+        $tokenService = app(SecureTokenService::class);
+        $token = $tokenService->generate();
+        $tokenService->store('password_recovery_tokens', $token, [
+            'user_id' => 1,
+            'ip' => '127.0.0.1',
+        ]);
+
+        $this->assertNotNull($this->service->validateResetToken(1, $token));
+    }
+
+    public function test_validate_reset_token_rejects_zero_user_id(): void
+    {
+        $userId = $this->createUser();
+        $tokenService = app(SecureTokenService::class);
+        $token = $tokenService->generate();
+        $tokenService->store('password_recovery_tokens', $token, [
+            'user_id' => $userId,
+            'ip' => '127.0.0.1',
+        ]);
+
+        $this->assertNull($this->service->validateResetToken(0, $token));
+    }
+
+    public function test_request_reset_trims_email_whitespace(): void
+    {
+        $email = 'trimmed_'.uniqid().'@test.com';
+        $userId = $this->createUser(['email' => $email]);
+
+        $this->service->requestReset(['email' => '  '.$email.'  '], '127.0.0.1');
+
+        $this->assertSame(1, DB::table('password_recovery_tokens')->where('user_id', $userId)->count());
+    }
+
+    public function test_request_reset_records_failed_attempt_for_malformed_email(): void
+    {
+        $this->authService->shouldReceive('recordFailedAttempt')
+            ->with('127.0.0.1')
+            ->once();
+
+        $threw = false;
+        try {
+            $this->service->requestReset(['email' => 'not-an-email'], '127.0.0.1');
+        } catch (AuthenticationException) {
+            $threw = true;
+        }
+
+        $this->assertTrue($threw, 'Expected AuthenticationException to be thrown');
+    }
+
+    public function test_reset_password_rotates_secret_auth_key_and_bumps_auth_version(): void
+    {
+        $userId = $this->createUser([
+            'secret' => 'original-secret',
+            'auth_key' => 'original-auth-key',
+            'auth_version' => 5,
+        ]);
+        $tokenService = app(SecureTokenService::class);
+        $token = $tokenService->generate();
+        $tokenService->store('password_recovery_tokens', $token, [
+            'user_id' => $userId,
+            'ip' => '127.0.0.1',
+        ]);
+
+        $this->service->resetPassword($userId, $token, 'NewPass123', 'NewPass123');
+
+        $row = DB::table('users')->where('id', $userId)->first();
+        $this->assertNotNull($row);
+        $this->assertNotSame('original-secret', $row->secret);
+        $this->assertNotSame('original-auth-key', $row->auth_key);
+        $this->assertSame(6, (int) $row->auth_version);
+        $this->assertSame('', (string) $row->editsecret);
+    }
+
+    public function test_reset_password_outbox_payload_contains_username(): void
+    {
+        $username = 'reset_'.uniqid();
+        $userId = $this->createUser(['username' => $username]);
+        $tokenService = app(SecureTokenService::class);
+        $token = $tokenService->generate();
+        $tokenService->store('password_recovery_tokens', $token, [
+            'user_id' => $userId,
+            'ip' => '127.0.0.1',
+        ]);
+
+        $this->service->resetPassword($userId, $token, 'NewPass123', 'NewPass123');
+
+        $event = DB::table('outbox_events')
+            ->where('aggregate_type', 'user')
+            ->where('aggregate_id', $userId)
+            ->where('event_type', 'password.reset')
+            ->latest('id')
+            ->first();
+        $this->assertNotNull($event);
+        $this->assertStringContainsString($username, (string) $event->payload);
+    }
 }

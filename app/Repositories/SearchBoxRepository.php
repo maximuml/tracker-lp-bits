@@ -198,8 +198,8 @@ class SearchBoxRepository extends BaseRepository implements SearchBoxRepositoryI
             if (! empty($taxonomies)) {
                 $searchBox->update(['extra->'.SearchBox::EXTRA_TAXONOMY_LABELS => $taxonomies]);
             }
-            Cache::clearSearchBox();
         }
+        Cache::clearSearchBox();
     }
 
     /**

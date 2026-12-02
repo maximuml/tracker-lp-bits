@@ -34,17 +34,13 @@ trait HasUserAccessors
     public function getLocaleAttribute(): string
     {
         $locale = null;
-        $log = 'user: '.$this->id;
         if (UserDisplay::currentId() == $this->id) {
             $locale = Locale::getLocaleFromCookie();
-            $log .= ", locale from cookie: $locale";
         }
         if (! $locale) {
             $lang = $this->language?->site_lang_folder ?: 'en';
             $locale = Locale::$languageMaps[$lang] ?? 'en';
-            $log .= ", [NO_DATA_FROM_COOKIE], lang from database: $lang, locale: $locale";
         }
-        Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
 
         return $locale;
     }

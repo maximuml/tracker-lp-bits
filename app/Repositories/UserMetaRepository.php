@@ -147,6 +147,9 @@ class UserMetaRepository extends BaseRepository
         }
         $locale = $user->locale;
         $metaKey = $metaData['meta_key'];
+        if (! isset(UserMeta::$metaKeys[$metaKey])) {
+            throw new \InvalidArgumentException("Unknown meta_key: {$metaKey}");
+        }
         $metaName = Locale::trans("label.user_meta.meta_keys.{$metaKey}", [], $locale);
         $allowMultiple = UserMeta::$metaKeys[$metaKey]['multiple'];
         $log = "user: {$user->id}, locale: $locale, metaKey: $metaKey, allowMultiple: $allowMultiple";

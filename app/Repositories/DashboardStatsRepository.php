@@ -282,10 +282,10 @@ class DashboardStatsRepository
             ->leftJoin('peers as p', 't.id', '=', 'p.torrent');
 
         $first = clone $base;
-        $first->where('u.class', 3)->groupBy('u.id');
+        $first->where('u.class', UserClassEnum::ELITE_USER->value)->groupBy('u.id');
 
         $second = clone $base;
-        $second->where('u.class', '>', 3)->groupBy('u.id');
+        $second->where('u.class', '>', UserClassEnum::ELITE_USER->value)->groupBy('u.id');
 
         $rows = $first->union($second)->orderBy('name')->get();
         $result = [];

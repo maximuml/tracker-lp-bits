@@ -47,7 +47,7 @@ class AttendanceRepository extends BaseRepository
         ];
         $update = $initialData;
         if ($attendance !== null) {
-            $added = $attendance->added->startOfDay();
+            $added = $attendance->added->copy()->startOfDay();
             Logger::writeWithContext((string) ('[ORIGINAL_DATA]: '.$attendance->toJson()), (string) 'info', (bool) false);
             if ($added->gte($today)) {
                 // already attended today, do nothing

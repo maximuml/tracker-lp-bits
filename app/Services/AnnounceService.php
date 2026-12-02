@@ -221,7 +221,7 @@ class AnnounceService
         $trackerUrl = is_array($trackerUrl) ? implode('', $trackerUrl) : $trackerUrl;
         $currentUrl = Url::schemeAndHost();
 
-        if (! str_contains($trackerUrl, $currentUrl)) {
+        if (! str_starts_with($trackerUrl, $currentUrl)) {
             Logger::writeWithContext((string) "announce check tracker url, trackerUrl: {$trackerUrl} does not contains: {$currentUrl}", (string) 'info', (bool) false);
             $ctx->responseBuilder->warn("you should announce to: {$trackerUrl}");
         }

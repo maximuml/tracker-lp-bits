@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Enums\PeerSeeder;
 use App\Enums\TorrentVisible;
+use App\Enums\UserClass as UserClassEnum;
 use App\Enums\UserGender;
 use App\Enums\UserPrivacy;
 use App\Enums\UserStatus;
@@ -117,7 +118,7 @@ class IndexRepository
                 'unverified' => User::where('status', UserStatus::PENDING->value)->where('enabled', true)->count(),
                 'totalonlinetoday' => User::where('last_access', '>=', $cutoffDay)->where('enabled', true)->where('privacy', '!=', UserPrivacy::STRONG->value)->count(),
                 'totalonlineweek' => User::where('last_access', '>=', $cutoffWeek)->where('enabled', true)->where('privacy', '!=', UserPrivacy::STRONG->value)->count(),
-                'vip' => User::where('class', UC_VIP)->count(),
+                'vip' => User::where('class', UserClassEnum::VIP->value)->count(),
                 'donated' => User::where('donor', true)->count(),
                 'warned' => User::where('warned', true)->count(),
                 'disabled' => User::where('enabled', false)->count(),

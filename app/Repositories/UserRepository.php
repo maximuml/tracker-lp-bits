@@ -160,8 +160,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         if (! Validators::isUsername($username)) {
             throw new \InvalidArgumentException("Invalid username: $username");
         }
-        $email = htmlspecialchars(trim($params['email']));
-        $email = Email::sanitizeForDisplay((string) $email);
+        $email = Email::sanitizeForDisplay(trim((string) $params['email']));
         if (! Email::isWellFormed((string) $email)) {
             throw new \InvalidArgumentException("Invalid email: $email");
         }

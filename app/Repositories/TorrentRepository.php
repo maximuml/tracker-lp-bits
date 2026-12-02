@@ -171,7 +171,7 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
         Logger::writeWithContext((string) 'before query torrent detail', (string) 'info', (bool) false);
         $torrent = $apiQueryBuilder->build()->findOrFail($id);
         Gate::forUser($user)->authorize('view', $torrent);
-        Logger::writeWithContext((string) 'before query torrent detail', (string) 'info', (bool) false);
+        Logger::writeWithContext((string) 'after query torrent detail', (string) 'info', (bool) false);
         $torrentList = $this->appendIncludeFields($apiQueryBuilder, $user, [$torrent]);
 
         return $torrentList[0];
@@ -303,9 +303,7 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
             }
         }
         $results = [];
-        $categories = $categoryFormatted['rows'];
-        $categories[0]['active'] = 1;
-        $results['categories'] = $categories;
+        $results['categories'] = $categoryFormatted['rows'];
         $results['modal_rows'] = $modalRows;
 
         return $results;
@@ -488,6 +486,15 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
      */
     public function upsertCounters(array $rows): int
     {
+        // upsert can INSERT a phantom torrent row when a queued peer row
+        // references a since-deleted torrent id — restrict to existing ids.
+        $ids = array_map('intval', array_column($rows, 'id'));
+        $existingIds = Torrent::query()->whereIn('id', $ids)->pluck('id')->map('intval')->all();
+        $rows = array_values(array_filter($rows, fn ($row) => in_array((int) $row['id'], $existingIds, true)));
+        if ($rows === []) {
+            return 0;
+        }
+
         return Torrent::query()->upsert($rows, ['id'], ['seeders', 'leechers', 'comments']);
     }
 

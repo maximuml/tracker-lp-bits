@@ -123,7 +123,7 @@ final class UsercpSecurityCommand
         $resetpasskey = $request->input('resetpasskey') == 1 ? 1 : 0;
         $resetAuthKey = $request->input('resetauthkey') == 1;
 
-        $email = htmlspecialchars(trim((string) $request->input('email', '')));
+        $email = trim((string) $request->input('email', ''));
         $chpassword = (string) $request->input('chpassword', '');
         $privacy = (string) $request->input('privacy', '');
 

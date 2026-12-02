@@ -54,6 +54,9 @@ class BaseRepository
     protected function getPerPageFromRequest(Request $request)
     {
         $perPage = $request->get('per_page');
+        if ($perPage !== null && (! is_numeric($perPage) || (int) $perPage < 1)) {
+            return null;
+        }
         if ($perPage && $perPage > 100) {
             Logger::writeWithContext((string) "per_page: {$perPage} > 100", (string) 'warning', (bool) false);
             $perPage = 100;

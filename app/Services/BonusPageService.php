@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Auth\Permission;
+use App\Contracts\SeedBonusServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Models\BonusLogs;
@@ -40,7 +41,7 @@ final class BonusPageService
     public function __construct(
         private readonly ActorContext $actor,
         private readonly BonusCalculationRepository $bonusCalculationRepository,
-        private readonly SeedBonusService $seedBonus,
+        private readonly SeedBonusServiceInterface $seedBonus,
     ) {}
 
     /**

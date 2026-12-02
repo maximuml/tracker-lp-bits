@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Models\UserMeta;
 use App\Repositories\HitAndRunRepository;
 use App\Repositories\UserDetailRepository;
-use App\Services\SeedBonusService;
 use App\Services\UserDetailPageService;
 use App\Support\RuntimeContext;
 use App\Support\Settings;
@@ -23,6 +22,7 @@ use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
 use Tests\Concerns\SeedsLegacySettings;
+use Tests\Support\FakeSeedBonusService;
 use Tests\TestCase;
 
 /**
@@ -47,6 +47,8 @@ final class UserDetailPageServiceTest extends TestCase
     /** @var HitAndRunRepository&MockInterface */
     private HitAndRunRepository $hitAndRunRepository;
 
+    private FakeSeedBonusService $seedBonus;
+
     private int $userId = 0;
 
     private int $staffId = 0;
@@ -66,6 +68,7 @@ final class UserDetailPageServiceTest extends TestCase
         $this->userRepository = Mockery::mock(UserRepositoryInterface::class);
         $this->userDetailRepository = Mockery::mock(UserDetailRepository::class);
         $this->hitAndRunRepository = Mockery::mock(HitAndRunRepository::class);
+        $this->seedBonus = new FakeSeedBonusService;
     }
 
     private function insertUser(string $name, int $class): int
@@ -110,7 +113,7 @@ final class UserDetailPageServiceTest extends TestCase
             $this->userRepository,
             $this->userDetailRepository,
             $this->hitAndRunRepository,
-            app(SeedBonusService::class),
+            $this->seedBonus,
             $actor,
         );
     }

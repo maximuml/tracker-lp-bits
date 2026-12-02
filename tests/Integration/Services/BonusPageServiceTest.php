@@ -7,7 +7,6 @@ namespace Tests\Integration\Services;
 use App\DTOs\Auth\ActorContext;
 use App\Repositories\BonusCalculationRepository;
 use App\Services\BonusPageService;
-use App\Services\SeedBonusService;
 use App\Support\Strings;
 use App\ViewModels\Bonus\BonusShopItem;
 use App\ViewModels\Bonus\BonusShopViewModel;
@@ -22,6 +21,7 @@ use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
 use Tests\Concerns\SeedsLegacySettings;
+use Tests\Support\FakeSeedBonusService;
 use Tests\TestCase;
 
 /**
@@ -47,6 +47,8 @@ final class BonusPageServiceTest extends TestCase
 
     private ActorContext $actor;
 
+    private FakeSeedBonusService $seedBonus;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -63,8 +65,9 @@ final class BonusPageServiceTest extends TestCase
 
         $this->actor = $this->actor([]);
         $this->app->instance(ActorContext::class, $this->actor);
+        $this->seedBonus = new FakeSeedBonusService;
 
-        $this->service = new BonusPageService($this->actor, $rep, $this->app->make(SeedBonusService::class));
+        $this->service = new BonusPageService($this->actor, $rep, $this->seedBonus);
     }
 
     protected function tearDown(): void
@@ -90,7 +93,7 @@ final class BonusPageServiceTest extends TestCase
             'username' => 'testuser',
             'seedbonus' => 500.0,
         ], $userData));
-        $this->service = new BonusPageService($this->actor, $this->bonusCalcRep, $this->app->make(SeedBonusService::class));
+        $this->service = new BonusPageService($this->actor, $this->bonusCalcRep, $this->seedBonus);
     }
 
     /** @param  array<string, mixed>  $query */
@@ -103,7 +106,7 @@ final class BonusPageServiceTest extends TestCase
 
     public function test_can_instantiate_service(): void
     {
-        $service = new BonusPageService($this->actor, $this->bonusCalcRep, $this->app->make(SeedBonusService::class));
+        $service = new BonusPageService($this->actor, $this->bonusCalcRep, $this->seedBonus);
 
         $this->assertInstanceOf(BonusPageService::class, $service);
     }

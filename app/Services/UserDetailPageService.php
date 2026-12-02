@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Auth\Permission;
 use App\Contracts\Repositories\UserRepositoryInterface;
+use App\Contracts\SeedBonusServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserAcceptPms;
@@ -39,7 +40,7 @@ class UserDetailPageService
         private readonly UserRepositoryInterface $userRepository,
         private readonly UserDetailRepository $userDetailRepository,
         private readonly HitAndRunRepository $hitAndRunRepository,
-        private readonly SeedBonusService $seedBonus,
+        private readonly SeedBonusServiceInterface $seedBonus,
         private readonly ActorContext $actor,
     ) {}
 

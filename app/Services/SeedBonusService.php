@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\SeedBonusServiceInterface;
 use App\Repositories\BonusCalculationRepository;
 use App\Support\Config\SiteConfig;
 use App\Support\Logger;
@@ -16,7 +17,7 @@ use App\ViewModels\Bonus\BonusTableViewFactory;
  * `build_bonus_table()`: fetches rows and settings, runs the pure
  * {@see BonusCalculator}, and assembles the per-user breakdown table.
  */
-final class SeedBonusService
+final class SeedBonusService implements SeedBonusServiceInterface
 {
     public function __construct(
         private readonly BonusCalculationRepository $bonusCalculationRepository,

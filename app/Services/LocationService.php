@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\LocationServiceInterface;
 use App\Repositories\LocationRepository;
 use App\Support\Network;
 use Illuminate\Support\Collection;
@@ -13,7 +14,7 @@ use Illuminate\Support\Collection;
  *
  * Read-side (listing, range queries, edit form) stays in AdminToolsController.
  */
-final class LocationService
+final class LocationService implements LocationServiceInterface
 {
     public function __construct(private readonly LocationRepository $locationRepository) {}
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\TorrentRepositoryInterface;
 use App\Enums\BusinessType;
 use App\Repositories\BookmarkRepository;
@@ -24,7 +25,7 @@ final class TorrentBookmarkService
         private readonly BookmarkRepository $bookmarkRepository,
         private readonly TorrentRepositoryInterface $torrentRepository,
         private readonly TorrentDetailRepository $torrentDetailRepository,
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
         private readonly ?NexusCache $cache = null,
     ) {}
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\Attendance;
 use App\Models\AttendanceLog;
 use App\Models\User;
-use App\Services\BonusLedgerService;
 use App\Support\Config\SiteConfig;
 use App\Support\Json;
 use App\Support\Locale;
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 class AttendanceRepository extends BaseRepository
 {
     public function __construct(
-        private readonly BonusLedgerService $bonusLedger,
+        private readonly BonusLedgerServiceInterface $bonusLedger,
         private readonly AttendanceMigrationRepository $migrationRepository = new AttendanceMigrationRepository,
     ) {}
 

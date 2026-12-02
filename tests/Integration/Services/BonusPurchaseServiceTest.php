@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\HitAndRunMode;
 use App\Enums\HitAndRunStatus;
 use App\Exceptions\NexusException;
@@ -16,6 +17,7 @@ use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 /**
@@ -35,6 +37,7 @@ final class BonusPurchaseServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->repository = app(BonusPurchaseService::class);
         Settings::saveBatch('hr', ['mode' => HitAndRunMode::GLOBAL->value]);
         Settings::resetCache();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Livewire;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Livewire\IndexPoll;
 use App\Models\Poll;
 use App\Models\User;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Categories\TestCategory;
 use Tests\Concerns\SeedsLegacySettings;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION)]
@@ -23,6 +25,7 @@ final class IndexPollTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->seedTestSettings(['showpolls_main' => 'yes']);
     }
 

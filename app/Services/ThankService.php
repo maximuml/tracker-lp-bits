@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\Thank;
 use App\Models\Torrent;
@@ -22,7 +23,7 @@ final class ThankService
 {
     public function __construct(
         private readonly UserAccountRepository $userAccountRepository,
-        private readonly BonusLedgerService $bonusLedger,
+        private readonly BonusLedgerServiceInterface $bonusLedger,
     ) {}
 
     /**

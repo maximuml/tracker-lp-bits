@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Enums\OfferAllowed;
@@ -14,7 +15,6 @@ use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\OfferRepository;
 use App\Repositories\OfferVoteRepository;
-use App\Services\BonusLedgerService;
 use App\Services\OfferVoteService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\SeedsLegacySettings;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 use Throwable;
 
@@ -48,6 +49,7 @@ final class OfferVoteServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->initialObLevel = ob_get_level();
         Redis::connection()->flushdb();
         DB::statement('SET FOREIGN_KEY_CHECKS = 0');
@@ -62,7 +64,7 @@ final class OfferVoteServiceTest extends TestCase
             new OfferRepository,
             new OfferVoteRepository,
             new MessageRepository,
-            $this->app->make(BonusLedgerService::class),
+            $this->app->make(BonusLedgerServiceInterface::class),
         );
         $this->seedTestSettings(['BASEURL' => 'example.com']);
     }
@@ -119,7 +121,7 @@ final class OfferVoteServiceTest extends TestCase
             new OfferRepository,
             new OfferVoteRepository,
             new MessageRepository,
-            $this->app->make(BonusLedgerService::class),
+            $this->app->make(BonusLedgerServiceInterface::class),
         );
     }
 

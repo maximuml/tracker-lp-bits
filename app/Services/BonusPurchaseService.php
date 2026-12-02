@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Enums\HitAndRunStatus;
 use App\Exceptions\NexusException;
@@ -42,7 +43,7 @@ final class BonusPurchaseService
         private readonly UserRepository $userRepository,
         private readonly BonusConsumptionRepository $consumptionRepository,
         private readonly MessageRepository $messageRepository,
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {}
 
     /**

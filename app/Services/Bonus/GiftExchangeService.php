@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Bonus;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Repositories\BonusCalculationRepository;
 use App\Repositories\BonusConsumptionRepository;
 use App\Repositories\MessageRepository;
 use App\Services\Bonus\Exchanges\MybonusRedirect;
-use App\Services\BonusLedgerService;
 use App\Support\Locale;
 use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 final class GiftExchangeService
 {
     public function __construct(
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
         private readonly BonusCalculationRepository $bonusCalculationRepository,
         private readonly BonusConsumptionRepository $consumptionRepository,
         private readonly MessageRepository $messageRepository,

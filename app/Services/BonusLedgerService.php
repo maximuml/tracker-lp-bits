@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\BonusLogs;
 use App\Models\User;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  *    locked before/after balances;
  *  - the per-user cache is invalidated inside the same transaction.
  */
-final class BonusLedgerService
+final class BonusLedgerService implements BonusLedgerServiceInterface
 {
     public function __construct(
         private readonly BonusConsumptionRepository $consumptionRepository,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\CleanupServiceInterface;
 use App\Contracts\ForumIndexReaderInterface;
 use App\Contracts\ForumLookupServiceInterface;
@@ -76,6 +77,7 @@ use App\Repositories\UsercpRepository;
 use App\Repositories\UserModerationRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\UserSearchRepository;
+use App\Services\BonusLedgerService;
 use App\Services\CleanupService;
 use App\Services\ForumIndexService;
 use App\Services\ForumLookupService;
@@ -158,6 +160,7 @@ class AppServiceProvider extends ServiceProvider
         // W3-07: Repository contracts for the 10 most-used repositories.
         $this->app->bind(CleanupServiceInterface::class, CleanupService::class);
         $this->app->bind(SecureTokenServiceInterface::class, SecureTokenService::class);
+        $this->app->bind(BonusLedgerServiceInterface::class, BonusLedgerService::class);
         $this->app->bind(ForumIndexReaderInterface::class, ForumIndexService::class);
         $this->app->bind(ForumLookupServiceInterface::class, ForumLookupService::class);
         $this->app->bind(AttachmentRepositoryInterface::class, AttachmentRepository::class);

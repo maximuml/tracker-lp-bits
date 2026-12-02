@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Auth\Permission;
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Enums\TorrentType;
@@ -37,7 +38,7 @@ class UploadService
         private CustomField $customField,
         private MessageRepository $messageRepository,
         private ActorContext $actor,
-        private BonusLedgerService $ledger,
+        private BonusLedgerServiceInterface $ledger,
     ) {}
 
     /**

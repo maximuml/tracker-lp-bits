@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Livewire;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Livewire\CommentSection;
 use App\Models\Comment;
 use App\Models\Torrent;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Livewire\Livewire;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION)]
@@ -23,6 +25,7 @@ final class CommentSectionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         Redis::connection()->flushdb();
     }
 

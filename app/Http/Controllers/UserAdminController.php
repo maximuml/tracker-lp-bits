@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
@@ -17,7 +18,6 @@ use App\Http\Requests\UncoRequest;
 use App\Models\Setting;
 use App\Repositories\StaffDirectoryRepository;
 use App\Repositories\UserListingRepository;
-use App\Services\BonusLedgerService;
 use App\Services\PermissionChecker;
 use App\Support\AssetAppender;
 use App\Support\Html\SafeHtml;
@@ -47,12 +47,12 @@ class UserAdminController extends BasePageController
 
     private UserModerationRepositoryInterface $userModerationRepository;
 
-    private BonusLedgerService $ledger;
+    private BonusLedgerServiceInterface $ledger;
 
     public function __construct(private readonly PermissionChecker $permissionChecker, private readonly StaffDirectoryRepository $staffDirectoryRepository,
         UserRepositoryInterface $userRepository,
         UserModerationRepositoryInterface $userModerationRepository,
-        BonusLedgerService $ledger,
+        BonusLedgerServiceInterface $ledger,
         private readonly UserListingRepository $userListingRepository,
         private readonly ActorContext $actor,
     ) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Models\Post;
 use App\Models\Topic;
@@ -27,6 +28,7 @@ use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
 use Tests\Concerns\SeedsLegacySettings;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 /**
@@ -57,6 +59,7 @@ final class ForumServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->initialObLevel = ob_get_level();
     }
 

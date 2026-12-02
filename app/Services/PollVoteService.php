@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\Poll;
 use App\Repositories\IndexRepository;
@@ -18,7 +19,7 @@ final class PollVoteService
 {
     public function __construct(
         private readonly IndexRepository $indexRepository,
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
         private readonly ?NexusCache $cache = null,
     ) {}
 

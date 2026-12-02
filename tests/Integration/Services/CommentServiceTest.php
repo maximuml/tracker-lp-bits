@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Services\CommentService;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 /**
@@ -33,6 +35,7 @@ final class CommentServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->comments = app(CommentService::class);
     }
 

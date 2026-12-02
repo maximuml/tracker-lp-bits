@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Http\Controllers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Http\Controllers\ThankController;
 use App\Http\Requests\ThankRequest;
 use App\Models\Thank;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
@@ -24,6 +26,7 @@ final class ThankControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         config(['scout.driver' => 'null']);
         DB::statement('SET FOREIGN_KEY_CHECKS = 0');
         DB::table('thanks')->delete();

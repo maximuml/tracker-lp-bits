@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Services\MagicRewardService;
@@ -11,6 +12,7 @@ use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 /**
@@ -29,6 +31,7 @@ final class MagicRewardServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->service = app(MagicRewardService::class);
         Settings::saveBatch('tweak', ['bonus' => 'enable']);
     }

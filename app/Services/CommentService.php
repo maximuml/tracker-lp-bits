@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\TorrentRepositoryInterface;
 use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
@@ -29,7 +30,7 @@ final class CommentService
         private readonly MessageRepository $messageRepository,
         private readonly TorrentRepositoryInterface $torrentRepository,
         private readonly CommentRepository $commentRepository,
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {}
 
     public function post(User $user, string $type, int $parentId, string $body): int

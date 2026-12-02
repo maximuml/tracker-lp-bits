@@ -4,18 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Livewire;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Livewire\OfferVote;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION)]
 final class OfferVoteTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
+    }
 
     private function insertOffer(int $ownerId): int
     {

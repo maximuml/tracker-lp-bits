@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Auth\Permission;
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\DTOs\Forum\ListPostsDto;
@@ -19,7 +20,6 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Repositories\PostLookupRepository;
 use App\Repositories\TopicRepository;
-use App\Services\BonusLedgerService;
 use App\Services\ForumAccessService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
@@ -38,7 +38,7 @@ class PostController extends Controller
         private readonly TopicRepository $topicRepository,
         private readonly CurrentUser $currentUser,
         private readonly ForumAccessService $forumAccess,
-        private readonly BonusLedgerService $bonusLedger,
+        private readonly BonusLedgerServiceInterface $bonusLedger,
     ) {}
 
     /**

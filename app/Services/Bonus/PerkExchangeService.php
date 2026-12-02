@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Services\Bonus;
 
 use App\Auth\Permission;
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
 use App\Services\Bonus\Exchanges\MybonusRedirect;
-use App\Services\BonusLedgerService;
 use App\Services\BonusPurchaseService;
 use App\Support\PageResponses;
 use App\Support\UserClass;
@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 final class PerkExchangeService
 {
     public function __construct(
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
         private readonly BonusPurchaseService $purchase,
     ) {}
 

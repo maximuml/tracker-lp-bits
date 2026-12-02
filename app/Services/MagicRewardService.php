@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\TorrentRepositoryInterface;
 use App\Enums\BusinessType;
 use App\Models\Reward;
@@ -25,7 +26,7 @@ final class MagicRewardService
         private readonly TorrentDetailRepository $torrentDetailRepository,
         private readonly RewardRepository $rewardRepository,
         private readonly TorrentRepositoryInterface $torrentRepository,
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {}
 
     /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Bonus;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Services\Bonus\Exchanges\MybonusRedirect;
-use App\Services\BonusLedgerService;
 use App\Support\Logger;
 use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class TrafficExchangeService
 {
-    public function __construct(private readonly BonusLedgerService $ledger) {}
+    public function __construct(private readonly BonusLedgerServiceInterface $ledger) {}
 
     /**
      * @param  array<string, mixed>  $bonusarray

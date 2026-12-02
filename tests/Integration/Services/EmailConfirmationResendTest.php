@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Exceptions\AuthenticationException;
 use App\Jobs\SendLegacyMail;
-use App\Services\SecureTokenService;
 use App\Support\Config\SiteConfig;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +37,7 @@ final class EmailConfirmationResendTest extends EmailConfirmationTestCase
         $authService->shouldReceive('assertNotBanned')->with('10.1.0.2')->once();
         $authService->shouldReceive('isCaptchaEnabled')->once()->andReturnFalse();
         $userId = $this->insertUser(['username' => 'resendme', 'email' => 'resendme@test.com']);
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $oldToken = $tokenService->generate();
         $tokenService->store('email_confirmation_tokens', $oldToken, [
             'user_id' => $userId,

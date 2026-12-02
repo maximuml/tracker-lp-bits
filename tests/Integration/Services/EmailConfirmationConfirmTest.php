@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\UserStatus;
 use App\Events\UserUpdated;
 use App\Models\User;
-use App\Services\SecureTokenService;
 use App\Support\AuthCookie;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
@@ -36,8 +36,8 @@ final class EmailConfirmationConfirmTest extends EmailConfirmationTestCase
         [$service] = $this->serviceWithMockedAuth();
         $userId = $this->insertUser(['username' => 'tokenuser', 'email' => 'token@test.com']);
         $otherUserId = $this->insertUser(['username' => 'otheruser', 'email' => 'other@test.com']);
-        $token = app(SecureTokenService::class)->generate();
-        app(SecureTokenService::class)->store('email_confirmation_tokens', $token, [
+        $token = app(SecureTokenServiceInterface::class)->generate();
+        app(SecureTokenServiceInterface::class)->store('email_confirmation_tokens', $token, [
             'user_id' => $otherUserId,
             'ip' => '10.0.0.2',
         ]);
@@ -61,7 +61,7 @@ final class EmailConfirmationConfirmTest extends EmailConfirmationTestCase
             'email' => 'confirmme@test.com',
             'editsecret' => 'pending-edit-secret',
         ]);
-        $tokenService = app(SecureTokenService::class);
+        $tokenService = app(SecureTokenServiceInterface::class);
         $token = $tokenService->generate();
         $tokenService->store('email_confirmation_tokens', $token, [
             'user_id' => $userId,

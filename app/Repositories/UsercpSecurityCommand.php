@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\DTOs\Usercp\SecuritySettingsDto;
 use App\Enums\UserPrivacy;
 use App\Models\User;
-use App\Services\SecureTokenService;
 use App\Services\WebAuthService;
 use App\Support\AuthCookie;
 use App\Support\Cache;
@@ -34,7 +34,7 @@ final class UsercpSecurityCommand
 {
     public function __construct(
         private readonly PasskeyGenerator $passkeyGenerator,
-        private readonly SecureTokenService $secureTokenService,
+        private readonly SecureTokenServiceInterface $secureTokenService,
         private readonly TorrentDownloadRepository $torrentDownloadRepository,
         private readonly WebAuthService $webAuthService,
     ) {}

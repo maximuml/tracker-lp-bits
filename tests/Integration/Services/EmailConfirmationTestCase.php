@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\UserClass as UserClassEnum;
 use App\Enums\UserStatus;
 use App\Services\EmailConfirmation;
@@ -12,6 +13,7 @@ use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Mockery;
+use Tests\Support\FakeSecureTokenService;
 use Tests\TestCase;
 
 abstract class EmailConfirmationTestCase extends TestCase
@@ -33,6 +35,7 @@ abstract class EmailConfirmationTestCase extends TestCase
         DB::table('email_confirmation_tokens')->delete();
         DB::statement('SET FOREIGN_KEY_CHECKS = 1');
 
+        $this->app->instance(SecureTokenServiceInterface::class, new FakeSecureTokenService);
         $this->resetSettingsCache();
     }
 

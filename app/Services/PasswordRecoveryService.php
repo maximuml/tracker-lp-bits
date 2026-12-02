@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
 use App\Models\User;
@@ -31,7 +32,7 @@ class PasswordRecoveryService
     public function __construct(
         private UserDetailRepository $userDetailRepository,
         private WebAuthService $authService,
-        private SecureTokenService $tokenService,
+        private SecureTokenServiceInterface $tokenService,
         private readonly PasswordSetup $passwordSetup,
         private readonly UserAccountRepository $userAccountRepository,
         private readonly OutboxService $outboxService,

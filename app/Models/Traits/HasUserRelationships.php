@@ -175,14 +175,5 @@ trait HasUserRelationships
     }
 
     /** @return HasOne<UserPreference, $this> */
-    public function preference(): HasOne
-    {
-        return $this->hasOne(UserPreference::class, 'user_id');
-    }
-
     /** @return HasOne<UserActivity, $this> */
-    public function activity(): HasOne
-    {
-        return $this->hasOne(UserActivity::class, 'user_id');
-    }
 }

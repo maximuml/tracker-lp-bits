@@ -114,24 +114,6 @@ final class UserDisplay
     }
 
     /**
-     * Return the current user's raw username, or '' when not available.
-     *
-     * Mirrors `get_pure_username()`.
-     */
-    public static function currentUsername(): string
-    {
-        if (RuntimeContext::instance()->isLegacy()) {
-            return ActorContext::current()->username;
-        }
-
-        if (! auth()->check()) {
-            return '';
-        }
-
-        return (string) (auth()->user()->username ?? '');
-    }
-
-    /**
      * Fetch a user row with the legacy common columns and in-request cache.
      *
      * Mirrors `get_user_row()`.

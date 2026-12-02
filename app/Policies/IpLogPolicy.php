@@ -53,22 +53,6 @@ class IpLogPolicy extends BasePolicy
         return $this->can($user);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, IpLog $ipLog): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, IpLog $ipLog): bool
-    {
-        return $this->can($user);
-    }
-
     private function can(User $user): bool
     {
         if ($user->class >= UserClassEnum::SYSOP->value) {

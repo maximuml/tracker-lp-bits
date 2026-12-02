@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models\Traits;
 
-use App\Enums\UserDonate;
 use App\Http\Middleware\Locale;
 use App\Support\Avatar;
 use App\Support\Format;
@@ -30,15 +29,6 @@ trait HasUserAccessors
         }
 
         return false;
-    }
-
-    public function getDonateStatusAttribute(): string
-    {
-        if ($this->isDonating()) {
-            return UserDonate::YES->value;
-        }
-
-        return UserDonate::NO->value;
     }
 
     public function getLocaleAttribute(): string

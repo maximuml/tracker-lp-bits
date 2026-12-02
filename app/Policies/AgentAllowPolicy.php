@@ -64,30 +64,6 @@ class AgentAllowPolicy extends BasePolicy
         return $this->can($user);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     *
-     * @return Response|bool
-     */
-    public function restore(User $user, AgentAllow $agentAllow)
-    {
-        //
-
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     *
-     * @return Response|bool
-     */
-    public function forceDelete(User $user, AgentAllow $agentAllow)
-    {
-        //
-
-        return false;
-    }
-
     private function can(User $user): bool
     {
         if ($user->class >= UserClassEnum::SYSOP->value) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumLookupServiceInterface;
 use App\Repositories\ForumModRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Locale;
@@ -14,7 +15,7 @@ use App\Support\UserDisplay;
  * Cached forum data lookups drained out of `Support\Forum` —
  * backs `get_forum_moderators` and `get_forum_pic_folder`.
  */
-final class ForumLookupService
+final class ForumLookupService implements ForumLookupServiceInterface
 {
     public function __construct(
         private readonly ForumModRepository $forumModRepository,

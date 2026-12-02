@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\CleanupServiceInterface;
+use App\Contracts\ForumIndexReaderInterface;
+use App\Contracts\ForumLookupServiceInterface;
 use App\Contracts\Repositories\AttachmentRepositoryInterface;
 use App\Contracts\Repositories\AuthRepositoryInterface;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
@@ -75,6 +77,8 @@ use App\Repositories\UserModerationRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\UserSearchRepository;
 use App\Services\CleanupService;
+use App\Services\ForumIndexService;
+use App\Services\ForumLookupService;
 use App\Services\SecureTokenService;
 use App\Support\Cache\NexusCache;
 use App\Support\CurrentUser;
@@ -154,6 +158,8 @@ class AppServiceProvider extends ServiceProvider
         // W3-07: Repository contracts for the 10 most-used repositories.
         $this->app->bind(CleanupServiceInterface::class, CleanupService::class);
         $this->app->bind(SecureTokenServiceInterface::class, SecureTokenService::class);
+        $this->app->bind(ForumIndexReaderInterface::class, ForumIndexService::class);
+        $this->app->bind(ForumLookupServiceInterface::class, ForumLookupService::class);
         $this->app->bind(AttachmentRepositoryInterface::class, AttachmentRepository::class);
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);

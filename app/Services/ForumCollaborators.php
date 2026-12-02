@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumLookupServiceInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\Repositories\PostLookupRepository;
@@ -23,6 +24,6 @@ final readonly class ForumCollaborators
         public PostRepositoryInterface $posts,
         public PostLookupRepository $postLookup,
         public BonusLedgerService $ledger,
-        public ForumLookupService $lookup,
+        public ForumLookupServiceInterface $lookup,
     ) {}
 }

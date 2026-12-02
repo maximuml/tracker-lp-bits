@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Auth\Permission;
+use App\Contracts\ForumIndexReaderInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
@@ -35,7 +36,7 @@ use Illuminate\Http\Request;
 final class ForumTopicViewService
 {
     public function __construct(
-        private readonly ForumIndexService $index,
+        private readonly ForumIndexReaderInterface $index,
         private readonly ForumRepositoryInterface $forumRepository,
         private readonly ?NexusCache $cache,
         private readonly TopicRepository $topicRepository,

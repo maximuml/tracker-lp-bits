@@ -62,10 +62,12 @@ class MailboxRepository extends BaseRepository
 
     public function deleteMailbox(int $userId, int $boxId, int $boxNumber): void
     {
-        DB::table('pmboxes')->where('id', $boxId)->where('userid', $userId)->delete();
-        Message::query()->where('saved', true)->where('location', $boxNumber)->where('receiver', $userId)->update(['location' => 0]);
-        Message::query()->where('saved', true)->where('sender', $userId)->update(['saved' => false]);
-        Message::query()->where('saved', false)->where('location', $boxNumber)->where('receiver', $userId)->delete();
-        Message::query()->where('location', 0)->where('saved', true)->where('sender', $userId)->delete();
+        DB::transaction(function () use ($userId, $boxId, $boxNumber) {
+            DB::table('pmboxes')->where('id', $boxId)->where('userid', $userId)->delete();
+            Message::query()->where('saved', true)->where('location', $boxNumber)->where('receiver', $userId)->update(['location' => 0]);
+            Message::query()->where('saved', true)->where('sender', $userId)->update(['saved' => false]);
+            Message::query()->where('saved', false)->where('location', $boxNumber)->where('receiver', $userId)->delete();
+            Message::query()->where('location', 0)->where('saved', true)->where('sender', $userId)->delete();
+        });
     }
 }

@@ -248,7 +248,7 @@ class AgentAllowRepository extends BaseRepository
         ) ?? $lookupDenies();
         $agentDenies = $allDenies->get($familyId, []);
         foreach ($agentDenies as $agentDeny) {
-            if ($agentDeny->agent == $agent && preg_match('/^'.$agentDeny->peer_id.'/', $peerId)) {
+            if ($agentDeny->agent == $agent && preg_match('/^'.$agentDeny->peer_id.'/', (string) $peerId)) {
                 return $agentDeny;
             }
         }

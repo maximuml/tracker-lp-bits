@@ -108,7 +108,6 @@ class TorrentSearchRepository
 
         $meilisearchEnabled = SiteConfig::current()->meiliSearch->enabled();
         $shouldUseMeili = $meilisearchEnabled && ! empty($searchstr);
-        Logger::writeWithContext((string) "[SHOULD_USE_MEILI]: {$shouldUseMeili}", (string) 'info', (bool) false);
         // sorting by MarkoStamcar
         $allCategoryId = \App\Models\SearchBox::listCategoryId($sectiontype);
 
@@ -220,7 +219,7 @@ class TorrentSearchRepository
 
         if ($count) {
             if ($searchstr !== null && (! isset($searchParams['notnewword']) || ! $searchParams['notnewword'])) {
-                SearchSuggest::add((string) $searchstr, $this->actor->id, (bool) true);
+                SearchSuggest::add($searchstr_raw, $this->actor->id, (bool) false);
             }
             if ($pagerlink !== '') {
                 if (substr($addparam, -1) === ';') {

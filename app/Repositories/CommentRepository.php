@@ -170,15 +170,17 @@ class CommentRepository
             $comment->{$typeMap['foreign_key']} = $parentId;
         }
 
-        $comment->save();
+        DB::transaction(function () use ($comment, $type, $parentId, $userId) {
+            $comment->save();
 
-        if ($type === 'torrent' && $parentId > 0) {
-            Torrent::query()->where('id', $parentId)->increment('comments');
-        } elseif ($type === 'offer' && $parentId > 0) {
-            Offer::query()->where('id', $parentId)->increment('comments');
-        }
+            if ($type === 'torrent' && $parentId > 0) {
+                Torrent::query()->where('id', $parentId)->increment('comments');
+            } elseif ($type === 'offer' && $parentId > 0) {
+                Offer::query()->where('id', $parentId)->increment('comments');
+            }
 
-        User::query()->where('id', $userId)->update(['last_comment' => Carbon::now()]);
+            User::query()->where('id', $userId)->update(['last_comment' => Carbon::now()]);
+        });
 
         return $comment;
     }
@@ -213,41 +215,43 @@ class CommentRepository
 
     public function create(int $parentId, string $type, string $text, int $userId): int
     {
-        $now = Carbon::now();
+        return DB::transaction(function () use ($parentId, $type, $text, $userId) {
+            $now = Carbon::now();
 
-        if ($type == 'torrent') {
-            $comment = Comment::create([
-                'user' => $userId,
-                'torrent' => $parentId,
-                'added' => $now,
-                'text' => $text,
-                'ori_text' => $text,
-            ]);
-            Torrent::query()->where('id', $parentId)->increment('comments');
-        } elseif ($type == 'offer') {
-            $comment = Comment::create([
-                'user' => $userId,
-                'offer' => $parentId,
-                'added' => $now,
-                'text' => $text,
-                'ori_text' => $text,
-            ]);
-            Offer::query()->where('id', $parentId)->increment('comments');
-        } else {
-            $id = (int) DB::table('comments')->insertGetId([
-                'user' => $userId,
-                'request' => $parentId,
-                'added' => $now->toDateTimeString(),
-                'text' => $text,
-                'ori_text' => $text,
-            ]);
-            DB::table('requests')->where('id', $parentId)->increment('comments');
-            $comment = (object) ['id' => $id];
-        }
+            if ($type == 'torrent') {
+                $comment = Comment::create([
+                    'user' => $userId,
+                    'torrent' => $parentId,
+                    'added' => $now,
+                    'text' => $text,
+                    'ori_text' => $text,
+                ]);
+                Torrent::query()->where('id', $parentId)->increment('comments');
+            } elseif ($type == 'offer') {
+                $comment = Comment::create([
+                    'user' => $userId,
+                    'offer' => $parentId,
+                    'added' => $now,
+                    'text' => $text,
+                    'ori_text' => $text,
+                ]);
+                Offer::query()->where('id', $parentId)->increment('comments');
+            } else {
+                $id = (int) DB::table('comments')->insertGetId([
+                    'user' => $userId,
+                    'request' => $parentId,
+                    'added' => $now->toDateTimeString(),
+                    'text' => $text,
+                    'ori_text' => $text,
+                ]);
+                DB::table('requests')->where('id', $parentId)->increment('comments');
+                $comment = (object) ['id' => $id];
+            }
 
-        User::query()->where('id', $userId)->update(['last_comment' => $now]);
+            User::query()->where('id', $userId)->update(['last_comment' => $now]);
 
-        return (int) $comment->id;
+            return (int) $comment->id;
+        });
     }
 
     public function update(int $commentId, string $text, int $editedBy): void
@@ -261,19 +265,21 @@ class CommentRepository
 
     public function delete(int $commentId, string $type, int $parentId): bool
     {
-        $deleted = Comment::query()->where('id', $commentId)->delete();
+        return (bool) DB::transaction(function () use ($commentId, $type, $parentId) {
+            $deleted = Comment::query()->where('id', $commentId)->delete();
 
-        if ($deleted) {
-            if ($type == 'torrent') {
-                Torrent::query()->where('id', $parentId)->update(['comments' => DB::raw('GREATEST(CAST(comments AS SIGNED) - 1, 0)')]);
-            } elseif ($type == 'offer') {
-                Offer::query()->where('id', $parentId)->update(['comments' => DB::raw('GREATEST(CAST(comments AS SIGNED) - 1, 0)')]);
-            } else {
-                DB::table('requests')->where('id', $parentId)->update(['comments' => DB::raw('GREATEST(CAST(comments AS SIGNED) - 1, 0)')]);
+            if ($deleted) {
+                if ($type == 'torrent') {
+                    Torrent::query()->where('id', $parentId)->update(['comments' => DB::raw('GREATEST(CAST(comments AS SIGNED) - 1, 0)')]);
+                } elseif ($type == 'offer') {
+                    Offer::query()->where('id', $parentId)->update(['comments' => DB::raw('GREATEST(CAST(comments AS SIGNED) - 1, 0)')]);
+                } else {
+                    DB::table('requests')->where('id', $parentId)->update(['comments' => DB::raw('GREATEST(CAST(comments AS SIGNED) - 1, 0)')]);
+                }
             }
-        }
 
-        return (bool) $deleted;
+            return $deleted;
+        });
     }
 
     /**

@@ -23,6 +23,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Meilisearch\Exceptions\ApiException;
+use Meilisearch\Exceptions\CommunicationException;
 
 final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
 {
@@ -137,7 +138,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
 
         try {
             $torrents = $this->meiliSearchRepository->autocomplete($query, 10, $user);
-        } catch (ApiException) {
+        } catch (ApiException|CommunicationException) {
             $torrents = [];
         }
 
@@ -164,7 +165,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
         $seeders = [];
         $leechers = [];
         foreach ($peerRows as $subrow) {
-            if ($subrow['seeder'] === 1) {
+            if ((int) $subrow['seeder'] === 1) {
                 $seeders[] = $subrow;
             } else {
                 $leechers[] = $subrow;

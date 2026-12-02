@@ -28,7 +28,7 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
 
     public function getTodayPostsCount(string $todayDate): int
     {
-        return (int) Post::query()->where('added', '>', date('Y-m-d'))->count();
+        return (int) Post::query()->where('added', '>', $todayDate)->count();
     }
 
     public function getLastPostId(): ?int

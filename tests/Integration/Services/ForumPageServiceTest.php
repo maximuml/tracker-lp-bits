@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\ForumIndexServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Models\User;
 use App\Repositories\ForumRepository;
@@ -22,6 +23,7 @@ use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
+use Tests\Support\FakeForumIndexService;
 use Tests\TestCase;
 
 /**
@@ -52,6 +54,7 @@ final class ForumPageServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(ForumIndexServiceInterface::class, new FakeForumIndexService);
         Redis::connection()->flushdb();
         $this->initialObLevel = ob_get_level();
         Settings::saveBatch('basic', ['SITENAME' => 'TestSite']);

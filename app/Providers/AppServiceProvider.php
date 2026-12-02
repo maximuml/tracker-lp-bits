@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\CleanupServiceInterface;
 use App\Contracts\ForumIndexReaderInterface;
+use App\Contracts\ForumIndexServiceInterface;
 use App\Contracts\ForumLookupServiceInterface;
 use App\Contracts\Repositories\AttachmentRepositoryInterface;
 use App\Contracts\Repositories\AuthRepositoryInterface;
@@ -161,6 +162,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CleanupServiceInterface::class, CleanupService::class);
         $this->app->bind(SecureTokenServiceInterface::class, SecureTokenService::class);
         $this->app->bind(BonusLedgerServiceInterface::class, BonusLedgerService::class);
+        $this->app->bind(ForumIndexServiceInterface::class, ForumIndexService::class);
         $this->app->bind(ForumIndexReaderInterface::class, ForumIndexService::class);
         $this->app->bind(ForumLookupServiceInterface::class, ForumLookupService::class);
         $this->app->bind(AttachmentRepositoryInterface::class, AttachmentRepository::class);

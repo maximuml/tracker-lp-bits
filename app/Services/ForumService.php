@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumModerationServiceInterface;
+use App\Contracts\ForumPostingServiceInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -15,8 +17,8 @@ use Illuminate\Http\Request;
 final class ForumService
 {
     public function __construct(
-        private readonly ForumModerationService $moderation,
-        private readonly ForumPostingService $posting,
+        private readonly ForumModerationServiceInterface $moderation,
+        private readonly ForumPostingServiceInterface $posting,
     ) {}
 
     /**

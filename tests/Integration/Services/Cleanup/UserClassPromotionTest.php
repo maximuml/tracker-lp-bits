@@ -175,6 +175,123 @@ final class UserClassPromotionTest extends TestCase
         );
     }
 
+    public function test_user_registered_after_cutoff_is_not_promoted(): void
+    {
+        $this->setVeteranPromotionSettings();
+        DB::table('settings')->updateOrInsert(
+            ['name' => 'account.vutime'],
+            ['value' => '4', 'autoload' => 1],
+        );
+        Settings::resetCache();
+
+        $attributes = [
+            'class' => UserClass::ELITE_USER->value,
+            'max_class_once' => UserClass::ELITE_USER->value,
+            'downloaded' => 2 * 1024 * 1024 * 1024,
+            'uploaded' => 1024 * 1024 * 1024,
+            'seed_points' => 0,
+        ];
+        $tooNew = $this->insertUser(array_merge($attributes, [
+            'added' => now()->subWeek()->toDateTimeString(),
+        ]));
+        $oldEnough = $this->insertUser(array_merge($attributes, [
+            'added' => now()->subWeeks(6)->toDateTimeString(),
+        ]));
+
+        $this->promotion->promoteUsersByClass();
+
+        $this->assertSame(
+            UserClass::ELITE_USER->value,
+            (int) DB::table('users')->where('id', $tooNew)->value('class'),
+        );
+        $this->assertSame(
+            UserClass::VETERAN_USER->value,
+            (int) DB::table('users')->where('id', $oldEnough)->value('class'),
+        );
+    }
+
+    public function test_download_threshold_boundary(): void
+    {
+        $this->setVeteranPromotionSettings();
+
+        $attributes = [
+            'class' => UserClass::ELITE_USER->value,
+            'max_class_once' => UserClass::ELITE_USER->value,
+            'uploaded' => 1024 * 1024 * 1024,
+            'seed_points' => 0,
+        ];
+        $exactlyAt = $this->insertUser(array_merge($attributes, [
+            'downloaded' => 1024 * 1024 * 1024,
+        ]));
+        $oneBelow = $this->insertUser(array_merge($attributes, [
+            'downloaded' => 1024 * 1024 * 1024 - 1,
+        ]));
+
+        $this->promotion->promoteUsersByClass();
+
+        $this->assertSame(
+            UserClass::VETERAN_USER->value,
+            (int) DB::table('users')->where('id', $exactlyAt)->value('class'),
+        );
+        $this->assertSame(
+            UserClass::ELITE_USER->value,
+            (int) DB::table('users')->where('id', $oneBelow)->value('class'),
+        );
+    }
+
+    public function test_ratio_below_minimum_is_not_promoted(): void
+    {
+        $this->setVeteranPromotionSettings();
+
+        $attributes = [
+            'class' => UserClass::ELITE_USER->value,
+            'max_class_once' => UserClass::ELITE_USER->value,
+            'downloaded' => 2 * 1024 * 1024 * 1024,
+            'seed_points' => 0,
+        ];
+        // vuprratio = 0.5: ratio 0.4 fails the gate, 0.6 passes.
+        $belowRatio = $this->insertUser(array_merge($attributes, [
+            'uploaded' => (int) (0.4 * 2 * 1024 * 1024 * 1024),
+        ]));
+        $aboveRatio = $this->insertUser(array_merge($attributes, [
+            'uploaded' => (int) (0.6 * 2 * 1024 * 1024 * 1024),
+        ]));
+
+        $this->promotion->promoteUsersByClass();
+
+        $this->assertSame(
+            UserClass::ELITE_USER->value,
+            (int) DB::table('users')->where('id', $belowRatio)->value('class'),
+        );
+        $this->assertSame(
+            UserClass::VETERAN_USER->value,
+            (int) DB::table('users')->where('id', $aboveRatio)->value('class'),
+        );
+    }
+
+    public function test_user_at_max_class_once_is_repromoted_without_invites(): void
+    {
+        $this->setVeteranPromotionSettings();
+
+        // Demoted-then-requalified user: max_class_once already equals the
+        // target class, so the promotion must NOT grant invites again.
+        $uid = $this->insertUser([
+            'class' => UserClass::ELITE_USER->value,
+            'max_class_once' => UserClass::VETERAN_USER->value,
+            'downloaded' => 2 * 1024 * 1024 * 1024,
+            'uploaded' => 1024 * 1024 * 1024,
+            'seed_points' => 0,
+            'invites' => 0,
+        ]);
+
+        $this->promotion->promoteUsersByClass();
+
+        $user = DB::table('users')->where('id', $uid)->first();
+        $this->assertNotNull($user);
+        $this->assertSame(UserClass::VETERAN_USER->value, (int) $user->class);
+        $this->assertSame(0, (int) $user->invites);
+    }
+
     private function setVeteranPromotionSettings(): void
     {
         foreach ([

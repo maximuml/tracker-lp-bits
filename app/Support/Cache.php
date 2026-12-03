@@ -136,6 +136,23 @@ final class Cache
      * which deletes both the bare key and every `{lang}_{key}` variant
      * so that per-language cached pages are invalidated together.
      */
+    /**
+     * Forget the announce/scrape/RSS lookup entries cached under a passkey.
+     *
+     * Must be called with the OLD passkey after a passkey reset — the
+     * positive lookup cache is keyed by the passkey hash with a long TTL,
+     * and clearUser() only ever sees the user's current passkey.
+     */
+    public static function clearPasskeyLookup(string $passkey): void
+    {
+        if ($passkey === '') {
+            return;
+        }
+        foreach (['content', 'rss'] as $suffix) {
+            self::forgetWithLocales(PasskeyUserLookup::userCacheKey($passkey, $suffix));
+        }
+    }
+
     public static function forgetWithLocales(string $key): void
     {
         CacheFacade::forget($key);

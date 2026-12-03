@@ -77,6 +77,27 @@ final class UsercpSecurityCommandTest extends TestCase
         $this->assertSame(2, (int) $fresh->auth_version);
     }
 
+    public function test_passkey_reset_invalidates_old_passkey_lookup_cache(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $oldPasskey = (string) $user->passkey;
+        $newPasskey = str_repeat('ab', 16);
+
+        $lookup = app(\App\Services\PasskeyUserLookup::class);
+        $warm = $lookup->find($oldPasskey);
+        $this->assertSame((int) $user->id, (int) ($warm['id'] ?? 0), 'lookup cache failed to warm');
+
+        $this->command->updateSecurity((int) $user->id, ['passkey' => $newPasskey], false);
+
+        $this->assertSame(
+            [],
+            $lookup->find($oldPasskey),
+            'reset passkey must stop authenticating immediately, not at cache TTL expiry'
+        );
+        $this->assertSame((int) $user->id, (int) ($lookup->find($newPasskey)['id'] ?? 0));
+    }
+
     public function test_challenge_roundtrip(): void
     {
         $this->assertNull($this->command->getChallenge('nouser'));

@@ -57,6 +57,10 @@ final class UsercpSecurityCommand
     public function updateSecurity(int $userId, array $data, bool $resetAuthKey): bool
     {
         $revokeSessions = array_key_exists('passhash', $data) || array_key_exists('auth_key', $data);
+        $passkeyChanged = array_key_exists('passkey', $data);
+        $oldPasskey = $passkeyChanged
+            ? User::query()->where('id', $userId)->value('passkey')
+            : null;
         $updated = (bool) DB::transaction(function () use ($userId, $data, $resetAuthKey, $revokeSessions) {
             if ($revokeSessions) {
                 $data['auth_version'] = DB::raw('auth_version + 1');
@@ -71,8 +75,16 @@ final class UsercpSecurityCommand
             return true;
         });
 
-        if ($updated && $revokeSessions) {
+        if ($updated && ($revokeSessions || $passkeyChanged)) {
             Cache::clearUser($userId, '');
+        }
+        if ($updated && is_string($oldPasskey) && $oldPasskey !== '') {
+            // The passkey lookup cache (announce/scrape/RSS auth) is keyed by
+            // the passkey hash with a 1 h TTL, and clearUser() above only sees
+            // the NEW passkey — the row is already updated. Without this, a
+            // reset (potentially leaked) passkey keeps authenticating until
+            // the cached entry expires.
+            Cache::clearPasskeyLookup($oldPasskey);
         }
 
         return $updated;

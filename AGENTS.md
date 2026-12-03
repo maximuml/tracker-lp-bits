@@ -825,11 +825,11 @@ match the connection used by HTTP requests through OpenResty.
 3. **Release hygiene:** the md5 retirement schedule (ADR 0015) now runs
    to the amended 2027-04-17 deadline — the production
    `users:legacy-hash-report` measurement is still pending and should be
-   taken early. Release v2.3.0 is drafted in `release-notes.md`;
-   after tagging, the previous-release fixture must be regenerated at
-   the v2.3.0 tag (it is still `v2.0.1` — regeneration was skipped for
-   v2.1.0/v2.2.1/v2.2.2) and `PREVIOUS_RELEASE` updated in
-   `.github/workflows/ci.yml` per the documented release process.
+   taken early. The v2.3.0 post-release fixture regeneration is done:
+   `database/schema/v2.3.0.mysql.sql` matches the tag exactly (all 243
+   migrations) and `PREVIOUS_RELEASE` in `.github/workflows/ci.yml`
+   points at it, so the upgrade-parity CI job tests the real
+   v2.3.0 → HEAD path again.
 
 ## PHP version
 

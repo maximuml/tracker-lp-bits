@@ -71,7 +71,10 @@ class UserPasskeyRepository extends BaseRepository
 
         $credentialIds = $passkey->pluck('credential_id')->map(fn (string $id) => hex2bin($id))->all();
 
-        $createArgs = $WebAuthn->getCreateArgs(bin2hex($userId), $userName, $userName, 120, true, 'preferred', null, $credentialIds);
+        // ActorContext supplies an int id; processGet() validates the
+        // assertion userHandle against bin2hex((string) user_id), so the
+        // registration handle must use the same decimal-string hex form.
+        $createArgs = $WebAuthn->getCreateArgs(bin2hex((string) $userId), $userName, $userName, 120, true, 'preferred', null, $credentialIds);
         $challengeId = $this->putChallenge($WebAuthn->getChallenge());
 
         return [
@@ -134,7 +137,7 @@ class UserPasskeyRepository extends BaseRepository
     {
         $params = [
             'user_id' => $userId,
-            'AAGUID' => $AAGUID,
+            'aaguid' => $AAGUID,
             'credential_id' => $credentialId,
             'public_key' => $publicKey,
             'counter' => $counter,

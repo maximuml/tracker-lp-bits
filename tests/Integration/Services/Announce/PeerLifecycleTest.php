@@ -193,6 +193,7 @@ final class PeerLifecycleTest extends TestCase
 
         $this->assertArrayHasKey('leechers', $result->torrentUpdate);
         $this->assertArrayNotHasKey('seeders', $result->torrentUpdate);
+        $this->assertSame('leechers + 1', $result->torrentUpdate['leechers']->getValue(DB::connection()->getQueryGrammar()));
         $this->assertNotNull($result->snatchInfo);
     }
 
@@ -209,6 +210,7 @@ final class PeerLifecycleTest extends TestCase
         $this->assertSame(0, (int) $peer->to_go);
         $this->assertArrayHasKey('seeders', $result->torrentUpdate);
         $this->assertArrayNotHasKey('leechers', $result->torrentUpdate);
+        $this->assertSame('seeders + 1', $result->torrentUpdate['seeders']->getValue(DB::connection()->getQueryGrammar()));
     }
 
     public function test_process_skips_insert_for_stopped_event_without_peer(): void
@@ -269,6 +271,29 @@ final class PeerLifecycleTest extends TestCase
         $this->assertSame(1, (int) $peer->seeder);
         $this->assertArrayHasKey('seeders', $result->torrentUpdate);
         $this->assertArrayHasKey('leechers', $result->torrentUpdate);
+        $this->assertSame('seeders + 1', $result->torrentUpdate['seeders']->getValue(DB::connection()->getQueryGrammar()));
+        $this->assertSame('GREATEST(leechers - 1, 0)', $result->torrentUpdate['leechers']->getValue(DB::connection()->getQueryGrammar()));
+    }
+
+    public function test_process_update_migrates_seeder_back_to_leecher(): void
+    {
+        // A peer that re-downloads (was seeding, now left > 0) must move
+        // the other way: seeders floored at zero, leechers incremented.
+        $user = $this->makeUser();
+        $torrent = $this->makeTorrent($user);
+        $this->insertPeer($user, $torrent, seeder: 1);
+        $this->insertSnatch($user, $torrent);
+        DB::table('peers')->where('torrent', $torrent->id)->update(['to_go' => 0]);
+
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 300, 600, 500), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
+        $lifecycle->findSelf();
+        $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
+        $result = $lifecycle->process(600, 500, 'leechtime', 60, 0);
+
+        $peer = $this->peerRow($torrent, $user);
+        $this->assertSame(0, (int) $peer->seeder);
+        $this->assertSame('GREATEST(seeders - 1, 0)', $result->torrentUpdate['seeders']->getValue(DB::connection()->getQueryGrammar()));
+        $this->assertSame('leechers + 1', $result->torrentUpdate['leechers']->getValue(DB::connection()->getQueryGrammar()));
     }
 
     public function test_process_completed_event_marks_snatch_finished(): void
@@ -287,6 +312,7 @@ final class PeerLifecycleTest extends TestCase
         $this->assertSame(1, (int) $snatch->finished);
         $this->assertNotNull($snatch->completedat);
         $this->assertArrayHasKey('times_completed', $result->torrentUpdate);
+        $this->assertSame('times_completed + 1', $result->torrentUpdate['times_completed']->getValue(DB::connection()->getQueryGrammar()));
         $this->assertNotNull($this->peerRow($torrent, $user)->finishedat);
     }
 
@@ -410,6 +436,43 @@ final class PeerLifecycleTest extends TestCase
         $this->assertArrayHasKey('announcetime', $self);
         $this->assertArrayHasKey('prevts', $self);
         $this->assertGreaterThanOrEqual(0, $self['announcetime']);
+    }
+
+    public function test_find_self_computes_exact_announcetime_and_prevts(): void
+    {
+        // announcetime drives the seedtime/leechtime accumulation — the
+        // ternary and subtraction in applySelfRow must produce the exact
+        // elapsed seconds, not zero and not a sign-flipped value.
+        $user = $this->makeUser();
+        $torrent = $this->makeTorrent($user);
+        $peerId = $this->insertPeer($user, $torrent);
+        $lastAction = time() - 120;
+        $prevAction = time() - 300;
+        DB::table('peers')->where('id', $peerId)->update([
+            'last_action' => date('Y-m-d H:i:s', $lastAction),
+            'prev_action' => date('Y-m-d H:i:s', $prevAction),
+        ]);
+
+        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
+        $self = $lifecycle->findSelf();
+
+        $this->assertNotNull($self);
+        $this->assertEqualsWithDelta(120, $self['announcetime'], 2.0);
+        $this->assertSame(strtotime(date('Y-m-d H:i:s', $prevAction)), $self['prevts']);
+    }
+
+    public function test_find_self_without_prev_action_yields_zero_prevts(): void
+    {
+        $user = $this->makeUser();
+        $torrent = $this->makeTorrent($user);
+        $peerId = $this->insertPeer($user, $torrent);
+        DB::table('peers')->where('id', $peerId)->update(['prev_action' => null]);
+
+        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
+        $self = $lifecycle->findSelf();
+
+        $this->assertNotNull($self);
+        $this->assertSame(0, $self['prevts']);
     }
 
     public function test_new_peer_records_ipv6(): void

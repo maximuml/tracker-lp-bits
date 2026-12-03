@@ -446,8 +446,11 @@ final class PeerLifecycleTest extends TestCase
         $user = $this->makeUser();
         $torrent = $this->makeTorrent($user);
         $peerId = $this->insertPeer($user, $torrent);
-        $lastAction = time() - 120;
-        $prevAction = time() - 300;
+        // Anchor to the TIMENOW constant, not time(): the constant is
+        // frozen whenever the first test in the process defines it, so a
+        // wall-clock anchor drifts by the suite runtime in CI.
+        $lastAction = TIMENOW - 120;
+        $prevAction = TIMENOW - 300;
         DB::table('peers')->where('id', $peerId)->update([
             'last_action' => date('Y-m-d H:i:s', $lastAction),
             'prev_action' => date('Y-m-d H:i:s', $prevAction),
@@ -457,7 +460,7 @@ final class PeerLifecycleTest extends TestCase
         $self = $lifecycle->findSelf();
 
         $this->assertNotNull($self);
-        $this->assertEqualsWithDelta(120, $self['announcetime'], 2.0);
+        $this->assertSame(120, $self['announcetime']);
         $this->assertSame(strtotime(date('Y-m-d H:i:s', $prevAction)), $self['prevts']);
     }
 

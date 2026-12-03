@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Auth\Permission;
+use App\Contracts\ForumPostingServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
@@ -26,7 +27,7 @@ use Illuminate\Http\Request;
  * mutations (move, delete, lock, sticky, highlight) live in
  * {@see ForumModerationService}.
  */
-final class ForumPostingService
+final class ForumPostingService implements ForumPostingServiceInterface
 {
     public function __construct(
         private readonly ForumCollaborators $data,

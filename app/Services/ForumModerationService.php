@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumModerationServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Models\User;
@@ -24,7 +25,7 @@ use Illuminate\Http\Request;
  * highlight). Extracted from ForumService to keep both classes under
  * the 400-line ratchet.
  */
-final class ForumModerationService
+final class ForumModerationService implements ForumModerationServiceInterface
 {
     public function __construct(
         private readonly ForumCollaborators $data,

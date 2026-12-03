@@ -1,0 +1,230 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration\Services;
+
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Tests\Attributes\TestCategory;
+
+#[TestCategory(TestCategory::SERVICE_INTEGRATION)]
+final class ForumPostingServiceTest extends ForumServiceTestCase
+{
+    public function test_handle_post_aborts_when_subject_empty_for_new_topic(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->authenticatedUser();
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn([
+            'minclassread' => 0,
+            'minclasswrite' => 0,
+            'minclasscreate' => 0,
+        ]);
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => '',
+            'body' => 'Test body',
+        ]);
+
+        $this->assertAbortContent($request, (string) __('forums.std_must_enter_subject'));
+    }
+
+    public function test_handle_post_aborts_when_subject_too_long(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->authenticatedUser();
+        $this->seedSettings();
+        $this->mockCache();
+
+        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn([
+            'minclassread' => 0,
+            'minclasswrite' => 0,
+            'minclasscreate' => 0,
+        ]);
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => str_repeat('x', 120),
+            'body' => 'Test body',
+        ]);
+
+        $this->assertAbortContent($request, (string) __('forums.std_subject_limited'));
+    }
+
+    public function test_handle_post_aborts_when_body_empty(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->authenticatedUser();
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn([
+            'minclassread' => 0,
+            'minclasswrite' => 0,
+            'minclasscreate' => 0,
+        ]);
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => 'Valid subject',
+            'body' => '',
+        ]);
+
+        $this->assertServiceThrows($request);
+    }
+
+    public function test_handle_post_aborts_when_forumpost_disabled(): void
+    {
+        $this->mockForumRepo();
+        $this->authenticatedUser(['forumpost' => false]);
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => 'Valid subject',
+            'body' => 'Test body',
+        ]);
+
+        $this->assertAbortContent($request, (string) __('forums.std_sorry'));
+    }
+
+    public function test_handle_post_proceeds_when_forumpost_flag_absent(): void
+    {
+        $this->mockForumRepo();
+        // null coalesces through `?? true` — the flag defaults to allowed
+        $this->authenticatedUser(['forumpost' => null]);
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'unknown-kind',
+            'id' => 1,
+            'body' => 'Test body',
+        ]);
+
+        $this->assertInstanceOf(RedirectResponse::class, $this->callService($request));
+    }
+
+    public function test_handle_post_unknown_type_redirects_to_forums(): void
+    {
+        $this->mockForumRepo();
+        $this->authenticatedUser();
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'invalid_type',
+            'id' => 1,
+            'subject' => 'Test',
+            'body' => 'Test body',
+        ]);
+
+        $result = $this->callService($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $result);
+        $this->assertStringContainsString('/forums', $result->getTargetUrl());
+    }
+
+    public function test_handle_post_redirects_when_forum_row_not_found(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->authenticatedUser();
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn(null);
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => 'Test subject',
+            'body' => 'Test body',
+        ]);
+
+        $result = $this->callService($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $result);
+        $this->assertStringContainsString('/forums', $result->getTargetUrl());
+    }
+
+    public function test_handle_post_permission_denied_when_class_too_low(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->authenticatedUser(['class' => 'user']);
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn([
+            'minclassread' => 50,
+            'minclasswrite' => 50,
+            'minclasscreate' => 50,
+        ]);
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => 'Test subject',
+            'body' => 'Test body',
+        ]);
+
+        $this->assertServiceThrows($request);
+    }
+
+    public function test_handle_post_outputs_error_when_user_cannot_post(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->authenticatedUser(['forumpost' => false]);
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        // abort() renders the error page (header + message + footer) and
+        // throws HttpResponseException with the rendered HTML.
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 0,
+            'subject' => 'Test',
+            'body' => 'Test body',
+        ]);
+
+        $output = '';
+        ob_start();
+        try {
+            $this->callService($request);
+        } catch (HttpResponseException $e) {
+            $output = (string) $e->getResponse()->getContent();
+        } catch (\Throwable) {
+            // Other exceptions may occur in the test environment
+        } finally {
+            ob_end_clean();
+        }
+
+        // htmlstrip=false keeps the '(<a ...' inbox link raw — flipping it
+        // escapes the tag to &lt;a entities. The bare href alone appears in
+        // the page chrome, so the paren makes the needle body-specific.
+        $this->assertStringContainsString('(<a href="/web/messages">', $output);
+    }
+}

@@ -9,10 +9,14 @@ use App\Http\Controllers\HitAndRunController;
 use App\Http\Requests\HitAndRunBulkRequest;
 use App\Http\Requests\HitAndRunIndexRequest;
 use App\Http\Requests\HitAndRunRequest;
+use App\Http\Requests\HitAndRunUpdateRequest;
 use App\Models\HitAndRun;
+use App\Models\Snatch;
+use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\HitAndRunRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Mockery;
@@ -22,6 +26,8 @@ use Tests\TestCase;
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
 final class HitAndRunControllerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected function tearDown(): void
     {
         Mockery::close();
@@ -64,11 +70,17 @@ final class HitAndRunControllerTest extends TestCase
         $hitAndRun->torrent_id = 10;
         $hitAndRun->status = HitAndRunStatus::UNREACHED->value;
 
+        /** @var User $user */
+        $user = User::factory()->create();
+        /** @var Torrent $torrent */
+        $torrent = Torrent::factory()->create();
+        /** @var Snatch $snatch */
+        $snatch = Snatch::factory()->forUserAndTorrent($user, $torrent)->create();
         $data = [
-            'family_id' => 1,
-            'name' => 'Test',
-            'peer_id' => 'peer123',
-            'agent' => 'uTorrent',
+            'uid' => $user->id,
+            'snatched_id' => $snatch->id,
+            'torrent_id' => $torrent->id,
+            'status' => HitAndRunStatus::INSPECTING->value,
             'comment' => 'Test comment',
         ];
 
@@ -139,10 +151,7 @@ final class HitAndRunControllerTest extends TestCase
         $hitAndRun->status = HitAndRunStatus::PARDONED->value;
 
         $data = [
-            'family_id' => 1,
-            'name' => 'Updated',
-            'peer_id' => 'peer123',
-            'agent' => 'uTorrent',
+            'status' => HitAndRunStatus::PARDONED->value,
             'comment' => 'Updated comment',
         ];
 
@@ -154,7 +163,7 @@ final class HitAndRunControllerTest extends TestCase
             ->andReturn($hitAndRun);
 
         $controller = new HitAndRunController($repository);
-        $request = HitAndRunRequest::create('/api/v1/hit-and-runs/1', 'PUT', $data);
+        $request = HitAndRunUpdateRequest::create('/api/v1/hit-and-runs/1', 'PATCH', $data);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
         $request->validateResolved();

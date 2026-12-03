@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\HitAndRunBulkRequest;
 use App\Http\Requests\HitAndRunIndexRequest;
 use App\Http\Requests\HitAndRunRequest;
+use App\Http\Requests\HitAndRunUpdateRequest;
 use App\Http\Resources\HitAndRunResource;
 use App\Models\User;
 use App\Repositories\HitAndRunRepository;
@@ -66,7 +67,7 @@ class HitAndRunController extends Controller
      *
      * @return array<string, mixed>
      */
-    public function update(HitAndRunRequest $request, int $id): array
+    public function update(HitAndRunUpdateRequest $request, int $id): array
     {
         $data = $request->validated();
         $result = $this->repository->update($data, $id);

@@ -138,6 +138,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (info.event.groupId == 'to_do') {
             retroactive(info.event.startStr)
         }
+      },
+      datesSet: function() {
+        stripWidgetRoles();
       }
     });
     calendar.render();
@@ -145,6 +148,20 @@ document.addEventListener('DOMContentLoaded', function() {
     var scroller = calendarEl.querySelector('.fc-scroller');
     if (scroller !== null && !scroller.hasAttribute('tabindex')) {
         scroller.setAttribute('tabindex', '0');
+    }
+    stripWidgetRoles();
+
+    // axe aria-required-children: FullCalendar 5 dresses the month grid in
+    // grid/rowgroup/presentation roles without implementing grid interaction
+    // (day cells are not keyboard-managed gridcells), so the focusable
+    // scroller counts as a disallowed child of the grid. Dropping the widget
+    // roles exposes the calendar as the plain table it is, which screen
+    // readers navigate natively. Roles re-appear on navigation re-renders,
+    // hence the datesSet hook above.
+    function stripWidgetRoles() {
+        calendarEl.querySelectorAll('.fc-scrollgrid [role], .fc-scrollgrid[role], .fc-view-harness [role]').forEach(function(el) {
+            el.removeAttribute('role');
+        });
     }
 });
 

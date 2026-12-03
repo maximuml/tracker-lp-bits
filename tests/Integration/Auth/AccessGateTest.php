@@ -124,4 +124,77 @@ final class AccessGateTest extends TestCase
 
         $this->assertTrue($this->gate->registrationCheck('normal', true, true, $this->context(['maxip' => 0])));
     }
+
+    public function test_invite_type_aborts_when_invite_system_disabled(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->andReturn(0);
+
+        try {
+            $this->gate->registrationCheck('invitesystem', true, true, $this->context(['invitesystem' => 'no']));
+            $this->fail('Expected HttpResponseException');
+        } catch (HttpResponseException $e) {
+            $this->assertStringContainsString('invite', (string) $e->getResponse()->getContent());
+        }
+    }
+
+    public function test_invite_type_passes_when_invite_system_enabled(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->andReturn(0);
+
+        $this->assertTrue($this->gate->registrationCheck('invitesystem', true, true, $this->context(['invitesystem' => 'yes'])));
+    }
+
+    public function test_normal_type_ignores_invite_system_setting(): void
+    {
+        // Kills the `$type === 'invitesystem'` flip: with 'normal' the
+        // invite gate must not fire even when invites are disabled.
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->andReturn(0);
+
+        $this->assertTrue($this->gate->registrationCheck('normal', true, true, $this->context(['invitesystem' => 'no'])));
+    }
+
+    public function test_normal_type_aborts_when_registration_disabled(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->andReturn(0);
+
+        try {
+            $this->gate->registrationCheck('normal', true, true, $this->context(['registration' => 'no']));
+            $this->fail('Expected HttpResponseException');
+        } catch (HttpResponseException $e) {
+            $this->assertStringContainsString('registration', (string) $e->getResponse()->getContent());
+        }
+    }
+
+    public function test_invite_type_ignores_registration_setting(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(0);
+        $this->authRepository->shouldReceive('countUsersByIp')->andReturn(0);
+
+        $this->assertTrue($this->gate->registrationCheck('invitesystem', true, true, $this->context(['registration' => 'no'])));
+    }
+
+    public function test_max_users_aborts_at_exact_boundary(): void
+    {
+        // count == cap must abort (>= boundary): a slip to `>` would
+        // let one extra account through exactly at the limit.
+        $this->authRepository->shouldReceive('countUsers')->andReturn(100);
+        $this->authRepository->shouldReceive('countUsersByIp')->andReturn(0);
+
+        $this->assertCheckAborts(
+            'The current user account limit has been reached',
+            $this->context(['maxusers' => 100]),
+        );
+    }
+
+    public function test_max_users_allows_one_below_boundary(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(99);
+        $this->authRepository->shouldReceive('countUsersByIp')->andReturn(0);
+
+        $this->assertTrue($this->gate->registrationCheck('normal', true, true, $this->context(['maxusers' => 100])));
+    }
 }

@@ -11,6 +11,7 @@ use App\Repositories\PageLayoutRepository;
 use App\Repositories\UserRepository;
 use App\Support\UserPartitionSync;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -82,5 +83,29 @@ final class UserPartitionSyncTest extends TestCase
             UserActivity::query()->where('user_id', $user->id)->value('last_access')?->toDateTimeString()
         );
         $this->assertSame('browse', UserPreference::query()->where('user_id', $user->id)->value('page'));
+    }
+
+    public function test_sync_ignores_missing_parent_user(): void
+    {
+        UserPartitionSync::sync(999999, ['last_access' => '2026-10-26 13:00:00']);
+
+        $this->assertSame(0, UserActivity::query()->where('user_id', 999999)->count());
+    }
+
+    public function test_update_user_tolerates_user_deleted_mid_request(): void
+    {
+        $user = User::factory()->create();
+        $userId = $user->id;
+
+        // Mid-request deletion (staff deleting an account while the user
+        // still has in-flight requests): the query-builder delete bypasses
+        // the partition observer, but ON DELETE CASCADE strips the
+        // partition rows, so the mirror upsert falls through to an insert
+        // whose parent users row is already gone.
+        DB::table('users')->where('id', $userId)->delete();
+
+        app(PageLayoutRepository::class)->updateUser($userId, ['last_access' => '2026-10-26 13:00:00']);
+
+        $this->assertSame(0, UserActivity::query()->where('user_id', $userId)->count());
     }
 }

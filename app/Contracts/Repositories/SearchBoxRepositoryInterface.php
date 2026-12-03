@@ -96,4 +96,8 @@ interface SearchBoxRepositoryInterface
      * @return mixed
      */
     public function deleteCategory($id);
+
+    public function findById(int $id): ?SearchBox;
+
+    public function findOrFailById(int $id): SearchBox;
 }

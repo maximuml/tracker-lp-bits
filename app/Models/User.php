@@ -318,7 +318,7 @@ class User extends Authenticatable implements FilamentUser, HasName
     protected $fillable = [
         'username', 'email', 'passhash', 'passhash_algo', 'secret', 'stylesheet', 'theme', 'editsecret', 'added', 'enabled', 'status',
         'leechwarn', 'leechwarnuntil', 'page', 'class', 'uploaded', 'downloaded', 'clientselect', 'showclienterror', 'last_home',
-        'seedbonus', 'downloadpos', 'vip_added', 'vip_until', 'title', 'invites', 'attendance_card',
+        'seedbonus', 'downloadpos', 'uploadpos', 'forumpost', 'vip_added', 'vip_until', 'title', 'invites', 'attendance_card',
         'seed_points_per_hour', 'passkey', 'auth_key', 'last_login', 'lang', 'last_pm',
     ];
 

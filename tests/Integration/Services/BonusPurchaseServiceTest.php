@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Integration\Services;
 
 use App\Contracts\BonusLedgerServiceInterface;
+use App\Enums\BusinessType;
 use App\Enums\HitAndRunMode;
 use App\Enums\HitAndRunStatus;
 use App\Exceptions\NexusException;
+use App\Models\BonusLogs;
 use App\Models\HitAndRun;
 use App\Models\Torrent;
 use App\Models\TorrentBuyLog;
@@ -58,6 +60,37 @@ final class BonusPurchaseServiceTest extends TestCase
             HitAndRunStatus::PARDONED->value,
             HitAndRun::query()->where('id', $hitAndRun->id)->value('status')
         );
+        // The pardon is a purchase: the cancel price must actually leave
+        // the user's balance and land in bonus_logs — a regression that
+        // drops the consumeUserBonus call hands out free pardons.
+        $price = BonusLogs::getBonusForCancelHitAndRun();
+        $this->assertSame(
+            round(10000.0 - $price, 1),
+            round((float) DB::table('users')->where('id', $user->id)->value('seedbonus'), 1)
+        );
+        $this->assertSame(1, DB::table('bonus_logs')
+            ->where('uid', $user->id)
+            ->where('business_type', BusinessType::CANCEL_HIT_AND_RUN->value)
+            ->count());
+    }
+
+    public function test_consume_to_cancel_hit_and_run_throws_when_hr_disabled(): void
+    {
+        Settings::saveBatch('hr', ['mode' => HitAndRunMode::DISABLED->value]);
+        Settings::resetCache();
+        $user = User::factory()->create(['seedbonus' => 10000.0]);
+        $hitAndRun = HitAndRun::factory()->create([
+            'uid' => $user->id,
+            'status' => HitAndRunStatus::INSPECTING->value,
+        ]);
+
+        try {
+            $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
+            $this->fail('Expected LogicException when H&R is disabled');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('not enabled', $e->getMessage());
+            $this->assertSame(10000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        }
     }
 
     /**
@@ -162,6 +195,9 @@ final class BonusPurchaseServiceTest extends TestCase
         // price * (1 - 0.2) = 80 credited to the owner.
         $this->assertSame(80.0, (float) DB::table('users')->where('id', $owner->id)->value('seedbonus'));
         $this->assertSame(100, (int) $buyLog->price);
+        $this->assertSame((int) $buyer->id, (int) $buyLog->uid);
+        $this->assertSame((int) $torrent->id, (int) $buyLog->torrent_id);
+        $this->assertNotNull($buyLog->channel);
         $this->assertSame(1, DB::table('messages')->where('receiver', $buyer->id)->count());
         $this->assertSame(1, DB::table('outbox_events')
             ->where('aggregate_type', 'torrent')

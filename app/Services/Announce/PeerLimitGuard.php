@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Announce;
 
+use App\Contracts\PeerLimitGuardInterface;
 use App\DTOs\Announce\AnnounceUser;
 use App\DTOs\AnnounceRequestDto;
 use App\Enums\UserClass as UserClassEnum;
@@ -19,7 +20,7 @@ use App\Support\Url;
  * announce "warning" response used to report them. Extracted from
  * PeerLifecycle to keep both classes under the 400-line ratchet.
  */
-final class PeerLimitGuard
+final class PeerLimitGuard implements PeerLimitGuardInterface
 {
     /**
      * @param  array<string, mixed>  $torrent

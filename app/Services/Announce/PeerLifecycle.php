@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Announce;
 
+use App\Contracts\PeerLimitGuardInterface;
 use App\DTOs\Announce\AnnounceUser;
 use App\DTOs\AnnounceRequestDto;
 use App\Exceptions\TrackerException;
@@ -51,16 +52,16 @@ final class PeerLifecycle
     /** @var array<string, mixed> */
     private array $torrentUpdate = [];
 
-    private readonly PeerLimitGuard $limitGuard;
+    private readonly PeerLimitGuardInterface $limitGuard;
 
     private readonly TorrentStatsService $torrentStats;
 
     /**
      * @param  array<string, mixed>  $torrent
      */
-    public function __construct(AnnounceRequestDto $dto, array $torrent, AnnounceUser $user, string $dt, TorrentStatsService $torrentStats)
+    public function __construct(AnnounceRequestDto $dto, array $torrent, AnnounceUser $user, string $dt, TorrentStatsService $torrentStats, PeerLimitGuardInterface $limitGuard)
     {
-        $this->limitGuard = new PeerLimitGuard($dto, $torrent);
+        $this->limitGuard = $limitGuard;
         $this->torrentStats = $torrentStats;
         $this->user = $user;
         $this->dt = $dt;

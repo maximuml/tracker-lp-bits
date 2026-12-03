@@ -301,12 +301,13 @@ measurement step is independent of the deadline and should happen early:
 
 ### Post-release checklist for the maintainer
 
-- [ ] Regenerate the previous-release fixture **at the v2.3.0 tag** per
+- [x] Regenerate the previous-release fixture **at the v2.3.0 tag** per
   the release process above and update `PREVIOUS_RELEASE` in
-  `.github/workflows/ci.yml`: the fixture is still `v2.0.1` — the
-  regeneration step was skipped for v2.1.0, v2.2.1 and v2.2.2, so the
-  upgrade-parity CI job has not tested the real upgrade path for three
-  release cycles.
+  `.github/workflows/ci.yml` — done in commit `b55b86adb`: the snapshot
+  carries exactly the tag's 243 migrations (verified row-by-row against
+  `git ls-tree v2.3.0`), and the `Migration upgrade (previous release →
+  HEAD)` CI job is green on the real v2.3.0 → HEAD path again after
+  three skipped cycles.
 - [ ] Run `php artisan users:legacy-hash-report` on production and
   record the md5 count in the deprecation section above.
 

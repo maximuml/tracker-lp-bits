@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Models\User;
 use Illuminate\Contracts\Database\Query\Expression;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -40,7 +41,22 @@ final class UserPartitionSync
             // Single atomic upsert — user_id is the PRIMARY KEY on all
             // three partition tables. updateOrInsert keeps the
             // dual-write to one statement (query budgets count it).
-            DB::table($table)->updateOrInsert(['user_id' => $userId], $data);
+            try {
+                DB::table($table)->updateOrInsert(['user_id' => $userId], $data);
+            } catch (QueryException $e) {
+                // The parent users row can vanish mid-request — staff
+                // deleting an account while the user still has in-flight
+                // page/SSE requests. ON DELETE CASCADE strips the
+                // partition rows, the upsert falls through to an insert,
+                // and the FK rejects it; the users-table update the sync
+                // mirrors is itself a silent no-op for a missing user, so
+                // the mirror write is moot as well. SQLSTATE 23000 also
+                // covers a lost concurrent-insert race on user_id, where
+                // the other request already wrote the row.
+                if ($e->getCode() !== '23000') {
+                    throw $e;
+                }
+            }
         }
     }
 }

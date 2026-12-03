@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use ReflectionProperty;
 use stdClass;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakePeerLimitGuard;
 use Tests\TestCase;
 
 /**
@@ -33,9 +34,12 @@ final class PeerLifecycleTest extends TestCase
 {
     use DatabaseTransactions;
 
+    private FakePeerLimitGuard $limitGuard;
+
     protected function setUp(): void
     {
         parent::setUp();
+        $this->limitGuard = new FakePeerLimitGuard;
         defined('TIMENOW') || define('TIMENOW', time());
     }
 
@@ -115,7 +119,6 @@ final class PeerLifecycleTest extends TestCase
         return $row;
     }
 
-    /** @return array<string, mixed> */
     private function userRow(User $user): AnnounceUser
     {
         return AnnounceUser::fromRow($user->getAttributes());
@@ -167,7 +170,7 @@ final class PeerLifecycleTest extends TestCase
         $user = $this->makeUser();
         $torrent = $this->makeTorrent($user);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $this->assertNull($lifecycle->findSelf());
 
         $result = $lifecycle->process(100, 50, 'leechtime', 60, 0);
@@ -198,7 +201,7 @@ final class PeerLifecycleTest extends TestCase
         $user = $this->makeUser();
         $torrent = $this->makeTorrent($user);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $result = $lifecycle->process(100, 0, 'seedtime', 60, 0);
 
         $peer = $this->peerRow($torrent, $user);
@@ -213,7 +216,7 @@ final class PeerLifecycleTest extends TestCase
         $user = $this->makeUser();
         $torrent = $this->makeTorrent($user);
 
-        $lifecycle = new PeerLifecycle($this->makeDto('stopped'), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto('stopped'), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->process(0, 0, 'leechtime', 0, 0);
 
         $this->assertSame(0, DB::table('peers')->where('torrent', $torrent->id)->count());
@@ -227,7 +230,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $this->assertNotNull($lifecycle->findSelf());
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $result = $lifecycle->process(600, 300, 'leechtime', 60, 0);
@@ -257,7 +260,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertSnatch($user, $torrent);
 
         // left=0 → isSeeder() → seeder flag flips to 1.
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 0, 600, 500), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 0, 600, 500), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $result = $lifecycle->process(600, 500, 'seedtime', 60, 0);
@@ -275,7 +278,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto('completed', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto('completed', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $result = $lifecycle->process(600, 500, 'leechtime', 60, 0);
@@ -294,7 +297,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent, finished: 1);
 
-        $lifecycle = new PeerLifecycle($this->makeDto('completed', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto('completed', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $result = $lifecycle->process(600, 500, 'leechtime', 60, 0);
@@ -309,7 +312,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto('stopped', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto('stopped', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $result = $lifecycle->process(600, 500, 'leechtime', 60, 0);
@@ -327,7 +330,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent, seeder: 1);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto('stopped', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto('stopped', 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $result = $lifecycle->process(600, 500, 'seedtime', 60, 0);
@@ -343,10 +346,10 @@ final class PeerLifecycleTest extends TestCase
         $user = $this->makeUser();
         $torrent = $this->makeTorrent($user);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->process(100, 50, 'leechtime', 60, 0);
 
-        $lifecycle2 = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle2 = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle2->process(100, 50, 'leechtime', 60, 0);
 
         $this->assertSame(1, DB::table('peers')->where('torrent', $torrent->id)->where('userid', $user->id)->count());
@@ -358,7 +361,7 @@ final class PeerLifecycleTest extends TestCase
         $torrent = $this->makeTorrent($user);
         $snatchId = $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 200), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 200), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->process(100, 50, 'leechtime', 60, 0);
 
         $this->assertSame(1, DB::table('snatched')->where('torrentid', $torrent->id)->where('userid', $user->id)->count());
@@ -373,7 +376,7 @@ final class PeerLifecycleTest extends TestCase
         $torrent = $this->makeTorrent($user);
         $this->insertPeer($user, $torrent, seeder: 0, peerId: '-qB4500-zzzzzzzzzzz0', ip: '10.0.0.2');
 
-        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
 
         $this->expectException(TrackerException::class);
         $lifecycle->process(100, 50, 'leechtime', 60, 0);
@@ -387,7 +390,7 @@ final class PeerLifecycleTest extends TestCase
             $this->insertPeer($user, $torrent, seeder: 1, peerId: '-qB4500-zzzzzzzzzzz'.$i, ip: $ip);
         }
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
 
         $this->expectException(TrackerException::class);
         $lifecycle->process(100, 0, 'seedtime', 60, 0);
@@ -399,7 +402,7 @@ final class PeerLifecycleTest extends TestCase
         $torrent = $this->makeTorrent($user);
         $peerId = $this->insertPeer($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $self = $lifecycle->findSelf();
 
         $this->assertNotNull($self);
@@ -414,7 +417,7 @@ final class PeerLifecycleTest extends TestCase
         $user = $this->makeUser();
         $torrent = $this->makeTorrent($user);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(ipv6: '2001:db8::1'), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(ipv6: '2001:db8::1'), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->process(100, 50, 'leechtime', 60, 0);
 
         $peer = $this->peerRow($torrent, $user);
@@ -428,7 +431,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $lifecycle->process(600, 300, 'leechtime', 60, 120);
@@ -448,7 +451,7 @@ final class PeerLifecycleTest extends TestCase
         // Client reports lower cumulative counters — the stored peer row
         // must keep the high-water mark so the same bytes cannot be
         // re-credited as a fresh delta on the next announce.
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 100, 50), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 100, 50), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $lifecycle->process(0, 0, 'leechtime', 60, 0);
@@ -466,7 +469,7 @@ final class PeerLifecycleTest extends TestCase
         $peerId = $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
 
         // Simulate a concurrent announce that already moved the counters —
@@ -489,10 +492,19 @@ final class PeerLifecycleTest extends TestCase
         $torrent = $this->makeTorrent($user);
         $this->insertPeer($user, $torrent, seeder: 1, peerId: '-qB4500-zzzzzzzzzzz0', ip: '10.0.0.1');
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
 
-        $this->expectException(TrackerWarningException::class);
-        $lifecycle->process(100, 0, 'seedtime', 60, 0);
+        try {
+            $lifecycle->process(100, 0, 'seedtime', 60, 0);
+            $this->fail('Expected tracker warning');
+        } catch (TrackerWarningException) {
+            $this->assertSame([
+                [
+                    'message' => 'You cannot seed the same torrent in the same location from more than 1 client.',
+                    'interval' => 300,
+                ],
+            ], $this->limitGuard->warnCalls());
+        }
     }
 
     public function test_apply_locked_self_null_takes_new_peer_path(): void
@@ -503,7 +515,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertSnatch($user, $torrent);
         DB::table('peers')->where('id', $peerId)->update(['uploaded' => 777, 'to_go' => 333]);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 600, 300), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
 
         // The peer vanished between findSelf() and the row lock — the
@@ -525,7 +537,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 0, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 0, 0), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $self = $lifecycle->findSelf();
         $this->assertNotNull($self);
         unset($self['uploaded'], $self['downloaded']);
@@ -545,7 +557,7 @@ final class PeerLifecycleTest extends TestCase
         $this->insertPeer($user, $torrent);
         $this->insertSnatch($user, $torrent);
 
-        $lifecycle = new PeerLifecycle($this->makeDto(ip: '10.9.9.9'), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+        $lifecycle = new PeerLifecycle($this->makeDto(ip: '10.9.9.9'), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
         $lifecycle->findSelf();
         $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
         $lifecycle->process(100, 50, 'leechtime', 60, 0);
@@ -565,7 +577,7 @@ final class PeerLifecycleTest extends TestCase
 
             // uploaded regresses (100 < 5000) while downloaded progresses
             // (200 > 100) — either counter moving backwards must log.
-            $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 100, 200), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+            $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 100, 200), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
             $lifecycle->findSelf();
             $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
             $lifecycle->process(0, 0, 'leechtime', 60, 0);
@@ -584,7 +596,7 @@ final class PeerLifecycleTest extends TestCase
             DB::table('peers')->where('torrent', $torrent->id)->where('userid', $user->id)
                 ->update(['uploaded' => 5000, 'downloaded' => 2000]);
 
-            $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 5000, 2000), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class));
+            $lifecycle = new PeerLifecycle($this->makeDto(null, 400, 5000, 2000), $this->torrentRow($torrent), $this->userRow($user), $this->dt(), app(TorrentStatsService::class), $this->limitGuard);
             $lifecycle->findSelf();
             $lifecycle->setSnatchInfo(app(TorrentStatsService::class)->getSnatchInfo($torrent->id, $user->id));
             $lifecycle->process(0, 0, 'leechtime', 60, 0);

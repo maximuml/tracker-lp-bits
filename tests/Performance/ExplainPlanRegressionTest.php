@@ -17,6 +17,7 @@ use App\Repositories\TorrentDetailRepository;
 use App\Repositories\TorrentListingRepository;
 use App\Repositories\UserSearchRepository;
 use App\Services\Announce\PeerLifecycle;
+use App\Services\Announce\PeerLimitGuard;
 use App\Services\Cleanup\Tasks\PeerCleanupTask;
 use App\Services\TorrentStatsService;
 use App\ValueObjects\InfoHash;
@@ -273,6 +274,7 @@ final class ExplainPlanRegressionTest extends TestCase
             AnnounceUser::fromRow(['id' => $user->id]),
             date('Y-m-d H:i:s'),
             app(TorrentStatsService::class),
+            new PeerLimitGuard($dto, ['id' => $torrent->id]),
         );
 
         $queries = $this->captureQueries(fn () => $lifecycle->findSelf());

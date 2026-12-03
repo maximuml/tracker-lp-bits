@@ -92,6 +92,22 @@ test.describe('a11y violations do not grow', () => {
             return;
           }
 
+          // W7 blocking gate: critical/serious violations fail unconditionally,
+          // even when the rule-id sits in the baseline. Only minor/moderate
+          // findings may be ratcheted — anything worse must be fixed in the PR
+          // that introduces it.
+          const severe = [
+            ...new Set(
+              results.violations
+                .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+                .map((v) => v.id),
+            ),
+          ].sort();
+          expect(
+            severe,
+            `${path}: critical/serious axe violations ${severe.join(', ')} — these are blocking, fix them`,
+          ).toEqual([]);
+
           const baselineIds = BASELINE[group][path];
           test.skip(!baselineIds, `${path} missing from a11y-baseline.json — regenerate it`);
           const unexpected = ruleIds.filter((id) => !baselineIds.includes(id));
@@ -171,6 +187,37 @@ test.describe('expanded search panel', () => {
     // Escape closes it again.
     await page.keyboard.press('Escape');
     await expect(bell).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
+test.describe('attendance calendar', () => {
+  test.use({ storageState: AUTH_STATE });
+
+  test('month navigation keeps zero critical/serious axe violations', async ({
+    page,
+  }) => {
+    await page.goto('/web/attendance', { waitUntil: 'networkidle' });
+
+    // FullCalendar re-renders the day grid on navigation; the post-render
+    // role stripping in AttendanceController must re-run via its datesSet
+    // hook or aria-required-children comes back.
+    const prev = page.locator('.fc-prev-button');
+    test.skip(!(await prev.isEnabled()), 'validRange leaves no previous month');
+    await prev.click();
+    await page.waitForTimeout(500);
+
+    const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    const severe = [
+      ...new Set(
+        results.violations
+          .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+          .map((v) => v.id),
+      ),
+    ].sort();
+    expect(
+      severe,
+      `attendance after month navigation violations: ${severe.join(', ')}`,
+    ).toEqual([]);
   });
 });
 

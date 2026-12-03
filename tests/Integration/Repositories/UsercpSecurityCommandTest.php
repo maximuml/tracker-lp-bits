@@ -7,6 +7,7 @@ namespace Tests\Integration\Repositories;
 use App\DTOs\Usercp\SecuritySettingsDto;
 use App\Models\User;
 use App\Repositories\UsercpSecurityCommand;
+use App\Services\PasskeyUserLookup;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Validation\ValidationException;
 use Tests\Attributes\TestCategory;
@@ -75,6 +76,27 @@ final class UsercpSecurityCommandTest extends TestCase
         $fresh = $user->fresh();
         $this->assertSame('new-key', $fresh->auth_key);
         $this->assertSame(2, (int) $fresh->auth_version);
+    }
+
+    public function test_passkey_reset_invalidates_old_passkey_lookup_cache(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $oldPasskey = (string) $user->passkey;
+        $newPasskey = str_repeat('ab', 16);
+
+        $lookup = app(PasskeyUserLookup::class);
+        $warm = $lookup->find($oldPasskey);
+        $this->assertSame((int) $user->id, (int) ($warm['id'] ?? 0), 'lookup cache failed to warm');
+
+        $this->command->updateSecurity((int) $user->id, ['passkey' => $newPasskey], false);
+
+        $this->assertSame(
+            [],
+            $lookup->find($oldPasskey),
+            'reset passkey must stop authenticating immediately, not at cache TTL expiry'
+        );
+        $this->assertSame((int) $user->id, (int) ($lookup->find($newPasskey)['id'] ?? 0));
     }
 
     public function test_challenge_roundtrip(): void

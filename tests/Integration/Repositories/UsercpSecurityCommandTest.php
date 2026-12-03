@@ -7,6 +7,7 @@ namespace Tests\Integration\Repositories;
 use App\DTOs\Usercp\SecuritySettingsDto;
 use App\Models\User;
 use App\Repositories\UsercpSecurityCommand;
+use App\Services\PasskeyUserLookup;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Validation\ValidationException;
 use Tests\Attributes\TestCategory;
@@ -84,7 +85,7 @@ final class UsercpSecurityCommandTest extends TestCase
         $oldPasskey = (string) $user->passkey;
         $newPasskey = str_repeat('ab', 16);
 
-        $lookup = app(\App\Services\PasskeyUserLookup::class);
+        $lookup = app(PasskeyUserLookup::class);
         $warm = $lookup->find($oldPasskey);
         $this->assertSame((int) $user->id, (int) ($warm['id'] ?? 0), 'lookup cache failed to warm');
 

@@ -6,6 +6,7 @@ use App\Auth\AccessGate;
 use App\Auth\AuthContext;
 use App\Contracts\Repositories\AuthRepositoryInterface;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\RedirectResponse;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
@@ -199,7 +200,7 @@ final class AccessGateTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed>|null $user
+     * @param  array<string, mixed>|null  $user
      */
     private function userContext(?array $user, string $script = 'index', string $uri = '/index.php'): AuthContext
     {
@@ -235,7 +236,7 @@ final class AccessGateTest extends TestCase
             $this->fail('Expected HttpResponseException');
         } catch (HttpResponseException $e) {
             $response = $e->getResponse();
-            if ($response instanceof \Illuminate\Http\RedirectResponse) {
+            if ($response instanceof RedirectResponse) {
                 return [$response->getStatusCode(), $response->getTargetUrl()];
             }
             $content = (string) $response->getContent();

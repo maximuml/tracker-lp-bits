@@ -315,4 +315,38 @@ final class OfferVoteServiceTest extends TestCase
         $this->assertSame(OfferAllowed::DENIED->value, (int) $offer->allowed);
         $this->assertDatabaseHas('messages', ['receiver' => $ownerId]);
     }
+
+    public function test_yeah_and_against_cancel_each_other_below_threshold(): void
+    {
+        $ownerId = $this->createUser();
+        $voterId = $this->createUser();
+        // After the vote: yeah=10, against=6 — difference 4, far below the
+        // threshold of 15. A mutated `yeah + against` comparison (16) would
+        // wrongly allow the offer.
+        $offerId = $this->insertOffer($ownerId, ['yeah' => 9, 'against' => 6]);
+        $this->authenticatedUser(['id' => $voterId]);
+
+        $this->callVote(['id' => $offerId, 'vote' => 'yeah']);
+
+        $offer = DB::table('offers')->where('id', $offerId)->first();
+        $this->assertNotNull($offer);
+        $this->assertSame(10, (int) $offer->yeah);
+        $this->assertSame(OfferAllowed::PENDING->value, (int) $offer->allowed);
+        $this->assertSame(0, DB::table('messages')->where('receiver', $ownerId)->count());
+    }
+
+    public function test_already_allowed_offer_is_not_renotified(): void
+    {
+        $ownerId = $this->createUser();
+        $voterId = $this->createUser();
+        $offerId = $this->insertOffer($ownerId, ['yeah' => 14, 'allowed' => OfferAllowed::ALLOWED->value]);
+        $this->authenticatedUser(['id' => $voterId]);
+
+        $this->callVote(['id' => $offerId, 'vote' => 'yeah']);
+
+        $offer = DB::table('offers')->where('id', $offerId)->first();
+        $this->assertNotNull($offer);
+        $this->assertSame(15, (int) $offer->yeah);
+        $this->assertSame(0, DB::table('messages')->where('receiver', $ownerId)->count());
+    }
 }

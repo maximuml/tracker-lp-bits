@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Integration\Services;
 
 use App\DTOs\Auth\ActorContext;
+use App\Enums\OfferVote;
+use App\Enums\UserClass;
+use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\OfferCommentRepository;
 use App\Repositories\OfferRepository;
@@ -15,6 +18,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Tests\Attributes\TestCategory;
@@ -401,6 +405,78 @@ final class OfferServiceTest extends TestCase
         $this->assertInstanceOf(RedirectResponse::class, $result);
         $this->assertStringContainsString('/web/offers', $result->getTargetUrl());
         $this->assertSame(0, DB::table('offers')->where('id', $offerId)->count());
+    }
+
+    public function test_handle_delete_cascades_votes_and_comments(): void
+    {
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId);
+        DB::table('offervotes')->insert(['offerid' => $offerId, 'userid' => $userId, 'vote' => OfferVote::YEAH->value]);
+        DB::table('comments')->insert([
+            'user' => $userId,
+            'offer' => $offerId,
+            'added' => now()->toDateTimeString(),
+            'text' => 'a comment',
+        ]);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'del_offer' => 1,
+            'id' => $offerId,
+            'sure' => 1,
+            'reason' => '',
+        ]);
+
+        $this->callService($request);
+
+        $this->assertSame(0, DB::table('offervotes')->where('offerid', $offerId)->count());
+        $this->assertSame(0, DB::table('comments')->where('offer', $offerId)->count());
+    }
+
+    public function test_staff_deleting_others_offer_notifies_owner(): void
+    {
+        $ownerId = $this->createUser();
+        $staffId = $this->createUser(['class' => UserClass::ADMINISTRATOR->value]);
+        $offerId = $this->insertOffer($ownerId, ['name' => 'My precious offer']);
+        Auth::guard('nexus-web')->setUser(User::find($staffId));
+        $this->authenticatedUser(['id' => $staffId, 'username' => 'staffuser', 'class' => UserClass::ADMINISTRATOR->value]);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'del_offer' => 1,
+            'id' => $offerId,
+            'sure' => 1,
+            'reason' => 'spam',
+        ]);
+
+        $result = $this->callService($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $result);
+        $notification = DB::table('messages')->where('receiver', $ownerId)->first();
+        $this->assertNotNull($notification);
+        $this->assertStringContainsString('My precious offer', (string) $notification->msg);
+        $this->assertStringContainsString('staffuser', (string) $notification->msg);
+        $this->assertStringContainsString('spam', (string) $notification->msg);
+    }
+
+    public function test_owner_deleting_own_offer_gets_no_notification(): void
+    {
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'del_offer' => 1,
+            'id' => $offerId,
+            'sure' => 1,
+            'reason' => '',
+        ]);
+
+        $this->callService($request);
+
+        $this->assertSame(0, DB::table('messages')->where('receiver', $userId)->count());
     }
 
     // --- handleEdit: invalid take_off_edit value ---

@@ -95,24 +95,24 @@
             "@php artisan livewire:publish --assets"
         ],
         "test": [
-            "@php artisan test --testsuite=Unit,Integration,Architecture,Performance",
+            "@php vendor/bin/phpunit --testsuite=Unit,Integration,Architecture,Performance",
             "@composer test:feature"
         ],
         "test:unit": [
-            "@php artisan test --testsuite=Unit"
+            "@php vendor/bin/phpunit --testsuite=Unit"
         ],
         "test:integration": [
-            "@php artisan test --testsuite=Integration"
+            "@php vendor/bin/phpunit --testsuite=Integration"
         ],
         "test:feature": [
             "@putenv NEXUS_LEGACY_CONTEXT=1",
-            "@php artisan test --testsuite=Feature"
+            "@php vendor/bin/phpunit --testsuite=Feature"
         ],
         "test:architecture": [
-            "@php artisan test --testsuite=Architecture"
+            "@php vendor/bin/phpunit --testsuite=Architecture"
         ],
         "test:performance": [
-            "@php artisan test --testsuite=Performance"
+            "@php vendor/bin/phpunit --testsuite=Performance"
         ],
         "test:lint": [
             "vendor/bin/pint --test",

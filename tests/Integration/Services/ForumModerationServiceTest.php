@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Integration\Services;
 
 use App\DTOs\Auth\ActorContext;
+use App\Enums\UserClass;
 use App\Models\Topic;
+use App\Models\User;
 use App\Services\ForumModerationService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
 use Tests\TestCase;
@@ -87,5 +90,47 @@ final class ForumModerationServiceTest extends TestCase
 
         $this->expectException(HttpResponseException::class);
         $this->service->deleteTopic($request);
+    }
+
+    public function test_set_locked_denied_for_regular_member(): void
+    {
+        // A member without POST_MANAGE and not a forum moderator must be
+        // refused — the LogicalNot mutant on the policy check inverts
+        // exactly this gate.
+        /** @var Topic $topic */
+        $topic = Topic::factory()->create();
+        /** @var User $member */
+        $member = User::factory()->create(['class' => UserClass::USER->value]);
+        $this->app->instance(ActorContext::class, $this->actor($member->getAttributes()));
+
+        $request = Request::create('/forums/moderation', 'POST', [
+            'topicid' => $topic->id,
+            'locked' => 1,
+        ]);
+
+        try {
+            $this->service->setLocked($request);
+            $this->fail('Expected permission denied for regular member');
+        } catch (HttpResponseException) {
+            $this->assertSame(0, (int) DB::table('topics')->where('id', $topic->id)->value('locked'));
+        }
+    }
+
+    public function test_set_locked_allowed_for_staff_and_actually_locks(): void
+    {
+        /** @var Topic $topic */
+        $topic = Topic::factory()->create();
+        /** @var User $staff */
+        $staff = User::factory()->create(['class' => UserClass::ADMINISTRATOR->value]);
+        $this->app->instance(ActorContext::class, $this->actor($staff->getAttributes()));
+
+        $request = Request::create('/forums/moderation', 'POST', [
+            'topicid' => $topic->id,
+            'locked' => 1,
+        ]);
+
+        $this->service->setLocked($request);
+
+        $this->assertSame(1, (int) DB::table('topics')->where('id', $topic->id)->value('locked'));
     }
 }

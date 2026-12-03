@@ -8,6 +8,7 @@ use App\Enums\BusinessType;
 use App\Models\User;
 use App\Services\BonusLedgerService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -153,8 +154,17 @@ final class BonusLedgerServiceTest extends TestCase
         /** @var User $sender */
         $sender = User::factory()->create(['seedbonus' => 500]);
 
+        // The message matters, not just the class: without the recipient
+        // guard the debit would land first and credit() would surface a
+        // plain 'User not found' InvalidArgumentException — same parent
+        // class, wrong semantics, and the sender's balance already moved.
         $this->expectException(\LogicException::class);
-        $this->ledger->transfer($sender->id, PHP_INT_MAX, 100.0, BusinessType::GIFT_TO_SOMEONE, BusinessType::RECEIVE_GIFT);
+        $this->expectExceptionMessage('Recipient not found');
+        try {
+            $this->ledger->transfer($sender->id, PHP_INT_MAX, 100.0, BusinessType::GIFT_TO_SOMEONE, BusinessType::RECEIVE_GIFT);
+        } finally {
+            $this->assertSame(500.0, (float) DB::table('users')->where('id', $sender->id)->value('seedbonus'));
+        }
     }
 
     public function test_credit_throws_on_missing_user(): void
@@ -254,5 +264,65 @@ final class BonusLedgerServiceTest extends TestCase
             'value' => 0.5,
             'new_total_value' => 0.5,
         ]);
+    }
+
+    public function test_credit_rejects_zero_amount(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100]);
+
+        $this->expectException(\InvalidArgumentException::class);
+        try {
+            $this->ledger->credit($user->id, 0.0, BusinessType::RECEIVE_GIFT);
+        } finally {
+            $this->assertSame(100.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+            $this->assertSame(0, DB::table('bonus_logs')->where('uid', $user->id)->count());
+        }
+    }
+
+    public function test_award_zero_amount_writes_nothing(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100]);
+
+        $this->ledger->award($user->id, 0.0, BusinessType::SAY_THANKS, 'zero');
+
+        // A zero award must be a full no-op: no balance movement AND no
+        // audit row — a `<=` → `<` boundary slip would still write the
+        // zero-delta log line and clear the cache for nothing.
+        $this->assertSame(100.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        $this->assertSame(0, DB::table('bonus_logs')->where('uid', $user->id)->count());
+    }
+
+    public function test_revoke_zero_amount_writes_nothing(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100]);
+
+        $this->ledger->revoke($user->id, 0.0, BusinessType::BONUS_REVERSAL, 'zero');
+
+        $this->assertSame(100.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        $this->assertSame(0, DB::table('bonus_logs')->where('uid', $user->id)->count());
+    }
+
+    public function test_revoke_silently_skips_missing_user(): void
+    {
+        // Tolerant contract like award(): moderation reversals must not
+        // fatal when the account is already gone — and must not throw
+        // the strict-mode InvalidArgumentException either.
+        $this->ledger->revoke(PHP_INT_MAX, 10.0, BusinessType::BONUS_REVERSAL, 'ghost user');
+
+        $this->assertSame(0, DB::table('bonus_logs')->where('uid', PHP_INT_MAX)->count());
+    }
+
+    public function test_credit_invalidates_user_cache(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100]);
+        Cache::put('user_'.$user->id.'_content', 'stale-user-cache', 300);
+
+        $this->ledger->credit($user->id, 10.0, BusinessType::RECEIVE_GIFT);
+
+        $this->assertNull(Cache::get('user_'.$user->id.'_content'));
     }
 }

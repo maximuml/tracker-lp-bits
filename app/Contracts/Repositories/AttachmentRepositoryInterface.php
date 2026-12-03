@@ -25,4 +25,9 @@ interface AttachmentRepositoryInterface
     public function incrementDownloads(int $id): void;
 
     public function countRecentForUser(int $userId): int;
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function insertAttachment(array $attributes): bool;
 }

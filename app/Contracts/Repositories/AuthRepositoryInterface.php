@@ -10,20 +10,11 @@ interface AuthRepositoryInterface
 {
     public function getLoginAttemptsSum(string $ip): int;
 
-    /**
-     * @return void
-     */
-    public function banLoginAttempts(string $ip);
+    public function banLoginAttempts(string $ip): void;
 
-    /**
-     * @return void
-     */
-    public function recordFailedLogin(string $ip, bool $recover);
+    public function recordFailedLogin(string $ip, bool $recover): void;
 
-    /**
-     * @return void
-     */
-    public function updateUserLang(int $userId, int $langId);
+    public function updateUserLang(int $userId, int $langId): void;
 
     public function countUsers(): int;
 
@@ -33,16 +24,12 @@ interface AuthRepositoryInterface
 
     public function isIpBanned(int $nip): bool;
 
-    /**
-     * @return void
-     */
-    public function updateUserPasskey(int $userId, string $passkey);
+    public function updateUserPasskey(int $userId, string $passkey): void;
 
     /**
      * @param  array<string, mixed>  $update
-     * @return void
      */
-    public function updateLogin(int $userId, array $update);
+    public function updateLogin(int $userId, array $update): void;
 
     public function getAuthVersion(int $userId): ?int;
 

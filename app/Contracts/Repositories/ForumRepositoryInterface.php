@@ -10,24 +10,17 @@ use Illuminate\Support\Collection;
 
 interface ForumRepositoryInterface
 {
-    /**
-     * @return void
-     */
-    public function deleteForum(int $id);
+    public function deleteForum(int $id): void;
 
     /**
      * @param  array<string, mixed>  $data
-     * @return void
      */
-    public function updateForum(int $id, array $data);
+    public function updateForum(int $id, array $data): void;
 
     /** @return array<string, mixed>|null */
     public function getForumRow(int $id): ?array;
 
-    /**
-     * @return void
-     */
-    public function clearForumCache();
+    public function clearForumCache(): void;
 
     public function getActiveForumUserCount(): int;
 

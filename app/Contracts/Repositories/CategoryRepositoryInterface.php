@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Contracts\Repositories;
 
+use App\Models\Category;
+
 interface CategoryRepositoryInterface
 {
     public function tableNameForType(string $type): string;
@@ -33,4 +35,12 @@ interface CategoryRepositoryInterface
      * @return array<int, array<string, mixed>>
      */
     public function getCategoriesByMode(int $catmode): array;
+
+    public function findById(int $id): ?Category;
+
+    /**
+     * @param  array<int, int|string>  $modes
+     * @return array<int, int|string>
+     */
+    public function pluckIdsByModes(array $modes): array;
 }

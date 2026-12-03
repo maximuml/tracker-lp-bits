@@ -45,4 +45,9 @@ interface TorrentAjaxRepositoryInterface
      * @return array<string, mixed>|null
      */
     public function getLatestSnatchForUser(int $torrentId, int $userId): ?array;
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function listFinishedSnatchersForReseed(int $torrentId): array;
 }

@@ -83,4 +83,19 @@ interface TorrentRepositoryInterface
      * @return Collection<int, \stdClass>
      */
     public function listSeedingLeechingForUsers(array $userIds, int|float $minSize): Collection;
+
+    public function findIdByInfoHash(string $infoHash): ?int;
+
+    public function countDeniedByOwner(int $ownerId): int;
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    public function upsertCounters(array $rows): int;
+
+    /**
+     * @param  array<int, int>  $torrentIds
+     * @param  array<int, array{seeders?: int, leechers?: int}>  $counts  keyed by torrent id
+     */
+    public function resyncPeerCounters(array $torrentIds, array $counts): int;
 }

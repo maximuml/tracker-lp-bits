@@ -67,9 +67,8 @@ interface TagRepositoryInterface
 
     /**
      * @param  array<int, int>  $tagIdArr
-     * @return void
      */
-    public function syncTorrentTags(string|int $torrentId, array $tagIdArr, bool $sync = false);
+    public function syncTorrentTags(string|int $torrentId, array $tagIdArr, bool $sync = false): void;
 
     /** @return Collection<int, Tag> */
     public function listAll(int $searchBoxId = 0): Collection;

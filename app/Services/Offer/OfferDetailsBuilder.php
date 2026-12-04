@@ -82,7 +82,7 @@ final class OfferDetailsBuilder
             $descrKey = 'fmt_offer_'.md5((string) $offer->descr);
             $cachedDescr = $this->cache->get($descrKey);
             if (is_string($cachedDescr)) {
-                $description = SafeHtml::fromTrustedHtml($cachedDescr);
+                $description = SafeHtml::fromRenderedContent($cachedDescr);
             } else {
                 $description = Format::formatComment((string) $offer->descr);
                 $this->cache->put($descrKey, (string) $description, 86400);

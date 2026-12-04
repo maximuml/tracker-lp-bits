@@ -89,7 +89,7 @@ final class BBCode
             'linkClass' => $linkClass,
             'url' => $safeUrl,
             'newWindow' => $newWindow,
-            'text' => SafeHtml::fromTrustedHtml($escapedText),
+            'text' => SafeHtml::fromRenderedContent($escapedText),
         ])->render());
     }
 
@@ -166,7 +166,7 @@ final class BBCode
     {
         return trim(view('components.support.code-block', [
             'label' => $label,
-            'text' => SafeHtml::fromTrustedHtml($text),
+            'text' => SafeHtml::fromRenderedContent($text),
         ])->render());
     }
 
@@ -268,8 +268,8 @@ final class BBCode
 
         return trim(view('components.support.spoiler-details', [
             'openAttr' => $defaultCollapsed ? '' : ' open',
-            'title' => SafeHtml::fromTrustedHtml($title),
-            'content' => SafeHtml::fromTrustedHtml($content),
+            'title' => SafeHtml::fromRenderedContent($title),
+            'content' => SafeHtml::fromRenderedContent($content),
         ])->render());
     }
 
@@ -284,7 +284,7 @@ final class BBCode
     {
         return trim(view('components.support.align-div', [
             'align' => $align,
-            'text' => SafeHtml::fromTrustedHtml($text),
+            'text' => SafeHtml::fromRenderedContent($text),
         ])->render());
     }
 

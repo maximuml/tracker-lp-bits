@@ -77,7 +77,7 @@ jobs:
           php artisan key:generate --force
 
       - name: Run PHPStan level 8
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G && vendor/bin/phpstan analyse -c phpstan-tests.neon --no-progress --memory-limit=2G
 
   ratchets:
     name: Repo ratchets (raw SQL + supply chain)

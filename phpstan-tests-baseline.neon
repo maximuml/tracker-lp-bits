@@ -1,0 +1,4370 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Argument of an invalid type list\<string\>\|false supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Architecture/DocsConsistencyTest.php
+
+		-
+			message: '#^Call to an undefined method ReflectionIntersectionType\|ReflectionNamedType\:\:getName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Architecture/EscapedHtmlHelpersTest.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments non\-falsy\-string, array\{\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Architecture/LegacyLangMarkupTest.php
+
+		-
+			message: '''
+				#^PHPDoc tag @safeHtml has invalid value \(\(SafeHtml\:\:fromTrustedHtml\(\$x\)\) emits the same bytes as
+				    \{\!\! \$x \!\!\} — only the spelling changed\. Ratcheting it prevents the
+				    "rename the pattern, claim \-100%%" failure mode\: the \{\!\! \!\!\} baseline
+				    above reached 0 while unverified output grew 415 → 550\.
+				  \- \.\.\. over \$lang\[\.\.\.\] arrays   \: 110 — plain text language strings;
+				    these need \{\{ \}\}, not a trust marker\.
+				  \- @safeHtml inside HTML attrs  \: 21 — attribute context requires
+				    context\-specific escaping; raw HTML in an attribute breaks out of
+				    the quoted context regardless of the trust marker\.
+
+				Each PR that migrates a page to Blade components should reduce one or
+				more of these counts\. The baseline constants should be lowered — never
+				raised — as migration progresses\.
+
+				To check current counts without running the test\:
+				  grep \-rn '\{\!\!' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rn '@php' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rn '\\\\App\\\\Support\\\\Html\:\:' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rn '\<table' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rniE ' \(onclick\|onchange\|onsubmit\|onload\|onerror\|onfocus\|onblur\|onmouseover\|onmouseout\|onkeyup\|onkeydown\|onkeypress\)\=' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rn 'fromTrustedHtml' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rnE 'fromTrustedHtml\\\(\\\$lang\(_\\w\+\)\?\\\[' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rniE '\(href\|src\|content\|title\|alt\|value\|data\-\[a\-z\-\]\+\)\="\?@safeHtml' resources/views \-\-include\='\*\.blade\.php' \| wc \-l
+				  grep \-rPn 'class\="\[\^"\]\*\(\?\<\!\[\\w\-\]\)\(rowhead\|colhead\|colfollow\|rowfollow\|embedded\)\(\?\!\[\\w\-\]\)' resources/views \-\-include\='\*\.blade\.php' \| wc \-l\)\: Unexpected token "\(", expected '\)' at offset 967 on line 22$#
+			'''
+			identifier: phpDoc.parseError
+			count: 1
+			path: tests/Architecture/LegacyViewSurfaceTest.php
+
+		-
+			message: '#^Call to function array_key_exists\(\) with non\-falsy\-string and array\{\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Architecture/RepositorySizeTest.php
+
+		-
+			message: '#^Call to function array_key_exists\(\) with string and array\{\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Architecture/RouteInventoryTest.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: tests/Architecture/RouteInventoryTest.php
+
+		-
+			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, Illuminate\\Routing\\Route\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Architecture/SharedGetPostActionTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Architecture/ViewsHaveNoSideEffectsTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Builders/ForumScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\ForumScenario\:\:\$forums \(list\<App\\Models\\Forum\>\) does not accept array\<int, Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/ForumScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\ForumScenario\:\:\$posts \(list\<App\\Models\\Post\>\) does not accept non\-empty\-list\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/ForumScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\ForumScenario\:\:\$topics \(list\<App\\Models\\Topic\>\) does not accept non\-empty\-list\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/ForumScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\ForumScenario\:\:\$users \(Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\) does not accept Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/ForumScenario.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Builders/MessageScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\MessageScenario\:\:\$messages \(list\<App\\Models\\Message\>\) does not accept non\-empty\-list\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/MessageScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\MessageScenario\:\:\$users \(Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\) does not accept Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/MessageScenario.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Builders/TorrentListingScenario.php
+
+		-
+			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Builders/TorrentListingScenario.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Builders/TorrentListingScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\TorrentListingScenario\:\:\$peers \(list\<App\\Models\\Peer\>\) does not accept non\-empty\-list\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/TorrentListingScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\TorrentListingScenario\:\:\$snatches \(list\<App\\Models\\Snatch\>\) does not accept non\-empty\-list\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/TorrentListingScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\TorrentListingScenario\:\:\$torrents \(list\<App\\Models\\Torrent\>\) does not accept non\-empty\-list\<Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/TorrentListingScenario.php
+
+		-
+			message: '#^Property Tests\\Builders\\TorrentListingScenario\:\:\$uploaders \(Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\) does not accept Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Builders/TorrentListingScenario.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{query\: string, bindings\: array\<mixed\>, time\: float\|null, readWriteType\?\: string\|null\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Concerns/AssertsQueryCount.php
+
+		-
+			message: '#^Offset ''query'' on array\{query\: string, bindings\: array\<mixed\>, time\: float\|null, readWriteType\?\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/Concerns/AssertsQueryCount.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/A11yI18nChromeTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\AjaxRestEndpointsTest\:\:asNexusUser\(\) should return Tests\\Feature\\AjaxRestEndpointsTest but returns Tests\\TestCase\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\AjaxRestEndpointsTest\:\:redirectedActions\(\) should return array\<string, string\> but returns array\<string, list\<string\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\AjaxRestEndpointsTest\:\:test_shoutbox_endpoint_error_messages\(\) has parameter \$body with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Parameter \#1 \$uri of method Illuminate\\Foundation\\Testing\\TestCase\:\:post\(\) expects Illuminate\\Support\\Uri\|string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\Feature\\AjaxRestEndpointsTest\:\:asNexusUser\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 11
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\AnnounceBencodeFormatTest\:\:announce\(\) return type with generic class Illuminate\\Testing\\TestResponse does not specify its types\: TResponse$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\AnnounceBencodeFormatTest\:\:decodeCanonical\(\) has parameter \$response with generic class Illuminate\\Testing\\TestResponse but does not specify its types\: TResponse$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\AnnounceBencodeFormatTest\:\:userAndTorrent\(\) should return array\{App\\Models\\User, App\\Models\\Torrent\} but returns array\{Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\}\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Parameter \#1 \$binary of static method App\\ValueObjects\\InfoHash\:\:fromBinary\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\PeerFactory\:\:user\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\Feature\\AnnounceBencodeFormatTest\:\:announce\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Parameter \#2 \$torrent of method Tests\\Feature\\AnnounceBencodeFormatTest\:\:announce\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/AnnounceBencodeFormatTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$info_hash\.$#'
+			identifier: property.notFound
+			count: 10
+			path: tests/Feature/AnnounceProtocolContractTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 15
+			path: tests/Feature/AnnounceProtocolContractTest.php
+
+		-
+			message: '#^Parameter \#1 \$data of static method Rhilip\\Bencode\\Bencode\:\:decode\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 13
+			path: tests/Feature/AnnounceProtocolContractTest.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function str_contains expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/AnnounceProtocolContractTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 9
+			path: tests/Feature/AnnounceProtocolContractTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Topic\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Topic\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/ApiParityTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Feature/ApiParityTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/ApiParityTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\WebAuthService\:\:validatePassword\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/ApiParityTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method Laravel\\Sanctum\\Sanctum\<Laravel\\Sanctum\\PersonalAccessToken\>\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable\|Laravel\\Sanctum\\HasApiTokens, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 14
+			path: tests/Feature/ApiParityTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertFalse\(\) with false and ''Guard must not fire…'' will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true and ''Production guard…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Left side of && is always false\.$#'
+			identifier: booleanAnd.leftAlwaysFalse
+			count: 1
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 3
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 3
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between '''' and '''' will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''ChangeMeToYourGener…'' and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''ChangeMeToYourGener…'' and ''ChangeMeToYourGener…'' will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 2
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between \*NEVER\* and ''ChangeMeToYourGener…'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-falsy\-string and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: tests/Feature/AppKeyProductionGuardTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/AuthMatrixTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 8
+			path: tests/Feature/AuthMatrixTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:createToken\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: tests/Feature/AuthMatrixTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:tokens\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Feature/AuthMatrixTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$auth_version\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/AuthSessionRevocationTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Feature/AuthSessionRevocationTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Auth\\NexusWebUserProvider\:\:rehashPasswordIfRequired\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/AuthSessionRevocationTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Auth\\NexusWebUserProvider\:\:validateCredentials\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Feature/AuthSessionRevocationTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\Feature\\AuthSessionRevocationTest\:\:issueToken\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/AuthSessionRevocationTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/AuthSessionRevocationTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/CheckuserRedirectTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 39
+			path: tests/Feature/Concurrency/AnnounceConcurrencyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$info_hash\.$#'
+			identifier: property.notFound
+			count: 8
+			path: tests/Feature/Concurrency/AnnounceConcurrencyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 23
+			path: tests/Feature/Concurrency/AnnounceConcurrencyTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\Concurrency\\AnnounceConcurrencyTest\:\:announce\(\) return type with generic class Illuminate\\Testing\\TestResponse does not specify its types\: TResponse$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Feature/Concurrency/AnnounceConcurrencyTest.php
+
+		-
+			message: '#^Parameter \#1 \$data of static method Rhilip\\Bencode\\Bencode\:\:decode\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/Concurrency/AnnounceConcurrencyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 8
+			path: tests/Feature/Concurrency/AnnounceConcurrencyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 22
+			path: tests/Feature/Concurrency/AnnounceRepeatedEventTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$info_hash\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Feature/Concurrency/AnnounceRepeatedEventTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 13
+			path: tests/Feature/Concurrency/AnnounceRepeatedEventTest.php
+
+		-
+			message: '#^Cannot cast 0\|array\{\}\|float\|object\|string\|false\|null to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Feature/Concurrency/AnnounceRepeatedEventTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\Concurrency\\AnnounceRepeatedEventTest\:\:announce\(\) return type with generic class Illuminate\\Testing\\TestResponse does not specify its types\: TResponse$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Feature/Concurrency/AnnounceRepeatedEventTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Feature/Concurrency/AnnounceRepeatedEventTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 26
+			path: tests/Feature/Concurrency/BonusConcurrencyTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true and ''Duplicate thank was…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Feature/Concurrency/BonusConcurrencyTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true and ''Second purchase was…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Feature/Concurrency/BonusConcurrencyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\ThankService\:\:thankTorrent\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/Concurrency/BonusConcurrencyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/Concurrency/BonusConcurrencyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 28
+			path: tests/Feature/Concurrency/CriticalFlowConcurrencyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\ThankService\:\:thankTorrent\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Feature/Concurrency/CriticalFlowConcurrencyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 6
+			path: tests/Feature/Concurrency/CriticalFlowConcurrencyTest.php
+
+		-
+			message: '#^Parameter \#2 \$torrent of method App\\Services\\ThankService\:\:thankTorrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Feature/Concurrency/CriticalFlowConcurrencyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$editsecret\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Feature/ConfirmEmailAndEnvTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/ConfirmEmailAndEnvTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 10
+			path: tests/Feature/ConfirmEmailAndEnvTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 11
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$info_hash\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Parameter \#1 \$data of static method Rhilip\\Bencode\\Bencode\:\:decode\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrent of method Database\\Factories\\CommentFactory\:\:torrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\CommentFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 9
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method Laravel\\Sanctum\\Sanctum\<Laravel\\Sanctum\\PersonalAccessToken\>\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable\|Laravel\\Sanctum\\HasApiTokens, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Feature/CoreTrackerTest.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: tests/Feature/CriticalPathTest.php
+
+		-
+			message: '#^Offset ''header_size'' on \(array\{url\: string, content_type\: string\|null, http_code\: int, header_size\: int, request_size\: int, filetime\: int, ssl_verify_result\: int, redirect_count\: int, \.\.\.\}\|false\) on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/Feature/CriticalPathTest.php
+
+		-
+			message: '#^Offset ''http_code'' on array\{url\: string, content_type\: string\|null, http_code\: int, header_size\: int, request_size\: int, filetime\: int, ssl_verify_result\: int, redirect_count\: int, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/Feature/CriticalPathTest.php
+
+		-
+			message: '#^Offset ''redirect_url'' on array\{url\: string, content_type\: string\|null, http_code\: int, header_size\: int, request_size\: int, filetime\: int, ssl_verify_result\: int, redirect_count\: int, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/Feature/CriticalPathTest.php
+
+		-
+			message: '#^Offset ''url'' on array\{url\: string, content_type\: string\|null, http_code\: int, header_size\: int, request_size\: int, filetime\: int, ssl_verify_result\: int, redirect_count\: int, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/Feature/CriticalPathTest.php
+
+		-
+			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, numeric\-string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: tests/Feature/CriticalPathTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strlen expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/CriticalPathTest.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Feature/CsrfEnforcementTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 8
+			path: tests/Feature/CsrfEnforcementTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/CsrfEnforcementTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/DashboardWidgetsRedirectTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/DestructiveActionsRedirectTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 4
+			path: tests/Feature/DestructiveEnvironmentGuardTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Feature/DonorWarnedRedirectTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 19
+			path: tests/Feature/ForumHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$forum of method Database\\Factories\\TopicFactory\:\:forum\(\) expects App\\Models\\Forum, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/ForumHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$topic of method Database\\Factories\\PostFactory\:\:topic\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/ForumHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\PostFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/ForumHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TopicFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/ForumHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 17
+			path: tests/Feature/ForumHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/HealthEndpointsTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsList\(\) with list\<string\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Feature/InstallerServicesTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\Style'' and ''addiCode'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Feature/LegacyChromeRemovalTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\Style'' and ''addiCodeWithContext'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Feature/LegacyChromeRemovalTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/LegacyShimCounterTest.php
+
+		-
+			message: '#^Method Illuminate\\Testing\\TestResponse\<Symfony\\Component\\HttpFoundation\\Response\>\:\:assertStatus\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: tests/Feature/LegacySmokeTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 18
+			path: tests/Feature/MessageHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$sender of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Feature/MessageHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 19
+			path: tests/Feature/MessageHttpTest.php
+
+		-
+			message: '#^Parameter \#2 \$receiver of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Feature/MessageHttpTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 22
+			path: tests/Feature/MetricsEndpointTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Feature/ModernChromeTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: tests/Feature/ModernPagesChromeTest.php
+
+		-
+			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Feature/ModernPagesChromeTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/ModernPagesChromeTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 6
+			path: tests/Feature/ModernPagesChromeTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Feature/ModtaskStaffMessageRedirectTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Feature/NoLeakedMarkupTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\NotificationFeedHttpTest\:\:createUser\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/NotificationFeedHttpTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/OffersPagesStructureTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Feature/OffersPagesStructureTest.php
+
+		-
+			message: '#^Property App\\Models\\Offer\:\:\$category \(int\<0, max\>\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/OffersPagesStructureTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Feature/PageShellTest.php
+
+		-
+			message: '#^Parameter \#1 \$topic of method Database\\Factories\\PostFactory\:\:topic\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/PageShellTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\PasskeyAjaxTest\:\:asNexusUser\(\) should return Tests\\Feature\\PasskeyAjaxTest but returns Tests\\TestCase\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/PasskeyAjaxTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 9
+			path: tests/Feature/PasskeyLoginV2Test.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/PasskeyPostLoginTest.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Feature/PasskeyPostLoginTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Feature/PasskeyV2RouteTest.php
+
+		-
+			message: '#^Cannot access property \$last_login on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: tests/Feature/PasskeyV2RouteTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$auth_version\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/PasswordRecoveryFlowTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/PasswordRecoveryFlowTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 12
+			path: tests/Feature/PasswordRecoveryFlowTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passhash\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Feature/PasswordRecoveryFlowTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 26
+			path: tests/Feature/PostMutationConsistencyTest.php
+
+		-
+			message: '#^Cannot access property \$lastpost on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Feature/PostMutationConsistencyTest.php
+
+		-
+			message: '#^Cannot access property \$postcount on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: tests/Feature/PostMutationConsistencyTest.php
+
+		-
+			message: '#^Property Tests\\Feature\\PostMutationConsistencyTest\:\:\$user \(App\\Models\\User\) does not accept Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/PostMutationConsistencyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 83
+			path: tests/Feature/PostPermissionMatrixTest.php
+
+		-
+			message: '#^Cannot access property \$body on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Feature/PostPermissionMatrixTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\PostPermissionMatrixTest\:\:actAs\(\) has parameter \$abilities with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Feature/PostPermissionMatrixTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\Feature\\PostPermissionMatrixTest\:\:actAs\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 18
+			path: tests/Feature/PostPermissionMatrixTest.php
+
+		-
+			message: '#^Parameter \#2 \$forum of method Tests\\Feature\\PostPermissionMatrixTest\:\:makeModerator\(\) expects App\\Models\\Forum, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Feature/PostPermissionMatrixTest.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: tests/Feature/PrivateAttachmentsTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 10
+			path: tests/Feature/PrivateAttachmentsTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/PrivateAttachmentsTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 9
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$info_hash\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$forum of method Database\\Factories\\TopicFactory\:\:forum\(\) expects App\\Models\\Forum, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$sender of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$topic of method Database\\Factories\\PostFactory\:\:topic\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrent of method Database\\Factories\\CommentFactory\:\:torrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\CommentFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\PostFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\SnatchFactory\:\:forUserAndTorrent\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TopicFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 17
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method Laravel\\Sanctum\\Sanctum\<Laravel\\Sanctum\\PersonalAccessToken\>\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable\|Laravel\\Sanctum\\HasApiTokens, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#2 \$receiver of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#2 \$torrent of method Database\\Factories\\SnatchFactory\:\:forUserAndTorrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/QueryBudgetTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Feature/RealisticFixtureTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\SearchSuggest'' and ''add'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Feature/RemoveElasticsearchTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 27
+			path: tests/Feature/Repositories/TorrentListingRepositoryIntegrationTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 11
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Cannot access property \$id on Illuminate\\Contracts\\Auth\\Authenticatable\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\ResetNexusIsolationTest\:\:assertStaticPropEmpty\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\ResetNexusIsolationTest\:\:setStaticProp\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Offset ''id'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Contracts\\Auth\\Guard\:\:setUser\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/ResetNexusIsolationTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/RulesAndSearchPagesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 28
+			path: tests/Feature/ScopedPostBindingTest.php
+
+		-
+			message: '#^Cannot access property \$body on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Feature/ScopedPostBindingTest.php
+
+		-
+			message: '#^Cannot access property \$postcount on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Feature/ScopedPostBindingTest.php
+
+		-
+			message: '#^Property Tests\\Feature\\ScopedPostBindingTest\:\:\$user \(App\\Models\\User\) does not accept Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/ScopedPostBindingTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 6
+			path: tests/Feature/SectionResourcesRedirectTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Feature/SecurityRedirectTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Feature/ShoutboxSseTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\Feature\\ShoutboxSseTest\:\:asUser\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Feature/ShoutboxSseTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\TorrentApiPrivacyTest\:\:makeTorrent\(\) should return App\\Models\\Torrent but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\TorrentApiPrivacyTest\:\:seedBrowseCategory\(\) should return App\\Models\\Category but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Parameter \#1 \$owner of method Tests\\Feature\\TorrentApiPrivacyTest\:\:makeTorrent\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 11
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\CommentFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method Laravel\\Sanctum\\Sanctum\<Laravel\\Sanctum\\PersonalAccessToken\>\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable\|Laravel\\Sanctum\\HasApiTokens, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 10
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 6
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 6
+			path: tests/Feature/TorrentApiPrivacyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Feature/TorrentHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 6
+			path: tests/Feature/TorrentHttpTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/TorrentUploadFormTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\TorrentUploadFormTest\:\:browseCategory\(\) should return App\\Models\\Category but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/TorrentUploadFormTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 14
+			path: tests/Feature/TorrentUploadFormTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: tests/Feature/UiLinksAndTitleTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrent of method Database\\Factories\\CommentFactory\:\:torrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/UiLinksAndTitleTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\CommentFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/UiLinksAndTitleTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/UiLinksAndTitleTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Feature/UiLinksAndTitleTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 11
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$subject\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Parameter \#1 \$sender of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method Laravel\\Sanctum\\Sanctum\<Laravel\\Sanctum\\PersonalAccessToken\>\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable\|Laravel\\Sanctum\\HasApiTokens, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Parameter \#2 \$receiver of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Feature/UserSocialTest.php
+
+		-
+			message: '#^Cannot access property \$theme on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Feature/UsercpHttpTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 19
+			path: tests/Feature/UsercpHttpTest.php
+
+		-
+			message: '#^Offset 1 on array\{list\<string\>, list\<non\-empty\-string\>, list\<string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/Feature/UsercpPersonalForumLayoutTest.php
+
+		-
+			message: '#^Offset 1 on array\{list\<string\>, list\<non\-empty\-string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: tests/Feature/UsercpPersonalForumLayoutTest.php
+
+		-
+			message: '#^Offset 1 on array\{list\<string\>, list\<non\-empty\-string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: tests/Feature/UsercpTrackerLayoutTest.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/Feature/UsercpTrackerLayoutTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Auth\\AccessGateTest\:\:\$authRepository \(App\\Contracts\\Repositories\\AuthRepositoryInterface&Mockery\\MockInterface\) does not accept Mockery\\MockInterface\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Auth/AccessGateTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$auth_key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toLegacyArray\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Offset ''id'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Support\\CurrentUser\:\:promote\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Support\\CurrentUser\:\:promoteIfAbsent\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Contracts\\Auth\\StatefulGuard\:\:login\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Integration/Auth/NexusWebGuardTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Console/MaintenanceCommandsTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Console/MaintenanceCommandsTest.php
+
+		-
+			message: '#^Cannot call method assertExitCode\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
+			identifier: method.nonObject
+			count: 15
+			path: tests/Integration/Console/ReadOnlyCommandsTest.php
+
+		-
+			message: '#^Cannot access property \$must_change_password on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: tests/Integration/Console/UsersForceResetLegacyCommandTest.php
+
+		-
+			message: '#^Cannot call method assertExitCode\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Console/UsersForceResetLegacyCommandTest.php
+
+		-
+			message: '#^Cannot call method expectsOutputToContain\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Integration/Console/UsersForceResetLegacyCommandTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Console/UsersLegacyHashReportCommandTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function urlencode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DTOs/ScrapeRequestDtoTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$banned\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$class\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 21
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$info_hash\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mode\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$owner\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$receiver\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$seeder\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sender\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$torrent\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$unread\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$userid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Access to protected property Illuminate\\Database\\Eloquent\\Model\:\:\$visible\.$#'
+			identifier: property.protected
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#1 \$sender of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrent of method Database\\Factories\\CommentFactory\:\:torrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrent of method Database\\Factories\\PeerFactory\:\:torrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\CommentFactory\:\:author\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\PeerFactory\:\:user\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#2 \$receiver of method Database\\Factories\\MessageFactory\:\:between\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/DatabaseFactoriesTest.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/HealthReadinessTest.php
+
+		-
+			message: '#^Parameter \#1 \$masterSupervisorRepository of class App\\Http\\Controllers\\HealthController constructor expects Laravel\\Horizon\\Contracts\\MasterSupervisorRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/HealthReadinessTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 19
+			path: tests/Integration/HealthReadinessTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/HealthReadinessTest.php
+
+		-
+			message: '#^Call to function is_string\(\) with ''123'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: tests/Integration/Http/Controllers/AdminToolsControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\:\:getSession\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/Auth/RecoveryControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\:\:getTargetUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/Auth/RecoveryControllerTest.php
+
+		-
+			message: '#^Cannot call method get\(\) on Illuminate\\Session\\Store\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Integration/Http/Controllers/Auth/RecoveryControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Http/Controllers/Auth/RecoveryControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/Auth/RecoveryControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$secret\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\User&Mockery\\MockInterface but returns Mockery\\MockInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\View\\View\:\:getTargetUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/BasePageControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\|Illuminate\\View\\View\:\:getContent\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/BonusShopControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\|Illuminate\\View\\View\:\:getStatusCode\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/BonusShopControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 10
+			path: tests/Integration/Http/Controllers/CommentControllerTest.php
+
+		-
+			message: '#^Cannot access property \$comments on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/CommentControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method Illuminate\\Support\\Facades\\Auth\:\:login\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 8
+			path: tests/Integration/Http/Controllers/CommentControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true and ''ViewException…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Http/Controllers/FaqControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/ForumControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$forum of method App\\Http\\Controllers\\ForumController\:\:destroy\(\) expects App\\Models\\Forum, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/ForumControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$forum of method App\\Http\\Controllers\\ForumController\:\:show\(\) expects App\\Models\\Forum, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/ForumControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Http/Controllers/IndexControllerTest.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Http\\Response and Illuminate\\Http\\Response will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: tests/Integration/Http/Controllers/IndexControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/IndexControllerTest.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: tests/Integration/Http/Controllers/IndexControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/ModerationControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/OfferControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Http/Controllers/PollControllerTest.php
+
+		-
+			message: '#^Cannot access property \$question on App\\Models\\Poll\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/PollControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 39
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$topic of method App\\Http\\Controllers\\PostController\:\:destroy\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$topic of method App\\Http\\Controllers\\PostController\:\:show\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 9
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$post of method App\\Http\\Controllers\\PostController\:\:destroy\(\) expects App\\Models\\Post, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$post of method App\\Http\\Controllers\\PostController\:\:show\(\) expects App\\Models\\Post, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$topic of method App\\Http\\Controllers\\PostController\:\:index\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$topic of method App\\Http\\Controllers\\PostController\:\:store\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$topic of method App\\Http\\Controllers\\PostController\:\:update\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#3 \$post of method App\\Http\\Controllers\\PostController\:\:update\(\) expects App\\Models\\Post, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/PostControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Http/Controllers/RulesControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/SettingsControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/SettingsControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Http/Controllers/SettingsControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Integration/Http/Controllers/ThankControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 16
+			path: tests/Integration/Http/Controllers/TopicControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$topic of method App\\Http\\Controllers\\TopicController\:\:destroy\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/TopicControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$topic of method App\\Http\\Controllers\\TopicController\:\:show\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/TopicControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Http/Controllers/TopicControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$topic of method App\\Http\\Controllers\\TopicController\:\:update\(\) expects App\\Models\\Topic, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/TopicControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/ToptenControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\:\:getTargetUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/ToptenControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Http/Controllers/ToptenControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Integration/Http/Controllers/ToptenControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/TorrentBookmarkControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Http/Controllers/TorrentBookmarkControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 10
+			path: tests/Integration/Http/Controllers/TorrentDetailsControllerRenderTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Contracts\\Auth\\Guard\:\:setUser\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Http/Controllers/TorrentDetailsControllerRenderTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Http/Controllers/TorrentDetailsControllerRenderTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\SearchBox\:\:\$showsubcat \(bool\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Http/Controllers/UploadControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$userDetailRepository of class App\\Http\\Controllers\\UserController constructor expects App\\Repositories\\UserDetailRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 12
+			path: tests/Integration/Http/Controllers/UserControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$enabled \(bool\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Http/Controllers/UserControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$last_login \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Http/Controllers/UserControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$status \(int\|null\) does not accept App\\Enums\\UserStatus\:\:CONFIRMED\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Http/Controllers/UserControllerTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 9
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$acceptpms on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$clicktopic on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$fontsize on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$gender on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$postsperpage on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$privacy on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$timetype on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$topicsperpage on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Cannot access property \$torrentsperpage on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 8
+			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
+
+		-
+			message: '#^Method class@anonymous/Integration/Http/Controllers/UtilityControllerTest\.php\:274\:\:parameter\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Integration/Http/Controllers/UtilityControllerTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:authorize\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Http/Requests/FormRequestContractTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:rules\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Http/Requests/FormRequestContractTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 1500 and 1500 will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
+
+		-
+			message: '#^Cannot access property \$content on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
+
+		-
+			message: '#^Cannot access property \$msg on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
+
+		-
+			message: '#^Cannot access property \$subject on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Jobs\\BulkUserIncrementJobTest\:\:createUser\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 1 and 1 will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Jobs/BulkUserMessageJobTest.php
+
+		-
+			message: '#^Cannot access property \$content on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Jobs/BulkUserMessageJobTest.php
+
+		-
+			message: '#^Cannot access property \$msg on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/BulkUserMessageJobTest.php
+
+		-
+			message: '#^Cannot access property \$sender on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/BulkUserMessageJobTest.php
+
+		-
+			message: '#^Cannot access property \$subject on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/BulkUserMessageJobTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Jobs\\BulkUserMessageJobTest\:\:createUser\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Jobs/BulkUserMessageJobTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Integration/Jobs/PruneActivityLogJobTest.php
+
+		-
+			message: '#^Cannot access property \$archived_at on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/PruneActivityLogJobTest.php
+
+		-
+			message: '#^Cannot access property \$description on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Integration/Jobs/PruneActivityLogJobTest.php
+
+		-
+			message: '#^Cannot access property \$ip on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Integration/Jobs/PruneActivityLogJobTest.php
+
+		-
+			message: '#^Cannot access property \$uri on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/PruneActivityLogJobTest.php
+
+		-
+			message: '#^Cannot call method assertSuccessful\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: tests/Integration/Jobs/PruneActivityLogJobTest.php
+
+		-
+			message: '#^Cannot access property \$class on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/RemoveUserSweepJobsTest.php
+
+		-
+			message: '#^Cannot access property \$vip_added on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Jobs/RemoveUserSweepJobsTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Support\\State\\SettingsState\:\:\$fromDb\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Jobs/SendLegacyMailTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Livewire/BbcodeEditorTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 12
+			path: tests/Integration/Livewire/CommentSectionTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Livewire/CommentSectionTest.php
+
+		-
+			message: '#^Access to constant SERVICE_INTEGRATION on an unknown class Tests\\Support\\TestCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: tests/Integration/Livewire/DescrRowTest.php
+
+		-
+			message: '#^Attribute class Tests\\Support\\TestCategory does not exist\.$#'
+			identifier: attribute.notFound
+			count: 1
+			path: tests/Integration/Livewire/DescrRowTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Livewire/IndexPollTest.php
+
+		-
+			message: '#^Access to constant SERVICE_INTEGRATION on an unknown class Tests\\Categories\\TestCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: tests/Integration/Livewire/IndexPollTest.php
+
+		-
+			message: '#^Attribute class Tests\\Categories\\TestCategory does not exist\.$#'
+			identifier: attribute.notFound
+			count: 1
+			path: tests/Integration/Livewire/IndexPollTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Livewire/LockedPropertiesTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 13
+			path: tests/Integration/Livewire/MagicSectionTest.php
+
+		-
+			message: '#^Cannot access property \$seedbonus on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Livewire/MagicSectionTest.php
+
+		-
+			message: '#^Cannot cast array\<string\>\|string to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Integration/Livewire/MagicSectionTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Integration/Livewire/MagicSectionTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Integration/Livewire/MagicSectionTest.php
+
+		-
+			message: '#^Access to constant SERVICE_INTEGRATION on an unknown class Tests\\Support\\TestCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: tests/Integration/Livewire/NewsItemTest.php
+
+		-
+			message: '#^Attribute class Tests\\Support\\TestCategory does not exist\.$#'
+			identifier: attribute.notFound
+			count: 1
+			path: tests/Integration/Livewire/NewsItemTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Livewire\\NewsItemTest\:\:\$params type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Livewire/NewsItemTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Integration/Livewire/OfferVoteTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Integration/Livewire/OfferVoteTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Integration/Livewire/PeerListTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Livewire/PeerListTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Integration/Livewire/SetlistLookupTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Livewire/ShoutboxTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 9
+			path: tests/Integration/Livewire/ThanksSectionTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Livewire/ThanksSectionTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Livewire/ThanksSectionTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Integration/Livewire/TorrentFileListTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Livewire/TorrentFileListTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 12
+			path: tests/Integration/Policies/MessagePolicyTest.php
+
+		-
+			message: '#^Parameter \#1 \$sender of method App\\Policies\\MessagePolicy\:\:sendTo\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Integration/Policies/MessagePolicyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Policies\\MessagePolicy\:\:deleteInbox\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Policies/MessagePolicyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Policies\\MessagePolicy\:\:deleteSentbox\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Policies/MessagePolicyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Policies\\MessagePolicy\:\:forward\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Policies/MessagePolicyTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Policies\\MessagePolicy\:\:view\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Policies/MessagePolicyTest.php
+
+		-
+			message: '#^Parameter \#2 \$recipient of method App\\Policies\\MessagePolicy\:\:sendTo\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Integration/Policies/MessagePolicyTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 23
+			path: tests/Integration/Repositories/BonusCalculationRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/BonusCalculationRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrent of method Database\\Factories\\PeerFactory\:\:torrent\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/BonusCalculationRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\PeerFactory\:\:user\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/BonusCalculationRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Repositories/BonusCalculationRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$charity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/BonusConsumptionRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 14
+			path: tests/Integration/Repositories/BonusConsumptionRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$invites\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/BonusConsumptionRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$seedbonus\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Repositories/BonusConsumptionRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Repositories/ForumRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: tests/Integration/Repositories/HitAndRunRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with null will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 2
+			path: tests/Integration/Repositories/InfoRepositoryTest.php
+
+		-
+			message: '#^Offset int on array\<string, mixed\> on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: tests/Integration/Repositories/InfoRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Repositories/LogRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Repositories/LogRepositoryTest.php
+
+		-
+			message: '#^Cannot call method assertExitCode\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Repositories/MeiliSearchRebuildTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Repositories\\MeiliSearchRebuildTest\:\:clientWithLiveIndex\(\) should return Meilisearch\\Client&Mockery\\MockInterface but returns Mockery\\MockInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Repositories/MeiliSearchRebuildTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Repositories\\MeiliSearchRebuildTest\:\:readyIndex\(\) should return Meilisearch\\Endpoints\\Indexes&Mockery\\MockInterface but returns Mockery\\MockInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Repositories/MeiliSearchRebuildTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Repositories\\MeiliSearchRebuildTest\:\:repository\(\) should return App\\Repositories\\MeiliSearchRepository&Mockery\\MockInterface but returns Mockery\\MockInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Repositories/MeiliSearchRebuildTest.php
+
+		-
+			message: '#^Parameter \#1 \$client of method Tests\\Integration\\Repositories\\MeiliSearchRebuildTest\:\:repository\(\) expects Meilisearch\\Client&Mockery\\MockInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/MeiliSearchRebuildTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrent of method App\\Repositories\\MeiliSearchRepository\:\:mirrorToRebuildIndex\(\) expects App\\Models\\Torrent, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Repositories/MeiliSearchRebuildTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<int\|string, mixed\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/MeiliSearchRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsBool\(\) with bool will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/MeiliSearchRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$toolRepository of class App\\Repositories\\StaffMessageRepository constructor expects App\\Contracts\\Repositories\\ToolRepositoryInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/MessageRepositoryTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Repositories\\NewsRepositoryTest\:\:\$userTwoId is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: tests/Integration/Repositories/NewsRepositoryTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Repositories\\OfferCommentRepositoryTest\:\:ensureCategory\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: tests/Integration/Repositories/OfferCommentRepositoryTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Repositories\\OfferVoteRepositoryTest\:\:ensureCategory\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: tests/Integration/Repositories/OfferVoteRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<int, array\<string, mixed\>\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/OverforumRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 32
+			path: tests/Integration/Repositories/PostLookupRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 58
+			path: tests/Integration/Repositories/PostRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$body on App\\Models\\Post\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/PostRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$editedby on App\\Models\\Post\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/PostRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/PostRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$id on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Integration/Repositories/PostRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/SearchBoxRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''Before'' and ''Before'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/SearchBoxRepositoryTest.php
+
+		-
+			message: '#^Offset ''name'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Integration/Repositories/SearchBoxRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$id on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$mode on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$meiliSearchRepository of class App\\Repositories\\SearchPageRepository constructor expects App\\Contracts\\Repositories\\MeiliSearchRepositoryInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/ToolRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<int\|string, mixed\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/ToolRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/ToolRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Repositories\\ToolRepository\:\:getNotificationCount\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Repositories/ToolRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 42
+			path: tests/Integration/Repositories/TopicModerationRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 29
+			path: tests/Integration/Repositories/TopicReadStateRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 42
+			path: tests/Integration/Repositories/TopicRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsBool\(\) with bool will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: tests/Integration/Repositories/TorrentApprovalRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$name on App\\Models\\TorrentDenyReason\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/TorrentApprovalRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$text on App\\Models\\Comment\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Integration/Repositories/TorrentDetailRepositoryTest.php
+
+		-
+			message: '#^Parameter \#3 \$meiliSearchRepository of class App\\Repositories\\TorrentEditRepository constructor expects App\\Contracts\\Repositories\\MeiliSearchRepositoryInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/TorrentEditRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 16
+			path: tests/Integration/Repositories/TorrentRepositoryTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Repositories\\TorrentRepositoryTest\:\:\$repository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: tests/Integration/Repositories/TorrentRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/TorrentSearch/QueryBuilderTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/TorrentSearch/QueryBuilderTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Foundation\\Testing\\TestCase\:\:actingAs\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/TorrentSearch/QueryBuilderTest.php
+
+		-
+			message: '#^Parameter \#2 \$category of method App\\Repositories\\UploadRepository\:\:getHitAndRun\(\) expects App\\Models\\Category, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Repositories/UploadRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 40
+			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:modifyLogs\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$leechwarn on App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$leechwarnuntil on App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$warned on App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$warneduntil on App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$operator of method App\\Repositories\\UserModerationRepository\:\:removeWarnings\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 7
+			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 21
+			path: tests/Integration/Repositories/UserRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$two_step_secret\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Repositories/UserRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Repositories/UserRepositoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\DTOs\\Auth\\ActorContext\:\:fromAuth\(\) expects App\\Models\\User\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repositories/UserRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 11
+			path: tests/Integration/Repositories/UsercpLookupRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<int, stdClass\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/UsercpLookupRepositoryTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 7
+			path: tests/Integration/Repositories/UsercpRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$auth_key on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Repositories/UsercpSecurityCommandTest.php
+
+		-
+			message: '#^Cannot access property \$auth_version on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/UsercpSecurityCommandTest.php
+
+		-
+			message: '#^Cannot access property \$editsecret on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Repositories/UsercpSecurityCommandTest.php
+
+		-
+			message: '#^Cannot access property \$email on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Repositories/UsercpSecurityCommandTest.php
+
+		-
+			message: '#^Cannot access property \$hit_and_run_id on stdClass\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/Announce/HitAndRunHandlerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with array\<string, mixed\>\|false will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/Announce/PeerLifecycleTest.php
+
+		-
+			message: '#^Method App\\Services\\Announce\\PeerLimitGuard\:\:enforceForNewPeer\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: tests/Integration/Services/Announce/PeerLimitGuardTest.php
+
+		-
+			message: '#^PHPDoc tag @var for property Tests\\Integration\\Services\\AttachmentMutationServiceTest\:\:\$tmpDir with type array\<string, string\> is incompatible with native type string\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: tests/Integration/Services/AttachmentMutationServiceTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, App\\Support\\Html\\SafeHtml\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Services/AttachmentMutationServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with non\-empty\-array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 3
+			path: tests/Integration/Services/BonusPageServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 50
+			path: tests/Integration/Services/BonusPurchaseServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Models\\TorrentBuyLog will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/BonusPurchaseServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with string will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/BonusPurchaseServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 1 and 1 will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/BonusPurchaseServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Services/Cleanup/Tasks/PeerCleanupTaskTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/CommentServiceTest.php
+
+		-
+			message: '#^Method App\\Services\\ComplainService\:\:replyToComplain\(\) invoked with 5 parameters, 4 required\.$#'
+			identifier: arguments.count
+			count: 5
+			path: tests/Integration/Services/ComplainServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 9
+			path: tests/Integration/Services/ForumAccessServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumAccessServiceTest\:\:makeTopicAndPost\(\) should return array\{App\\Models\\Topic, App\\Models\\Post\} but returns array\{Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\}\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Services/ForumAccessServiceTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable\|string to string\.$#'
+			identifier: cast.string
+			count: 6
+			path: tests/Integration/Services/ForumComposeServiceTest.php
+
+		-
+			message: '#^Constant Tests\\Integration\\Services\\ForumComposeServiceTest\:\:LANG_FUNCTIONS is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: tests/Integration/Services/ForumComposeServiceTest.php
+
+		-
+			message: '#^Call to method Tests\\Integration\\Services\\ForumIndexServiceTest\:\:mockForumRepo\(\) on a separate line has no effect\.$#'
+			identifier: method.resultUnused
+			count: 1
+			path: tests/Integration/Services/ForumIndexServiceTest.php
+
+		-
+			message: '#^Cannot access property \$activeUsers on App\\ViewModels\\Forum\\ForumStatsViewModel\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/ForumIndexServiceTest.php
+
+		-
+			message: '#^Cannot access property \$date on App\\ViewModels\\Forum\\LastPostRef\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/ForumIndexServiceTest.php
+
+		-
+			message: '#^Cannot access property \$posts on App\\ViewModels\\Forum\\ForumStatsViewModel\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/ForumIndexServiceTest.php
+
+		-
+			message: '#^Cannot access property \$todayPosts on App\\ViewModels\\Forum\\ForumStatsViewModel\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/ForumIndexServiceTest.php
+
+		-
+			message: '#^Cannot access property \$topicId on App\\ViewModels\\Forum\\LastPostRef\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/ForumIndexServiceTest.php
+
+		-
+			message: '#^Cannot access property \$topics on App\\ViewModels\\Forum\\ForumStatsViewModel\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/ForumIndexServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 8
+			path: tests/Integration/Services/ForumListingServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumListingServiceTest\:\:viewForumVm\(\) has parameter \$curUser with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumListingServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumListingServiceTest\:\:viewForumVm\(\) has parameter \$forumRow with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumListingServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: tests/Integration/Services/ForumLookupServiceTest.php
+
+		-
+			message: '#^Parameter \#1 \$forumModRepository of class App\\Services\\ForumLookupService constructor expects App\\Repositories\\ForumModRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Services/ForumLookupServiceTest.php
+
+		-
+			message: '#^Parameter \#2 \$cache of class App\\Services\\ForumLookupService constructor expects App\\Support\\Cache\\NexusCache\|null, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Services/ForumLookupServiceTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Services\\ForumPageServiceTest\:\:\$service is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: tests/Integration/Services/ForumPageServiceTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Services\\ForumPageServiceTest\:\:\$topicRepo is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: tests/Integration/Services/ForumPageServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable to string\.$#'
+			identifier: cast.string
+			count: 4
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumTopicViewServiceTest\:\:viewTopicVm\(\) has parameter \$curUser with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumTopicViewServiceTest\:\:viewTopicVm\(\) has parameter \$forumRow with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumTopicViewServiceTest\:\:viewTopicVm\(\) has parameter \$postAttrs with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumTopicViewServiceTest\:\:viewTopicVm\(\) has parameter \$posterAttrs with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumTopicViewServiceTest\:\:viewTopicVm\(\) has parameter \$query with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\ForumTopicViewServiceTest\:\:viewTopicVm\(\) has parameter \$topicAttrs with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$curUser$#'
+			identifier: parameter.notFound
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$forumRow$#'
+			identifier: parameter.notFound
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$posterAttrs$#'
+			identifier: parameter.notFound
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$topicAttrs$#'
+			identifier: parameter.notFound
+			count: 1
+			path: tests/Integration/Services/ForumTopicViewServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertContainsOnlyInstancesOf\(\) with ''App\\\\ViewModels\\\\Index\\\\IndexClassStatRow'' and list\<App\\ViewModels\\Index\\IndexClassStatRow\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/IndexPageServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertContainsOnlyInstancesOf\(\) with ''App\\\\ViewModels\\\\Index\\\\IndexNewsItem'' and list\<App\\ViewModels\\Index\\IndexNewsItem\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/IndexPageServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: tests/Integration/Services/MessageMailboxServiceTest.php
+
+		-
+			message: '#^Cannot access property \$location on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/MessageMailboxServiceTest.php
+
+		-
+			message: '#^Cannot access property \$unread on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/MessageMailboxServiceTest.php
+
+		-
+			message: '#^Parameter \#4 \$cache of class App\\Services\\MessagePageService constructor expects App\\Support\\Cache\\NexusCache\|null, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Services/MessagePageServiceTest.php
+
+		-
+			message: '#^Cannot access property \$rows on App\\ViewModels\\Offer\\OfferTableViewModel\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Services/Offer/OfferListBuilderTest.php
+
+		-
+			message: '#^Cannot cast App\\Support\\Html\\SafeHtml\|Illuminate\\Contracts\\View\\View to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: tests/Integration/Services/Offer/OfferListBuilderTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Integration/Services/Offer/OfferListBuilderTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Contracts\\Auth\\Guard\:\:setUser\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Services/OfferServiceTest.php
+
+		-
+			message: '#^Cannot access property \$attempts on App\\Models\\OutboxEvent\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/OutboxDispatcherTest.php
+
+		-
+			message: '#^Cannot access property \$last_error on App\\Models\\OutboxEvent\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/OutboxDispatcherTest.php
+
+		-
+			message: '#^Cannot access property \$status on App\\Models\\OutboxEvent\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: tests/Integration/Services/OutboxDispatcherTest.php
+
+		-
+			message: '#^Cannot access property \$available_at on App\\Models\\OutboxEvent\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/OutboxServiceTest.php
+
+		-
+			message: '#^Cannot access property \$completed_at on App\\Models\\OutboxEvent\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/OutboxServiceTest.php
+
+		-
+			message: '#^Cannot access property \$last_error on App\\Models\\OutboxEvent\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Services/OutboxServiceTest.php
+
+		-
+			message: '#^Cannot access property \$status on App\\Models\\OutboxEvent\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Integration/Services/OutboxServiceTest.php
+
+		-
+			message: '#^Offset ''id'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Integration/Services/PasskeyUserLookupTest.php
+
+		-
+			message: '#^Parameter \#1 \$passkey of method App\\Services\\PasskeyUserLookup\:\:find\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Services/PasskeyUserLookupTest.php
+
+		-
+			message: '#^Parameter \#1 \$passkey of static method App\\Services\\PasskeyUserLookup\:\:invalidKey\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Services/PasskeyUserLookupTest.php
+
+		-
+			message: '#^Parameter \#1 \$passkey of static method App\\Services\\PasskeyUserLookup\:\:userCacheKey\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Services/PasskeyUserLookupTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true and ''Parent reset should…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/PasswordRecoveryConcurrencyTest.php
+
+		-
+			message: '#^Right side of \|\| is always true\.$#'
+			identifier: booleanOr.rightAlwaysTrue
+			count: 1
+			path: tests/Integration/Services/PasswordRecoveryConcurrencyTest.php
+
+		-
+			message: '#^Method App\\Services\\PasswordRecoveryService\:\:requestReset\(\) invoked with 4 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 11
+			path: tests/Integration/Services/PasswordRecoveryServiceTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Support\\State\\SettingsState\:\:\$fromDb\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Services/RegistrationServiceTest.php
+
+		-
+			message: '#^Method App\\Services\\RegistrationService\:\:assertCanRegister\(\) invoked with 4 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 7
+			path: tests/Integration/Services/RegistrationServiceTest.php
+
+		-
+			message: '#^Method App\\Services\\RegistrationService\:\:resendConfirmation\(\) invoked with 5 parameters, 3 required\.$#'
+			identifier: arguments.count
+			count: 6
+			path: tests/Integration/Services/RegistrationServiceTest.php
+
+		-
+			message: '#^Parameter \#1 \$repo of method Tests\\Integration\\Services\\SeedBonusServiceTest\:\:service\(\) expects App\\Repositories\\BonusCalculationRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Services/SeedBonusServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<int\|string, mixed\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: tests/Integration/Services/ToolMaintenanceServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<int\|string, mixed\> will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 2
+			path: tests/Integration/Services/UserDetailPageServiceTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Integration/Services/UserDetailPageServiceTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable\|string to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: tests/Integration/Services/UserDetailPageServiceTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Services\\UserDetailPageServiceTest\:\:baseUser\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Services/UserDetailPageServiceTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Services\\UserDetailPageServiceTest\:\:\$hitAndRunRepository \(App\\Repositories\\HitAndRunRepository&Mockery\\MockInterface\) does not accept Mockery\\MockInterface\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Services/UserDetailPageServiceTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Services\\UserDetailPageServiceTest\:\:\$userDetailRepository \(App\\Repositories\\UserDetailRepository&Mockery\\MockInterface\) does not accept Mockery\\MockInterface\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Services/UserDetailPageServiceTest.php
+
+		-
+			message: '#^Property Tests\\Integration\\Services\\UserDetailPageServiceTest\:\:\$userRepository \(App\\Contracts\\Repositories\\UserRepositoryInterface&Mockery\\MockInterface\) does not accept Mockery\\MockInterface\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Services/UserDetailPageServiceTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: tests/Integration/Services/Usercp/UsercpHomeBuilderTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passhash\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Services/WebAuthServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passhash_algo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Integration/Services/WebAuthServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 4
+			path: tests/Integration/Services/WebAuthServiceTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\WebAuthService\:\:validatePassword\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Services/WebAuthServiceTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable to string\.$#'
+			identifier: cast.string
+			count: 8
+			path: tests/Integration/Support/HtmlTagTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Support\\HtmlTagTest\:\:promoLabels\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Support/HtmlTagTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable to string\.$#'
+			identifier: cast.string
+			count: 17
+			path: tests/Integration/Support/RatioRenderTest.php
+
+		-
+			message: '#^Cannot call method expectsOutput\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Support/SettingsSchemaValidatorTest.php
+
+		-
+			message: '#^Cannot call method expectsOutputToContain\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Integration/Support/SettingsSchemaValidatorTest.php
+
+		-
+			message: '#^Offset ''ssl_torrent'' might not exist on array\<string, string\>\|string\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: tests/Integration/Support/SiteUrlContractTest.php
+
+		-
+			message: '#^Parameter \#2 \$trustedHeaderSet of static method Symfony\\Component\\HttpFoundation\\Request\:\:setTrustedProxies\(\) expects int\<0, 63\>, \-1 given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Support/SiteUrlContractTest.php
+
+		-
+			message: '#^Cannot cast Illuminate\\Contracts\\Support\\Htmlable to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Integration/Support/SmiliesTest.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function substr_count expects string, Illuminate\\Contracts\\Support\\Htmlable given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Support/SmiliesTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, Illuminate\\Contracts\\Support\\Htmlable given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Support/SmiliesTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertStringEndsWith\(\) expects string, Illuminate\\Contracts\\Support\\Htmlable given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Support/SmiliesTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects string, Illuminate\\Contracts\\Support\\Htmlable given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Support/SmiliesTest.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match_all expects string, Illuminate\\Contracts\\Support\\Htmlable given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Support/SmiliesTest.php
+
+		-
+			message: '#^Method App\\Support\\Cache\\NexusCache@anonymous/Integration/Support/StyleCssRowTest\.php\:115\:\:__construct\(\) has parameter \$initial with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Support/StyleCssRowTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Support\\StyleCssRowTest\:\:fakeCache\(\) has parameter \$initial with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Support/StyleCssRowTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Support\\StyleCssRowTest\:\:fakeRepo\(\) should return App\\Contracts\\Repositories\\StyleRepositoryInterface&Mockery\\MockInterface but returns Mockery\\MockInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Support/StyleCssRowTest.php
+
+		-
+			message: '#^Offset ''uri'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 4
+			path: tests/Integration/Support/StyleCssRowTest.php
+
+		-
+			message: '#^Offset ''inner'' might not exist on array\{datetime\: string, title\: string, inner\: App\\Support\\Html\\SafeHtml\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Integration/Support/TimeLegacyFormatTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Support\\TorrentBookmarkTest\:\:labels\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: tests/Integration/Support/TorrentBookmarkTest.php
+
+		-
+			message: '#^Parameter \#1 \$cache of static method App\\Support\\TorrentBookmark\:\:bookmarkArray\(\) expects App\\Support\\Cache\\NexusCache\|null, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Integration/Support/TorrentBookmarkTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function getimagesizefromstring expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Integration/Support/TwoFactorAuthHelperTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: tests/Integration/Support/UserDisplayRenderTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 16
+			path: tests/Integration/Support/UserPartitionSyncTest.php
+
+		-
+			message: '#^Method Tests\\Integration\\Utils\\ApiQueryBuilderTest\:\:orderMap\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/Integration/Utils/ApiQueryBuilderTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 13
+			path: tests/Performance/ExplainPlanRegressionTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Performance/ExplainPlanRegressionTest.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Performance/ExplainPlanRegressionTest.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 6
+			path: tests/Performance/ExplainPlanRegressionTest.php
+
+		-
+			message: '#^Method Tests\\Performance\\ExplainPlanRegressionTest\:\:explain\(\) should return list\<object\> but returns array\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Performance/ExplainPlanRegressionTest.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Unit/A11yCiGateTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 14
+			path: tests/Unit/A11yCiGateTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertMatchesRegularExpression\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/A11yCiGateTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\Html'' and ''formatHidden'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/AbstractionConsolidationTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\Html'' and ''formatImg'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/AbstractionConsolidationTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\Html'' and ''formatSpoiler'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/AbstractionConsolidationTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\Html'' and ''formatTextAlign'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/AbstractionConsolidationTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''App\\\\Support\\\\Html'' and ''formatUrl'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/AbstractionConsolidationTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Unit/AbstractionConsolidationTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 10
+			path: tests/Unit/AppKeyTest.php
+
+		-
+			message: '#^Offset ''id'' might not exist on array\<string, mixed\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/Auth/AuthContextTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 6
+			path: tests/Unit/BackupRestoreDrillTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 14
+			path: tests/Unit/ComposeSecretsTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Unit/ComposeSecretsTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Unit/ConsoleCommandsTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\DTOs\\AnnounceRequestDtoTest\:\:standardParams\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/DTOs/AnnounceRequestDtoTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$routes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/DeadRestStubsTest.php
+
+		-
+			message: '#^Argument of an invalid type list\<string\>\|false supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: tests/Unit/DeadRestStubsTest.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function str_contains expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Unit/DeadRestStubsTest.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$enabled \(bool\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/FilamentAccessControlTest.php
+
+		-
+			message: '#^Property App\\Models\\AgentAllow\:\:\$agent_matchtype \(App\\Enums\\AgentAllowMatchType\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/AgentAllowControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\AgentAllow\:\:\$peer_id_matchtype \(App\\Enums\\AgentAllowMatchType\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/AgentAllowControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Response\:\:status\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: tests/Unit/Http/Controllers/AnnounceControllerTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Http\\Controllers\\AnnounceControllerTest\:\:createValidRequest\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Http/Controllers/AnnounceControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$data of static method Rhilip\\Bencode\\Bencode\:\:decode\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Unit/Http/Controllers/AnnounceControllerTest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Attendance\:\:\$is_updated\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Unit/Http/Controllers/AttendanceControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$usercpLookupRepository of class App\\Http\\Controllers\\Auth\\RegistrationController constructor expects App\\Contracts\\Repositories\\UsercpLookupRepositoryInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Unit/Http/Controllers/Auth/RegistrationControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$inviteRepository of class App\\Http\\Controllers\\Auth\\RegistrationController constructor expects App\\Repositories\\InviteRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Unit/Http/Controllers/Auth/RegistrationControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$status \(int\|null\) does not accept App\\Enums\\UserStatus\:\:CONFIRMED\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: tests/Unit/Http/Controllers/Auth/RegistrationControllerTest.php
+
+		-
+			message: '#^Cannot call method get\(\) on Illuminate\\Session\\Store\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Unit/Http/Controllers/Auth/WebControllerTest.php
+
+		-
+			message: '#^Class App\\Http\\Controllers\\Auth\\WebController constructor invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 8
+			path: tests/Unit/Http/Controllers/Auth/WebControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrentRepository of class App\\Http\\Controllers\\BonusHistoryController constructor expects App\\Contracts\\Repositories\\TorrentRepositoryInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Http/Controllers/BonusHistoryControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$userListingRepository of class App\\Http\\Controllers\\BonusHistoryController constructor expects App\\Repositories\\UserListingRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Http/Controllers/BonusHistoryControllerTest.php
+
+		-
+			message: '#^Parameter \#3 \$userRepository of class App\\Http\\Controllers\\BonusHistoryController constructor expects App\\Contracts\\Repositories\\UserRepositoryInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Http/Controllers/BonusHistoryControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\View\\View\:\:isRedirect\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Unit/Http/Controllers/MessageControllerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/Http/Controllers/MessageControllerTest.php
+
+		-
+			message: '#^Parameter \#5 \$userRepository of class App\\Http\\Controllers\\MessageController constructor expects App\\Contracts\\Repositories\\UserRepositoryInterface, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Unit/Http/Controllers/MessageControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Peer\:\:\$last_action \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Peer\:\:\$seeder \(0\|1\|bool\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Peer\:\:\$started \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Peer\:\:\$torrent \(int\<0, max\>\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Response\:\:status\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Unit/Http/Controllers/ScrapeControllerTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Http\\Controllers\\ScrapeControllerTest\:\:createValidScrapeRequest\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Http/Controllers/ScrapeControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$data of static method Rhilip\\Bencode\\Bencode\:\:decode\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Unit/Http/Controllers/ScrapeControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Snatch\:\:\$last_action \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Snatch\:\:\$startdat \(Carbon\\Carbon\|null\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Snatch\:\:\$torrentid \(int\<0, max\>\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+
+		-
+			message: '#^Property App\\Models\\Snatch\:\:\$userid \(int\<0, max\>\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\|Illuminate\\View\\View\:\:getStatusCode\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Unit/Http/Controllers/SystemMaintenanceControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\|Illuminate\\View\\View\:\:getTargetUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Unit/Http/Controllers/SystemMaintenanceControllerTest.php
+
+		-
+			message: '#^Method App\\Contracts\\CleanupServiceInterface@anonymous/Unit/Http/Controllers/SystemMaintenanceControllerTest\.php\:100\:\:runAll\(\) never returns bool so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Unit/Http/Controllers/SystemMaintenanceControllerTest.php
+
+		-
+			message: '#^Method App\\Contracts\\CleanupServiceInterface@anonymous/Unit/Http/Controllers/SystemMaintenanceControllerTest\.php\:132\:\:runAll\(\) never returns bool so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Unit/Http/Controllers/SystemMaintenanceControllerTest.php
+
+		-
+			message: '#^Method App\\Contracts\\CleanupServiceInterface@anonymous/Unit/Http/Controllers/SystemMaintenanceControllerTest\.php\:68\:\:runAll\(\) never returns bool so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Unit/Http/Controllers/SystemMaintenanceControllerTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Http\\Controllers\\SystemMaintenanceControllerTest\:\:mockCurrentUser\(\) has parameter \$user with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Http/Controllers/SystemMaintenanceControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$tokenRepository of class App\\Http\\Controllers\\TokenController constructor expects App\\Repositories\\TokenRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Unit/Http/Controllers/TokenControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$torrentApprovalRepository of class App\\Http\\Controllers\\TorrentController constructor expects App\\Repositories\\TorrentApprovalRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Unit/Http/Controllers/TorrentControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\:\:getTargetUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Unit/Http/Controllers/TorrentDeleteControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\|Illuminate\\View\\View\:\:getTargetUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Unit/Http/Controllers/TorrentDeleteControllerTest.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response\|Illuminate\\View\\View\:\:isRedirect\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Unit/Http/Controllers/TorrentDeleteControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$permissionChecker of class App\\Http\\Controllers\\UserAdminController constructor expects App\\Services\\PermissionChecker, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Http/Controllers/UserAdminControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$staffDirectoryRepository of class App\\Http\\Controllers\\UserAdminController constructor expects App\\Repositories\\StaffDirectoryRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Http/Controllers/UserAdminControllerTest.php
+
+		-
+			message: '#^Parameter \#6 \$userListingRepository of class App\\Http\\Controllers\\UserAdminController constructor expects App\\Repositories\\UserListingRepository, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Http/Controllers/UserAdminControllerTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Http\\Middleware\\MetricsAccessTest\:\:pass\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Http/Middleware/MetricsAccessTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Http/Middleware/RejectGetMutationsTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 18
+			path: tests/Unit/LegacyRedirectsTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 11
+			path: tests/Unit/LegacyRedirectsTest.php
+
+		-
+			message: '#^Property App\\Models\\Language\:\:\$trans_state \(App\\Enums\\LanguageTranslationState\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Unit/ModelCastsTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 18
+			path: tests/Unit/ObservabilityTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/ObservabilityTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true and ''No md5\-based…'' will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/PasskeyCsprngTest.php
+
+		-
+			message: '#^Parameter \#1 \$filename of function file_get_contents expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/PasskeyCsprngTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 9
+			path: tests/Unit/PasskeyCsprngTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/PasskeyCsprngTest.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Unit/PasskeyCsprngTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 38
+			path: tests/Unit/PerformanceBudgetTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/PerformanceBudgetTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 30
+			path: tests/Unit/ProdImageTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Unit/ProdImageTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/ProdImageTest.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_filter expects array, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/RemovedFeaturesTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 8
+			path: tests/Unit/RemovedFeaturesTest.php
+
+		-
+			message: '#^Property Tests\\Unit\\Repositories\\TorrentRepositoryDownHashTest\:\:\$repository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: tests/Unit/Repositories/TorrentRepositoryDownHashTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Repositories\\TorrentSearch\\TaxonomySelectionParserTest\:\:resolve\(\) has parameter \$CURUSER with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Repositories/TorrentSearch/TaxonomySelectionParserTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Repositories\\TorrentSearch\\TaxonomySelectionParserTest\:\:resolve\(\) has parameter \$searchParams with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Repositories/TorrentSearch/TaxonomySelectionParserTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Services\\BonusCalculatorTest\:\:expectedTemp\(\) has parameter \$s with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Services/BonusCalculatorTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Services\\BonusCalculatorTest\:\:expectedTemp\(\) has parameter \$t with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Services/BonusCalculatorTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Services\\BonusCalculatorTest\:\:finalBonus\(\) has parameter \$s with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Services/BonusCalculatorTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Services\\BonusCalculatorTest\:\:settings\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Services/BonusCalculatorTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Services\\BonusCalculatorTest\:\:settings\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Services/BonusCalculatorTest.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$purchase contains unresolvable type\.$#'
+			identifier: varTag.unresolvableType
+			count: 1
+			path: tests/Unit/Services/BonusServiceTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Services\\MeiliSearchFilterServiceTest\:\:addedFilters\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Services/MeiliSearchFilterServiceTest.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Unit/SmtpTlsProxiesCronTest.php
+
+		-
+			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/SmtpTlsProxiesCronTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 20
+			path: tests/Unit/SmtpTlsProxiesCronTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/SmtpTlsProxiesCronTest.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/SmtpTlsProxiesCronTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with string will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/Support/AuthCookieTest.php
+
+		-
+			message: '#^Offset ''expires'' might not exist on array\{user_id\: int, expires\: int, auth_version\: int\|null\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/Support/AuthCookieTest.php
+
+		-
+			message: '#^Offset ''user_id'' might not exist on array\{user_id\: int, expires\: int, auth_version\: int\|null\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: tests/Unit/Support/AuthCookieTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertMatchesRegularExpression\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Support/DebugTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertStringEndsWith\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Support/DebugTest.php
+
+		-
+			message: '#^Parameter \#2 \$string of method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Support/DebugTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 5
+			path: tests/Unit/Support/LoggerTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Support/LoggerTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/Support/Metrics/AnnounceMetricsRecorderTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\Support\\NetworkTest\:\:setServerContext\(\) has parameter \$server with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Support/NetworkTest.php
+
+		-
+			message: '#^Offset ''datetime'' might not exist on array\{datetime\: string, title\: string, inner\: App\\Support\\Html\\SafeHtml\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/Support/TimeTest.php
+
+		-
+			message: '#^Offset ''inner'' might not exist on array\{datetime\: string, title\: string, inner\: App\\Support\\Html\\SafeHtml\}\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Unit/Support/TimeTest.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$rows\.$#'
+			identifier: property.notFound
+			count: 6
+			path: tests/Unit/ViewModels/PeerTableFactoryTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\ViewModels\\PeerTableFactoryTest\:\:build\(\) has parameter \$curUser with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/ViewModels/PeerTableFactoryTest.php
+
+		-
+			message: '#^Method Tests\\Unit\\ViewModels\\PeerTableFactoryTest\:\:build\(\) has parameter \$peerIpInfo with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/ViewModels/PeerTableFactoryTest.php
+
+		-
+			message: '#^PHPDoc tag @return with type array\<string, mixed\> is incompatible with native type object\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: tests/Unit/ViewModels/PeerTableFactoryTest.php
+
+		-
+			message: '#^Parameter \#1 \$permissionChecker of class App\\ViewModels\\Torrent\\PeerTableFactory constructor expects App\\Services\\PermissionChecker, Mockery\\MockInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/ViewModels/PeerTableFactoryTest.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''MUTATION'', array\{''PERFORMANCE'', ''PURE_UNIT''\|''SERVICE_INTEGRATION''\}\|array\{''PURE_UNIT''\}\|array\{''SERVICE_INTEGRATION''\}\|array\{0\: ''CONCURRENCY'', 1\: ''PERFORMANCE''\|''PURE_UNIT''\|''SERVICE_INTEGRATION'', 2\?\: ''PURE_UNIT''\|''SERVICE_INTEGRATION''\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/classify-tests.php
+
+		-
+			message: '#^Variable \$argv might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: tests/classify-tests.php

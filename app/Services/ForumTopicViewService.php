@@ -170,7 +170,7 @@ final class ForumTopicViewService
         $renderFmt = function (string $key, callable $render) use (&$renderedFmt): SafeHtml {
             $hit = $renderedFmt[$key] ?? false;
             if (is_string($hit)) {
-                return SafeHtml::fromTrustedHtml($hit);
+                return SafeHtml::fromRenderedContent($hit);
             }
             $html = $render();
             $this->cache?->put($key, (string) $html, 86400);

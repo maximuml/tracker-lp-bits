@@ -63,7 +63,7 @@ class FaqController extends BasePageController
                 continue;
             }
             foreach ($category['items'] as &$item) {
-                $item['answerHtml'] = SafeHtml::fromTrustedHtml((string) ($item['answerCleaned'] ?? ''));
+                $item['answerHtml'] = SafeHtml::fromStaffHtml((string) ($item['answerCleaned'] ?? ''));
             }
             unset($item);
         }

@@ -98,7 +98,7 @@ final class Shoutbox
         $html = self::renderMentions($html, $currentUserId, $mentionsMe);
         $html = self::renderTorrents($html);
 
-        return SafeHtml::fromTrustedHtml($html);
+        return SafeHtml::fromRenderedContent($html);
     }
 
     /**

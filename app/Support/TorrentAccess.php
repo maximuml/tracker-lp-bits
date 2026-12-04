@@ -43,18 +43,18 @@ final class TorrentAccess
             return new HtmlString('');
         }
 
-        $name = view('components.filament.fi-torrent-link', [
+        $name = SafeHtml::fromView('components.filament.fi-torrent-link', [
             'id' => $torrent->id,
             'title' => $torrent->name,
             'name' => Str::limit($torrent->name, $length),
-        ])->render();
+        ]);
         $tags = '';
         if ($withTags) {
             $tags = sprintf('&nbsp;<div>%s</div>', $torrent->tagsFormatted);
         }
 
         return new HtmlString(view('components.filament.fi-torrent-cell', [
-            'name' => SafeHtml::fromTrustedHtml($name),
+            'name' => $name,
             'tags' => SafeHtml::fromTrustedHtml($tags),
         ])->render());
     }

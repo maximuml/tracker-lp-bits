@@ -750,8 +750,11 @@ jobs:
     # T-16: Mutation testing for critical paths: Auth, Token, Bonus, Tracker,
     # Outbox, Policies, Torrent/Thanks mutations.
     # Full scope on push to php8: Controllers+Policies run on infection.json5
-    # (min-msi=55 / min-covered-msi=55), while app/Services + app/Auth run on
-    # infection-services-auth.json5 at the raised 60/60 gate.
+    # (min-msi=55 / min-covered-msi=55 — measured MSI is ~56%, so this gate
+    # cannot rise without a controller-focused kill program), while
+    # app/Services + app/Auth run on infection-services-auth.json5 at 65/65
+    # (measured 67.2% after the 2026-12 mutation-kill batches; the ~2-point
+    # margin absorbs run-to-run timeout noise of ±0.5-1%).
     # W3-04: on PRs, only changed critical files are mutated
     # (min-covered-msi=50 on the filtered set; global min-msi=0 because a
     # small file set cannot carry a project-wide MSI).
@@ -824,14 +827,14 @@ jobs:
             --logger-github \
             --test-framework-extra-args="--testsuite=Unit,Integration"
 
-      - name: Run Infection (services + auth, 60/60 gate)
+      - name: Run Infection (services + auth, 65/65 gate)
         if: github.event_name == 'push'
         run: |
           DB_DATABASE=nexusphp_unit_testing vendor/bin/infection \
             --configuration=infection-services-auth.json5 \
             --threads=4 \
-            --min-msi=60 \
-            --min-covered-msi=60 \
+            --min-msi=65 \
+            --min-covered-msi=65 \
             --no-progress \
             --logger-github \
             --test-framework-extra-args="--testsuite=Unit,Integration"
@@ -841,7 +844,7 @@ jobs:
         # critical files. --git-diff-lines scopes mutation to added/modified
         # lines so mechanical refactors aren't charged whole-file escapes on
         # lines they merely touched. Full-scope mutation on php8 still
-        # enforces the 55/55 (core) and 60/60 (services/auth) thresholds.
+        # enforces the 55/55 (core) and 65/65 (services/auth) thresholds.
         if: github.event_name == 'pull_request' && steps.changed.outputs.core_changed == 'true'
         run: |
           DB_DATABASE=nexusphp_unit_testing vendor/bin/infection \

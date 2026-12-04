@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\UserClass;
+use App\Models\User;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -16,7 +18,7 @@ use Tests\TestCase;
  * all acceptable contract answers (permission and fixture-dependent);
  * a 500 means the rewriter or controller broke.
  */
-#[TestCategory(TestCategory::FEATURE)]
+#[TestCategory(TestCategory::HTTP_FEATURE)]
 final class AuthenticatedRouteContractTest extends TestCase
 {
     /**
@@ -34,11 +36,8 @@ final class AuthenticatedRouteContractTest extends TestCase
 
     public function test_authenticated_get_routes_do_not_500(): void
     {
-        $user = \App\Models\User::query()->where('class', '>=', 12)->first()
-            ?? \App\Models\User::query()->first();
-        if (! $user) {
-            self::markTestSkipped('no fixture user available');
-        }
+        /** @var User $user */
+        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
 
         $failures = [];
         foreach (self::GET_ROUTES as $path) {

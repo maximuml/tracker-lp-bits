@@ -135,7 +135,7 @@ class InfoController extends BasePageController
                 'topicname' => (string) ($arr['subject'] ?? ''),
                 'postid' => (int) ($arr['id'] ?? 0),
                 'isNew' => ((int) ($arr['lastpostread'] ?? 0) < (int) ($arr['lastpost'] ?? 0)) && $viewerId === $userid,
-                'bodyHtml' => SafeHtml::fromTrustedHtml($body),
+                'bodyHtml' => SafeHtml::fromRenderedContent($body),
             ];
         }
 

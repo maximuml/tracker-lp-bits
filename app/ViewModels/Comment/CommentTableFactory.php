@@ -92,7 +92,7 @@ final class CommentTableFactory
         $key = 'fmt_comment_'.md5($text);
         $hit = $renderedFmt[$key] ?? false;
         if (is_string($hit)) {
-            return SafeHtml::fromTrustedHtml($hit);
+            return SafeHtml::fromRenderedContent($hit);
         }
         $html = Format::formatComment($text);
         $this->cache?->put($key, (string) $html, 86400);

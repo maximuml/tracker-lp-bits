@@ -37,25 +37,18 @@ final class TorrentAccess
      *
      * Mirrors `torrent_name_for_admin()`.
      */
-    public static function adminName(?Torrent $torrent, bool $withTags = false, int $length = 40): HtmlString
+    public static function adminName(?Torrent $torrent, int $length = 40): HtmlString
     {
         if (empty($torrent)) {
             return new HtmlString('');
         }
 
-        $name = SafeHtml::fromView('components.filament.fi-torrent-link', [
-            'id' => $torrent->id,
-            'title' => $torrent->name,
-            'name' => Str::limit($torrent->name, $length),
-        ]);
-        $tags = '';
-        if ($withTags) {
-            $tags = sprintf('&nbsp;<div>%s</div>', $torrent->tagsFormatted);
-        }
-
         return new HtmlString(view('components.filament.fi-torrent-cell', [
-            'name' => $name,
-            'tags' => SafeHtml::fromTrustedHtml($tags),
+            'name' => SafeHtml::fromView('components.filament.fi-torrent-link', [
+                'id' => $torrent->id,
+                'title' => $torrent->name,
+                'name' => Str::limit($torrent->name, $length),
+            ]),
         ])->render());
     }
 

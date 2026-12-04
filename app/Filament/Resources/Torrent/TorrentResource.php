@@ -96,7 +96,7 @@ class TorrentResource extends Resource
             ->columns([
                 TextColumn::make('id')->sortable(),
                 TextColumn::make('basic_category.name')->label(__('label.torrent.category')),
-                TextColumn::make('name')->formatStateUsing(fn ($record) => TorrentAccess::adminName($record, true))
+                TextColumn::make('name')->formatStateUsing(fn ($record) => TorrentAccess::adminName($record))
                     ->label(__('label.name'))
                     ->searchable(query: function (Builder $query, string $search) {
                         return $query->where('name', 'like', "%{$search}%");

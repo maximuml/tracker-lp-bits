@@ -42,7 +42,7 @@ class LatestTorrents extends BaseWidget implements HasActions
         return [
             TextColumn::make('name')
                 ->label(__('label.name'))
-                ->formatStateUsing(fn ($record) => TorrentAccess::adminName($record, false, 30)),
+                ->formatStateUsing(fn ($record) => TorrentAccess::adminName($record, 30)),
             TextColumn::make('owner')
                 ->label(__('label.torrent.owner'))
                 ->formatStateUsing(fn ($state) => UserDisplay::adminUsername($state)),

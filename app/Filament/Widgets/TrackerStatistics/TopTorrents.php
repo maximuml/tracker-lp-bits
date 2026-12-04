@@ -53,7 +53,7 @@ class TopTorrents extends BaseWidget implements HasActions
                     /** @var Torrent $record */
                     $record = $column->getRecord();
 
-                    return TorrentAccess::adminName($record, false, 50);
+                    return TorrentAccess::adminName($record, 50);
                 }),
             TextColumn::make('size')
                 ->label(__('label.torrent.size'))

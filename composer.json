@@ -117,6 +117,9 @@
         "test:lint": [
             "vendor/bin/pint --test",
             "vendor/bin/phpstan analyse --no-progress --memory-limit=2G"
+        ],
+        "test:lint-tests": [
+            "phpstan analyse -c phpstan-tests.neon --no-progress --memory-limit=2G"
         ]
     },
     "extra": {

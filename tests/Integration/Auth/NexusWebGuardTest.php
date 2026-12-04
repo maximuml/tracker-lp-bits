@@ -67,6 +67,33 @@ final class NexusWebGuardTest extends TestCase
         $this->assertNull(CurrentUser::instance()->get());
     }
 
+    public function test_login_resolves_user_on_the_guard_itself(): void
+    {
+        // Removal of the setUser() call inside login() must not survive:
+        // the guard has to answer who is logged in, not only promote the row.
+        $user = User::factory()->create();
+
+        Auth::guard('nexus-web')->login($user);
+
+        $this->assertTrue(Auth::guard('nexus-web')->check());
+        $this->assertSame($user->id, (int) Auth::guard('nexus-web')->id());
+    }
+
+    public function test_logout_expires_the_auth_cookie(): void
+    {
+        // Removal of AuthCookie::clear() inside logout() must not survive:
+        // without an expiring cookie the browser keeps presenting the old
+        // credential and the session never actually ends client-side.
+        $user = User::factory()->create();
+        Auth::guard('nexus-web')->login($user);
+
+        Auth::guard('nexus-web')->logout();
+
+        $cookie = Cookie::queued(AuthCookie::COOKIE_NAME);
+        $this->assertNotNull($cookie);
+        $this->assertLessThan(time(), $cookie->getExpiresTime());
+    }
+
     public function test_promote_if_absent_does_not_clobber_resolved_user(): void
     {
         $first = User::factory()->create();

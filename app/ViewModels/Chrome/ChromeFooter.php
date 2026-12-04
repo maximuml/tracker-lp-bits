@@ -88,8 +88,8 @@ final class ChromeFooter
             debugRedisReads: $context->cache?->keyHits('read') ?? [],
             debugRedisWrites: $context->cache?->keyHits('write') ?? [],
             footScripts: self::footScripts($variant),
-            keyShortcutHtml: SafeHtml::fromTrustedHtml($keyShortcut),
-            analyticsHtml: SafeHtml::fromTrustedHtml($analyticsCode),
+            keyShortcutHtml: SafeHtml::fromStaffHtml($keyShortcut),
+            analyticsHtml: SafeHtml::fromStaffHtml($analyticsCode),
         );
     }
 

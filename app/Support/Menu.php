@@ -38,7 +38,7 @@ final class Menu
 
         if ($customMenu !== null && $customMenu !== '') {
             return [
-                'html' => view('components.support.menu-custom', ['customMenu' => SafeHtml::fromTrustedHtml($customMenu)])->render(),
+                'html' => view('components.support.menu-custom', ['customMenu' => SafeHtml::fromStaffHtml($customMenu)])->render(),
                 'selected' => $selected,
             ];
         }

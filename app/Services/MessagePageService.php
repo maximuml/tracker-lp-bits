@@ -428,7 +428,7 @@ class MessagePageService
             'subject' => $subject,
             'fromName' => $fromName,
             'origName' => $origName,
-            'body' => SafeHtml::fromTrustedHtml($body),
+            'body' => SafeHtml::fromRenderedContent($body),
         ];
     }
 

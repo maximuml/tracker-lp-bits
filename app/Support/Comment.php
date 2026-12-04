@@ -208,7 +208,7 @@ final class Comment
 
         $s = self::resolveTempCodes($s);
 
-        return SafeHtml::fromTrustedHtml(str_replace("\x08", '', $s));
+        return SafeHtml::fromRenderedContent(str_replace("\x08", '', $s));
     }
 
     private static function resolveTempCodes(string $s): string

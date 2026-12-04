@@ -21,7 +21,7 @@ use Tests\Attributes\TestCategory;
 #[TestCategory(TestCategory::ARCHITECTURE)]
 final class SafeHtmlTrustedRatchetTest extends TestCase
 {
-    private const MAX_BARE_TRUSTED_CALLS = 57;
+    private const MAX_BARE_TRUSTED_CALLS = 50;
 
     public function test_bare_from_trusted_html_calls_only_decrease(): void
     {

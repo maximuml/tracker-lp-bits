@@ -15,6 +15,7 @@ return [
     'passkey_timeout' => 'Operation timeout, please try again.',
     'passkey_error' => 'An error occurred while processing your request. Please try again later.',
     'passkey_user_not_found' => 'User not found.',
+    'passkey_ip_host' => 'Passkeys require accessing the site by domain name — they cannot work over a bare IP address. Please use the site\'s domain.',
     'passkey_not_supported' => 'Your browser does not support passkey. Please use a modern browser to create and manage your passkey.',
     'fields' => [
         'credential_id' => 'Credential ID',

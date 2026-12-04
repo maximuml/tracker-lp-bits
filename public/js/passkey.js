@@ -145,6 +145,13 @@ const Passkey = (() => {
         return window.btoa(binary);
     }
 
+    // WebAuthn forbids IP addresses as rpId — passkeys can never work when
+    // the site is reached over a bare IPv4/IPv6 host. localhost is allowed.
+    const ipHost = () => {
+        const host = window.location.hostname;
+        return /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':');
+    }
+
     return {
         supported: supported,
         conditionalSupported: conditionalSupported,
@@ -152,6 +159,7 @@ const Passkey = (() => {
         checkRegistration: checkRegistration,
         deleteRegistration: deleteRegistration,
         isCMA: isCMA,
+        ipHost: ipHost,
     }
 })();
 
@@ -181,6 +189,16 @@ const startPasskeyLogin = (conditional) => {
 document.addEventListener('DOMContentLoaded', function () {
     const btn = document.getElementById('passkey_login');
     if (!btn) return;
+    if (Passkey.ipHost()) {
+        btn.addEventListener('click', () => {
+            alert(btn.dataset.passkeyIpHost || 'Passkeys cannot work over a bare IP address');
+        });
+        btn.style.opacity = '0.55';
+        btn.style.cursor = 'not-allowed';
+        btn.setAttribute('aria-disabled', 'true');
+        btn.title = btn.dataset.passkeyIpHost || '';
+        return;
+    }
     if (Passkey.conditionalSupported()) {
         Passkey.isCMA().then(async (isCMA) => {
             if (isCMA) startPasskeyLogin(true);

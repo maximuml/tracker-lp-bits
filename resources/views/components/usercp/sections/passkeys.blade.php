@@ -1,5 +1,5 @@
 {{-- Passkey list for the security section. Data: $security->passkeys, $security->cspNonce. --}}
-<button type="button" id="passkey_create" class="nx-btn">{{ \App\Support\Locale::trans('passkey.passkey_create', [], null) }}</button><br>{{ \App\Support\Locale::trans('passkey.passkey_desc', [], null) }}
+<button type="button" id="passkey_create" class="nx-btn" data-passkey-ip-host="{{ \App\Support\Locale::trans('passkey.passkey_ip_host', [], null) }}">{{ \App\Support\Locale::trans('passkey.passkey_create', [], null) }}</button><br>{{ \App\Support\Locale::trans('passkey.passkey_desc', [], null) }}
 <x-data-table :caption="\App\Support\Locale::trans('passkey.passkey', [], null)" captionHidden>
 @if (empty($security->passkeys))
 <tr><td>{{ \App\Support\Locale::trans('passkey.passkey_empty', [], null) }}</td></tr>
@@ -19,7 +19,11 @@
 </x-data-table>
 <script @if ($security->cspNonce !== '') nonce="{{ $security->cspNonce }}"@endif>
     document.addEventListener("DOMContentLoaded", function () {
-        document.getElementById('passkey_create').addEventListener('click', () => {
+        document.getElementById('passkey_create').addEventListener('click', (e) => {
+            if (Passkey.ipHost()) {
+                layer.alert(e.currentTarget.getAttribute('data-passkey-ip-host'));
+                return;
+            }
             if (!Passkey.supported()) {
                 layer.alert('{{ \App\Support\Locale::trans('passkey.passkey_not_supported', [], null) }}');
             } else {

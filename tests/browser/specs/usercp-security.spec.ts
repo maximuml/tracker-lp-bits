@@ -130,9 +130,11 @@ test('security cards stay usable across themes and viewports', async ({ page }) 
     await page.waitForTimeout(1500);
     await page.unroute('**/web/usercp/security**');
     expect(postCount, 'Create passkey must not submit the Security form').toBe(0);
-    const alertButtons = page.locator('.layui-layer .layui-layer-btn0');
+    // Failure alerts render through the nx-layer native <dialog> shim;
+    // the accept button is the first .nx-modal__btn inside the open dialog.
+    const alertButtons = page.locator('dialog[open] .nx-modal__btn');
     if (await alertButtons.count()) {
-      await alertButtons.last().click();
+      await alertButtons.first().click();
     }
 
     await gotoPage(page, '/usercp?action=security');

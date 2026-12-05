@@ -8,8 +8,10 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\UserClass;
 use App\Http\Controllers\SystemBulkController;
 use App\Http\Requests\AmountUploadRequest;
+use App\Http\Requests\IncrementBulkRequest;
 use App\Http\Requests\SystemUpdateRequest;
 use App\Jobs\BulkUserIncrementJob;
+use App\Jobs\BulkUserMessageJob;
 use App\Models\User;
 use App\Support\Cache\NexusCache;
 use App\Support\CurrentUser;
@@ -381,5 +383,139 @@ final class SystemBulkControllerTest extends TestCase
         ]));
 
         $this->assertNull(DB::table('reports')->where('id', $reportId)->first());
+    }
+
+    // --- incrementBulkSend (POST /web/system/increment-bulk) ---
+
+    /** @param array<string, mixed> $post */
+    private function makeIncrementRequest(array $post): IncrementBulkRequest
+    {
+        $request = IncrementBulkRequest::create('/web/system/increment-bulk', 'POST', $post);
+        app()->instance('request', $request);
+
+        return $request;
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function validIncrementPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'sender' => 'system',
+            'subject' => 'bonus drop',
+            'msg' => 'mass credit',
+            'amount' => '100',
+            'type' => 'seedbonus',
+            'classes' => [(string) UserClass::USER->value],
+        ], $overrides);
+    }
+
+    public function test_increment_bulk_denies_non_sysop(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::USER->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->incrementBulkSend($this->makeIncrementRequest($this->validIncrementPayload()));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_increment_bulk_bonus_amount_passes_as_plain_int(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->incrementBulkSend($this->makeIncrementRequest($this->validIncrementPayload()));
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        Bus::assertDispatched(
+            BulkUserIncrementJob::class,
+            fn (BulkUserIncrementJob $job): bool => \Closure::bind(function () use ($job): bool {
+                return $job->field === 'seedbonus'
+                    && (float) $job->amount === 100.0
+                    && $job->amount < 1000;
+            }, null, $job)()
+        );
+    }
+
+    public function test_increment_bulk_uploaded_converts_gb_to_bytes(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->incrementBulkSend($this->makeIncrementRequest($this->validIncrementPayload([
+            'type' => 'uploaded',
+            'amount' => '2',
+        ])));
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        Bus::assertDispatched(
+            BulkUserIncrementJob::class,
+            fn (BulkUserIncrementJob $job): bool => \Closure::bind(function () use ($job): bool {
+                return $job->field === 'uploaded'
+                    && (float) $job->amount === 2.0 * 1073741824;
+            }, null, $job)()
+        );
+    }
+
+    public function test_increment_bulk_rejects_invalid_type(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->incrementBulkSend($this->makeIncrementRequest($this->validIncrementPayload(['type' => 'password'])));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Invalid type', (string) $response->getContent());
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_increment_bulk_rejects_non_numeric_amount(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->incrementBulkSend($this->makeIncrementRequest($this->validIncrementPayload(['amount' => 'lots'])));
+
+        $this->assertInstanceOf(Response::class, $response);
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_increment_bulk_rejects_empty_class_selection(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->incrementBulkSend($this->makeIncrementRequest($this->validIncrementPayload(['classes' => []])));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('No valid filter', (string) $response->getContent());
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_increment_bulk_tmp_invites_requires_positive_duration(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->incrementBulkSend($this->makeIncrementRequest($this->validIncrementPayload([
+            'type' => 'tmp_invites',
+            'duration' => '0',
+        ])));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Invalid duration', (string) $response->getContent());
+        Bus::assertNotDispatched(BulkUserMessageJob::class);
     }
 }

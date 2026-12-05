@@ -479,13 +479,13 @@ document.addEventListener('click', function (e) {
 document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) { return; }
-    var editLink = t.closest('a[data-shout-edit]');
+    var editLink = t.closest('[data-shout-edit]');
     if (editLink) {
         if (typeof shoutboxEdit === 'function') { shoutboxEdit(parseInt(editLink.getAttribute('data-shout-edit'), 10)); }
         e.preventDefault();
         return;
     }
-    var delLink = t.closest('a[data-shout-del]');
+    var delLink = t.closest('[data-shout-del]');
     if (delLink) {
         if (typeof shoutboxDelete === 'function') { shoutboxDelete(parseInt(delLink.getAttribute('data-shout-del'), 10)); }
         e.preventDefault();

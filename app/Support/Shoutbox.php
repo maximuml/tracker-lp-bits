@@ -381,28 +381,22 @@ final class Shoutbox
             $avatarUrl = '/pic/default_avatar.png';
             $nickReplyName = '';
             if ($currUserId > 0) {
-                $username = UserDisplay::username($currUserId, false, true, true, true, false, false, '', true);
                 $userRow = UserDisplay::row($currUserId);
                 $userRow = is_array($userRow) ? $userRow : [];
                 $nickReplyName = trim((string) ($userRow['username'] ?? ''));
+                $linkExt = '';
+                if ($nickReplyName !== '' && $currentUserId > 0) {
+                    // Progressive enhancement: the link keeps its real
+                    // userdetails href; JS intercepts the click and inserts
+                    // the nick into the input instead.
+                    $linkExt = 'data-nick="'.htmlspecialchars($nickReplyName, ENT_QUOTES).'" title="'.htmlspecialchars($tooltipReply, ENT_QUOTES).'"';
+                }
+                $username = UserDisplay::username($currUserId, false, true, true, true, false, false, $linkExt, true);
                 $classBadge = self::classBadgeData((int) ($userRow['class'] ?? 0));
                 if ($showAvatars) {
                     $rawAvatar = trim((string) ($userRow['avatar'] ?? ''));
                     if ($rawAvatar !== '') {
                         $avatarUrl = Url::rootRelative($rawAvatar);
-                    }
-                }
-                if ($nickReplyName !== '' && $currentUserId > 0) {
-                    $replaced = preg_replace(
-                        '#href="[^"]*userdetails(?:\.php)?\?id=\d+"#',
-                        'href="#" class="shout-nick-reply" data-nick="'.htmlspecialchars($nickReplyName, ENT_QUOTES).'" title="'.htmlspecialchars($tooltipReply, ENT_QUOTES).'"',
-                        (string) $username,
-                        1
-                    );
-                    if (is_string($replaced)) {
-                        // UserDisplay::username() markup is trusted; the
-                        // replacement only carries escaped attribute values.
-                        $username = SafeHtml::fromTrustedHtml($replaced);
                     }
                 }
             } else {

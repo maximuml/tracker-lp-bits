@@ -412,7 +412,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 document.addEventListener('click', function (e) {
-    var link = e.target && e.target.closest ? e.target.closest('a.shout-nick-reply') : null;
+    var link = e.target && e.target.closest ? e.target.closest('a[data-nick]') : null;
     if (link) {
         if (typeof shoutReply === 'function') { shoutReply(link.getAttribute('data-nick') || ''); }
         e.preventDefault();

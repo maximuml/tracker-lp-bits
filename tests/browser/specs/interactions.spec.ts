@@ -44,7 +44,7 @@ test('shoutbox log is a live region with button semantics', async ({ page }) => 
   await expect(page.locator('[role="log"]')).toBeVisible();
   // no dead-anchor controls: actions are real buttons
   // chrome controls are buttons; nick-reply content anchors are a known remaining batch
-  await expect(page.locator('.nx-shout-log a[href="#"]:not(.shout-nick-reply)')).toHaveCount(0);
+  await expect(page.locator('.nx-shout-log a[href="#"]')).toHaveCount(0);
 });
 
 test('forum reply can be posted', async ({ page }) => {

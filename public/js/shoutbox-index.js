@@ -111,7 +111,7 @@ function shoutboxToggleEmoji(form, field) {
 
 // Delegated bindings — document-level so Livewire morph cannot detach them.
 document.addEventListener('click', function (e) {
-    var link = e.target && e.target.closest ? e.target.closest('a.shout-nick-reply') : null;
+    var link = e.target && e.target.closest ? e.target.closest('a[data-nick]') : null;
     if (link) {
         shoutReply(link.getAttribute('data-nick') || '');
         e.preventDefault();

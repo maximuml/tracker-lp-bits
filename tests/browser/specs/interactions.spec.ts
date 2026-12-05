@@ -39,6 +39,14 @@ test('shoutbox accepts a post', async ({ page }) => {
   await expect(page.locator('body')).toContainText(marker, { timeout: 10000 });
 });
 
+test('shoutbox log is a live region with button semantics', async ({ page }) => {
+  await page.goto('/index.php', { waitUntil: 'networkidle' });
+  await expect(page.locator('[role="log"]')).toBeVisible();
+  // no dead-anchor controls: actions are real buttons
+  // chrome controls are buttons; nick-reply content anchors are a known remaining batch
+  await expect(page.locator('.nx-shout-log a[href="#"]:not(.shout-nick-reply)')).toHaveCount(0);
+});
+
 test('forum reply can be posted', async ({ page }) => {
   await page.goto('/forums', { waitUntil: 'networkidle' });
   await page.locator('a[href*="viewforum"]').first().click();

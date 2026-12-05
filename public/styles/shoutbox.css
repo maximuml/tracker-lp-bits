@@ -1,13 +1,13 @@
 body.inframe { overflow-y: scroll; overflow-x: hidden; }
 
-td.shoutrow .shout-avatar-link {
+.shoutrow .shout-avatar-link {
     display: inline-block;
     line-height: 0;
     vertical-align: middle;
 }
 
-td.shoutrow .shout-avatar,
-td.shoutrow .shout-avatar-spacer {
+.shoutrow .shout-avatar,
+.shoutrow .shout-avatar-spacer {
     width: 22px;
     height: 22px;
     display: inline-block;
@@ -15,21 +15,21 @@ td.shoutrow .shout-avatar-spacer {
     margin-right: 4px;
 }
 
-td.shoutrow .shout-avatar {
+.shoutrow .shout-avatar {
     border-radius: 50%;
     object-fit: cover;
     background: var(--nxm-surface-alt, rgba(127,127,127,.15));
 }
 
-td.shoutrow.shout-row-grouped {
+.shoutrow.shout-row-grouped {
     opacity: .92;
 }
 
-td.shoutrow.shout-row-grouped .shout-avatar-spacer {
+.shoutrow.shout-row-grouped .shout-avatar-spacer {
     background: transparent;
 }
 
-td.shoutrow .shout-mention {
+.shoutrow .shout-mention {
     background: rgba(64,128,255,.12);
     border-radius: 3px;
     padding: 0 3px;
@@ -37,7 +37,7 @@ td.shoutrow .shout-mention {
     font-weight: bold;
 }
 
-td.shoutrow .shout-mention.shout-mention-me {
+.shoutrow .shout-mention.shout-mention-me {
     background: rgba(255,196,0,.30);
     color: var(--nxm-text, #1d2733);
     box-shadow: 0 0 0 1px rgba(255,196,0,.55) inset;
@@ -45,26 +45,26 @@ td.shoutrow .shout-mention.shout-mention-me {
 
 /* body.inframe a:link (--nxm-accent) outranks the rule above on
    specificity — keep the mention readable on its amber highlight. */
-td.shoutrow .shout-mention.shout-mention-me:link,
-td.shoutrow .shout-mention.shout-mention-me:visited {
+.shoutrow .shout-mention.shout-mention-me:link,
+.shoutrow .shout-mention.shout-mention-me:visited {
     color: var(--nxm-text, #1d2733);
 }
 
-td.shoutrow.shoutrow-mentions-me {
+.shoutrow.shoutrow-mentions-me {
     background: rgba(255,196,0,.08);
     border-left: 3px solid rgba(255,196,0,.65);
     padding-left: 5px;
 }
 
-td.shoutrow .shout-nick-reply {
+.shoutrow .shout-nick-reply {
     cursor: pointer;
 }
 
-td.shoutrow .shout-nick-reply:hover {
+.shoutrow .shout-nick-reply:hover {
     text-decoration: underline;
 }
 
-td.shoutrow .shout-torrent {
+.shoutrow .shout-torrent {
     background: rgba(0,168,107,.14);
     border-radius: 3px;
     padding: 0 3px;
@@ -72,7 +72,7 @@ td.shoutrow .shout-torrent {
     font-weight: bold;
 }
 
-td.shoutrow .shout-msg.shout-msg-clamped {
+.shoutrow .shout-msg.shout-msg-clamped {
     display: inline-block;
     max-width: 100%;
     max-height: 3.6em;
@@ -80,7 +80,7 @@ td.shoutrow .shout-msg.shout-msg-clamped {
     vertical-align: top;
 }
 
-td.shoutrow .shout-msg-toggle {
+.shoutrow .shout-msg-toggle {
     font-size: 11px;
     margin-left: 4px;
     opacity: .65;
@@ -88,11 +88,11 @@ td.shoutrow .shout-msg-toggle {
     white-space: nowrap;
 }
 
-td.shoutrow .shout-msg-toggle:hover {
+.shoutrow .shout-msg-toggle:hover {
     opacity: 1;
 }
 
-td.shoutrow .shout-class-badge {
+.shoutrow .shout-class-badge {
     display: inline-block;
     font-size: 10px;
     line-height: 12px;
@@ -107,21 +107,21 @@ td.shoutrow .shout-class-badge {
     background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
-td.shoutrow .shout-class-badge--poweruser { color: var(--nxm-name-poweruser); }
-td.shoutrow .shout-class-badge--eliteuser { color: var(--nxm-name-eliteuser); }
-td.shoutrow .shout-class-badge--crazyuser { color: var(--nxm-name-crazyuser); }
-td.shoutrow .shout-class-badge--insaneuser { color: var(--nxm-name-insaneuser); }
-td.shoutrow .shout-class-badge--veteranuser { color: var(--nxm-name-veteranuser); }
-td.shoutrow .shout-class-badge--extremeuser { color: var(--nxm-name-extremeuser); }
-td.shoutrow .shout-class-badge--ultimateuser { color: var(--nxm-name-ultimateuser); }
-td.shoutrow .shout-class-badge--nexusmaster { color: var(--nxm-name-nexusmaster); }
-td.shoutrow .shout-class-badge--vip { color: var(--nxm-name-vip); }
-td.shoutrow .shout-class-badge--retiree { color: var(--nxm-name-retiree); }
-td.shoutrow .shout-class-badge--uploader { color: var(--nxm-name-uploader); }
-td.shoutrow .shout-class-badge--moderator { color: var(--nxm-name-moderator); }
-td.shoutrow .shout-class-badge--administrator { color: var(--nxm-name-administrator); }
-td.shoutrow .shout-class-badge--sysop { color: var(--nxm-name-sysop); }
-td.shoutrow .shout-class-badge--staffleader { color: var(--nxm-name-staffleader); }
+.shoutrow .shout-class-badge--poweruser { color: var(--nxm-name-poweruser); }
+.shoutrow .shout-class-badge--eliteuser { color: var(--nxm-name-eliteuser); }
+.shoutrow .shout-class-badge--crazyuser { color: var(--nxm-name-crazyuser); }
+.shoutrow .shout-class-badge--insaneuser { color: var(--nxm-name-insaneuser); }
+.shoutrow .shout-class-badge--veteranuser { color: var(--nxm-name-veteranuser); }
+.shoutrow .shout-class-badge--extremeuser { color: var(--nxm-name-extremeuser); }
+.shoutrow .shout-class-badge--ultimateuser { color: var(--nxm-name-ultimateuser); }
+.shoutrow .shout-class-badge--nexusmaster { color: var(--nxm-name-nexusmaster); }
+.shoutrow .shout-class-badge--vip { color: var(--nxm-name-vip); }
+.shoutrow .shout-class-badge--retiree { color: var(--nxm-name-retiree); }
+.shoutrow .shout-class-badge--uploader { color: var(--nxm-name-uploader); }
+.shoutrow .shout-class-badge--moderator { color: var(--nxm-name-moderator); }
+.shoutrow .shout-class-badge--administrator { color: var(--nxm-name-administrator); }
+.shoutrow .shout-class-badge--sysop { color: var(--nxm-name-sysop); }
+.shoutrow .shout-class-badge--staffleader { color: var(--nxm-name-staffleader); }
 
 .shout-actions {
     font-size: 11px;
@@ -181,7 +181,7 @@ td.shoutrow .shout-class-badge--staffleader { color: var(--nxm-name-staffleader)
     transition: opacity .15s ease;
 }
 
-td.shoutrow:hover .shout-reaction-add,
+.shoutrow:hover .shout-reaction-add,
 tr:hover .shout-reaction-add,
 .shout-reactions:focus-within .shout-reaction-add {
     opacity: 1;

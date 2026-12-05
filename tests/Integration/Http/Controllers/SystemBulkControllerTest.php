@@ -1,0 +1,280 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration\Http\Controllers;
+
+use App\DTOs\Auth\ActorContext;
+use App\Enums\UserClass;
+use App\Http\Controllers\SystemBulkController;
+use App\Http\Requests\AmountUploadRequest;
+use App\Jobs\BulkUserIncrementJob;
+use App\Models\User;
+use App\Support\Cache\NexusCache;
+use App\Support\CurrentUser;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
+use Mockery;
+use Tests\Attributes\TestCategory;
+use Tests\Concerns\MakesCurrentUser;
+use Tests\TestCase;
+
+/**
+ * Contract tests for the sysop bulk-credit endpoint POST /web/system/amount-upload.
+ * The controller had zero coverage: a flipped permission comparison or a
+ * broken unit conversion would mass-credit upload to the wrong users silently.
+ */
+#[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
+final class SystemBulkControllerTest extends TestCase
+{
+    use DatabaseTransactions;
+    use MakesCurrentUser;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Cache::flush();
+        app()->bind(NexusCache::class, fn () => null);
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
+    }
+
+    /** @param array<string, mixed> $post */
+    private function makeRequest(array $post): AmountUploadRequest
+    {
+        $request = AmountUploadRequest::create('/web/system/amount-upload', 'POST', $post);
+        app()->instance('request', $request);
+
+        return $request;
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function validPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'sender' => 'system',
+            'subject' => 'bonus',
+            'msg' => 'bulk credit',
+            'amount' => '2',
+            'clases' => [(string) UserClass::USER->value],
+        ], $overrides);
+    }
+
+    private function actAsClass(int $class): User
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['class' => $class]);
+        $this->actingAs($user);
+        $this->mockCurrentUserWithDefaults($user->id, $class);
+
+        return $user;
+    }
+
+    public function test_amount_upload_denies_non_sysop(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::USER->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->amountUpload($this->makeRequest($this->validPayload()));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_amount_upload_dispatches_job_with_exact_bytes_for_sysop(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->amountUpload($this->makeRequest($this->validPayload()));
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        Bus::assertDispatched(
+            BulkUserIncrementJob::class,
+            fn (BulkUserIncrementJob $job): bool => \Closure::bind(function () use ($job): bool {
+                return $job->field === 'uploaded'
+                    && (float) $job->amount === 2.0 * 1073741824
+                    && $job->dryRun === false
+                    && $job->actorId === null;
+            }, null, $job)()
+        );
+    }
+
+    public function test_amount_upload_dry_run_flag_reaches_the_job(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $controller->amountUpload($this->makeRequest($this->validPayload(['dry_run' => '1'])));
+
+        Bus::assertDispatched(
+            BulkUserIncrementJob::class,
+            fn (BulkUserIncrementJob $job): bool => \Closure::bind(fn (): bool => $job->dryRun === true, null, $job)()
+        );
+    }
+
+    public function test_amount_upload_rejects_blank_message(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->amountUpload($this->makeRequest($this->validPayload(['msg' => '  '])));
+
+        $this->assertInstanceOf(Response::class, $response);
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_amount_upload_rejects_non_numeric_amount(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->amountUpload($this->makeRequest($this->validPayload(['amount' => 'lots'])));
+
+        $this->assertInstanceOf(Response::class, $response);
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_amount_upload_rejects_invalid_class_id(): void
+    {
+        Bus::fake();
+        $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->amountUpload($this->makeRequest($this->validPayload(['clases' => ['abc']])));
+
+        $this->assertInstanceOf(Response::class, $response);
+        Bus::assertNotDispatched(BulkUserIncrementJob::class);
+    }
+
+    public function test_amount_upload_staff_sender_carries_actor_id(): void
+    {
+        Bus::fake();
+        $user = $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $controller->amountUpload($this->makeRequest($this->validPayload(['sender' => 'staff'])));
+
+        Bus::assertDispatched(
+            BulkUserIncrementJob::class,
+            fn (BulkUserIncrementJob $job): bool => \Closure::bind(fn (): bool => $job->actorId === $user->id, null, $job)()
+        );
+    }
+
+    /** @param array<string, mixed>|null $user */
+    private function mockCurrentUser(?array $user): void
+    {
+        $real = new CurrentUser;
+        $real->set($user);
+        app()->instance(CurrentUser::class, $real);
+        $this->app->instance(
+            ActorContext::class,
+            $user === null
+                ? $this->actor([])
+                : $this->actor(array_merge(['id' => 1, 'username' => 'testuser'], $user)),
+        );
+    }
+
+    private function mockCurrentUserWithDefaults(int $userId, int $class): void
+    {
+        $this->mockCurrentUser([
+            'id' => $userId,
+            'class' => $class,
+            'username' => 'admin',
+            'seedbonus' => 0.0,
+            'uploaded' => 0,
+            'downloaded' => 0,
+            'invites' => 0,
+            'seedtime' => 0,
+            'leechtime' => 0,
+            'enabled' => true,
+            'status' => 1,
+            'last_access' => date('Y-m-d H:i:s'),
+            'added' => date('Y-m-d H:i:s'),
+            'stylesheet' => 1,
+            'fontsize' => '',
+            'showclienterror' => false,
+            'attendance_card' => 0,
+            'last_home' => null,
+            'passkey' => 'test',
+            'auth_key' => 'test',
+            'privacy' => 1,
+            'noad' => false,
+            'downloadpos' => true,
+            'donor' => false,
+            'donoruntil' => null,
+            'leechwarn' => false,
+            'parked' => false,
+            'avatar' => '',
+            'title' => '',
+            'lang' => 'en',
+            'seed_points' => 0,
+            'seed_points_per_hour' => 0,
+            'page' => 1,
+            'support' => false,
+            'picker' => false,
+            'vip_added' => false,
+            'vip_until' => null,
+            'clientselect' => '',
+            'last_login' => null,
+            'last_pm' => null,
+            'last_staffmsg' => null,
+            'last_comment' => null,
+            'last_post' => null,
+            'lastwarned' => null,
+            'last_browse' => null,
+            'last_music' => null,
+            'last_catchup' => null,
+            'warneduntil' => null,
+            'noaduntil' => null,
+            'leechwarnuntil' => null,
+            'gender' => '',
+            'charity' => 0.0,
+            'invited_by' => 0,
+            'last_offer' => null,
+            'forum_access' => null,
+            'appendnew' => false,
+            'appendpicked' => false,
+            'appendsticky' => false,
+            'avatars' => true,
+            'bmicon' => false,
+            'commentpm' => false,
+            'deletepms' => false,
+            'dlicon' => false,
+            'forumpost' => true,
+            'savepms' => false,
+            'signatures' => true,
+            'showcomment' => true,
+            'showcomnum' => true,
+            'showdescription' => true,
+            'showimdb' => true,
+            'showlastcom' => true,
+            'showlastpost' => true,
+            'shownfo' => true,
+            'showsmalldescr' => true,
+            'uploadpos' => true,
+            'timetype' => 1,
+            'editsecret' => '',
+            'secret' => '',
+            'passhash' => '',
+            'passhash_algo' => '',
+            'email' => 'admin@example.com',
+        ]);
+    }
+}

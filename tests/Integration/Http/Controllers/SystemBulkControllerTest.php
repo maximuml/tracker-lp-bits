@@ -8,6 +8,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\UserClass;
 use App\Http\Controllers\SystemBulkController;
 use App\Http\Requests\AmountUploadRequest;
+use App\Http\Requests\SystemUpdateRequest;
 use App\Jobs\BulkUserIncrementJob;
 use App\Models\User;
 use App\Support\Cache\NexusCache;
@@ -17,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
@@ -276,5 +278,108 @@ final class SystemBulkControllerTest extends TestCase
             'passhash_algo' => '',
             'email' => 'admin@example.com',
         ]);
+    }
+
+    // ── systemUpdate: bulk report dealing ─────────────────────────────
+
+    private function insertReport(int $addedBy = 1): int
+    {
+        static $seq = 100;
+        $seq++;
+
+        return (int) DB::table('reports')->insertGetId([
+            'addedby' => $addedBy,
+            'added' => date('Y-m-d H:i:s'),
+            'reportid' => $seq,
+            'type' => 1,
+            'reason' => 'test report',
+            'dealtby' => 0,
+            'dealtwith' => 0,
+        ]);
+    }
+
+    /** @param array<string, mixed> $post */
+    private function makeUpdateRequest(array $post): SystemUpdateRequest
+    {
+        $request = SystemUpdateRequest::create('/web/system/update', 'POST', $post);
+        app()->instance('request', $request);
+
+        return $request;
+    }
+
+    public function test_system_update_denies_non_staff(): void
+    {
+        $this->actAsClass(UserClass::USER->value);
+        $reportId = $this->insertReport();
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->systemUpdate($this->makeUpdateRequest([
+            'delreport' => [(string) $reportId],
+            'setdealt' => '1',
+        ]));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+        $this->assertSame(0, (int) DB::table('reports')->where('id', $reportId)->value('dealtwith'));
+    }
+
+    public function test_system_update_rejects_empty_selection(): void
+    {
+        $user = $this->actAsClass(UserClass::SYSOP->value);
+
+        $controller = app(SystemBulkController::class);
+        $response = $controller->systemUpdate($this->makeUpdateRequest(['delreport' => []]));
+
+        $this->assertInstanceOf(Response::class, $response);
+    }
+
+    public function test_system_update_setdealt_marks_only_selected_reports(): void
+    {
+        $user = $this->actAsClass(UserClass::SYSOP->value);
+        $selected = $this->insertReport();
+        $untouched = $this->insertReport();
+
+        $controller = app(SystemBulkController::class);
+        $controller->systemUpdate($this->makeUpdateRequest([
+            'delreport' => [(string) $selected],
+            'setdealt' => '1',
+        ]));
+
+        $row = DB::table('reports')->where('id', $selected)->first();
+        $this->assertNotNull($row);
+        $this->assertSame(1, (int) $row->dealtwith);
+        $this->assertSame($user->id, (int) $row->dealtby);
+        $this->assertSame(0, (int) DB::table('reports')->where('id', $untouched)->value('dealtwith'));
+    }
+
+    public function test_system_update_delete_removes_only_selected_reports(): void
+    {
+        $this->actAsClass(UserClass::SYSOP->value);
+        $selected = $this->insertReport();
+        $untouched = $this->insertReport();
+
+        $controller = app(SystemBulkController::class);
+        $controller->systemUpdate($this->makeUpdateRequest([
+            'delreport' => [(string) $selected],
+            'delete' => '1',
+        ]));
+
+        $this->assertNull(DB::table('reports')->where('id', $selected)->first());
+        $this->assertNotNull(DB::table('reports')->where('id', $untouched)->first());
+    }
+
+    public function test_system_update_non_numeric_ids_are_filtered_out(): void
+    {
+        $this->actAsClass(UserClass::SYSOP->value);
+        $reportId = $this->insertReport();
+
+        $controller = app(SystemBulkController::class);
+        // 'abc' is filtered by is_numeric; the real id survives
+        $controller->systemUpdate($this->makeUpdateRequest([
+            'delreport' => ['abc', (string) $reportId],
+            'delete' => '1',
+        ]));
+
+        $this->assertNull(DB::table('reports')->where('id', $reportId)->first());
     }
 }

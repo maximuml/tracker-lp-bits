@@ -85,6 +85,16 @@ final class SystemBulkUpdateTest extends SystemBulkControllerTestCase
             ])
         )->all();
 
+        $untouchedId = (int) DB::table('reports')->insertGetId([
+            'addedby' => $user->id,
+            'added' => now(),
+            'reportid' => 99,
+            'type' => 0,
+            'reason' => 'not selected',
+            'dealtwith' => 0,
+            'dealtby' => 0,
+        ]);
+
         $response = $this->callTakeupdate(['delreport' => $reportIds, 'setdealt' => 1]);
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
@@ -92,6 +102,7 @@ final class SystemBulkUpdateTest extends SystemBulkControllerTestCase
         foreach ($reportIds as $id) {
             $this->assertDatabaseHas('reports', ['id' => $id, 'dealtwith' => 1, 'dealtby' => $user->id]);
         }
+        $this->assertDatabaseHas('reports', ['id' => $untouchedId, 'dealtwith' => 0, 'dealtby' => 0]);
     }
 
     public function test_takeupdate_delete_removes_reports(): void
@@ -108,10 +119,21 @@ final class SystemBulkUpdateTest extends SystemBulkControllerTestCase
             'dealtby' => 0,
         ]);
 
+        $survivorId = (int) DB::table('reports')->insertGetId([
+            'addedby' => $user->id,
+            'added' => now(),
+            'reportid' => 98,
+            'type' => 0,
+            'reason' => 'not selected either',
+            'dealtwith' => 0,
+            'dealtby' => 0,
+        ]);
+
         $response = $this->callTakeupdate(['delreport' => [$reportId], 'delete' => 1]);
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertDatabaseMissing('reports', ['id' => $reportId]);
+        $this->assertDatabaseHas('reports', ['id' => $survivorId]);
     }
 
     public function test_takeupdate_setdealt_invalidates_new_report_cache(): void

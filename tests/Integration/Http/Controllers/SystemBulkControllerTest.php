@@ -346,6 +346,7 @@ final class SystemBulkControllerTest extends TestCase
         ]));
 
         $row = DB::table('reports')->where('id', $selected)->first();
+        $this->assertNotNull($row);
         $this->assertSame(1, (int) $row->dealtwith);
         $this->assertSame($user->id, (int) $row->dealtby);
         $this->assertSame(0, (int) DB::table('reports')->where('id', $untouched)->value('dealtwith'));

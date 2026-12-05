@@ -7,6 +7,7 @@ namespace Tests\Integration\Http\Controllers;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserClass;
 use App\Http\Controllers\UserAdminController;
+use App\Http\Requests\AddUserRequest;
 use App\Http\Requests\ResetUserRequest;
 use App\Models\User;
 use App\Support\Cache\NexusCache;
@@ -303,5 +304,86 @@ final class UserAdminControllerTest extends TestCase
             'passhash_algo' => '',
             'email' => 'admin@example.com',
         ]);
+    }
+
+    public function test_adduser_denies_non_admin_and_creates_nothing(): void
+    {
+        $this->actAsClass(UserClass::USER->value);
+        $before = User::query()->count();
+
+        $controller = app(UserAdminController::class);
+        $response = $controller->adduserSubmit($this->makeAddUserRequest([
+            'username' => 'brandnewuser',
+            'email' => 'brandnew@example.com',
+            'password' => 'password123',
+            'password2' => 'password123',
+        ]));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertStringContainsString('denied', (string) $response->getContent());
+        $this->assertSame($before, User::query()->count());
+    }
+
+    public function test_adduser_admin_creates_user_with_hashed_password(): void
+    {
+        $this->actAsClass(UserClass::ADMINISTRATOR->value);
+
+        $controller = app(UserAdminController::class);
+        $controller->adduserSubmit($this->makeAddUserRequest([
+            'username' => 'brandnewuser',
+            'email' => 'brandnew@example.com',
+            'password' => 'password123',
+            'password2' => 'password123',
+        ]));
+
+        $created = User::query()->where('username', 'brandnewuser')->first();
+        $this->assertNotNull($created);
+        $this->assertSame('brandnew@example.com', (string) $created->email);
+        $this->assertNotSame('password123', (string) $created->passhash);
+        $this->assertTrue(password_verify('password123', (string) $created->passhash) || str_starts_with((string) $created->passhash, '$argon2'));
+    }
+
+    public function test_adduser_rejects_duplicate_email(): void
+    {
+        $this->actAsClass(UserClass::ADMINISTRATOR->value);
+        /** @var User $existing */
+        $existing = User::factory()->create(['email' => 'taken@example.com']);
+        $before = User::query()->count();
+
+        $controller = app(UserAdminController::class);
+        $response = $controller->adduserSubmit($this->makeAddUserRequest([
+            'username' => 'someothername',
+            'email' => 'taken@example.com',
+            'password' => 'password123',
+            'password2' => 'password123',
+        ]));
+
+        $this->assertInstanceOf(Response::class, $response);
+        $this->assertSame($before, User::query()->count());
+    }
+
+    public function test_adduser_rejects_password_mismatch(): void
+    {
+        $this->actAsClass(UserClass::ADMINISTRATOR->value);
+        $before = User::query()->count();
+
+        $controller = app(UserAdminController::class);
+        $controller->adduserSubmit($this->makeAddUserRequest([
+            'username' => 'mismatchuser',
+            'email' => 'mismatch@example.com',
+            'password' => 'password123',
+            'password2' => 'different123',
+        ]));
+
+        $this->assertSame($before, User::query()->count());
+    }
+
+    /** @param array<string, mixed> $post */
+    private function makeAddUserRequest(array $post): AddUserRequest
+    {
+        $request = AddUserRequest::create('/web/admin/users/add', 'POST', $post);
+        app()->instance('request', $request);
+
+        return $request;
     }
 }

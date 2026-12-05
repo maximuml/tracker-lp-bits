@@ -1190,13 +1190,13 @@ button.nx-shoutbox-mentions {border:1px solid var(--nxm-danger-border,#c0392b);b
     padding: 0;
     margin: 0;
     font: inherit;
-    color: var(--nxm-accent, #2163a5);
+    color: var(--nxm-accent-text, var(--nxm-accent, #2163a5));
     cursor: pointer;
     text-decoration: underline;
 }
 
 .nx-link-btn:hover {
-    color: var(--nxm-accent-hover, var(--nxm-accent, #2163a5));
+    color: var(--nxm-accent-text-hover, var(--nxm-accent-hover, var(--nxm-accent, #2163a5)));
 }
 
 

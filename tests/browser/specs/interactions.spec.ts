@@ -47,6 +47,14 @@ test('shoutbox log is a live region with button semantics', async ({ page }) => 
   await expect(page.locator('.nx-shout-log a[href="#"]')).toHaveCount(0);
 });
 
+test('standalone shoutbox page has semantic rows and button actions', async ({ page }) => {
+  await page.goto('/web/shoutbox', { waitUntil: 'networkidle' });
+  await expect(page.locator('.nx-shout-log').first()).toBeVisible();
+  // no table layout and no dead-anchor controls anywhere on the page
+  await expect(page.locator('.nx-shout-log table')).toHaveCount(0);
+  await expect(page.locator('a[href="#"]')).toHaveCount(0);
+});
+
 test('forum reply can be posted', async ({ page }) => {
   await page.goto('/forums', { waitUntil: 'networkidle' });
   await page.locator('a[href*="viewforum"]').first().click();

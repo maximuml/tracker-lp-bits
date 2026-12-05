@@ -1164,6 +1164,42 @@ button.nx-btn-link {
 
 button.nx-shoutbox-mentions {border:1px solid var(--nxm-danger-border,#c0392b);background:var(--nxm-danger-bg,#fdf0f0);color:var(--nxm-danger,#c0392b);border-radius:10px;padding:0 8px;margin-left:4px;font-size:11px;font-weight:bold;line-height:1.6;cursor:pointer}
 
+/* Shoutbox log rows — semantic replacement for the former one-cell table
+   rows: same chrome (border + padding + surface background), adjacent
+   borders collapsed like border-collapse did. */
+.nx-shout-log .shoutrow {
+    border: 1px solid var(--nxm-border, #d8dce3);
+    padding: 0.375rem 0.5rem;
+    background-color: var(--nxm-surface-alt);
+    color: var(--nxm-text);
+}
+
+.nx-shout-log .shoutrow + .shoutrow {
+    margin-top: -1px;
+}
+
+.nx-shout-log .shoutrow-empty {
+    padding: 0.375rem 0.5rem;
+}
+
+/* Buttons that must look exactly like the inline text links they replace
+   (shoutbox actions, collapse toggle) — semantic <button>, anchor look. */
+.nx-link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--nxm-accent, #2163a5);
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.nx-link-btn:hover {
+    color: var(--nxm-accent-hover, var(--nxm-accent, #2163a5));
+}
+
+
 .nx-attach-preview {width:100%;height:24px;display:block}
 
 .nx-center {text-align:center}

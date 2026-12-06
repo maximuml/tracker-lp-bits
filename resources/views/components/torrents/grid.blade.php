@@ -25,7 +25,7 @@
             </span>
         </a>
         <div class="lt-acts">
-            @if ($row->showDownload)<a class="lt-act" href="{{ $row->downloadUrl }}" aria-label="{{ __('functions.title_download_torrent') }}" title="{{ __('functions.title_download_torrent') }}"><i class="download" role="img"></i></a>@endif
+            @if ($row->showDownload)<a class="lt-act" href="{{ $row->downloadUrl }}" aria-label="{{ __('functions.title_download_torrent') }}" title="{{ __('functions.title_download_torrent') }}"><i class="download" role="img" aria-label="{{ __('functions.title_download_torrent') }}"></i></a>@endif
             @if ($row->showBookmark)<span class="lt-act"><x-torrent.bookmark :torrent-id="$row->id" :bookmarked="$row->bookmarked" /></span>@endif
         </div>
     </div>

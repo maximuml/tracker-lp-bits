@@ -70,22 +70,22 @@
 
     /* rank name colours (Classic palette) */
     --nxm-name-administrator: #4b0082;
-    --nxm-name-crazyuser: #00769e;
-    --nxm-name-eliteuser: #007575;
-    --nxm-name-extremeuser: #a65b00;
-    --nxm-name-forummoderator: #117982;
+    --nxm-name-crazyuser: #006588;
+    --nxm-name-eliteuser: #006969;
+    --nxm-name-extremeuser: #8f4e00;
+    --nxm-name-forummoderator: #0f6870;
     --nxm-name-insaneuser: #8b008b;
-    --nxm-name-moderator: #496daf;
-    --nxm-name-nexusmaster: #2574a0;
-    --nxm-name-peasant: #5a6a7a;
-    --nxm-name-poweruser: #8a6914;
-    --nxm-name-retiree: #117982;
+    --nxm-name-moderator: #3f5e96;
+    --nxm-name-nexusmaster: #20648a;
+    --nxm-name-peasant: #515f6e;
+    --nxm-name-poweruser: #775a11;
+    --nxm-name-retiree: #0f6870;
     --nxm-name-staffleader: #8b0000;
-    --nxm-name-sysop: #a0522d;
+    --nxm-name-sysop: #904a28;
     --nxm-name-ultimateuser: #006400;
-    --nxm-name-uploader: #d5133a;
+    --nxm-name-uploader: #b31031;
     --nxm-name-user: #000000;
-    --nxm-name-vip: #008000;
+    --nxm-name-vip: #006e00;
     --nxm-name-veteranuser: #483d8b;
 
     /* legacy panel (mybonus "What is karma") */

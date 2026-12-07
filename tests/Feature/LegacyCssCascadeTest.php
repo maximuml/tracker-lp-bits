@@ -88,7 +88,7 @@ final class LegacyCssCascadeTest extends TestCase
 
         $modern = file_get_contents(public_path('css/modern.css'));
         $this->assertNotFalse($modern);
-        $this->assertStringContainsString('html[data-theme="dark"] .nxm-main :is(a:link, a:visited):not(.nx-btn)', $modern);
+        $this->assertStringContainsString('html[data-theme="dark"] .nxm-main :is(a:link, a:visited):where(:not(.nx-btn))', $modern);
         $this->assertStringContainsString('a.nx-btn--primary:is(:link, :visited, :hover) { color: var(--nxm-on-accent); }', $modern);
     }
 

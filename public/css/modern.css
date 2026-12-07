@@ -1342,8 +1342,8 @@ td.shoutrow { background-color: var(--nxm-surface-alt); color: var(--nxm-text); 
 /* Classic a:link{#000} is unreadable on dark surfaces — recolour links
    inside the content area and footer; the header/userbar chrome and
    links on accent backgrounds keep their own colours. */
-html[data-theme="dark"] .nxm-main :is(a:link, a:visited):not(.nx-btn),
-html[data-theme="dark"] .nxm-footer :is(a:link, a:visited):not(.nx-btn) { color: var(--nxm-accent); }
+html[data-theme="dark"] .nxm-main :is(a:link, a:visited):where(:not(.nx-btn)),
+html[data-theme="dark"] .nxm-footer :is(a:link, a:visited):where(:not(.nx-btn)) { color: var(--nxm-accent); }
 html[data-theme="dark"] .nxm-main .nx-pagination__link--current :is(a:link, a:visited),
 html[data-theme="dark"] .nxm-footer .nx-pagination__link--current :is(a:link, a:visited) { color: var(--nxm-on-accent); }
 /* Colhead links stay dim on the quiet surface — the on-accent colour was
@@ -1356,10 +1356,10 @@ html[data-theme="dark"] .nxm-alert :is(a:link, a:visited) { color: var(--nxm-ale
    so underline is the distinguishing affordance (WCAG link-in-text-block). */
 html[data-theme="dark"] .nxm-footer :is(a:link, a:visited) { text-decoration: underline; }
 @media (prefers-color-scheme: dark) {
-    html:not([data-theme]) .nxm-main :is(a:link, a:visited):not(.nx-btn),
-    html:not([data-theme]) .nxm-footer :is(a:link, a:visited):not(.nx-btn),
-    html[data-theme="auto"] .nxm-main :is(a:link, a:visited):not(.nx-btn),
-    html[data-theme="auto"] .nxm-footer :is(a:link, a:visited):not(.nx-btn) { color: var(--nxm-accent); }
+    html:not([data-theme]) .nxm-main :is(a:link, a:visited):where(:not(.nx-btn)),
+    html:not([data-theme]) .nxm-footer :is(a:link, a:visited):where(:not(.nx-btn)),
+    html[data-theme="auto"] .nxm-main :is(a:link, a:visited):where(:not(.nx-btn)),
+    html[data-theme="auto"] .nxm-footer :is(a:link, a:visited):where(:not(.nx-btn)) { color: var(--nxm-accent); }
     html:not([data-theme]) .nxm-main .nx-pagination__link--current :is(a:link, a:visited),
     html:not([data-theme]) .nxm-footer .nx-pagination__link--current :is(a:link, a:visited),
     html[data-theme="auto"] .nxm-main .nx-pagination__link--current :is(a:link, a:visited),

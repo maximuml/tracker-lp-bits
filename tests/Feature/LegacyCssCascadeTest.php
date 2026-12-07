@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\Style;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -71,6 +72,18 @@ final class LegacyCssCascadeTest extends TestCase
     public function test_classic_theme_css_is_retired_into_modern_css(): void
     {
         $this->assertFileDoesNotExist(public_path('styles/Classic/theme.css'));
+        $this->assertNull(Style::packThemeCssPath('styles/Classic/'));
+        $this->assertSame('styles/Unshatter/theme.css', Style::packThemeCssPath('styles/Unshatter/'));
+
+        foreach ([
+            resource_path('views/attachment/index.blade.php'),
+            resource_path('views/torrent/approval.blade.php'),
+            resource_path('views/shoutbox/index.blade.php'),
+        ] as $standaloneView) {
+            $blade = file_get_contents($standaloneView);
+            $this->assertNotFalse($blade);
+            $this->assertStringNotContainsString(".'theme.css'", $blade, $standaloneView.' must use Style::packThemeCssPath()');
+        }
 
         $modern = file_get_contents(public_path('css/modern.css'));
         $this->assertNotFalse($modern);

@@ -5,7 +5,9 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ __('torrent.approval.modal_title') }}</title>
 <link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('css/modern.css') }}" type="text/css">
-<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc(\App\Support\Style::cssUriWithContext().'theme.css') }}" type="text/css">
+@if (\App\Support\Style::packThemeCssPath() !== null)
+<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc(\App\Support\Style::packThemeCssPath()) }}" type="text/css">
+@endif
 <link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('css/nxt.css') }}" type="text/css">
 <style nonce="{{ $cspNonce ?? '' }}">
     body { margin: 8px; font-size: 13px; }

@@ -102,8 +102,9 @@ final class ChromeHead
         // rules (Classic ships no pack CSS); non-Classic packs (e.g.
         // Unshatter) ride the packThemeUrl slot AFTER modern.css, and
         // nxt.css loads last via head-assets.blade.php.
-        $packThemeUrl = $cssUri !== 'styles/Classic/'
-            ? $cssUri.'theme.css'.$cssUpdateDate
+        $packThemePath = Style::packThemeCssPath($cssUri);
+        $packThemeUrl = $packThemePath !== null
+            ? $packThemePath.$cssUpdateDate
             : null;
 
         return [

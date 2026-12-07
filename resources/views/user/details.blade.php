@@ -91,7 +91,7 @@
 <tr><td colspan="2" class="p-[10pt]"><span class="text-nxm-accent-text">{{ __('userdetails.text_public_access_denied') }}{{ $vm->user['username'] }}{{ __('userdetails.text_user_wants_privacy') }}</span></td></tr>
 @endif
 @if (! $vm->isOwner)
-<tr><td colspan="2" class="text-center">@if ($vm->showPmButton)<a href="/web/sendmessage?receiver={{ $vm->user['id'] }}"><i class="f_pm" role="img" aria-label="{{ __('userdetails.title_send_pm') }}" title="{{ __('userdetails.title_send_pm') }}"></i></a>@endif<a href="/web/report?user={{ $vm->user['id'] }}"><i class="f_report" role="img" aria-label="{{ __('userdetails.title_report_user') }}" title="{{ __('userdetails.title_report_user') }}"></i></a></td></tr>
+<tr><td colspan="2" class="text-center"><span class="inline-flex flex-wrap items-center justify-center gap-2">@if ($vm->showPmButton)<a class="nx-btn nx-btn--sm inline-flex items-center gap-1" href="/web/sendmessage?receiver={{ $vm->user['id'] }}"><i class="button_pm" aria-hidden="true"></i>{{ __('userdetails.title_send_pm') }}</a>@endif<a class="nx-btn nx-btn--sm inline-flex items-center gap-1" href="/web/report?user={{ $vm->user['id'] }}"><i class="dt_report" aria-hidden="true"></i>{{ __('userdetails.title_report_user') }}</a></span></td></tr>
 @endif
 </x-data-table>
 

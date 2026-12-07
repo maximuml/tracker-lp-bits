@@ -637,8 +637,9 @@ Decision → Consequences). Add new ADRs here as numbered subsections.
   `userFontSize()` feed `data-theme`/`data-fontsize` on `<html>` in
   `resources/views/layouts/partials/head-assets.blade.php`.
 - **Consequences:** One light/dark pair replaces five themes; the
-  Classic row stays in `stylesheets` and `public/styles/Classic/` keeps
-  serving legacy bodies as a fallback until stage 3 removes it.
+  Classic row stays in `stylesheets` while its remaining legacy rules
+  were merged into `public/css/modern.css` (Classic ships no separate
+  pack stylesheet).
   `stylesheets` is now a single-row fallback table —
   `UsercpLookupRepository::getStylesheetOptions()` and
   `Style::fontCssUri*()` were removed with their only callers. Axe

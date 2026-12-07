@@ -94,7 +94,6 @@ final class ChromeHead
         $cssUri = Style::cssUri($context->cache, $context->userStylesheet(), $context->defaultStylesheet);
         $baseStyles = array_merge([
             'styles/sprites.css'.$cssUpdateDate,
-            $picFolder.'/forumsprites.css'.$cssUpdateDate,
         ], $iconStyles);
 
         // Both boxed and modern chrome share the same cascade order:

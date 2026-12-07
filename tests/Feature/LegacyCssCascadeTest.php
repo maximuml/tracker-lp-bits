@@ -67,6 +67,29 @@ final class LegacyCssCascadeTest extends TestCase
 
         $this->assertStringContainsString('css/modern.css', $html);
         $this->assertStringNotContainsString('styles/Classic/theme.css', $html);
+        $this->assertStringNotContainsString('forumsprites.css', $html);
+    }
+
+    public function test_residual_gif_sprites_are_retired(): void
+    {
+        $this->assertFileDoesNotExist(public_path('pic/forum_pic/en/forumsprites.css'));
+        $this->assertFileDoesNotExist(public_path('pic/forum_pic/en/forum.gif'));
+        $this->assertFileDoesNotExist(public_path('styles/icons.gif'));
+        $this->assertFileDoesNotExist(resource_path('views/components/support/progress-bar.blade.php'));
+
+        $sprites = file_get_contents(public_path('styles/sprites.css'));
+        $this->assertNotFalse($sprites);
+        $this->assertStringContainsString('i.hitandrun', $sprites);
+        $this->assertStringNotContainsString('img.progbarrest', $sprites);
+
+        $nxt = file_get_contents(resource_path('css/nxt.css'));
+        $this->assertNotFalse($nxt);
+        $this->assertStringNotContainsString('icons.gif', $nxt);
+
+        $modern = file_get_contents(public_path('css/modern.css'));
+        $this->assertNotFalse($modern);
+        $this->assertStringContainsString('html[data-theme="dark"] .nxm-main :is(a:link, a:visited):where(:not(.nx-btn))', $modern);
+        $this->assertStringContainsString('a.nx-btn--primary:is(:link, :visited, :hover) { color: var(--nxm-on-accent); }', $modern);
     }
 
     public function test_classic_theme_css_is_retired_into_modern_css(): void

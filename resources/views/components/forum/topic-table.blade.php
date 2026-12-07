@@ -11,7 +11,7 @@
     </div>
     <div class="whitespace-nowrap">
         @if ($list->mayPost)
-            <a href="{{ request()->getPathInfo() }}?action=newtopic&amp;forumid={{ $list->forumId }}"><i class="f_new" role="img" aria-label="{{ __('forums.title_new_topic') }}" title="{{ __('forums.title_new_topic') }}"></i></a>&nbsp;&nbsp;
+            <a class="nx-btn nx-btn--primary nx-btn--sm" href="{{ request()->getPathInfo() }}?action=newtopic&amp;forumid={{ $list->forumId }}">{{ __('forums.title_new_topic') }}</a>
         @endif
     </div>
 </div>

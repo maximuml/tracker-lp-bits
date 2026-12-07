@@ -85,6 +85,11 @@ final class LegacyCssCascadeTest extends TestCase
         $nxt = file_get_contents(resource_path('css/nxt.css'));
         $this->assertNotFalse($nxt);
         $this->assertStringNotContainsString('icons.gif', $nxt);
+
+        $modern = file_get_contents(public_path('css/modern.css'));
+        $this->assertNotFalse($modern);
+        $this->assertStringContainsString('html[data-theme="dark"] .nxm-main :is(a:link, a:visited):not(.nx-btn)', $modern);
+        $this->assertStringContainsString('a.nx-btn--primary:is(:link, :visited, :hover) { color: var(--nxm-on-accent); }', $modern);
     }
 
     public function test_classic_theme_css_is_retired_into_modern_css(): void

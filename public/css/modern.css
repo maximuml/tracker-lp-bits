@@ -1342,8 +1342,8 @@ td.shoutrow { background-color: var(--nxm-surface-alt); color: var(--nxm-text); 
 /* Classic a:link{#000} is unreadable on dark surfaces — recolour links
    inside the content area and footer; the header/userbar chrome and
    links on accent backgrounds keep their own colours. */
-html[data-theme="dark"] .nxm-main :is(a:link, a:visited),
-html[data-theme="dark"] .nxm-footer :is(a:link, a:visited) { color: var(--nxm-accent); }
+html[data-theme="dark"] .nxm-main :is(a:link, a:visited):not(.nx-btn),
+html[data-theme="dark"] .nxm-footer :is(a:link, a:visited):not(.nx-btn) { color: var(--nxm-accent); }
 html[data-theme="dark"] .nxm-main .nx-pagination__link--current :is(a:link, a:visited),
 html[data-theme="dark"] .nxm-footer .nx-pagination__link--current :is(a:link, a:visited) { color: var(--nxm-on-accent); }
 /* Colhead links stay dim on the quiet surface — the on-accent colour was
@@ -1356,10 +1356,10 @@ html[data-theme="dark"] .nxm-alert :is(a:link, a:visited) { color: var(--nxm-ale
    so underline is the distinguishing affordance (WCAG link-in-text-block). */
 html[data-theme="dark"] .nxm-footer :is(a:link, a:visited) { text-decoration: underline; }
 @media (prefers-color-scheme: dark) {
-    html:not([data-theme]) .nxm-main :is(a:link, a:visited),
-    html:not([data-theme]) .nxm-footer :is(a:link, a:visited),
-    html[data-theme="auto"] .nxm-main :is(a:link, a:visited),
-    html[data-theme="auto"] .nxm-footer :is(a:link, a:visited) { color: var(--nxm-accent); }
+    html:not([data-theme]) .nxm-main :is(a:link, a:visited):not(.nx-btn),
+    html:not([data-theme]) .nxm-footer :is(a:link, a:visited):not(.nx-btn),
+    html[data-theme="auto"] .nxm-main :is(a:link, a:visited):not(.nx-btn),
+    html[data-theme="auto"] .nxm-footer :is(a:link, a:visited):not(.nx-btn) { color: var(--nxm-accent); }
     html:not([data-theme]) .nxm-main .nx-pagination__link--current :is(a:link, a:visited),
     html:not([data-theme]) .nxm-footer .nx-pagination__link--current :is(a:link, a:visited),
     html[data-theme="auto"] .nxm-main .nx-pagination__link--current :is(a:link, a:visited),
@@ -2101,9 +2101,12 @@ select.nx-field__input {
     font-size: 0.9rem;
 }
 .nx-btn:hover { background: var(--nxm-surface); }
+a.nx-btn:is(:link, :visited, :hover) { color: var(--nxm-text); text-decoration: none; }
 .nx-btn--primary { border-color: var(--nxm-accent); background: var(--nxm-accent); color: var(--nxm-on-accent); }
 .nx-btn--primary:hover { background: var(--nxm-accent-hover); }
+a.nx-btn--primary:is(:link, :visited, :hover) { color: var(--nxm-on-accent); }
 .nx-btn--danger { border-color: var(--nxm-danger); background: var(--nxm-danger); color: var(--nxm-on-danger); }
+a.nx-btn--danger:is(:link, :visited, :hover) { color: var(--nxm-on-danger); }
 /* compact variant for dense actions (forum fast-search, inline row tools) —
    same contract, smaller footprint */
 .nx-btn--sm { font-size: 0.78rem; padding: 0.2rem 0.6rem; }

@@ -116,6 +116,19 @@ final class Style
     }
 
     /**
+     * Return the relative pack theme stylesheet path (e.g. `styles/Unshatter/theme.css`),
+     * or `null` when the resolved pack is Classic (which lives in `css/modern.css`).
+     */
+    public static function packThemeCssPath(?string $cssUri = null): ?string
+    {
+        $uri = $cssUri ?? self::cssUriWithContext();
+
+        return $uri !== '' && $uri !== 'styles/Classic/'
+            ? $uri.'theme.css'
+            : null;
+    }
+
+    /**
      * Resolve the default stylesheet id from the `main.defstylesheet` setting, falling back
      * to the first stylesheet row (id 3 when the table is empty).
      */

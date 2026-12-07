@@ -59,6 +59,7 @@ final class EscapedHtmlHelpersTest extends TestCase
         'FlagIcon::path' => true,
         'UserDisplay::plainUsername' => true,
         'Style::cssUriWithContext' => true,
+        'Style::packThemeCssPath' => true,
         'Url::schemeAndHost' => true,
         'Url::absolute' => true,
         'Url::siteBase' => true,

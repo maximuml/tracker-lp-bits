@@ -4,9 +4,13 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ __('index.text_shoutbox') }}</title>
-<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc(\App\Support\Style::cssUriWithContext().'theme.css') }}" type="text/css">
+<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('css/modern.css') }}" type="text/css">
+@if (\App\Support\Style::packThemeCssPath() !== null)
+<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc(\App\Support\Style::packThemeCssPath()) }}" type="text/css">
+@endif
+<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('styles/shoutbox.css') }}" type="text/css">
 <link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('css/nxt.css') }}" type="text/css">
-<script nonce="{{ $cspNonce ?? '' }}">var SHOUT_CSRF = '{{ $shoutCsrf }}';@include('shoutbox._js_lang')</script><script src="{{ \App\Support\AssetAppender::versionedSrc('js/shoutbox.js') }}" type="text/javascript"></script><link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('styles/shoutbox.css') }}" type="text/css"><link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('css/modern.css') }}" type="text/css">
+<script nonce="{{ $cspNonce ?? '' }}">var SHOUT_CSRF = '{{ $shoutCsrf }}';@include('shoutbox._js_lang')</script><script src="{{ \App\Support\AssetAppender::versionedSrc('js/shoutbox.js') }}" type="text/javascript"></script>
 <script type="text/javascript" nonce="{{ $cspNonce ?? '' }}">
 //<![CDATA[
 var t;

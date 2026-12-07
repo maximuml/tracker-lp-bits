@@ -123,15 +123,14 @@ test('stylesheet × scheme sweep screenshots all combinations', async ({ page })
         // Classic is the base cascade and emits no pack link.
         await expect(page.locator('link[href*="styles/Unshatter"]')).toHaveCount(ss.packLink ? 1 : 0);
 
-        // Classic boxed chrome shares the modern.css palette: its
-        // theme.css (legacy component rules only) no longer overrides
-        // --nxm-*, so a boxed page's body bg matches the modern scheme.
+        // Classic boxed chrome shares the modern.css palette and ships no
+        // separate pack stylesheet, so a boxed page's body bg matches modern.
         if (ss.name === 'Classic') {
           await page.goto('/faq.php', { waitUntil: 'networkidle' });
           const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
           const expected = scheme === 'dark' ? 'rgb(21, 26, 32)' : 'rgb(244, 245, 247)';
           expect(bg, `Classic/${scheme} body bg — boxed page must use the modern palette`).toBe(expected);
-          await expect(page.locator('link[href*="styles/Classic/theme.css"]')).toHaveCount(1);
+          await expect(page.locator('link[href*="styles/Classic/theme.css"]')).toHaveCount(0);
           await page.goto('/index.php', { waitUntil: 'networkidle' });
         }
 

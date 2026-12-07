@@ -32,11 +32,13 @@ final class ChromeVariantUnificationTest extends TestCase
         $response->assertOk();
         $html = (string) $response->getContent();
 
-        // The boxed variant is the composer default: boxed shell, pack
-        // theme and sprite head styles still reach boxed page bodies.
+        // The boxed variant is the composer default: boxed shell, modern.css
+        // and sprite head styles reach boxed page bodies; Classic ships no
+        // separate pack stylesheet anymore.
         $this->assertStringContainsString('data-chrome="boxed"', $html);
         $this->assertStringContainsString('class="nx-pagebox nx-main"', $html);
-        $this->assertStringContainsString('styles/Classic/theme.css', $html);
+        $this->assertStringContainsString('css/modern.css', $html);
+        $this->assertStringNotContainsString('styles/Classic/theme.css', $html);
         $this->assertStringContainsString('styles/sprites.css', $html);
     }
 

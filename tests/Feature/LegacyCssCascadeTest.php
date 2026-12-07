@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\Style;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -55,7 +56,7 @@ final class LegacyCssCascadeTest extends TestCase
         $this->assertLessThan($theme, $modern, 'pack theme.css must load AFTER modern.css so its palette wins');
     }
 
-    public function test_legacy_page_loads_classic_theme_after_modern_css(): void
+    public function test_legacy_page_classic_uses_modern_css_without_pack_link(): void
     {
         /** @var User $user */
         $user = User::factory()->create(['stylesheet' => 4]); // Classic
@@ -64,56 +65,31 @@ final class LegacyCssCascadeTest extends TestCase
         $response->assertOk();
         $html = (string) $response->getContent();
 
-        [$modern, $theme] = $this->linkPositions($html, [
-            'css/modern.css',
-            'styles/Classic/theme.css',
-        ]);
-        $this->assertLessThan($theme, $modern, 'Classic theme.css must load AFTER modern.css on legacy chrome');
+        $this->assertStringContainsString('css/modern.css', $html);
+        $this->assertStringNotContainsString('styles/Classic/theme.css', $html);
     }
 
-    public function test_classic_theme_css_shares_the_modern_palette(): void
+    public function test_classic_theme_css_is_retired_into_modern_css(): void
     {
-        $css = file_get_contents(public_path('styles/Classic/theme.css'));
-        $this->assertNotFalse($css);
+        $this->assertFileDoesNotExist(public_path('styles/Classic/theme.css'));
+        $this->assertNull(Style::packThemeCssPath('styles/Classic/'));
+        $this->assertSame('styles/Unshatter/theme.css', Style::packThemeCssPath('styles/Unshatter/'));
 
-        // Classic no longer owns the palette: modern.css --nxm-* tokens
-        // set the scheme so boxed pages match modern pages. The pack
-        // file only carries --classic-* accents and color-scheme hints.
-        $this->assertDoesNotMatchRegularExpression(
-            '/^\s*--nxm-[a-z-]+\s*:/m',
-            $css,
-            'Classic must not override --nxm-* palette tokens',
-        );
-        $this->assertMatchesRegularExpression(
-            '/html\[data-theme="dark"\]:root\s*\{[^}]*--classic-/s',
-            $css,
-            'Classic must keep pack accents under data-theme="dark"',
-        );
-        $this->assertMatchesRegularExpression(
-            '/@media \(prefers-color-scheme: dark\)[^}]*html\[data-theme="auto"\]:root\s*\{[^}]*color-scheme: dark/s',
-            $css,
-            'Classic must keep the auto + prefers-color-scheme dark block',
-        );
-
-        // Global element/type styling must not fight the modern cascade:
-        // body, bare a:link, li and the palette .colhead all come from
-        // modern.css so typography is identical on every chrome variant.
-        $this->assertDoesNotMatchRegularExpression('/^body[\s{]/m', $css);
-        $this->assertDoesNotMatchRegularExpression('/^a:link/m', $css);
-        $this->assertDoesNotMatchRegularExpression('/^li[\s{]/m', $css);
-        $this->assertStringNotContainsString('.colhead, .nx-colhead', $css);
-
-        // Shared legacy classes moved to modern.css so modern-variant
-        // pages style them too and boxed pages share the same look.
-        $modern = file_get_contents(public_path('css/modern.css'));
-        $this->assertNotFalse($modern);
-        foreach (['.codetop', '.codemain', 'ul.menu', 'input.btn2', '.dropmenu'] as $needle) {
-            $this->assertStringContainsString($needle, $modern, sprintf('%s missing from modern.css', $needle));
-            $this->assertStringNotContainsString($needle, $css, sprintf('%s must not be re-overridden in Classic', $needle));
+        foreach ([
+            resource_path('views/attachment/index.blade.php'),
+            resource_path('views/torrent/approval.blade.php'),
+            resource_path('views/shoutbox/index.blade.php'),
+        ] as $standaloneView) {
+            $blade = file_get_contents($standaloneView);
+            $this->assertNotFalse($blade);
+            $this->assertStringNotContainsString(".'theme.css'", $blade, $standaloneView.' must use Style::packThemeCssPath()');
         }
 
-        // Remaining component rules still read vars, not hardcoded colors.
-        $this->assertStringContainsString('border: var(--nxm-border) 1px solid', $css);
+        $modern = file_get_contents(public_path('css/modern.css'));
+        $this->assertNotFalse($modern);
+        foreach (['.codetop', '.codemain', 'ul.menu', 'input.btn2', '.dropmenu', 'table.head, .nx-head', '.free_bg', '.color_bonus'] as $needle) {
+            $this->assertStringContainsString($needle, $modern, sprintf('%s missing from modern.css', $needle));
+        }
     }
 
     public function test_nxt_css_is_linked_at_most_once(): void

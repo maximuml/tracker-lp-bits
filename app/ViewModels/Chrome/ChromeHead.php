@@ -48,7 +48,7 @@ final class ChromeHead
         }
         $fullTitle .= ' - Powered by '.PROJECTNAME;
 
-        [$headStyles, $headScripts, $picFolder, $packThemeUrl] = self::headAssets($context, $variant, $chrome);
+        [$headStyles, $headScripts, $picFolder, $packThemeUrl] = self::headAssets($context, $chrome);
 
         return new self(
             title: $fullTitle,
@@ -71,7 +71,7 @@ final class ChromeHead
      *
      * @return array{0: list<string>, 1: list<string>, 2: string, 3: ?string}
      */
-    private static function headAssets(PageLayoutContext $context, string $variant, ChromeRepositories $chrome): array
+    private static function headAssets(PageLayoutContext $context, ChromeRepositories $chrome): array
     {
         $picFolder = app(ForumLookupService::class)->picFolder($context->langDir);
         $cssUpdateDate = $context->cssDateTweak !== '' ? '?'.$context->cssDateTweak : '';
@@ -97,14 +97,12 @@ final class ChromeHead
             $picFolder.'/forumsprites.css'.$cssUpdateDate,
         ], $iconStyles);
 
-        // Boxed chrome shares the modern cascade order: theme.css rides in
-        // the packThemeUrl slot AFTER css/modern.css so pack-specific
-        // component rules layer on top of the shared --nxm-* palette, and
-        // nxt.css loads once via head-assets.blade.php (Tailwind utilities
-        // layer stays last). Unlike modern pages, boxed markup still needs
-        // Classic's theme.css — the pack file carries the legacy table and
-        // chrome component rules.
-        $packThemeUrl = $variant === 'boxed' || $cssUri !== 'styles/Classic/'
+        // Both boxed and modern chrome share the same cascade order:
+        // modern.css carries the Classic base palette and legacy component
+        // rules (Classic ships no pack CSS); non-Classic packs (e.g.
+        // Unshatter) ride the packThemeUrl slot AFTER modern.css, and
+        // nxt.css loads last via head-assets.blade.php.
+        $packThemeUrl = $cssUri !== 'styles/Classic/'
             ? $cssUri.'theme.css'.$cssUpdateDate
             : null;
 

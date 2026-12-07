@@ -61,29 +61,9 @@ table.main {
     border-top: 1px solid var(--nxm-border, rgba(127,127,127,.2));
 }
 
-.lt-grid .lt-seed { color: var(--nxm-success, #2fad2f); font-weight: bold; }
-
-.lt-grid .lt-leech { color: var(--nxm-danger, #d04848); font-weight: bold; }
-
-.gray { color: var(--nxm-muted, #aca899); text-decoration: underline; }
-
-.nx-field {margin-bottom:12px}
-
-.nx-field__label {display:block;margin-bottom:4px;font-weight:bold}
-
-.nx-field__required {color:var(--nxm-danger,#c00)}
-
-.nx-field__input {box-sizing:border-box;width:100%;padding:4px 6px;border:1px solid var(--nxm-border,#bbb);border-radius:3px}
-
-.nx-field__input[aria-invalid="true"] {border-color:var(--nxm-danger,#c00)}
-
-.nx-field__error {margin:4px 0 0;color:var(--nxm-danger,#c00);font-size:12px}
-
-.nx-field__help {margin:4px 0 0;color:var(--nxm-text-dim,#666);font-size:12px}
-
-/* .nx-btn lives in modern.css (unlayered always wins over this layer) —
-   the duplicate contract recipe was removed to stop the drift flagged
-   in the UI-07 audit. */
+/* .lt-grid .lt-seed/.lt-leech, .gray, .nx-field*, .nx-btn, and
+   .nx-modal__header/__title/__close live in modern.css (unlayered always
+   wins over this layer) — duplicate recipes removed to prevent drift. */
 
 .nx-table-wrap {overflow-x:auto}
 
@@ -109,12 +89,6 @@ table.main {
 }
 
 .nx-modal__box {position:relative;max-width:520px;margin:10vh auto;background:var(--nxm-surface,#fff);color:var(--nxm-text,#222);border-radius:4px;padding:16px}
-
-.nx-modal__header {display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-
-.nx-modal__title {margin:0;font-size:16px}
-
-.nx-modal__close {border:none;background:none;font-size:20px;cursor:pointer;line-height:1;padding:4px 8px;color:inherit}
 
 .nx-empty {padding:24px;text-align:center;color:var(--nxm-text-dim,#666)}
 
@@ -269,14 +243,7 @@ table.main {
     --nxm-highlight-ok: #1b5e20;
 }
 
-/* The same interactive-state recipe modern.css applies — unlayered so it
-   survives on boxed-variant pages that do not load modern.css. */
-:focus-visible { outline: var(--nxm-focus-outline); outline-offset: 2px; }
-:is(input, textarea, select):disabled { opacity: var(--nxm-disabled-opacity); cursor: default; }
-:is(input, textarea, select)[aria-invalid="true"] { border-color: var(--nxm-danger); }
-
-/* Legacy-fallback rules drained from styles/nexus.css (retired): identical
-   rendering for boxed-variant pages that never load modern.css. */
+/* Legacy-fallback rules drained from styles/nexus.css (retired). */
 img.hitandrun {
     width: 35px;
     height: 12px;
@@ -652,21 +619,21 @@ img.nx-smiley { max-width: 25px; }
 
 .nx-color-blue { color: var(--nxm-accent-text, #0000ff); }
 
-.nx-color-gray { color: gray; }
+.nx-color-gray { color: var(--nxm-muted, gray); }
 
 .nx-color-white { color: #fff; }
 
-.nx-color-orange { color: orange; }
+.nx-color-orange { color: var(--nxm-warning, #b95c00); }
 
-.nx-color-1f7309 { color: #1f7309; }
+.nx-color-1f7309 { color: var(--nxm-success, #1f7309); }
 
-.nx-color-ca0226 { color: #ca0226; }
+.nx-color-ca0226 { color: var(--nxm-danger, #ca0226); }
 
 .nx-color-darkred { color: var(--nxm-danger, darkred); }
 
-.nx-color-purple { color: purple; }
+.nx-color-purple { color: #800080; }
 
-.nx-color-00cc66 { color: #00cc66; }
+.nx-color-00cc66 { color: var(--nxm-success, #00cc66); }
 
 .nx-size-1 { font-size: 10px; }
 
@@ -825,6 +792,31 @@ img.nx-smiley { max-width: 25px; }
 .nx-wait-9 { color: #f20000; }
 
 .nx-wait-10 { color: #ff0000; }
+
+:where(html[data-theme="dark"]) .nx-color-purple { color: #c79af0; }
+:where(html[data-theme="dark"]) .nx-wait-1 { color: #ffdada; }
+:where(html[data-theme="dark"]) .nx-wait-2 { color: #fccece; }
+:where(html[data-theme="dark"]) .nx-wait-3 { color: #f8c1c1; }
+:where(html[data-theme="dark"]) .nx-wait-4 { color: #f5b5b5; }
+:where(html[data-theme="dark"]) .nx-wait-5 { color: #f1a8a8; }
+:where(html[data-theme="dark"]) .nx-wait-6 { color: #ee9c9c; }
+:where(html[data-theme="dark"]) .nx-wait-7 { color: #ea8f8f; }
+:where(html[data-theme="dark"]) .nx-wait-8 { color: #e78383; }
+:where(html[data-theme="dark"]) .nx-wait-9 { color: #e37676; }
+:where(html[data-theme="dark"]) .nx-wait-10 { color: #e06a6a; }
+@media (prefers-color-scheme: dark) {
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-color-purple { color: #c79af0; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-1 { color: #ffdada; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-2 { color: #fccece; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-3 { color: #f8c1c1; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-4 { color: #f5b5b5; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-5 { color: #f1a8a8; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-6 { color: #ee9c9c; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-7 { color: #ea8f8f; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-8 { color: #e78383; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-9 { color: #e37676; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-10 { color: #e06a6a; }
+}
 
 .nx-inline-block { display: inline-block; }
 
@@ -1284,25 +1276,9 @@ table.nx-torrents td.rowfollow img {vertical-align:middle}
 
 .nowrap {white-space:nowrap}
 
-ul.menu {margin:0;padding:0;list-style:none}
-
-ul.menu li {display:inline;margin:0}
-
-ul.menu li a {display:inline-block;padding:3px 8px;border:1px solid var(--nxm-border,#778);border-bottom:none;text-decoration:none;background:var(--nxm-surface-alt,#cfe0df);color:var(--nxm-text,#000)}
-
-ul.menu li.selected a {font-weight:bold;background:var(--nxm-surface,#fff);position:relative;top:1px;border-bottom-color:var(--nxm-surface,#fff)}
-
-.dropmenu {position:absolute;z-index:50;background:var(--nxm-surface,#fff);color:var(--nxm-text,#000);border:1px solid var(--nxm-border,#a6c9d7);padding:6px;text-align:left}
-
-.dropmenu ul {list-style:none;margin:0;padding:0;white-space:nowrap}
-
 .attach img {border:0;width:16px;height:16px}
 
 .attach .size {color:var(--nxm-muted,gray)}
-
-.codetop {font-weight:bold;padding:3px;border:1px solid var(--nxm-border,#000);border-bottom:none;background:var(--nxm-warning-bg,#f1b000);color:var(--nxm-text,#000)}
-
-.codemain {border:1px solid var(--nxm-border,#000);padding:3px;margin:0 auto;background:var(--nxm-surface,#fff);color:var(--nxm-text,#000)}
 
 .sublink {font-weight:normal;font-style:italic}
 

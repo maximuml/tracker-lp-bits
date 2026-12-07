@@ -81,6 +81,37 @@ final class CssLivewireConsolidationTest extends TestCase
         );
         $this->assertStringNotContainsString('textarea {', $css);
         $this->assertStringContainsString('textarea:not([class])', $css);
+
+        // Shared legacy components live in modern.css; unlayered copies in
+        // nxt.css (loaded last) would silently stomp modern.css tokens/radii.
+        foreach (['.codetop {', '.codemain {', 'ul.menu {', '.dropmenu {'] as $stomper) {
+            $this->assertStringNotContainsString($stomper, $css, sprintf('%s must live only in modern.css', $stomper));
+        }
+    }
+
+    public function test_nxt_css_tokenises_colors_and_remaps_wait_ramp_for_dark_mode(): void
+    {
+        $css = (string) file_get_contents(base_path('resources/css/nxt.css'));
+
+        $this->assertStringContainsString('.nx-color-gray { color: var(--nxm-muted', $css);
+        $this->assertStringContainsString('.nx-color-orange { color: var(--nxm-warning', $css);
+        $this->assertStringContainsString('.nx-color-1f7309 { color: var(--nxm-success', $css);
+        $this->assertStringContainsString('.nx-color-ca0226 { color: var(--nxm-danger', $css);
+        $this->assertStringContainsString('.nx-color-00cc66 { color: var(--nxm-success', $css);
+        $this->assertStringContainsString(':where(html[data-theme="dark"]) .nx-color-purple', $css);
+        $this->assertStringContainsString(':where(html[data-theme="dark"]) .nx-wait-1', $css);
+        $this->assertStringContainsString(':where(html[data-theme="dark"]) .nx-wait-10', $css);
+    }
+
+    public function test_unshatter_dark_auto_block_outranks_modern_css_unset_theme(): void
+    {
+        $unshatter = (string) file_get_contents(base_path('public/styles/Unshatter/theme.css'));
+
+        $this->assertMatchesRegularExpression(
+            '/@media \(prefers-color-scheme: dark\)\s*\{\s*html:not\(\[data-theme\]\):root,\s*html\[data-theme="auto"\]:root\s*\{/s',
+            $unshatter,
+            'Unshatter prefers-dark block must cover unset data-theme so it outranks modern.css html:not([data-theme])',
+        );
     }
 
     public function test_shoutbox_polling_is_visibility_aware_and_toolbar_is_ignored(): void

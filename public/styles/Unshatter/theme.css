@@ -159,6 +159,7 @@ html[data-theme="light"]:root {
 /* ---------- Auto: follow OS between the two Unshatter variants ---------- */
 
 @media (prefers-color-scheme: dark) {
+    html:not([data-theme]):root,
     html[data-theme="auto"]:root {
         --nxm-bg: #0a0a0c;
         --nxm-surface: #121215;
@@ -173,8 +174,8 @@ html[data-theme="light"]:root {
         --nxm-success: #6fc76f;
         --nxm-danger: #ff5252;
         --nxm-warning: #ffd400;
-    --nxm-on-success: #111114;
-    --nxm-on-warning: #111114;
+        --nxm-on-success: #111114;
+        --nxm-on-warning: #111114;
         --nxm-on-danger: #111114;
         --nxm-info-bg: #16283a;
         --nxm-info-border: #2c4a66;
@@ -244,9 +245,9 @@ html[data-theme="light"]:root {
         --nxm-success: #1a7f37;
         --nxm-danger: #c9232e;
         --nxm-warning: #a87e00;
-    --nxm-on-success: #ffffff;
-    --nxm-on-warning: #111114;
-    --nxm-on-danger: #ffffff;
+        --nxm-on-success: #ffffff;
+        --nxm-on-warning: #111114;
+        --nxm-on-danger: #ffffff;
         --nxm-info-bg: #eef6fd;
         --nxm-info-border: #b8daff;
         --nxm-success-bg: #effaf2;

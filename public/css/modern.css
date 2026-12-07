@@ -1315,8 +1315,8 @@ html[data-theme="dark"] a.altlink_green:link, html[data-theme="dark"] a.altlink_
 .recommended { color: var(--nxm-accent-text, var(--nxm-accent)); }
 
 /* Latest-torrents cards follow the active scheme too. */
-.lt-grid .lt-seed { color: var(--nxm-success); }
-.lt-grid .lt-leech { color: var(--nxm-danger); }
+.lt-grid .lt-seed { color: var(--nxm-success); font-weight: bold; }
+.lt-grid .lt-leech { color: var(--nxm-danger); font-weight: bold; }
 .lt-grid .lt-cover .lt-cover-fallback { color: var(--nxm-text); }
 .lt-grid .lt-card { background: var(--nxm-surface); border-color: var(--nxm-border); }
 .lt-grid .lt-meta { border-top-color: var(--nxm-border); }
@@ -1515,11 +1515,13 @@ ul.menu li.selected a:hover { text-decoration: none; }
     border: 1px solid var(--nxm-border);
     border-radius: var(--nxm-radius);
     box-shadow: var(--nxm-shadow);
+    color: var(--nxm-text);
     margin-top: 3px;
     position: absolute;
     text-align: left;
+    z-index: 50;
 }
-.dropmenu ul { list-style: none; padding: 6px; white-space: nowrap; }
+.dropmenu ul { list-style: none; margin: 0; padding: 6px; white-space: nowrap; }
 .dropmenu ul li { margin: 0; }
 
 /* ---------- Footer ---------- */

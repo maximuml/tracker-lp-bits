@@ -224,6 +224,12 @@
                 e.preventDefault();
                 submit();
             });
+            form.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+                    e.preventDefault();
+                    submit();
+                }
+            });
             addBtn(s.btns, labels[0], o.btnAlign, submit);
             addBtn(s.btns, labels[1] || 'Cancel', o.btnAlign, function () {
                 settled = true;

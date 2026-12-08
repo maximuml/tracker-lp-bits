@@ -63,17 +63,21 @@ function shoutboxPrompt(opts, onOk, onCancel) {
     form.className = 'nx-modal__form';
     form.setAttribute('novalidate', '');
     var inputs = [];
+    var idPrefix = 'nx-shout-prompt-' + Date.now() + '-';
     specs.forEach(function (spec, i) {
         var field = document.createElement('div');
         field.className = 'nx-field';
+        var id = idPrefix + i;
         if (spec.label) {
             var lbl = document.createElement('label');
             lbl.className = 'nx-field__label';
+            lbl.setAttribute('for', id);
             lbl.textContent = spec.label;
             field.appendChild(lbl);
         }
         var inp = document.createElement('input');
         inp.className = 'nx-field__input';
+        inp.id = id;
         inp.type = spec.type || 'text';
         inp.value = spec.value !== undefined && spec.value !== null ? String(spec.value) : '';
         if (spec.placeholder) { inp.placeholder = spec.placeholder; }

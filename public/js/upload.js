@@ -7,7 +7,9 @@ if (uploadOfferSelect) {
         }
         nativePost("/web/offers/show", { id: id }, function (response) {
             if (response.ret != 0) {
-                alert(response.msg);
+                if (window.layer && typeof window.layer.alert === 'function') {
+                    window.layer.alert(response.msg || 'Request failed');
+                }
                 return;
             }
             var nameEl = document.getElementById("name");

@@ -164,9 +164,34 @@ const Passkey = (() => {
 })();
 
 // layer.js is not loaded on the auth layout — disable the button while
-// the WebAuthn prompt is open instead.
+// the WebAuthn prompt is open and render failures inline.
+const showPasskeyError = (btn, message) => {
+    const msg = message || 'Passkey error';
+    if (!btn || !btn.parentNode) {
+        if (window.layer && typeof window.layer.alert === 'function') {
+            window.layer.alert(msg);
+        }
+        return;
+    }
+    let err = btn.parentNode.querySelector('[data-passkey-error]');
+    if (!err) {
+        err = document.createElement('p');
+        err.className = 'nx-field__error';
+        err.setAttribute('role', 'alert');
+        err.setAttribute('data-passkey-error', '');
+        btn.insertAdjacentElement('afterend', err);
+    }
+    err.textContent = msg;
+};
+
+const clearPasskeyError = (btn) => {
+    const err = btn && btn.parentNode ? btn.parentNode.querySelector('[data-passkey-error]') : null;
+    if (err) err.remove();
+};
+
 const startPasskeyLogin = (conditional) => {
     const btn = document.getElementById('passkey_login');
+    clearPasskeyError(btn);
     if (btn) btn.disabled = true;
     Passkey.checkRegistration(conditional, () => {}).then(() => {
         const returnto = new URLSearchParams(location.search).get('returnto') || '';
@@ -180,7 +205,7 @@ const startPasskeyLogin = (conditional) => {
         if (conditional || e.name === 'NotAllowedError' || e.name === 'AbortError' || e.name === 'NotSupportedError') {
             return;
         }
-        alert(e.message);
+        showPasskeyError(btn, e.message);
     }).finally(() => {
         if (btn) btn.disabled = false;
     });
@@ -191,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!btn) return;
     if (Passkey.ipHost()) {
         btn.addEventListener('click', () => {
-            alert(btn.dataset.passkeyIpHost || 'Passkeys cannot work over a bare IP address');
+            showPasskeyError(btn, btn.dataset.passkeyIpHost || 'Passkeys cannot work over a bare IP address');
         });
         btn.style.opacity = '0.55';
         btn.style.cursor = 'not-allowed';
@@ -206,7 +231,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     btn.addEventListener('click', () => {
         if (!Passkey.supported()) {
-            alert(btn.dataset.passkeyNotSupported || 'Passkey not supported');
+            showPasskeyError(btn, btn.dataset.passkeyNotSupported || 'Passkey not supported');
         } else {
             startPasskeyLogin(false);
         }

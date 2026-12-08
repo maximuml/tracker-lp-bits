@@ -8,6 +8,152 @@ function shoutboxT(key, fallback) {
     return SHOUT_LANG_DATA[key] || fallback;
 }
 
+function shoutboxLayer() {
+    if (window.layer) { return window.layer; }
+    try {
+        if (window.parent && window.parent !== window && window.parent.layer) {
+            return window.parent.layer;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function shoutboxAlert(msg) {
+    var l = shoutboxLayer();
+    if (l && typeof l.alert === 'function') {
+        l.alert(msg);
+        return;
+    }
+    var dlg = document.createElement('dialog');
+    dlg.className = 'nx-modal';
+    var box = document.createElement('div');
+    box.className = 'nx-modal__box';
+    var body = document.createElement('div');
+    body.className = 'nx-modal__body';
+    body.textContent = msg;
+    var btns = document.createElement('div');
+    btns.className = 'nx-modal__btns nx-modal__btns--right';
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'nx-modal__btn';
+    ok.textContent = 'OK';
+    ok.addEventListener('click', function () { dlg.close(); });
+    btns.appendChild(ok);
+    box.appendChild(body);
+    box.appendChild(btns);
+    dlg.appendChild(box);
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+}
+
+function shoutboxPrompt(opts, onOk, onCancel) {
+    var l = shoutboxLayer();
+    if (l && typeof l.prompt === 'function') {
+        l.prompt(opts, onOk, onCancel);
+        return;
+    }
+    var multi = Array.isArray(opts.fields) && opts.fields.length > 0;
+    var specs = multi ? opts.fields : [{
+        name: 'value',
+        label: opts.label || '',
+        value: opts.value || '',
+        required: !!opts.required,
+        type: opts.type || 'text'
+    }];
+    var dlg = document.createElement('dialog');
+    dlg.className = 'nx-modal';
+    var box = document.createElement('div');
+    box.className = 'nx-modal__box';
+    var header = document.createElement('div');
+    header.className = 'nx-modal__header';
+    var h2 = document.createElement('h2');
+    h2.className = 'nx-modal__title';
+    h2.textContent = opts.title || 'Input';
+    header.appendChild(h2);
+    box.appendChild(header);
+    var body = document.createElement('div');
+    body.className = 'nx-modal__body';
+    var form = document.createElement('form');
+    form.className = 'nx-modal__form';
+    var inputs = [];
+    var idPrefix = 'nx-shout-prompt-' + Date.now() + '-';
+    specs.forEach(function (spec, i) {
+        var field = document.createElement('div');
+        field.className = 'nx-field';
+        var id = idPrefix + i;
+        if (spec.label) {
+            var lbl = document.createElement('label');
+            lbl.className = 'nx-field__label';
+            lbl.setAttribute('for', id);
+            lbl.textContent = spec.label;
+            field.appendChild(lbl);
+        }
+        var inp = document.createElement('input');
+        inp.id = id;
+        inp.type = spec.type || 'text';
+        inp.className = 'nx-field__input';
+        inp.value = spec.value || '';
+        if (spec.placeholder) { inp.placeholder = spec.placeholder; }
+        if (spec.required) { inp.required = true; }
+        field.appendChild(inp);
+        form.appendChild(field);
+        inputs.push({ el: inp, spec: spec });
+    });
+    body.appendChild(form);
+    box.appendChild(body);
+    var btns = document.createElement('div');
+    btns.className = 'nx-modal__btns nx-modal__btns--right';
+    var settled = false;
+    function submit() {
+        var values = {};
+        for (var i = 0; i < inputs.length; i++) {
+            var item = inputs[i];
+            var val = item.el.value.trim();
+            var empty = val === '' || (item.spec.disallowBareScheme && /^https?:\/\/$/i.test(val));
+            if (item.spec.required && empty) {
+                item.el.focus();
+                return;
+            }
+            values[item.spec.name] = item.el.value;
+        }
+        settled = true;
+        dlg.close();
+        if (onOk) { onOk(multi ? values : inputs[0].el.value); }
+    }
+    var okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = 'nx-modal__btn';
+    okBtn.textContent = 'OK';
+    okBtn.addEventListener('click', submit);
+    var cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'nx-modal__btn';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', function () { dlg.close(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+    form.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target && e.target.tagName === 'INPUT') {
+            e.preventDefault();
+            submit();
+        }
+    });
+    btns.appendChild(okBtn);
+    btns.appendChild(cancelBtn);
+    box.appendChild(btns);
+    dlg.appendChild(box);
+    dlg.addEventListener('close', function () {
+        dlg.remove();
+        if (!settled && onCancel) { onCancel(); }
+    });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    if (inputs.length > 0) {
+        inputs[0].el.focus();
+        if (inputs[0].el.value) { inputs[0].el.select(); }
+    }
+}
+
 function shoutboxSerialize(obj, prefix) {
     var str = [];
     for (var p in obj) {
@@ -34,7 +180,7 @@ function shoutboxPost(action, params, onSuccess) {
             if (typeof onSuccess === 'function') { onSuccess(response); }
             else if (onSuccess === true) { shoutboxRefresh(); }
         } else {
-            alert(response && response.msg ? response.msg : shoutboxT('requestFailed', 'Request failed'));
+            shoutboxAlert(response && response.msg ? response.msg : shoutboxT('requestFailed', 'Request failed'));
         }
     };
 
@@ -52,10 +198,10 @@ function shoutboxPost(action, params, onSuccess) {
             try {
                 cb(JSON.parse(xhr.responseText));
             } catch (e) {
-                alert(shoutboxT('invalidResponse', 'Invalid response'));
+                shoutboxAlert(shoutboxT('invalidResponse', 'Invalid response'));
             }
         } else {
-            alert(shoutboxT('requestFailed', 'Request failed'));
+            shoutboxAlert(shoutboxT('requestFailed', 'Request failed'));
         }
     };
     var data = { action: action, params: params || {} };
@@ -74,40 +220,57 @@ function shoutboxWrap(tag, form, field) {
 function shoutboxSpoiler(form, field) {
     var ta = document.forms[form].elements[field];
     if (!ta) { return; }
-    var title = prompt(shoutboxT('spoilerTitle', 'Spoiler title (optional):'));
-    var start = title ? '[spoiler=' + title + ']' : '[spoiler]';
-    var end = '[/spoiler]';
-    shoutboxInsertAt(ta, start, end);
-    ta.focus();
+    shoutboxPrompt({
+        title: 'Spoiler',
+        label: shoutboxT('spoilerTitle', 'Spoiler title (optional):')
+    }, function (title) {
+        var trimmed = (title || '').trim();
+        var start = trimmed ? '[spoiler=' + trimmed + ']' : '[spoiler]';
+        shoutboxInsertAt(ta, start, '[/spoiler]');
+        ta.focus();
+    }, function () { ta.focus(); });
 }
 
 function shoutboxQuote(form, field) {
     var ta = document.forms[form].elements[field];
     if (!ta) { return; }
-    var author = prompt(shoutboxT('quoteAuthor', 'Quote author (optional):'));
-    var start = author ? '[quote=' + author + ']' : '[quote]';
-    var end = '[/quote]';
-    shoutboxInsertAt(ta, start, end);
-    ta.focus();
+    shoutboxPrompt({
+        title: 'Quote',
+        label: shoutboxT('quoteAuthor', 'Quote author (optional):')
+    }, function (author) {
+        var trimmed = (author || '').trim();
+        var start = trimmed ? '[quote=' + trimmed + ']' : '[quote]';
+        shoutboxInsertAt(ta, start, '[/quote]');
+        ta.focus();
+    }, function () { ta.focus(); });
 }
 
 function shoutboxLink(form, field) {
     var ta = document.forms[form].elements[field];
     if (!ta) { return; }
-    var url = prompt(shoutboxT('url', 'URL:'));
-    if (!url) { return; }
-    var text = prompt(shoutboxT('linkText', 'Link text (optional):'), '') || url;
-    var ins = '[url=' + url + ']' + text + '[/url]';
-    if (typeof ta.selectionStart !== 'undefined') {
-        var ss = ta.selectionStart;
-        var se = ta.selectionEnd;
-        ta.value = ta.value.substring(0, ss) + ins + ta.value.substring(se);
-        ta.setSelectionRange(ss + ins.length, ss + ins.length);
-    } else {
-        ta.value += ins;
-    }
-    shoutboxNotify(ta);
-    ta.focus();
+    var sel = typeof ta.selectionStart === 'number' ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : '';
+    shoutboxPrompt({
+        title: 'URL',
+        fields: [
+            { name: 'url', label: shoutboxT('url', 'URL:'), value: '', placeholder: 'https://', required: true, disallowBareScheme: true, type: 'url' },
+            { name: 'text', label: shoutboxT('linkText', 'Link text (optional):'), value: sel }
+        ]
+    }, function (vals) {
+        var url = (vals.url || '').trim();
+        if (!url) { return; }
+        var text = (vals.text || '').trim() || url;
+        var ins = '[url=' + url + ']' + text + '[/url]';
+        if (typeof ta.selectionStart !== 'undefined') {
+            var ss = ta.selectionStart;
+            var se = ta.selectionEnd;
+            ta.value = ta.value.substring(0, ss) + ins + ta.value.substring(se);
+            ta.setSelectionRange(ss + ins.length, ss + ins.length);
+        } else {
+            ta.value += ins;
+        }
+        shoutboxNotify(ta);
+        ta.focus();
+    }, function () { ta.focus(); });
 }
 
 function shoutboxNotify(ta) {

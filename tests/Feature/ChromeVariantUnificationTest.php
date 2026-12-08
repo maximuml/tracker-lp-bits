@@ -137,6 +137,25 @@ final class ChromeVariantUnificationTest extends TestCase
         $this->assertStringNotContainsString('nxm-alert--ribbon', $msgHtml);
     }
 
+    public function test_auth_page_skips_sprites_and_non_auth_loads_nx_layer_in_footer(): void
+    {
+        $loginHtml = (string) $this->get('/login')->assertOk()->getContent();
+        $this->assertStringNotContainsString('styles/sprites.css', $loginHtml);
+        $this->assertStringNotContainsString('js/nx-layer.js', $loginHtml);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+        $faqHtml = (string) $this->withNexusCookie($user)->get('/web/faq')->assertOk()->getContent();
+        $headEnd = strpos($faqHtml, '</head>');
+        $layerPos = strpos($faqHtml, 'js/nx-layer.js');
+        $sitePos = strpos($faqHtml, 'js/site.js');
+        $this->assertNotFalse($headEnd);
+        $this->assertNotFalse($layerPos);
+        $this->assertNotFalse($sitePos);
+        $this->assertGreaterThan($headEnd, $layerPos, 'nx-layer.js must not be render-blocking in <head>');
+        $this->assertLessThan($sitePos, $layerPos, 'nx-layer.js must load before site.js in the footer');
+    }
+
     private function setSiteOnline(string $value): void
     {
         Setting::query()->where('name', 'main.site_online')->update(['value' => $value]);

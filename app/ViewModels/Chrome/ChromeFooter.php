@@ -113,7 +113,8 @@ final class ChromeFooter
         // nx-tooltip, nx-zoom, common, goup, theme-toggle, nx-chrome,
         // nexus) — one footer request instead of nine. csrf.js stays
         // standalone (bare standalone pages load it alone), nx-layer.js
-        // stays head-loaded, and toast.js stays opt-in via AssetAppender.
-        return ['js/csrf.js', 'js/site.js'];
+        // loads right before site.js in the footer (never render-blocking
+        // in <head>), and toast.js stays opt-in via AssetAppender.
+        return ['js/csrf.js', 'js/nx-layer.js', 'js/site.js'];
     }
 }

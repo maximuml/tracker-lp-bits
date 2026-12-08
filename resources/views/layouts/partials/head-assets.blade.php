@@ -24,7 +24,7 @@
      so its palette overrides win the cascade. --}}
 <link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc($chrome->head->packThemeUrl) }}" type="text/css" />
 @endif
-@if(file_exists(public_path('css/nxt.css')))
+@if(\App\Support\AssetAppender::assetExists('css/nxt.css'))
 {{-- Tailwind utilities layer for converted components; last in the cascade
      so utility classes beat theme styles. Missing on clones that have not
      run `make css` yet — guarded instead of 404ing. --}}
@@ -52,22 +52,6 @@
 <script type="text/javascript" src="{{ $src }}"></script>
 @endforeach
 
-@if($chrome->variant !== 'auth')
-{{-- nx-layer.js is a <dialog>-based window.layer shim; the auth pages
-     deliberately do not ship it (auth-form.js uses plain alert()). --}}
-@if($chrome->head->cspNonce !== '')
-<script type="text/javascript" nonce="{{ $chrome->head->cspNonce }}">
-@else
-<script type="text/javascript">
-@endif
-    window.nexusLayerOptions = {
-        confirm: {btnAlign: 'c', title: @json(__('functions.text_confirm')), btn: [@json(__('functions.text_ok')), @json(__('label.cancel'))]},
-        alert: {btnAlign: 'c', title: @json(__('functions.text_info')), btn: [@json(__('functions.text_ok')), @json(__('label.cancel'))]},
-        labels: {close: @json(__('functions.text_close')), loading: @json(__('functions.text_loading'))}
-    }
-</script>
-<script type="text/javascript" src="{{ \App\Support\AssetAppender::versionedSrc('js/nx-layer.js') }}"></script>
-@endif
 @foreach (\App\Support\AssetAppender::getAppendHeadersSafe() as $html)
 {{ $html }}
 @endforeach

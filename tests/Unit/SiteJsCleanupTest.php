@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Attributes\TestCategory;
 
+#[TestCategory(TestCategory::PURE_UNIT)]
 final class SiteJsCleanupTest extends TestCase
 {
     public function test_site_js_does_not_define_global_dollar_or_ie8_presto_shims(): void

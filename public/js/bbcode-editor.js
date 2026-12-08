@@ -1,218 +1,313 @@
-// Legacy BBCode editor behaviour, previously emitted per-page by
-// App\Support\Form::bbcodeEditor() as an inline nonce'd script.
+// Modern BBCode editor behaviour:
+// - Pure selectionStart/selectionEnd (wraps selected text cleanly)
+// - Multi-editor & Livewire-morph safe (per-editor state via WeakMap,
+//   dispatches 'input' events so wire:model stays in sync)
+// - Keyboard shortcuts inside editor textareas: Ctrl/Cmd+B/I/U/K
+// - Native <dialog> prompts via window.layer.prompt (no browser blocking dialogs)
 //
-// The delegated listeners in common.js dispatch data-bbcode-action /
-// data-bbcode-alterfont clicks to the globals defined here. External
-// callers: upload.js -> clearContent(), the attachment iframe ->
-// parent.tag_extimage().
-//
-// Configuration comes from the editor container's data-* attributes
-// instead of JSON baked into the page. Only defined when an editor is
-// present, preserving the typeof-guard contract used by common.js.
+// Delegated listeners in site.js dispatch data-bbcode-action /
+// data-bbcode-alterfont events here. External callers: upload.js ->
+// clearContent() / doInsert(), attachment iframe -> parent.tag_extimage().
 (function () {
-    var container = document.querySelector('[data-bbcode-editor]');
-    if (!container) { return; }
+    if (!document.querySelector('[data-bbcode-editor]')) { return; }
 
-    var form = container.getAttribute('data-form');
-    var text = container.getAttribute('data-text');
+    var states = new WeakMap();
+    var lastContainer = null;
 
-    window.b_open = 0;
-    window.i_open = 0;
-    window.u_open = 0;
-    window.color_open = 0;
-    window.list_open = 0;
-    window.quote_open = 0;
-    window.html_open = 0;
+    function resolveContainer(trigger) {
+        if (trigger && trigger.closest) {
+            var c = trigger.closest('[data-bbcode-editor]');
+            if (c) {
+                lastContainer = c;
+                return c;
+            }
+        }
+        if (lastContainer && document.contains(lastContainer)) {
+            return lastContainer;
+        }
+        var first = document.querySelector('[data-bbcode-editor]');
+        if (first) { lastContainer = first; }
+        return first;
+    }
 
-    var myAgent = navigator.userAgent.toLowerCase();
-    var myVersion = parseInt(navigator.appVersion);
+    function getState(container) {
+        var st = states.get(container);
+        if (!st) {
+            st = { stack: [], open: {} };
+            states.set(container, st);
+        }
+        return st;
+    }
 
-    var is_ie = ((myAgent.indexOf("msie") != -1) && (myAgent.indexOf("opera") == -1));
-    var is_nav = ((myAgent.indexOf('mozilla') != -1) && (myAgent.indexOf('spoofer') == -1)
-        && (myAgent.indexOf('compatible') == -1) && (myAgent.indexOf('opera') == -1)
-        && (myAgent.indexOf('webtv') == -1) && (myAgent.indexOf('hotjava') == -1));
+    function getTextarea(container) {
+        if (!container) { return null; }
+        var ta = container.querySelector('textarea');
+        if (ta) { return ta; }
+        var formName = container.getAttribute('data-form');
+        var textName = container.getAttribute('data-text');
+        var form = formName && document.forms[formName];
+        return form && textName ? form.elements[textName] || null : null;
+    }
 
-    var is_win = ((myAgent.indexOf("win") != -1) || (myAgent.indexOf("16bit") != -1));
-    var is_mac = (myAgent.indexOf("mac") != -1);
+    function getToolbarControl(container, name) {
+        if (!container || !name) { return null; }
+        if (/^[a-z0-9_-]+$/i.test(name)) {
+            var el = container.querySelector('[name="' + name + '"]');
+            if (el) { return el; }
+        }
+        var formName = container.getAttribute('data-form');
+        var form = formName && document.forms[formName];
+        return form ? form.elements[name] || null : null;
+    }
 
-    // These were declared as top-level vars (globals) by the old inline
-    // script; mirror them on window in case other legacy code reads them.
-    window.myAgent = myAgent;
-    window.myVersion = myVersion;
-    window.is_ie = is_ie;
-    window.is_nav = is_nav;
-    window.is_win = is_win;
-    window.is_mac = is_mac;
-    window.bbtags = [];
+    function notifyInput(ta) {
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
 
-    window.cstat = function () {
-        var c = stacksize(window.bbtags);
-        if ((c < 1) || (c == null)) { c = 0; }
-        if (!window.bbtags[0]) { c = 0; }
-        document.forms[form].tagcount.value = "Close last, Open " + c;
+    function updateTagCount(container) {
+        var st = getState(container);
+        var btn = getToolbarControl(container, 'tagcount');
+        if (btn) {
+            btn.value = 'Close last, Open ' + st.stack.length;
+        }
+    }
+
+    function insertInto(container, openTag, closeTag, isSingle) {
+        var ta = getTextarea(container);
+        if (!ta) { return false; }
+
+        var isClose = false;
+        var val = ta.value;
+        var start = typeof ta.selectionStart === 'number' ? ta.selectionStart : val.length;
+        var end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : val.length;
+        var selected = val.slice(start, end);
+
+        var insertion;
+        var cursorStart;
+        var cursorEnd;
+        if (closeTag && selected.length > 0) {
+            insertion = openTag + selected + closeTag;
+            cursorStart = start + openTag.length;
+            cursorEnd = cursorStart + selected.length;
+        } else {
+            insertion = openTag;
+            cursorStart = start + openTag.length;
+            cursorEnd = cursorStart;
+            if (isSingle) { isClose = true; }
+        }
+
+        ta.value = val.slice(0, start) + insertion + val.slice(end);
+        ta.focus();
+        if (typeof ta.setSelectionRange === 'function') {
+            ta.setSelectionRange(cursorStart, cursorEnd);
+        }
+        notifyInput(ta);
+        return isClose;
+    }
+
+    function selectedText(container) {
+        var ta = getTextarea(container);
+        if (!ta || typeof ta.selectionStart !== 'number') { return ''; }
+        return ta.value.slice(ta.selectionStart, ta.selectionEnd);
+    }
+
+    function openPrompt(container, opts, onOk) {
+        if (window.layer && typeof window.layer.prompt === 'function') {
+            window.layer.prompt(opts, onOk, function () {
+                var ta = getTextarea(container);
+                if (ta) { ta.focus(); }
+            });
+        }
+    }
+
+    window.cstat = function (trigger) {
+        var c = resolveContainer(trigger);
+        if (c) { updateTagCount(c); }
     };
 
-    function stacksize(thearray) {
-        for (var i = 0; i < thearray.length; i++) {
-            if ((thearray[i] == "") || (thearray[i] == null) || (thearray == 'undefined')) { return i; }
+    window.doInsert = function (openTag, closeTag, isSingle, trigger) {
+        var c = resolveContainer(trigger);
+        return c ? insertInto(c, openTag, closeTag || '', !!isSingle) : false;
+    };
+
+    window.add_code = function (code, trigger) {
+        var c = resolveContainer(trigger);
+        if (c) { insertInto(c, code, '', false); }
+    };
+
+    window.clearContent = function (trigger) {
+        var c = resolveContainer(trigger);
+        var ta = getTextarea(c);
+        if (!ta) { return; }
+        ta.value = '';
+        notifyInput(ta);
+    };
+
+    window.closeall = function (trigger) {
+        var c = resolveContainer(trigger);
+        if (!c) { return; }
+        var st = getState(c);
+        if (st.stack.length > 0) {
+            var tag = st.stack.pop();
+            insertInto(c, '[/' + tag + ']', '', false);
+            if (tag !== 'color' && tag !== 'font' && tag !== 'size') {
+                var btn = getToolbarControl(c, tag);
+                if (btn) { btn.value = tag.toUpperCase(); }
+                st.open[tag] = false;
+            }
+            updateTagCount(c);
+            return;
         }
-        return thearray.length;
-    }
+        updateTagCount(c);
+        var ta = getTextarea(c);
+        if (ta) { ta.focus(); }
+    };
 
-    function pushstack(thearray, newval) {
-        var arraysize = stacksize(thearray);
-        thearray[arraysize] = newval;
-    }
-
-    function popstack(thearray) {
-        var arraysize = stacksize(thearray);
-        var theval = thearray[arraysize - 1];
-        delete thearray[arraysize - 1];
-        return theval;
-    }
-
-    window.closeall = function () {
-        if (window.bbtags[0]) {
-            while (window.bbtags[0]) {
-                var tagRemove = popstack(window.bbtags);
-                if ((tagRemove != 'color')) {
-                    doInsert("[/" + tagRemove + "]", "", false);
-                    document.forms[form][tagRemove].value = ' ' + tagRemove.toUpperCase() + ' ';
-                    window[tagRemove + '_open'] = 0;
-                } else {
-                    doInsert("[/" + tagRemove + "]", "", false);
-                }
-                cstat();
+    window.simpletag = function (tag, trigger) {
+        var c = resolveContainer(trigger);
+        if (!c || !tag) { return; }
+        var st = getState(c);
+        if (!st.open[tag]) {
+            if (insertInto(c, '[' + tag + ']', '[/' + tag + ']', true)) {
+                st.open[tag] = true;
+                var btn = getToolbarControl(c, tag);
+                if (btn && btn.value.slice(-1) !== '*') { btn.value += '*'; }
+                st.stack.push(tag);
+                updateTagCount(c);
+            }
+        } else {
+            var idx = st.stack.lastIndexOf(tag);
+            if (idx === -1) {
+                st.open[tag] = false;
                 return;
             }
-        }
-        document.forms[form].tagcount.value = "Close last, Open 0";
-        window.bbtags = [];
-        document.forms[form][text].focus();
-    };
-
-    window.add_code = function (NewCode) {
-        document.forms[form][text].value += NewCode;
-        document.forms[form][text].focus();
-    };
-
-    window.alterfont = function (theval, thetag) {
-        if (theval == 0) return;
-        if (doInsert("[" + thetag + "=" + theval + "]", "[/" + thetag + "]", true)) pushstack(window.bbtags, thetag);
-        document.forms[form].color.selectedIndex = 0;
-        cstat();
-    };
-
-    window.tag_url = function (PromptURL, PromptTitle, PromptError) {
-        var FoundErrors = '';
-        var enterURL = prompt(PromptURL, "http://");
-        var enterTITLE = prompt(PromptTitle, "");
-        if (!enterURL || enterURL == "") { FoundErrors += " " + PromptURL + ","; }
-        if (!enterTITLE) { FoundErrors += " " + PromptTitle; }
-        if (FoundErrors) { alert(PromptError + FoundErrors); return; }
-        doInsert("[url=" + enterURL + "]" + enterTITLE + "[/url]", "", false);
-    };
-
-    window.tag_list = function (PromptEnterItem, PromptError) {
-        var FoundErrors = '';
-        var enterTITLE = prompt(PromptEnterItem, "");
-        if (!enterTITLE) { FoundErrors += " " + PromptEnterItem; }
-        if (FoundErrors) { alert(PromptError + FoundErrors); return; }
-        doInsert("[*]" + enterTITLE + "", "", false);
-    };
-
-    window.tag_image = function (PromptImageURL, PromptError) {
-        var FoundErrors = '';
-        var enterURL = prompt(PromptImageURL, "http://");
-        if (!enterURL || enterURL == "http://") {
-            alert(PromptError + PromptImageURL);
-            return;
-        }
-        doInsert("[img]" + enterURL + "[/img]", "", false);
-    };
-
-    window.tag_extimage = function (content) {
-        doInsert(content, "", false);
-    };
-
-    window.tag_email = function (PromptEmail, PromptError) {
-        var emailAddress = prompt(PromptEmail, "");
-        if (!emailAddress) {
-            alert(PromptError + PromptEmail);
-            return;
-        }
-        doInsert("[email]" + emailAddress + "[/email]", "", false);
-    };
-
-    // upload.js calls this globally after an attachment upload completes.
-    window.doInsert = function (ibTag, ibClsTag, isSingle) {
-        var isClose = false;
-        var obj_ta = document.forms[form][text];
-        if ((myVersion >= 4) && is_ie && is_win) {
-            if (obj_ta.isTextEdit) {
-                obj_ta.focus();
-                var sel = document.selection;
-                var rng = sel.createRange();
-                rng.colapse;
-                if ((sel.type == "Text" || sel.type == "None") && rng != null) {
-                    if (ibClsTag != "" && rng.text.length > 0)
-                        ibTag += rng.text + ibClsTag;
-                    else if (isSingle) isClose = true;
-                    rng.text = ibTag;
-                }
-            } else {
-                if (isSingle) isClose = true;
-                obj_ta.value += ibTag;
-            }
-        } else if (obj_ta.selectionStart || obj_ta.selectionStart == '0') {
-            var startPos = obj_ta.selectionStart;
-            var endPos = obj_ta.selectionEnd;
-            obj_ta.value = obj_ta.value.substring(0, startPos) + ibTag + obj_ta.value.substring(endPos, obj_ta.value.length);
-            obj_ta.selectionEnd = startPos + ibTag.length;
-            if (isSingle) isClose = true;
-        } else {
-            if (isSingle) isClose = true;
-            obj_ta.value += ibTag;
-        }
-        obj_ta.focus();
-        return isClose;
-    };
-
-    window.clearContent = function () {
-        document.forms[form][text].value = '';
-    };
-
-    window.winop = function () {
-        window.open("/web/moresmilies?form=" + encodeURIComponent(form) + "&text=" + encodeURIComponent(text), "mywin", "height=500,width=500,resizable=no,scrollbars=yes");
-    };
-
-    window.simpletag = function (thetag) {
-        var tagOpen = window[thetag + '_open'];
-        if (tagOpen == 0) {
-            if (doInsert("[" + thetag + "]", "[/" + thetag + "]", true)) {
-                window[thetag + '_open'] = 1;
-                document.forms[form][thetag].value += '*';
-                pushstack(window.bbtags, thetag);
-                cstat();
-            }
-        } else {
-            var lastindex = 0;
-            for (var i = 0; i < window.bbtags.length; i++) {
-                if (window.bbtags[i] == thetag) {
-                    lastindex = i;
+            while (st.stack.length > idx) {
+                var removed = st.stack.pop();
+                insertInto(c, '[/' + removed + ']', '', false);
+                if (removed !== 'color' && removed !== 'font' && removed !== 'size') {
+                    var rbtn = getToolbarControl(c, removed);
+                    if (rbtn) { rbtn.value = removed.toUpperCase(); }
+                    st.open[removed] = false;
                 }
             }
-
-            while (window.bbtags[lastindex]) {
-                var tagRemove = popstack(window.bbtags);
-                doInsert("[/" + tagRemove + "]", "", false);
-                if ((tagRemove != 'COLOR')) {
-                    document.forms[form][tagRemove].value = tagRemove.toUpperCase();
-                    window[tagRemove + '_open'] = 0;
-                }
-            }
-            cstat();
+            updateTagCount(c);
         }
     };
 
+    window.alterfont = function (val, tag, trigger) {
+        var c = resolveContainer(trigger);
+        if (!c || !val || val === '0' || !tag) { return; }
+        var st = getState(c);
+        if (insertInto(c, '[' + tag + '=' + val + ']', '[/' + tag + ']', true)) {
+            st.stack.push(tag);
+        }
+        var sel = getToolbarControl(c, tag);
+        if (sel && typeof sel.selectedIndex === 'number') { sel.selectedIndex = 0; }
+        updateTagCount(c);
+    };
+
+    window.tag_url = function (promptUrl, promptTitle, promptError, trigger) {
+        var c = resolveContainer(trigger);
+        if (!c) { return; }
+        var sel = selectedText(c);
+        openPrompt(c, {
+            title: 'URL',
+            errorPrefix: promptError || '',
+            fields: [
+                { name: 'url', label: promptUrl || 'URL', value: 'https://', required: true, disallowBareScheme: true, type: 'url' },
+                { name: 'title', label: promptTitle || 'Title', value: sel, required: true }
+            ]
+        }, function (vals) {
+            insertInto(c, '[url=' + vals.url.trim() + ']' + vals.title + '[/url]', '', false);
+        });
+    };
+
+    window.tag_image = function (promptImageUrl, promptError, trigger) {
+        var c = resolveContainer(trigger);
+        if (!c) { return; }
+        openPrompt(c, {
+            title: 'IMG',
+            label: promptImageUrl || 'Image URL',
+            value: 'https://',
+            required: true,
+            disallowBareScheme: true,
+            type: 'url',
+            errorPrefix: promptError || ''
+        }, function (url) {
+            insertInto(c, '[img]' + url.trim() + '[/img]', '', false);
+        });
+    };
+
+    window.tag_list = function (promptEnterItem, promptError, trigger) {
+        var c = resolveContainer(trigger);
+        if (!c) { return; }
+        openPrompt(c, {
+            title: 'List',
+            label: promptEnterItem || 'List item',
+            value: selectedText(c),
+            required: true,
+            errorPrefix: promptError || ''
+        }, function (item) {
+            insertInto(c, '[*]' + item, '', false);
+        });
+    };
+
+    window.tag_email = function (promptEmail, promptError, trigger) {
+        var c = resolveContainer(trigger);
+        if (!c) { return; }
+        openPrompt(c, {
+            title: 'Email',
+            label: promptEmail || 'Email',
+            value: selectedText(c),
+            required: true,
+            type: 'email',
+            errorPrefix: promptError || ''
+        }, function (email) {
+            insertInto(c, '[email]' + email.trim() + '[/email]', '', false);
+        });
+    };
+
+    window.tag_extimage = function (content, trigger) {
+        var c = resolveContainer(trigger);
+        if (c) { insertInto(c, content, '', false); }
+    };
+
+    window.winop = function (trigger) {
+        var c = resolveContainer(trigger);
+        if (!c) { return; }
+        var form = c.getAttribute('data-form') || '';
+        var text = c.getAttribute('data-text') || '';
+        window.open(
+            '/web/moresmilies?form=' + encodeURIComponent(form) + '&text=' + encodeURIComponent(text),
+            'mywin',
+            'height=500,width=500,resizable=no,scrollbars=yes'
+        );
+    };
+
+    document.addEventListener('focusin', function (e) {
+        var c = e.target && e.target.closest ? e.target.closest('[data-bbcode-editor]') : null;
+        if (c) { lastContainer = c; }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) { return; }
+        var ta = e.target;
+        if (!ta || ta.tagName !== 'TEXTAREA') { return; }
+        var c = ta.closest('[data-bbcode-editor]');
+        if (!c) { return; }
+        var key = (e.key || '').toLowerCase();
+        if (key === 'b' || key === 'i' || key === 'u') {
+            e.preventDefault();
+            window.simpletag(key, c);
+        } else if (key === 'k') {
+            e.preventDefault();
+            var urlBtn = c.querySelector('[data-bbcode-action="tag_url"]');
+            window.tag_url(
+                urlBtn ? urlBtn.getAttribute('data-prompt1') : null,
+                urlBtn ? urlBtn.getAttribute('data-prompt2') : null,
+                urlBtn ? urlBtn.getAttribute('data-prompt3') : null,
+                c
+            );
+        }
+    });
 })();

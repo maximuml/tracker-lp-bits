@@ -225,7 +225,7 @@
                 submit();
             });
             form.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+                if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target && e.target.tagName === 'INPUT') {
                     e.preventDefault();
                     submit();
                 }

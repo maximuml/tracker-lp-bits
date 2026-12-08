@@ -249,10 +249,18 @@
     window.tag_list = function (promptEnterItem, promptError, trigger) {
         var c = resolveContainer(trigger);
         if (!c) { return; }
+        var sel = selectedText(c);
+        if (/[\r\n]/.test(sel)) {
+            var formatted = sel.split(/\r?\n/).map(function (line) {
+                return line.trim() !== '' ? '[*]' + line : line;
+            }).join('\n');
+            insertInto(c, formatted, '', false);
+            return;
+        }
         openPrompt(c, {
             title: 'List',
             label: promptEnterItem || 'List item',
-            value: singleLineSelection(c),
+            value: sel,
             required: true,
             errorPrefix: promptError || ''
         }, function (item) {

@@ -90,6 +90,7 @@ function shoutboxPrompt(opts, onOk, onCancel) {
         inp.type = spec.type || 'text';
         inp.className = 'nx-field__input';
         inp.value = spec.value || '';
+        if (spec.placeholder) { inp.placeholder = spec.placeholder; }
         if (spec.required) { inp.required = true; }
         field.appendChild(inp);
         form.appendChild(field);
@@ -143,7 +144,10 @@ function shoutboxPrompt(opts, onOk, onCancel) {
     });
     document.body.appendChild(dlg);
     dlg.showModal();
-    if (inputs.length > 0) { inputs[0].el.focus(); }
+    if (inputs.length > 0) {
+        inputs[0].el.focus();
+        if (inputs[0].el.value) { inputs[0].el.select(); }
+    }
 }
 
 function shoutboxSerialize(obj, prefix) {
@@ -244,7 +248,7 @@ function shoutboxLink(form, field) {
     shoutboxPrompt({
         title: 'URL',
         fields: [
-            { name: 'url', label: shoutboxT('url', 'URL:'), value: 'https://', required: true, disallowBareScheme: true, type: 'url' },
+            { name: 'url', label: shoutboxT('url', 'URL:'), value: '', placeholder: 'https://', required: true, disallowBareScheme: true, type: 'url' },
             { name: 'text', label: shoutboxT('linkText', 'Link text (optional):'), value: sel }
         ]
     }, function (vals) {

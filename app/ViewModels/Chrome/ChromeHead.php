@@ -48,7 +48,7 @@ final class ChromeHead
         }
         $fullTitle .= ' - Powered by '.PROJECTNAME;
 
-        [$headStyles, $headScripts, $picFolder, $packThemeUrl] = self::headAssets($context, $chrome);
+        [$headStyles, $headScripts, $picFolder, $packThemeUrl] = self::headAssets($context, $chrome, $variant);
 
         return new self(
             title: $fullTitle,
@@ -71,15 +71,15 @@ final class ChromeHead
      *
      * @return array{0: list<string>, 1: list<string>, 2: string, 3: ?string}
      */
-    private static function headAssets(PageLayoutContext $context, ChromeRepositories $chrome): array
+    private static function headAssets(PageLayoutContext $context, ChromeRepositories $chrome, string $variant): array
     {
         $picFolder = app(ForumLookupService::class)->picFolder($context->langDir);
         $cssUpdateDate = $context->cssDateTweak !== '' ? '?'.$context->cssDateTweak : '';
 
-        // Icon-pack stylesheets (category sprites) apply to both chrome
-        // variants — sprite classes are used by category grids everywhere.
+        // Icon-pack stylesheets (category sprites) apply to authenticated
+        // non-auth pages where SearchBox::requiredIds() opts in.
         $iconStyles = [];
-        if ($context->user !== null) {
+        if ($variant !== 'auth' && $context->user !== null) {
             $requireSearchBoxIds = SearchBox::requiredIds();
             if ($requireSearchBoxIds !== []) {
                 foreach ($chrome->searchBox->listIcon($requireSearchBoxIds) as $icon) {
@@ -92,9 +92,11 @@ final class ChromeHead
         }
 
         $cssUri = Style::cssUri($context->cache, $context->userStylesheet(), $context->defaultStylesheet);
-        $baseStyles = array_merge([
-            'styles/sprites.css'.$cssUpdateDate,
-        ], $iconStyles);
+        // Auth pages (/login, /signup, /recover) render none of the legacy
+        // sprite icons — skip the 29 KB sprites.css stylesheet there.
+        $baseStyles = $variant === 'auth'
+            ? []
+            : array_merge(['styles/sprites.css'.$cssUpdateDate], $iconStyles);
 
         // Both boxed and modern chrome share the same cascade order:
         // modern.css carries the Classic base palette and legacy component

@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 #[Scoped]
 final class AssetAppender
 {
+    /** @var array<string, int|false> */
+    private static array $mtimeCache = [];
+
     /** @var array<string, string> */
     private array $appendHeaders = [];
 
@@ -70,12 +73,29 @@ final class AssetAppender
         if (str_contains($src, '?')) {
             return $rooted;
         }
-        $path = public_path(ltrim($rooted, '/'));
-        if (! is_file($path)) {
+        $mtime = self::assetMtime($rooted);
+        if ($mtime === false) {
             return $rooted;
         }
 
-        return $rooted.'?v='.filemtime($path);
+        return $rooted.'?v='.$mtime;
+    }
+
+    public static function assetExists(string $src): bool
+    {
+        $rooted = str_starts_with($src, '/') ? $src : '/'.$src;
+
+        return self::assetMtime($rooted) !== false;
+    }
+
+    private static function assetMtime(string $rooted): int|false
+    {
+        if (! array_key_exists($rooted, self::$mtimeCache)) {
+            $path = public_path(ltrim($rooted, '/'));
+            self::$mtimeCache[$rooted] = is_file($path) ? filemtime($path) : false;
+        }
+
+        return self::$mtimeCache[$rooted];
     }
 
     /**
@@ -142,6 +162,7 @@ final class AssetAppender
 
     public static function flush(): void
     {
+        self::$mtimeCache = [];
         app()->forgetInstance(self::class);
     }
 }

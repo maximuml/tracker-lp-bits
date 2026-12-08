@@ -127,6 +127,12 @@ function shoutboxPrompt(opts, onOk, onCancel) {
     cancelBtn.textContent = 'Cancel';
     cancelBtn.addEventListener('click', function () { dlg.close(); });
     form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+    form.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+            e.preventDefault();
+            submit();
+        }
+    });
     btns.appendChild(okBtn);
     btns.appendChild(cancelBtn);
     box.appendChild(btns);

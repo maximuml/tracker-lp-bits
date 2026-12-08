@@ -73,7 +73,7 @@ final class AuthPagesRenderAssetsTest extends TestCase
 
     public function test_public_js_avoids_blocking_browser_dialogs(): void
     {
-        foreach (['auth-form.js', 'passkey.js', 'shoutbox.js', 'upload.js'] as $file) {
+        foreach (['auth-form.js', 'passkey.js', 'shoutbox.js', 'shoutbox-index.js', 'upload.js'] as $file) {
             $js = file_get_contents(public_path('js/'.$file));
             $this->assertNotFalse($js);
             $this->assertDoesNotMatchRegularExpression(

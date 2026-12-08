@@ -252,7 +252,7 @@
         var sel = selectedText(c);
         if (/[\r\n]/.test(sel)) {
             var formatted = sel.split(/\r?\n/).map(function (line) {
-                return line.trim() !== '' ? '[*]' + line : line;
+                return line.trim() !== '' && !/^\s*\[\*\]/.test(line) ? '[*]' + line : line;
             }).join('\n');
             insertInto(c, formatted, '', false);
             return;

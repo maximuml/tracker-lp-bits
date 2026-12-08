@@ -437,6 +437,21 @@ final class ComponentLayerTest extends TestCase
         $this->assertStringNotContainsString('data-bbcode-action="edit"', $html);
     }
 
+    public function test_bbcode_editor_js_uses_modern_selection_and_dialog_prompts(): void
+    {
+        $editorJs = file_get_contents(public_path('js/bbcode-editor.js'));
+        $this->assertNotFalse($editorJs);
+        $this->assertStringNotContainsString('document.selection', $editorJs);
+        $this->assertStringNotContainsString('is_ie', $editorJs);
+        $this->assertDoesNotMatchRegularExpression('/(?<!\.)\b(alert|prompt)\s*\(/', $editorJs);
+        $this->assertStringContainsString('window.layer.prompt', $editorJs);
+        $this->assertStringContainsString('new WeakMap()', $editorJs);
+
+        $layerJs = file_get_contents(public_path('js/nx-layer.js'));
+        $this->assertNotFalse($layerJs);
+        $this->assertStringContainsString('prompt: function (opts, yes, cancel)', $layerJs);
+    }
+
     // --- x-datetime-input ------------------------------------------------
 
     public function test_datetime_input_renders_native_input(): void

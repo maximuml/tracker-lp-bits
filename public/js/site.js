@@ -528,17 +528,17 @@ document.addEventListener('click', function (e) {
         var name = action.getAttribute('data-bbcode-action');
         var handled = true;
         if (name === 'simpletag' && typeof simpletag === 'function') {
-            simpletag(action.getAttribute('data-bbcode-tag'));
+            simpletag(action.getAttribute('data-bbcode-tag'), action);
         } else if (name === 'closeall' && typeof closeall === 'function') {
-            closeall();
+            closeall(action);
         } else if (name === 'tag_url' && typeof tag_url === 'function') {
-            tag_url(action.getAttribute('data-prompt1'), action.getAttribute('data-prompt2'), action.getAttribute('data-prompt3'));
+            tag_url(action.getAttribute('data-prompt1'), action.getAttribute('data-prompt2'), action.getAttribute('data-prompt3'), action);
         } else if (name === 'tag_image' && typeof tag_image === 'function') {
-            tag_image(action.getAttribute('data-prompt1'), action.getAttribute('data-prompt2'));
+            tag_image(action.getAttribute('data-prompt1'), action.getAttribute('data-prompt2'), action);
         } else if (name === 'tag_list' && typeof tag_list === 'function') {
-            tag_list(action.getAttribute('data-prompt1'), action.getAttribute('data-prompt2'));
+            tag_list(action.getAttribute('data-prompt1'), action.getAttribute('data-prompt2'), action);
         } else if (name === 'winop' && typeof winop === 'function') {
-            winop();
+            winop(action);
         } else {
             handled = false;
         }
@@ -558,7 +558,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('change', function (e) {
     var el = e.target && e.target.closest ? e.target.closest('[data-bbcode-alterfont]') : null;
     if (el && typeof alterfont === 'function') {
-        alterfont(el.value, el.getAttribute('data-bbcode-alterfont'));
+        alterfont(el.value, el.getAttribute('data-bbcode-alterfont'), el);
     }
 });
 

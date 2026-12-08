@@ -111,6 +111,10 @@
         return ta.value.slice(ta.selectionStart, ta.selectionEnd);
     }
 
+    function singleLineSelection(container) {
+        return selectedText(container).replace(/[\r\n]+/g, ' ');
+    }
+
     function openPrompt(container, opts, onOk) {
         if (window.layer && typeof window.layer.prompt === 'function') {
             window.layer.prompt(opts, onOk, function () {
@@ -213,7 +217,7 @@
     window.tag_url = function (promptUrl, promptTitle, promptError, trigger) {
         var c = resolveContainer(trigger);
         if (!c) { return; }
-        var sel = selectedText(c);
+        var sel = singleLineSelection(c);
         openPrompt(c, {
             title: 'URL',
             errorPrefix: promptError || '',
@@ -248,7 +252,7 @@
         openPrompt(c, {
             title: 'List',
             label: promptEnterItem || 'List item',
-            value: selectedText(c),
+            value: singleLineSelection(c),
             required: true,
             errorPrefix: promptError || ''
         }, function (item) {
@@ -262,7 +266,7 @@
         openPrompt(c, {
             title: 'Email',
             label: promptEmail || 'Email',
-            value: selectedText(c),
+            value: singleLineSelection(c),
             required: true,
             type: 'email',
             errorPrefix: promptError || ''

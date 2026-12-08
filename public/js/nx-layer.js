@@ -168,18 +168,11 @@
                     lbl.setAttribute('for', id);
                     field.appendChild(lbl);
                 }
-                var initVal = spec.value !== undefined && spec.value !== null ? String(spec.value) : '';
-                var fieldType = spec.type || 'text';
-                var isMultiline = fieldType === 'textarea' || (fieldType === 'text' && /[\r\n]/.test(initVal));
-                var inp = mk(isMultiline ? 'textarea' : 'input', 'nx-field__input');
-                if (isMultiline) {
-                    inp.rows = 2;
-                } else {
-                    inp.type = fieldType;
-                }
+                var inp = mk('input', 'nx-field__input');
+                inp.type = spec.type || 'text';
                 inp.id = id;
                 inp.name = spec.name || ('field' + i);
-                inp.value = initVal;
+                inp.value = spec.value !== undefined && spec.value !== null ? String(spec.value) : '';
                 if (spec.placeholder) { inp.placeholder = spec.placeholder; }
                 if (spec.required) { inp.required = true; }
                 field.appendChild(inp);

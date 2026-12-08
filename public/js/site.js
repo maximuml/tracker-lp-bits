@@ -57,9 +57,7 @@ window.serializeForm = function (form) {
 };
 
 /* ===== ajaxbasic.js ===== */
-function $(e){if(typeof e=='string')e=document.getElementById(e);return e};
-
-ajax={};
+var ajax = {};
 ajax.csrfToken=function(){var m=document.querySelector('meta[name="csrf-token"]');return m?m.getAttribute('content'):''};
 ajax.fetchText=function(url){return fetch(url,{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})};
 ajax.postText=function(url,body){return fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-type':'application/x-www-form-urlencoded','X-CSRF-TOKEN':ajax.csrfToken(),'X-Requested-With':'XMLHttpRequest'},body:body}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})};
@@ -335,7 +333,8 @@ ajax.postText=function(url,body){return fetch(url,{method:'POST',credentials:'sa
 
 /* ===== common.js ===== */
 function postvalid(form){
-	$('qr').disabled = true;
+	var qr = document.getElementById('qr');
+	if (qr) { qr.disabled = true; }
 	return true;
 }
 
@@ -388,39 +387,25 @@ window.location.href=url+"page="+page;
 }
 function changepage(event){
 if (typeof currentpage === 'undefined' || typeof maxpage === 'undefined') { return; }
+if (!event.altKey) { return; }
 var gotopage;
-var keynum;
-var altkey;
-if (navigator.userAgent.toLowerCase().indexOf('presto') != -1)
-altkey = event.shiftKey;
-else altkey = event.altKey;
-if (event.keyCode){
-	keynum = event.keyCode;
-}
-else if (event.which){
-	keynum = event.which;
-}
-if(altkey && keynum==33){
-if(currentpage<=0) return;
-gotopage=currentpage-1;
+var keynum = event.keyCode || event.which;
+if (event.key === 'PageUp' || keynum === 33) {
+if (currentpage <= 0) return;
+gotopage = currentpage - 1;
 gotothepage(gotopage);
-}
-else if (altkey && keynum == 34){
-if(currentpage>=maxpage) return;
-gotopage=currentpage+1;
+} else if (event.key === 'PageDown' || keynum === 34) {
+if (currentpage >= maxpage) return;
+gotopage = currentpage + 1;
 gotothepage(gotopage);
 }
 }
-if(window.document.addEventListener){
-window.addEventListener("keydown",changepage,false);
-}
-else{
-window.attachEvent("onkeydown",changepage,false);
-}
+window.addEventListener("keydown", changepage, false);
 
 // check.js
 var checkflag = "false";
 function check(field,checkall_name,uncheckall_name) {
+	var i;
 	if (checkflag == "false") {
 		for (i = 0; i < field.length; i++) {
 			field[i].checked = true;}
@@ -436,8 +421,9 @@ function check(field,checkall_name,uncheckall_name) {
 // in torrents.php
 var form='searchbox';
 function SetChecked(chkName,ctrlName,checkall_name,uncheckall_name,start,count) {
-	dml=document.forms[form];
-	len = dml.elements.length;
+	var dml = document.forms[form];
+	if (!dml) { return; }
+	var len = dml.elements.length;
 	var begin;
 	var end;
 	if (start == -1){
@@ -449,6 +435,7 @@ function SetChecked(chkName,ctrlName,checkall_name,uncheckall_name,start,count) 
 	end = start + count;
 	}
 	var check_state;
+	var i;
 	for( i=0 ; i<len ; i++) {
 		if(dml.elements[i].name==ctrlName)
 		{
@@ -476,19 +463,20 @@ function SetChecked(chkName,ctrlName,checkall_name,uncheckall_name,start,count) 
 // in upload.php
 function getname()
 {
-var filename = document.getElementById("torrent").value;
-var filename = filename.toString();
+var torrentEl = document.getElementById("torrent");
+if (!torrentEl) { return; }
+var filename = torrentEl.value.toString();
 var lowcase = filename.toLowerCase();
 var start = lowcase.lastIndexOf("\\"); //for Google Chrome on windows
 if (start == -1){
-start = lowcase.lastIndexOf("\/"); // for Google Chrome on linux
+start = lowcase.lastIndexOf("/"); // for Google Chrome on linux
 if (start == -1)
-start == 0;
+start = 0;
 else start = start + 1;
 }
 else start = start + 1;
 var end = lowcase.lastIndexOf("torrent");
-var noext = filename.substring(start,end-1);
+var noext = end > start ? filename.substring(start, end - 1) : filename.substring(start);
 noext = noext.replace(/H\.264/ig,"H_264");
 noext = noext.replace(/5\.1/g,"5_1");
 noext = noext.replace(/2\.1/g,"2_1");
@@ -496,7 +484,8 @@ noext = noext.replace(/\./g," ");
 noext = noext.replace(/H_264/g,"H.264");
 noext = noext.replace(/5_1/g,"5.1");
 noext = noext.replace(/2_1/g,"2.1");
-document.getElementById("name").value=noext;
+var nameEl = document.getElementById("name");
+if (nameEl) { nameEl.value = noext; }
 }
 
 // settings.php
@@ -504,7 +493,7 @@ function NewRow(anchor,up){
 	var thisRow = anchor.parentNode.parentNode;
 	var newRow = thisRow.cloneNode(true);
 	var InputBoxes = newRow.getElementsByTagName("input");
-	for(i=0; i<InputBoxes.length; i++) InputBoxes.item(i).value = "";
+	for(var i=0; i<InputBoxes.length; i++) InputBoxes.item(i).value = "";
 	var position = up ? "beforeBegin" : "afterEnd";
 	thisRow.insertAdjacentElement(position,newRow);
 }

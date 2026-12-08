@@ -70,4 +70,17 @@ final class AuthPagesRenderAssetsTest extends TestCase
         $this->assertStringNotContainsString('&lt;script', $html);
         $this->assertStringNotContainsString('&lt;style', $html);
     }
+
+    public function test_public_js_avoids_blocking_browser_dialogs(): void
+    {
+        foreach (['auth-form.js', 'passkey.js', 'shoutbox.js', 'upload.js'] as $file) {
+            $js = file_get_contents(public_path('js/'.$file));
+            $this->assertNotFalse($js);
+            $this->assertDoesNotMatchRegularExpression(
+                '/(?<!\.)\b(alert|prompt)\s*\(/',
+                $js,
+                $file.' must not call blocking browser alert()/prompt()',
+            );
+        }
+    }
 }

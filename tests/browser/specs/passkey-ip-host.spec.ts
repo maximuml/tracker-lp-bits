@@ -5,15 +5,11 @@ import { login } from '../fixtures/auth';
 // when the tracker is reached over a bare IP. The UI must explain this
 // instead of letting users hit a SecurityError mid-ceremony.
 test('passkey login blocked with explanation on bare IP host', async ({ page }) => {
-  await page.addInitScript(() => {
-    (window as any).__alerts = [] as string[];
-    window.alert = (m?: any) => { (window as any).__alerts.push(String(m)); };
-  });
   await page.goto('http://127.0.0.1/login', { waitUntil: 'networkidle' });
   await page.locator('#passkey_login').evaluate((el: HTMLElement) => el.click());
-  const alerts = await page.evaluate(() => (window as any).__alerts);
-  expect(alerts.length).toBe(1);
-  expect(alerts[0]).toContain('IP');
+  const err = page.locator('[data-passkey-error][role="alert"]');
+  await expect(err).toBeVisible();
+  await expect(err).toContainText('IP');
 });
 
 test('passkey create blocked with explanation on bare IP host', async ({ page }) => {

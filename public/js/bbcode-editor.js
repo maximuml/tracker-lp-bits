@@ -166,6 +166,10 @@
     window.simpletag = function (tag, trigger) {
         var c = resolveContainer(trigger);
         if (!c || !tag) { return; }
+        if (selectedText(c).length > 0) {
+            insertInto(c, '[' + tag + ']', '[/' + tag + ']', false);
+            return;
+        }
         var st = getState(c);
         if (!st.open[tag]) {
             if (insertInto(c, '[' + tag + ']', '[/' + tag + ']', true)) {

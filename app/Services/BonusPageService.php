@@ -177,7 +177,11 @@ final class BonusPageService
         // invite entries above. Besides display, the array validates
         // exchange requests, so a nonnumeric setting parsed to 0.0 can
         // neither be shown nor purchased (fail-safe on misconfiguration).
-        return array_values(array_filter($results, static fn (array $item): bool => (float) $item['points'] > 0));
+        // Keys are deliberately NOT re-indexed: exchange forms post the
+        // positional `option` index, and stable keys keep a stale form
+        // mapped to the item it was rendered for (a removed item's index
+        // simply no longer exists instead of pointing at the next item).
+        return array_filter($results, static fn (array $item): bool => (float) $item['points'] > 0);
     }
 
     /**

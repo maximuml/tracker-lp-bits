@@ -437,7 +437,7 @@ class MessagePageService
         $key = 'fmt_pm_'.md5($text).($stripHtml ? '_s' : '');
         $cached = $this->cache?->get($key);
         if (is_string($cached)) {
-            return SafeHtml::fromTrustedHtml($cached);
+            return SafeHtml::fromRenderedContent($cached);
         }
         $html = Format::formatComment($text, $stripHtml);
         $this->cache?->put($key, (string) $html, 86400);

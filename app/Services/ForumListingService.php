@@ -221,7 +221,7 @@ final class ForumListingService
                     'content' => SafeHtml::fromPlainText(__('forums.text_last_posted_by'))
                         ->append(UserDisplay::username($lpuserid))
                         ->append($lastposttime),
-                    'contentTail' => SafeHtml::fromTrustedHtml($lptext),
+                    'contentTail' => SafeHtml::fromRenderedContent($lptext),
                 ];
             }
 

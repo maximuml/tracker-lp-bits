@@ -66,7 +66,7 @@ class TorrentMaintenanceController extends BasePageController
         return $this->renderPage($request, 'torrent_info', true, [
             'vm' => new TorrentInfoPageViewModel(
                 torrentName: (string) $torrent->name,
-                structureHtml: SafeHtml::fromTrustedHtml($this->torrentStructureBuilder(['root' => $dict])),
+                structureHtml: $this->torrentStructureBuilder(['root' => $dict]),
             ),
         ]);
     }
@@ -82,9 +82,9 @@ class TorrentMaintenanceController extends BasePageController
     /**
      * @param  array<string|int, mixed>  $array
      */
-    private function torrentStructureBuilder(array $array, string $parent = ''): string
+    private function torrentStructureBuilder(array $array, string $parent = ''): SafeHtml
     {
-        return view('components.torrent-structure', ['items' => $this->torrentStructureNodes($array, $parent)])->render();
+        return SafeHtml::fromView('components.torrent-structure', ['items' => $this->torrentStructureNodes($array, $parent)]);
     }
 
     /**

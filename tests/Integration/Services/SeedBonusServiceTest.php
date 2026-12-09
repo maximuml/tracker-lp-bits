@@ -58,7 +58,7 @@ final class SeedBonusServiceTest extends TestCase
             $this->bonusResult(),
         );
 
-        $this->assertIsString($result['table']);
+        $this->assertInstanceOf(\App\Support\Html\SafeHtml::class, $result['table']);
         $this->assertArrayHasKey('has_harem_addition', $result);
     }
 
@@ -73,7 +73,7 @@ final class SeedBonusServiceTest extends TestCase
 
         $result = $this->service($repo)->buildBonusTableForUser(['username' => 'testuser', 'donor' => 'no']);
 
-        $this->assertIsString($result['table']);
+        $this->assertInstanceOf(\App\Support\Html\SafeHtml::class, $result['table']);
     }
 
     public function test_calculate_for_user_groups_tags_when_torrents_found(): void

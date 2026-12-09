@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Contracts\SeedBonusServiceInterface;
+use App\Support\Html\SafeHtml;
 
 /**
  * Deterministic seed-bonus double for page-level integration tests.
@@ -51,7 +52,7 @@ final class FakeSeedBonusService implements SeedBonusServiceInterface
         $this->record('buildBonusTableForUser', (int) ($user['id'] ?? 0));
 
         return [
-            'table' => '<table class="fake-seed-bonus"><tr><td>fake</td></tr></table>',
+            'table' => SafeHtml::fromTrustedHtml('<table class="fake-seed-bonus"><tr><td>fake</td></tr></table>'),
             'has_official_addition' => true,
             'official_addition_factor' => 0.0,
             'has_harem_addition' => false,

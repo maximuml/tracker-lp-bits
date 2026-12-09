@@ -200,10 +200,10 @@ JS, \json_encode(__('userdetails.sure_to_remove_leech_warn'))), 'footer', false)
             }
         }
 
-        $bonusTableHtml = '';
+        $bonusTableHtml = SafeHtml::fromPlainText('');
         if ($canManageBasic && $user['class'] < UserDisplay::currentClass()) {
             $bonusTable = $this->seedBonus->buildBonusTableForUser($user);
-            $bonusTableHtml = $bonusTable['table'] ?? '';
+            $bonusTableHtml = $bonusTable['table'] ?? SafeHtml::fromPlainText('');
         }
 
         $hrStatusHtml = SafeHtml::fromPlainText('');
@@ -337,7 +337,7 @@ JS, 'footer', false);
             usernameHtml: $usernameHtml,
             invitedByHtml: $invitedByHtml,
             avatarHtml: $avatarHtml,
-            bonusTableHtml: SafeHtml::fromTrustedHtml($bonusTableHtml),
+            bonusTableHtml: $bonusTableHtml,
             hrStatusHtml: $hrStatusHtml,
             ipHistoryCount: $ipHistoryCount,
             torrentListSections: [

@@ -38,6 +38,16 @@ class BonusConsumptionRepository extends BaseRepository
             throw new \InvalidArgumentException('Not support update seedbonus or bonuscomment or modcomment');
         }
         if ($requireBonus <= 0) {
+            if ($userUpdates === []) {
+                return;
+            }
+            $freeUser = $this->getUser($user);
+            if ($freeUser === null) {
+                throw new \InvalidArgumentException('User not found');
+            }
+            DB::table('users')->where('id', (int) $freeUser->id)->update($userUpdates);
+            Cache::clearUser((int) $freeUser->id, (string) $freeUser->passkey);
+
             return;
         }
         $user = $this->getUser($user);

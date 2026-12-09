@@ -173,7 +173,15 @@ final class BonusPageService
         // Cancel hit and run
         $results[] = $this->bonusItem(BonusLogs::getBonusForCancelHitAndRun(), 'cancel_hr', 0, __('mybonus.text_cancel_hr_title'), '');
 
-        return $results;
+        // A zero/negative price hides the item — same convention as the
+        // invite entries above. Besides display, the array validates
+        // exchange requests, so a nonnumeric setting parsed to 0.0 can
+        // neither be shown nor purchased (fail-safe on misconfiguration).
+        // Keys are deliberately NOT re-indexed: exchange forms post the
+        // positional `option` index, and stable keys keep a stale form
+        // mapped to the item it was rendered for (a removed item's index
+        // simply no longer exists instead of pointing at the next item).
+        return array_filter($results, static fn (array $item): bool => (float) $item['points'] > 0);
     }
 
     /**

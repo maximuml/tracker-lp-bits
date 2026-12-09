@@ -2578,7 +2578,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 14
+			count: 18
 			path: tests/Integration/Repositories/BonusConsumptionRepositoryTest.php
 
 		-

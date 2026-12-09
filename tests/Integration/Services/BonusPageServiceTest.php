@@ -172,6 +172,28 @@ final class BonusPageServiceTest extends TestCase
         $this->assertNotContains('invite', $arts);
     }
 
+    public function test_build_bonus_array_excludes_zero_priced_items(): void
+    {
+        $this->seedSettings([
+            'onegbupload_bonus' => 0.0,
+            'customtitle_bonus' => 0.0,
+        ]);
+
+        $result = $this->service->buildBonusArray();
+
+        $arts = array_column($result, 'art');
+        $this->assertNotContains('title', $arts);
+        foreach ($result as $item) {
+            $this->assertGreaterThan(0.0, (float) $item['points']);
+        }
+        // the zero-priced 1 GB item is gone while positive traffic items remain
+        $trafficPoints = array_map(
+            static fn (array $item): float => (float) $item['points'],
+            array_filter($result, static fn (array $item): bool => $item['art'] === 'traffic')
+        );
+        $this->assertNotContains(0.0, $trafficPoints);
+    }
+
     public function test_build_bonus_array_includes_invite_when_bonus_is_positive(): void
     {
         $this->seedSettings([

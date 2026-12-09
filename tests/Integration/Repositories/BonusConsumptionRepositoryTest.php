@@ -82,9 +82,8 @@ final class BonusConsumptionRepositoryTest extends TestCase
             ['invites' => 1]
         );
 
-        $user->refresh();
-        $this->assertSame(42.0, (float) $user->seedbonus);
-        $this->assertSame(1, (int) $user->invites);
+        $this->assertSame(42.0, (float) User::query()->where('id', $user->id)->value('seedbonus'));
+        $this->assertSame(1, (int) User::query()->where('id', $user->id)->value('invites'));
         $this->assertFalse(BonusLogs::query()->where('uid', $user->id)->exists());
     }
 

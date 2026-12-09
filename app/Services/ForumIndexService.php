@@ -12,7 +12,6 @@ use App\Repositories\OverforumRepository;
 use App\Repositories\TopicReadStateRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
-use App\Support\Html\SafeHtml;
 use App\Support\UserDisplay;
 use App\ViewModels\Forum\ForumIndexViewModel;
 use App\ViewModels\Forum\ForumRow;
@@ -191,7 +190,7 @@ final class ForumIndexService implements ForumIndexServiceInterface
     {
         $forumid = (int) $forums_arr['id'];
 
-        $forummoderators = $this->data->lookup->moderators($forumid, false);
+        $forummoderatorsHtml = $this->data->lookup->moderatorsHtml($forumid);
 
         $arr = $repliedByForum[$forumid] ?? false;
 
@@ -231,7 +230,7 @@ final class ForumIndexService implements ForumIndexServiceInterface
             postsToday: (int) $posttodaycount,
             hasUnread: $hasUnread,
             lastPost: $lastPost,
-            moderators: $forummoderators !== '' ? SafeHtml::fromTrustedHtml($forummoderators) : null,
+            moderators: $forummoderatorsHtml,
         );
     }
 

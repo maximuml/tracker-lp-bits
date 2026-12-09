@@ -64,7 +64,7 @@ final class ForumListingService
         }
 
         $forumname = (string) ($row['name'] ?? '');
-        $forummoderators = $this->forumLookup->moderators($forumid, false);
+        $forummoderatorsHtml = $this->forumLookup->moderatorsHtml($forumid);
         $searchRaw = request()->query('search') ?? '';
         $search = trim(is_scalar($searchRaw) ? (string) $searchRaw : '');
 
@@ -267,7 +267,7 @@ final class ForumListingService
             forumId: $forumid,
             forumName: $forumname,
             mayPost: $maypost,
-            moderators: $forummoderators !== '' ? SafeHtml::fromTrustedHtml($forummoderators) : null,
+            moderators: $forummoderatorsHtml,
             search: $search,
             sort: $sort,
             topics: $topics,

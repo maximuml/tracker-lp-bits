@@ -70,6 +70,24 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $this->assertFalse(BonusLogs::query()->where('uid', $user->id)->exists());
     }
 
+    public function test_consume_user_bonus_zero_amount_still_applies_user_updates(): void
+    {
+        $user = User::factory()->create(['seedbonus' => 42.0, 'invites' => 0]);
+
+        $this->repository->consumeUserBonus(
+            $user->id,
+            0.0,
+            BusinessType::EXCHANGE_INVITE->value,
+            'free invite promo',
+            ['invites' => 1]
+        );
+
+        $user->refresh();
+        $this->assertSame(42.0, (float) $user->seedbonus);
+        $this->assertSame(1, (int) $user->invites);
+        $this->assertFalse(BonusLogs::query()->where('uid', $user->id)->exists());
+    }
+
     public function test_consume_user_bonus_rejects_reserved_user_update_fields(): void
     {
         $user = User::factory()->create(['seedbonus' => 100.0]);

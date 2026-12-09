@@ -21,11 +21,10 @@ final class TorrentDetailsPageViewModel extends ViewModel
     /**
      * @param  array<int|string, mixed>  $torrentRow
      * @param  array<int|string, mixed>  $currentUser
-     * @param  array<int|string, mixed>  $currentUser
-     * @param  array<int, int>  $tagIds
-     * @param  array<string, mixed>  $requestFlags
-     * @param  array<int, string>  $screenshots
-     * @param  array<string, mixed>  $commentPager
+     * @param  list<int>  $tagIds
+     * @param  array{hit: bool, cmtpage: bool, uploaded: bool, edited: bool, existed: bool, returnto: string}  $requestFlags
+     * @param  list<string>  $screenshots
+     * @param  array{}|array{page: int, pages: int, href: string, prevLabel: string, nextLabel: string, zeroBased: bool}  $commentPager
      */
     public function __construct(
         public readonly int $id,

@@ -91,9 +91,7 @@ final class ChromeUserBar
         $hitAndRunEnabled = HitAndRun::getIsEnabled();
         $hitAndRunStatsHtml = SafeHtml::fromPlainText('');
         if ($hitAndRunEnabled) {
-            $hitAndRunStatsHtml = SafeHtml::fromTrustedHtml(
-                (string) $chrome->hitAndRun->getStatusStats($userId)
-            );
+            $hitAndRunStatsHtml = $chrome->hitAndRun->getStatusStatsHtml((int) $userId);
         }
 
         $canStaffmem = $chrome->permissionChecker->userCan(PermissionEnum::STAFF_MEMBER->value, false, $userId);

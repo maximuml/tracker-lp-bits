@@ -206,9 +206,9 @@ JS, \json_encode(__('userdetails.sure_to_remove_leech_warn'))), 'footer', false)
             $bonusTableHtml = $bonusTable['table'] ?? '';
         }
 
-        $hrStatusHtml = '';
+        $hrStatusHtml = SafeHtml::fromPlainText('');
         if (($isOwner || $canViewHistory) && HitAndRun::getIsEnabled()) {
-            $hrStatusHtml = $this->hitAndRunRepository->getStatusStats($id);
+            $hrStatusHtml = $this->hitAndRunRepository->getStatusStatsHtml((int) $id);
         }
 
         $ipHistoryCount = $canViewConfidential ? $this->userDetailRepository->getIplogCount($id) : 0;
@@ -338,7 +338,7 @@ JS, 'footer', false);
             invitedByHtml: $invitedByHtml,
             avatarHtml: $avatarHtml,
             bonusTableHtml: SafeHtml::fromTrustedHtml($bonusTableHtml),
-            hrStatusHtml: SafeHtml::fromTrustedHtml($hrStatusHtml),
+            hrStatusHtml: $hrStatusHtml,
             ipHistoryCount: $ipHistoryCount,
             torrentListSections: [
                 ['type' => 'uploaded', 'label' => __('userdetails.row_uploaded_torrents')],

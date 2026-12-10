@@ -9,8 +9,6 @@ use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserClass;
 use App\Http\Controllers\SystemBulkController;
-use App\Http\Requests\AmountUploadRequest;
-use App\Http\Requests\IncrementBulkRequest;
 use App\Http\Requests\SendInviteRequest;
 use App\Http\Requests\SystemUpdateRequest;
 use App\Models\User;
@@ -107,25 +105,7 @@ abstract class SystemBulkControllerTestCase extends TestCase
      * @param  array<string, mixed>  $post
      * @param  array<string, mixed>  $query
      */
-    protected function callTakeAmountUpload(string $method, array $post = [], array $query = []): Response|RedirectResponse
-    {
-        $controller = app(SystemBulkController::class);
-        $request = AmountUploadRequest::create('/web/system/amount-upload', $method, $post + $query);
-        app()->instance('request', $request);
-
-        return $controller->amountUpload($request);
-    }
-
     /** @param  array<string, mixed>  $post */
-    protected function callTakeIncrementBulk(string $method, array $post = []): Response|RedirectResponse
-    {
-        $controller = app(SystemBulkController::class);
-        $request = IncrementBulkRequest::create('/web/system/increment-bulk', $method, $post);
-        app()->instance('request', $request);
-
-        return $controller->incrementBulkSend($request);
-    }
-
     /** @param  array<string, mixed>  $post */
     protected function callTakeupdate(array $post): Response|RedirectResponse
     {

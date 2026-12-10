@@ -176,9 +176,7 @@ test.describe('mobile staff forms', () => {
     '/web/faqactions?action=addsection',
     '/web/location',
     '/web/clearcache',
-    '/web/increment-bulk',
     '/web/user-ban-log',
-    '/web/unco',
   ]) {
     test(`${path} form controls stay inside main-content`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'networkidle' });

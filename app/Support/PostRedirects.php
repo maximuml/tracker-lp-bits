@@ -76,7 +76,6 @@ final class PostRedirects
         'user-ban-log' => ['target' => '/web/admin/user-ban-log'],
         'takeflush' => ['target' => '/web/torrents/flush'],
         'takereseed' => ['target' => '/web/torrents/reseed'],
-        'clearcache' => ['target' => '/web/system/clear-cache'],
         'fastdelete' => ['target' => '/web/torrents/fast-delete'],
         'donated' => ['target' => '/web/info/donated'],
         'faqmanage' => ['target' => '/web/faq/manage'],
@@ -86,7 +85,6 @@ final class PostRedirects
         'settings' => ['target' => '/web/settings/submit'],
         'freeleech' => ['target' => '/web/bonus/freeleech'],
         'magic' => ['target' => '/web/bonus/magic'],
-        'takeamountupload' => ['target' => '/web/system/amount-upload'],
         'takeinvite' => ['target' => '/web/invites/send'],
         'takeupdate' => ['target' => '/web/system/update'],
         'docleanup' => ['target' => '/web/system/cleanup'],
@@ -94,12 +92,10 @@ final class PostRedirects
         'preview' => ['target' => '/web/preview'],
         'reset' => ['target' => '/web/admin/users/reset'],
         'self-enable' => ['target' => '/web/admin/users/self-enable'],
-        'unco' => ['target' => '/web/admin/users/unco'],
         'bitbucketlog' => ['target' => '/web/admin/bitbucket-log'],
         'delete' => ['target' => '/web/torrents/delete'],
         'downloadnotice' => ['target' => '/web/torrents/download-notice'],
         'thanks' => ['target' => '/web/torrents/thanks'],
-        'take-increment-bulk' => ['target' => '/web/system/increment-bulk'],
 
         // Stray dispatcher living in routes/web.php
         'usercp' => [

@@ -13,9 +13,7 @@ use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserClass as UserClassEnum;
 use App\Http\Requests\ResetUserRequest;
 use App\Http\Requests\SelfEnableRequest;
-use App\Http\Requests\UncoRequest;
 use App\Models\Setting;
-use App\Repositories\StaffDirectoryRepository;
 use App\Repositories\UserListingRepository;
 use App\Services\PermissionChecker;
 use App\Support\AssetAppender;
@@ -23,7 +21,6 @@ use App\Support\Html\SafeHtml;
 use App\Support\Locale;
 use App\Support\Log;
 use App\Support\Logger;
-use App\Support\PageResponses;
 use App\Support\Pagination;
 use App\Support\SafeExceptionMessage;
 use App\Support\Time;
@@ -32,7 +29,6 @@ use App\Support\UserClass;
 use App\Support\UserDisplay;
 use App\ViewModels\ResetPageViewModel;
 use App\ViewModels\SelfEnablePageViewModel;
-use App\ViewModels\UncoPageViewModel;
 use App\ViewModels\UsersPageViewModel;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -48,8 +44,7 @@ class UserAdminController extends BasePageController
 
     private BonusLedgerServiceInterface $ledger;
 
-    public function __construct(private readonly PermissionChecker $permissionChecker, private readonly StaffDirectoryRepository $staffDirectoryRepository,
-        UserRepositoryInterface $userRepository,
+    public function __construct(private readonly PermissionChecker $permissionChecker, UserRepositoryInterface $userRepository,
         UserModerationRepositoryInterface $userModerationRepository,
         BonusLedgerServiceInterface $ledger,
         private readonly UserListingRepository $userListingRepository,
@@ -380,44 +375,5 @@ class UserAdminController extends BasePageController
         $viewData['insufficientMessage'] = $insufficientMessage;
 
         return $this->renderPage($request, 'self-enable', true, ['vm' => SelfEnablePageViewModel::fromPageData($viewData)]);
-    }
-
-    public function unco(Request $request): View|RedirectResponse|Response
-    {
-        if ($this->actor->isGuest()) {
-            $qs = $request->getQueryString();
-
-            return redirect('/web/unco'.($qs ? '?'.$qs : ''));
-        }
-
-        if (UserDisplay::currentClass() < UC_MODERATOR) {
-            return $this->abortResponse('Sorry', 'Access denied.');
-        }
-
-        $status = $request->query('status');
-        if ($status) {
-            PageResponses::assertId($status, true);
-        }
-
-        $rows = $this->staffDirectoryRepository->listPendingOrdered()
-            ->map(fn ($user) => $user->getAttributes())
-            ->toArray();
-
-        if (empty($rows)) {
-            if ($status) {
-                return $this->abortResponse('Updated!', 'The user account has been updated.');
-            }
-
-            return $this->abortResponse('Ups!', 'Nothing Found...');
-        }
-
-        return $this->renderPage($request, 'unco', true, [
-            'vm' => new UncoPageViewModel(status: $status !== null ? (int) $status : null, rows: $rows),
-        ]);
-    }
-
-    public function uncoSubmit(UncoRequest $request): View|RedirectResponse|Response
-    {
-        return $this->unco($request);
     }
 }

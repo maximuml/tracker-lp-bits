@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Http\Controllers;
 
 use App\Http\Controllers\UserAdminController;
-use App\Repositories\StaffDirectoryRepository;
 use App\Repositories\UserListingRepository;
 use App\Repositories\UserModerationRepository;
 use App\Repositories\UserRepository;
@@ -39,7 +38,6 @@ final class UserAdminControllerTest extends TestCase
 
         $controller = new UserAdminController(
             Mockery::mock(PermissionChecker::class),
-            Mockery::mock(StaffDirectoryRepository::class),
             $userRepository,
             $userModerationRepository,
             $ledger,

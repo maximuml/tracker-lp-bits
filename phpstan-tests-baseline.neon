@@ -2210,36 +2210,6 @@ parameters:
 			path: tests/Integration/Http/Requests/FormRequestContractTest.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 1500 and 1500 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
-
-		-
-			message: '#^Cannot access property \$content on stdClass\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
-
-		-
-			message: '#^Cannot access property \$msg on stdClass\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
-
-		-
-			message: '#^Cannot access property \$subject on stdClass\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
-
-		-
-			message: '#^Method Tests\\Integration\\Jobs\\BulkUserIncrementJobTest\:\:createUser\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Integration/Jobs/BulkUserIncrementJobTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 1 and 1 will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -3998,13 +3968,7 @@ parameters:
 			path: tests/Unit/Http/Controllers/UserAdminControllerTest.php
 
 		-
-			message: '#^Parameter \#2 \$staffDirectoryRepository of class App\\Http\\Controllers\\UserAdminController constructor expects App\\Repositories\\StaffDirectoryRepository, Mockery\\MockInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Http/Controllers/UserAdminControllerTest.php
-
-		-
-			message: '#^Parameter \#6 \$userListingRepository of class App\\Http\\Controllers\\UserAdminController constructor expects App\\Repositories\\UserListingRepository, Mockery\\MockInterface given\.$#'
+			message: '#^Parameter \#5 \$userListingRepository of class App\\Http\\Controllers\\UserAdminController constructor expects App\\Repositories\\UserListingRepository, Mockery\\MockInterface given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Http/Controllers/UserAdminControllerTest.php

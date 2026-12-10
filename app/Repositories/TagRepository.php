@@ -9,6 +9,7 @@ use App\Contracts\Repositories\TagRepositoryInterface;
 use App\Models\Tag;
 use App\Models\Torrent;
 use App\Models\TorrentTag;
+use App\Support\Html\SafeHtml;
 use App\Support\Json;
 use App\Support\Logger;
 use App\Support\State\TagRepositoryState;
@@ -117,7 +118,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
      * @param  array<int|string, mixed>  $renderIdArr
      * @param  mixed  $withFilterLink
      */
-    public function renderSpan(int $searchBoxId, array $renderIdArr = [], $withFilterLink = false): string
+    public function renderSpan(int $searchBoxId, array $renderIdArr = [], $withFilterLink = false): SafeHtml
     {
         $tags = [];
         foreach ($this->listAll($searchBoxId) as $value) {
@@ -130,7 +131,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
             }
         }
 
-        return view('components.tags.spans', ['tags' => $tags, 'withLink' => (bool) $withFilterLink])->render();
+        return SafeHtml::fromView('components.tags.spans', ['tags' => $tags, 'withLink' => (bool) $withFilterLink]);
     }
 
     /** @return  mixed */

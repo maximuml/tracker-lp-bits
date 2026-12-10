@@ -232,7 +232,7 @@ class TorrentDetailsController extends Controller
 
         return [
             'details' => $details,
-            'tagHtml' => SafeHtml::fromTrustedHtml($tagHtml),
+            'tagHtml' => $tagHtml,
             'downloadUrl' => $downloadUrl,
             'customFieldsHtml' => $customFieldsHtml,
             'technicalInfoResult' => $technicalInfoResult,

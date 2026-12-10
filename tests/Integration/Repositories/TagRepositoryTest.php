@@ -246,7 +246,7 @@ final class TagRepositoryTest extends TestCase
     {
         $tag = $this->createTag(['name' => 'Span Tag', 'color' => '#ff0000']);
 
-        $html = $this->repository->renderSpan(0, [$tag->id]);
+        $html = $this->repository->renderSpan(0, [$tag->id])->toHtml();
 
         $this->assertStringContainsString('<span', $html);
         $this->assertStringContainsString('Span Tag', $html);
@@ -257,7 +257,7 @@ final class TagRepositoryTest extends TestCase
         $this->createTag(['name' => 'Tag One']);
         $this->createTag(['name' => 'Tag Two']);
 
-        $html = $this->repository->renderSpan(0, ['*']);
+        $html = $this->repository->renderSpan(0, ['*'])->toHtml();
 
         $this->assertStringContainsString('Tag One', $html);
         $this->assertStringContainsString('Tag Two', $html);
@@ -267,7 +267,7 @@ final class TagRepositoryTest extends TestCase
     {
         $tag = $this->createTag(['name' => 'Linked Tag']);
 
-        $html = $this->repository->renderSpan(0, [$tag->id], true);
+        $html = $this->repository->renderSpan(0, [$tag->id], true)->toHtml();
 
         $this->assertStringContainsString('<a href="/web/torrents?tag_id='.$tag->id.'">', $html);
     }
@@ -276,7 +276,7 @@ final class TagRepositoryTest extends TestCase
     {
         $this->createTag(['name' => 'Tag One']);
 
-        $html = $this->repository->renderSpan(0, [999999]);
+        $html = $this->repository->renderSpan(0, [999999])->toHtml();
 
         $this->assertSame('', $html);
     }

@@ -11,6 +11,7 @@ use App\Models\UserMeta;
 use App\Repositories\HitAndRunRepository;
 use App\Repositories\UserDetailRepository;
 use App\Services\UserDetailPageService;
+use App\Support\Html\SafeHtml;
 use App\Support\RuntimeContext;
 use App\Support\Settings;
 use App\ViewModels\UserDetailPageViewModel;
@@ -234,7 +235,7 @@ final class UserDetailPageServiceTest extends TestCase
             ['agent' => 'uTorrent/3.5', 'ipv4' => '1.2.3.4', 'ipv6' => '::1', 'port' => '6881'],
         ]);
         $this->userDetailRepository->allows('getTemporaryInviteCount')->andReturn(3);
-        $this->hitAndRunRepository->allows('getStatusStats')->andReturn('HNR_STATS');
+        $this->hitAndRunRepository->allows('getStatusStatsHtml')->andReturn(SafeHtml::fromTrustedHtml('HNR_STATS'));
         $this->stubDetailRepo();
 
         $service = $this->makeService(['id' => $this->userId, 'class' => 1]);

@@ -182,6 +182,17 @@ class HitAndRunRepository extends BaseRepository
         );
     }
 
+    /**
+     * Hit-and-run counters as provenance-typed markup. The HTML is composed
+     * exclusively of integer counts and the integer ban-threshold config —
+     * no user-controlled data reaches the markup, so the trust is safe by
+     * construction.
+     */
+    public function getStatusStatsHtml(int $uid): SafeHtml
+    {
+        return SafeHtml::fromTrustedHtml((string) $this->getStatusStats($uid, true));
+    }
+
     /** @return  array<int|string, mixed> */
     public function listStatus(): array
     {

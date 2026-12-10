@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ViewModels\Bonus;
 
 use App\Support\Format;
+use App\Support\Html\SafeHtml;
 use App\Support\Locale;
 
 /**
@@ -95,13 +96,13 @@ final class BonusTableViewFactory
             ];
         }
 
-        $table = view('components.bonus.table', [
+        $table = SafeHtml::fromView('components.bonus.table', [
             'headers' => $headers,
             'baseRow' => $baseRow,
             'extraRows' => $extraRows,
             'rowSpan' => $rowSpan,
             'total' => number_format($totalBonus, 3),
-        ])->render();
+        ]);
 
         return [
             'table' => $table,

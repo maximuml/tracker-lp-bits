@@ -430,7 +430,7 @@ final class BonusPageService
             userId: $actor->id,
             officialAdditionFactor: $bonusTableResult['has_official_addition'] ? (string) $bonusTableResult['official_addition_factor'] : null,
             haremAdditionFactor: $bonusTableResult['has_harem_addition'] ? (string) $bonusTableResult['harem_addition_factor'] : null,
-            summaryTable: SafeHtml::fromTrustedHtml((string) $bonusTableResult['table']),
+            summaryTable: $bonusTableResult['table'],
             uploadtorrentBonus: (float) SiteConfig::current()->bonus->uploadTorrent(),
             starttopicBonus: SiteConfig::current()->bonus->startTopic(),
             makepostBonus: SiteConfig::current()->bonus->makePost(),

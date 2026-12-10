@@ -63,7 +63,7 @@
                 [<a href="/userdetails?id={{ (int) ($vm->user['id'] ?? 0) }}" class="faqlink" target="_blank" rel="noopener">{{ $vm->user['username'] ?? '' }}</a>]
                 [<a href="/web/user-ban-log?q={{ urlencode((string) ($vm->user['username'] ?? '')) }}" class="faqlink" target="_blank" rel="noopener">{{ __('complains.text_view_band_log') }}</a>]
             @else
-                [<a href="/web/usersearch?em={{ urlencode((string) ($vm->complain['email'] ?? '')) }}" class="faqlink" target="_blank" rel="noopener">{{ __('complains.text_search_account') }}</a>]
+                [<a href="/nexusphp/users?tableSearchQuery={{ urlencode((string) ($vm->complain['email'] ?? '')) }}" class="faqlink" target="_blank" rel="noopener">{{ __('complains.text_search_account') }}</a>]
             @endif
             <br />IP: {{ $vm->complain['ip'] ?? '' }}
         @endif

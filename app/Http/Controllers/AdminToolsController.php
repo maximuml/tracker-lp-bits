@@ -8,9 +8,7 @@ use App\Contracts\LocationServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\ClearCacheRequest;
 use App\Http\Requests\LocationPostRequest;
-use App\Http\Requests\TestIpRequest;
 use App\Http\Requests\UserBanLogRequest;
-use App\Repositories\ModerationRepository;
 use App\Repositories\UserModerationRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Html\SafeHtml;
@@ -21,7 +19,6 @@ use App\Support\UserDisplay;
 use App\Support\Validators;
 use App\ViewModels\ClearcachePageViewModel;
 use App\ViewModels\LocationPageViewModel;
-use App\ViewModels\TestipPageViewModel;
 use App\ViewModels\UserBanLogPageViewModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +28,6 @@ use Illuminate\View\View;
 class AdminToolsController extends BasePageController
 {
     public function __construct(private readonly UserModerationRepository $userModerationRepository,
-        private readonly ModerationRepository $moderationRepository,
         private readonly LocationServiceInterface $locationService,
         private readonly ActorContext $actor,
         private readonly ?NexusCache $cache,
@@ -332,57 +328,6 @@ class AdminToolsController extends BasePageController
                 hasRangeFilter: $hasRangeFilter,
                 pager: $pager,
                 rows: $rows,
-            ),
-        ]);
-
-    }
-
-    public function testIpSubmit(TestIpRequest $request): View|RedirectResponse|Response
-    {
-        return $this->testip($request);
-    }
-
-    public function testip(Request $request): View|RedirectResponse|Response
-    {
-        $moderatorClass = UC_MODERATOR;
-        if (UserDisplay::currentClass() < $moderatorClass) {
-            return $this->abortResponse('Error', 'Permission denied');
-        }
-
-        if ($request->isMethod('post')) {
-            $ip = (string) $request->post('ip');
-        } else {
-            $ip = (string) ($request->query('ip') ?? '');
-        }
-
-        $hasResult = false;
-        $isBanned = false;
-        $banRows = [];
-
-        if ($ip !== '') {
-            $nip = ip2long($ip);
-            if ($nip === false || $nip === -1) {
-                return $this->abortResponse('Error', 'Bad IP.');
-            }
-            $rows = $this->moderationRepository->findMatchingBans((int) $nip);
-            $hasResult = true;
-            $isBanned = ! empty($rows);
-            foreach ($rows as $row) {
-                $arr = (array) $row;
-                $banRows[] = [
-                    'first' => long2ip($arr['first']),
-                    'last' => long2ip($arr['last']),
-                    'comment' => (string) $arr['comment'],
-                ];
-            }
-        }
-
-        return $this->renderPage($request, 'testip', true, [
-            'vm' => new TestipPageViewModel(
-                ip: $ip,
-                isBanned: $isBanned,
-                banRows: $banRows,
-                hasResult: $hasResult,
             ),
         ]);
 

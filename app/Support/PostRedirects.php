@@ -92,17 +92,14 @@ final class PostRedirects
         'docleanup' => ['target' => '/web/system/cleanup'],
         'location' => ['target' => '/web/system/location'],
         'preview' => ['target' => '/web/preview'],
-        'mailtest' => ['target' => '/web/system/mail-test'],
         'reset' => ['target' => '/web/admin/users/reset'],
         'self-enable' => ['target' => '/web/admin/users/self-enable'],
         'unco' => ['target' => '/web/admin/users/unco'],
-        'adduser' => ['target' => '/web/admin/users/add'],
         'bitbucketlog' => ['target' => '/web/admin/bitbucket-log'],
         'delete' => ['target' => '/web/torrents/delete'],
         'downloadnotice' => ['target' => '/web/torrents/download-notice'],
         'thanks' => ['target' => '/web/torrents/thanks'],
         'take-increment-bulk' => ['target' => '/web/system/increment-bulk'],
-        'testip' => ['target' => '/web/system/test-ip'],
 
         // Stray dispatcher living in routes/web.php
         'usercp' => [

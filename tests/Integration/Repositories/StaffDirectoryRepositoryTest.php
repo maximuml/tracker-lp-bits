@@ -46,19 +46,19 @@ final class StaffDirectoryRepositoryTest extends TestCase
 
     public function test_insert_panel_menu_stores_root_relative_url(): void
     {
-        $id = $this->repository->insertPanelMenu('adminpanel', ['name' => 'New', 'url' => 'adduser.php', 'info' => 'i']);
+        $id = $this->repository->insertPanelMenu('adminpanel', ['name' => 'New', 'url' => 'staffpanel', 'info' => 'i']);
 
-        $this->assertSame('/adduser.php', DB::table('adminpanel')->where('id', $id)->value('url'));
+        $this->assertSame('/staffpanel', DB::table('adminpanel')->where('id', $id)->value('url'));
     }
 
     public function test_panel_menu_exists_matches_legacy_and_canonical(): void
     {
         DB::table('sysoppanel')->insert(['name' => 'Bans', 'url' => 'bans.php', 'info' => 'i']);
-        DB::table('sysoppanel')->insert(['name' => 'Search', 'url' => '/web/usersearch', 'info' => 'i']);
+        DB::table('sysoppanel')->insert(['name' => 'Search', 'url' => '/web/staffpanel', 'info' => 'i']);
 
         $this->assertTrue($this->repository->panelMenuExists('sysoppanel', 'bans.php'));
         $this->assertTrue($this->repository->panelMenuExists('sysoppanel', '/bans.php'));
-        $this->assertTrue($this->repository->panelMenuExists('sysoppanel', '/web/usersearch'));
+        $this->assertTrue($this->repository->panelMenuExists('sysoppanel', '/web/staffpanel'));
         $this->assertFalse($this->repository->panelMenuExists('sysoppanel', 'absent.php'));
     }
 

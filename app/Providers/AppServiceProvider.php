@@ -21,7 +21,6 @@ use App\Contracts\Repositories\CountryRepositoryInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Contracts\Repositories\InfoRepositoryInterface;
 use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
-use App\Contracts\Repositories\MysqlStatsRepositoryInterface;
 use App\Contracts\Repositories\NotificationFeedRepositoryInterface;
 use App\Contracts\Repositories\OfferCommentRepositoryInterface;
 use App\Contracts\Repositories\OfferRepositoryInterface;
@@ -43,7 +42,6 @@ use App\Contracts\Repositories\UsercpLookupRepositoryInterface;
 use App\Contracts\Repositories\UsercpRepositoryInterface;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
-use App\Contracts\Repositories\UserSearchRepositoryInterface;
 use App\Contracts\SecureTokenServiceInterface;
 use App\Contracts\SeedBonusServiceInterface;
 use App\Contracts\UsercpForumBuilderInterface;
@@ -63,7 +61,6 @@ use App\Repositories\CountryRepository;
 use App\Repositories\ForumRepository;
 use App\Repositories\InfoRepository;
 use App\Repositories\MeiliSearchRepository;
-use App\Repositories\MysqlStatsRepository;
 use App\Repositories\NotificationFeedRepository;
 use App\Repositories\OfferCommentRepository;
 use App\Repositories\OfferRepository;
@@ -86,7 +83,6 @@ use App\Repositories\UsercpLookupRepository;
 use App\Repositories\UsercpRepository;
 use App\Repositories\UserModerationRepository;
 use App\Repositories\UserRepository;
-use App\Repositories\UserSearchRepository;
 use App\Services\BonusLedgerService;
 use App\Services\CleanupService;
 use App\Services\ForumIndexService;
@@ -201,7 +197,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ForumRepositoryInterface::class, ForumRepository::class);
         $this->app->bind(InfoRepositoryInterface::class, InfoRepository::class);
         $this->app->bind(MeiliSearchRepositoryInterface::class, MeiliSearchRepository::class);
-        $this->app->bind(MysqlStatsRepositoryInterface::class, MysqlStatsRepository::class);
         $this->app->bind(NotificationFeedRepositoryInterface::class, NotificationFeedRepository::class);
         $this->app->bind(OfferCommentRepositoryInterface::class, OfferCommentRepository::class);
         $this->app->bind(OfferRepositoryInterface::class, OfferRepository::class);
@@ -223,7 +218,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserModerationRepositoryInterface::class, UserModerationRepository::class);
         $this->app->bind(UsercpRepositoryInterface::class, UsercpRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
-        $this->app->bind(UserSearchRepositoryInterface::class, UserSearchRepository::class);
 
         // W6-01: /metrics collectors — one per domain, resolved once per request.
         $this->app->singleton(MetricsRegistry::class, static function ($app): MetricsRegistry {

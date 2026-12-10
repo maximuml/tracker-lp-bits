@@ -139,20 +139,6 @@ final class AdminToolsControllerTest extends TestCase
         $this->assertStringContainsString('Permission denied', (string) $response->getContent());
     }
 
-    public function test_testip_denies_access_for_guest(): void
-    {
-        $this->mockCurrentUser(null);
-
-        $controller = app(AdminToolsController::class);
-        $request = Request::create('/testip', 'GET');
-        app()->instance('request', $request);
-
-        $response = $controller->testip($request);
-
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
-    }
-
     public function test_location_denies_access_for_guest(): void
     {
         $this->mockCurrentUser(null);

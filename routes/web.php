@@ -214,10 +214,8 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('system/update', [SystemBulkController::class, 'systemUpdate']);
     Route::post('system/increment-bulk', [SystemBulkController::class, 'incrementBulkSend']);
     Route::post('system/cleanup', [SystemMaintenanceController::class, 'cleanup']);
-    Route::post('system/mail-test', [SystemMaintenanceController::class, 'mailtestSubmit']);
     Route::post('system/clear-cache', [AdminToolsController::class, 'clearCacheSubmit']);
     Route::post('system/location', [AdminToolsController::class, 'locationSubmit']);
-    Route::post('system/test-ip', [AdminToolsController::class, 'testIpSubmit']);
     Route::post('admin/user-ban-log', [AdminToolsController::class, 'userBanLogSubmit']);
     Route::post('admin/users/reset', [UserAdminController::class, 'resetSubmit']);
     Route::post('admin/users/self-enable', [UserAdminController::class, 'selfEnableSubmit']);
@@ -247,7 +245,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('polls/overview', [PollController::class, 'polloverviewSubmit']);
     Route::post('faq/manage', [FaqController::class, 'faqManageSubmit']);
     Route::post('faq/actions', [FaqController::class, 'faqActionsSubmit']);
-    Route::post('admin/users/add', [UserAdminController::class, 'adduserSubmit']);
     Route::post('admin/bitbucket-log', [InfoController::class, 'bitbucketLogSubmit']);
     Route::post('info/donated', [InfoController::class, 'donatedSubmit']);
     Route::post('offers/create', [OfferController::class, 'store']);
@@ -308,7 +305,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('report', [ModerationController::class, 'report'])->name('report.legacy');
     Route::get('reports', [ModerationController::class, 'reports'])->name('reports.legacy');
     Route::get('search', [SearchController::class, 'search'])->name('search.legacy');
-    Route::get('usersearch', [SearchController::class, 'usersearch'])->name('usersearch.legacy');
     Route::get('autocomplete_torrents', [TorrentAjaxController::class, 'autocompleteTorrents'])->name('autocomplete_torrents.legacy');
     Route::get('shoutbox_history', [ShoutboxController::class, 'shoutboxHistory'])->name('shoutbox_history.legacy');
     Route::get('notifications', [NotificationController::class, 'index'])->middleware('throttle:notifications')->name('notifications.legacy');
@@ -339,16 +335,12 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('users', [UserAdminController::class, 'users'])->name('users.legacy');
     Route::get('staffpanel', [StaffPageController::class, 'staffpanel'])->name('staffpanel.legacy');
     Route::get('location', [AdminToolsController::class, 'location'])->name('location.legacy');
-    Route::get('mailtest', [SystemMaintenanceController::class, 'mailtest'])->name('mailtest.legacy');
-    Route::get('mysql_stats', [SystemMaintenanceController::class, 'mysqlStats'])->name('mysql_stats.legacy');
     Route::get('reset', [UserAdminController::class, 'reset'])->name('reset.legacy');
     Route::get('self-enable', [UserAdminController::class, 'selfEnable'])->name('self-enable.legacy');
     Route::get('unco', [UserAdminController::class, 'unco'])->name('unco.legacy');
-    Route::get('adduser', [UserAdminController::class, 'adduser'])->name('adduser.legacy');
     Route::get('bitbucketlog', [InfoController::class, 'bitbucketlog'])->name('bitbucketlog.legacy');
     Route::get('increment-bulk', [SystemBulkController::class, 'incrementBulk'])->name('increment-bulk.legacy');
     Route::get('setlist_lookup', [SystemBulkController::class, 'setlistLookup'])->middleware('throttle:setlist')->name('setlist_lookup.legacy');
-    Route::get('testip', [AdminToolsController::class, 'testip'])->name('testip.legacy');
 });
 
 // Passkey assertion endpoints called by the login page — guest-facing,

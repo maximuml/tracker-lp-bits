@@ -78,8 +78,6 @@ const PAGES = [
   ['getrss', '/getrss.php'],
   ['news', '/web/news'],
   ['donate', '/donate.php'],
-  ['mysql-stats', '/web/mysql_stats'],
-  ['usersearch', '/usersearch.php'],
   ['contactstaff', '/web/contactstaff'],
   // staff single-page tools
   ['staff-masspm', '/staffmess.php'],
@@ -91,9 +89,7 @@ const PAGES = [
   ['staff-ipcheck', '/ipcheck.php'],
   ['staff-cheaters', '/cheaters.php'],
   ['staff-stats', '/stats.php'],
-  ['staff-testip', '/testip.php'],
   ['staff-unco', '/unco.php'],
-  ['staff-adduser', '/adduser.php'],
   ['staff-reset', '/reset.php'],
   ['staff-bans', '/bans.php'],
   ['staff-docleanup', '/docleanup.php'],

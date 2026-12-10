@@ -353,31 +353,6 @@ final class PageShellTest extends TestCase
         $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Clear cache<\/h1>/', $html);
     }
 
-    public function test_testip_page_has_visible_heading(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/testip');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Test IP address<\/h1>/', $html);
-    }
-
-    public function test_adduser_page_has_visible_heading_and_add_form(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/adduser');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Add user<\/h1>/', $html);
-        $this->assertStringContainsString('action="/web/admin/users/add"', $html);
-    }
-
     public function test_modrules_page_has_visible_heading(): void
     {
         /** @var User $user */
@@ -468,33 +443,6 @@ final class PageShellTest extends TestCase
         $html = (string) $response->getContent();
         $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">User ban log<\/h1>/', $html);
         $this->assertStringContainsString('name="q"', $html);
-    }
-
-    public function test_usersearch_page_has_visible_heading_and_search_fields(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/usersearch');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Administrative User Search<\/h1>/', $html);
-        $this->assertStringContainsString('name="n"', $html);
-        $this->assertStringContainsString('name="em"', $html);
-    }
-
-    public function test_mysql_stats_page_has_visible_heading(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/mysql_stats');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Mysql Server Status<\/h1>/', $html);
-        $this->assertStringNotContainsString('<h1 class="nx-sr-only">', $html);
     }
 
     public function test_forums_index_has_visible_heading_and_tabs(): void

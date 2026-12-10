@@ -6,7 +6,6 @@ namespace Tests\Unit\Http\Controllers;
 
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Contracts\Repositories\InfoRepositoryInterface;
-use App\Contracts\Repositories\MysqlStatsRepositoryInterface;
 use App\Contracts\Repositories\OfferRepositoryInterface;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\Contracts\Repositories\ShoutboxRepositoryInterface;
@@ -23,7 +22,6 @@ use App\Http\Controllers\InfoController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\RulesController;
 use App\Http\Controllers\ShoutboxController;
-use App\Http\Controllers\SystemMaintenanceController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\TopicController;
@@ -75,7 +73,6 @@ final class RepositoryInterfaceInjectionTest extends TestCase
         yield 'FaqController + InfoRepositoryInterface' => [FaqController::class, InfoRepositoryInterface::class];
         yield 'ShoutboxController + ShoutboxRepositoryInterface' => [ShoutboxController::class, ShoutboxRepositoryInterface::class];
         yield 'ToptenController + ToptenRepositoryInterface' => [ToptenController::class, ToptenRepositoryInterface::class];
-        yield 'SystemMaintenanceController + MysqlStatsRepositoryInterface' => [SystemMaintenanceController::class, MysqlStatsRepositoryInterface::class];
     }
 
     /**

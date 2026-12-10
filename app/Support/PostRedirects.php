@@ -76,7 +76,6 @@ final class PostRedirects
         'user-ban-log' => ['target' => '/web/admin/user-ban-log'],
         'takeflush' => ['target' => '/web/torrents/flush'],
         'takereseed' => ['target' => '/web/torrents/reseed'],
-        'clearcache' => ['target' => '/web/system/clear-cache'],
         'fastdelete' => ['target' => '/web/torrents/fast-delete'],
         'donated' => ['target' => '/web/info/donated'],
         'faqmanage' => ['target' => '/web/faq/manage'],

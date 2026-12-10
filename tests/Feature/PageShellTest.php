@@ -341,18 +341,6 @@ final class PageShellTest extends TestCase
         $this->assertStringNotContainsString('<h1 class="text-center">', $html);
     }
 
-    public function test_clearcache_page_has_visible_heading(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/clearcache');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Clear cache<\/h1>/', $html);
-    }
-
     public function test_modrules_page_has_visible_heading(): void
     {
         /** @var User $user */

@@ -70,7 +70,6 @@ final class DestructiveActionsRedirectTest extends TestCase
             ['/takeinvite', '/web/invites/send'],
             ['/takeupdate', '/web/system/update'],
             ['/docleanup', '/web/system/cleanup'],
-            ['/clearcache', '/web/system/clear-cache'],
             ['/location', '/web/system/location'],
             ['/user-ban-log', '/web/admin/user-ban-log'],
             ['/reset', '/web/admin/users/reset'],

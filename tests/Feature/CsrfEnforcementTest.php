@@ -100,13 +100,6 @@ final class CsrfEnforcementTest extends TestCase
         $this->assertContains($response->status(), [419, 302]);
     }
 
-    public function test_post_without_csrf_token_to_clearcache_returns_419(): void
-    {
-        $response = $this->post('/clearcache', []);
-
-        $this->assertContains($response->status(), [419, 302]);
-    }
-
     public function test_post_without_csrf_token_to_settings_returns_419(): void
     {
         $response = $this->post('/settings', []);
@@ -168,7 +161,6 @@ final class CsrfEnforcementTest extends TestCase
 
         // Should NOT contain form-based admin routes
         $this->assertNotContains('modtask', $except);
-        $this->assertNotContains('clearcache', $except);
         $this->assertNotContains('takeupload', $except);
         $this->assertNotContains('settings', $except);
         $this->assertNotContains('takeinvite', $except);

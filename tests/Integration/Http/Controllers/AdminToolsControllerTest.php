@@ -7,7 +7,6 @@ namespace Tests\Integration\Http\Controllers;
 use App\Contracts\LocationServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Http\Controllers\AdminToolsController;
-use App\Http\Requests\ClearCacheRequest;
 use App\Http\Requests\LocationPostRequest;
 use App\Http\Requests\UserBanLogRequest;
 use App\Models\User;
@@ -123,20 +122,6 @@ final class AdminToolsControllerTest extends TestCase
         $response = $controller->userBanLog($request);
 
         $this->assertInstanceOf(View::class, $response);
-    }
-
-    public function test_clear_cache_denies_access_for_guest(): void
-    {
-        $this->mockCurrentUser(null);
-
-        $controller = app(AdminToolsController::class);
-        $request = Request::create('/clearcache', 'GET');
-        app()->instance('request', $request);
-
-        $response = $controller->clearCache($request);
-
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
     }
 
     public function test_location_denies_access_for_guest(): void
@@ -334,60 +319,6 @@ final class AdminToolsControllerTest extends TestCase
         $response = $controller->userBanLog($request);
 
         $this->assertInstanceOf(View::class, $response);
-    }
-
-    public function test_clear_cache_denies_authenticated_user_below_moderator_class(): void
-    {
-        $this->loginAsClass(\constant('UC_MODERATOR') - 1);
-
-        $controller = app(AdminToolsController::class);
-        $request = Request::create('/clearcache', 'GET');
-        app()->instance('request', $request);
-
-        $response = $controller->clearCache($request);
-
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
-    }
-
-    public function test_clear_cache_allows_moderator_class(): void
-    {
-        $this->loginAsClass(\constant('UC_MODERATOR'));
-
-        $controller = app(AdminToolsController::class);
-        $request = Request::create('/clearcache', 'GET');
-        app()->instance('request', $request);
-
-        $response = $controller->clearCache($request);
-
-        $this->assertInstanceOf(View::class, $response);
-    }
-
-    public function test_clear_cache_submit_denies_authenticated_user_below_moderator_class(): void
-    {
-        $this->loginAsClass(\constant('UC_MODERATOR') - 1);
-
-        $controller = app(AdminToolsController::class);
-        $request = ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'x']);
-        app()->instance('request', $request);
-
-        $response = $controller->clearCacheSubmit($request);
-
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
-    }
-
-    public function test_clear_cache_submit_allows_moderator_class(): void
-    {
-        $this->loginAsClass(\constant('UC_MODERATOR'));
-
-        $controller = app(AdminToolsController::class);
-        $request = ClearCacheRequest::create('/clearcache', 'POST', ['cachename' => 'some_cache']);
-        app()->instance('request', $request);
-
-        $response = $controller->clearCacheSubmit($request);
-
-        $this->assertNotInstanceOf(Response::class, $response);
     }
 
     public function test_location_denies_authenticated_user_below_sysop_class(): void

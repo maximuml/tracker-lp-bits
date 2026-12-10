@@ -212,7 +212,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('invites/send', [SystemBulkController::class, 'sendInvite']);
     Route::post('system/update', [SystemBulkController::class, 'systemUpdate']);
     Route::post('system/cleanup', [SystemMaintenanceController::class, 'cleanup']);
-    Route::post('system/clear-cache', [AdminToolsController::class, 'clearCacheSubmit']);
     Route::post('system/location', [AdminToolsController::class, 'locationSubmit']);
     Route::post('admin/user-ban-log', [AdminToolsController::class, 'userBanLogSubmit']);
     Route::post('admin/users/reset', [UserAdminController::class, 'resetSubmit']);
@@ -325,7 +324,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('user-ban-log', [AdminToolsController::class, 'userBanLog'])->name('user-ban-log.legacy');
     Route::get('torrent_info', [TorrentMaintenanceController::class, 'torrentInfo'])->name('torrent_info.legacy');
     Route::get('viewsnatches', [TorrentAjaxController::class, 'viewSnatches'])->name('viewsnatches.legacy');
-    Route::get('clearcache', [AdminToolsController::class, 'clearCache'])->name('clearcache.legacy');
     Route::get('donated', [InfoController::class, 'donated'])->name('donated.legacy');
     Route::get('faqmanage', [FaqController::class, 'faqManage'])->name('faqmanage.legacy');
     Route::get('faqactions', [FaqController::class, 'faqActions'])->name('faqactions.legacy');

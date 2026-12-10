@@ -340,7 +340,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('staffpanel', [StaffPageController::class, 'staffpanel'])->name('staffpanel.legacy');
     Route::get('location', [AdminToolsController::class, 'location'])->name('location.legacy');
     Route::get('mailtest', [SystemMaintenanceController::class, 'mailtest'])->name('mailtest.legacy');
-    Route::get('mysql_stats', [SystemMaintenanceController::class, 'mysqlStats'])->name('mysql_stats.legacy');
     Route::get('reset', [UserAdminController::class, 'reset'])->name('reset.legacy');
     Route::get('self-enable', [UserAdminController::class, 'selfEnable'])->name('self-enable.legacy');
     Route::get('unco', [UserAdminController::class, 'unco'])->name('unco.legacy');

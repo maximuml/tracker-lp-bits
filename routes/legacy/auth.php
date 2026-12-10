@@ -186,7 +186,7 @@ $get301('/moresmilies', '/web/moresmilies');
 $get301('/smilies', '/web/smilies');
 $get301('/mailtest', '/web/mailtest');
 Route::post('/mailtest', [CompatRedirectController::class, 'post']);
-$get301('/mysql_stats', '/web/mysql_stats');
+$get301('/mysql_stats', '/web/staffpanel');
 $get301('/reset', '/web/reset');
 Route::post('/reset', [CompatRedirectController::class, 'post']);
 $get301('/self-enable', '/web/self-enable');

@@ -484,19 +484,6 @@ final class PageShellTest extends TestCase
         $this->assertStringContainsString('name="em"', $html);
     }
 
-    public function test_mysql_stats_page_has_visible_heading(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/mysql_stats');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Mysql Server Status<\/h1>/', $html);
-        $this->assertStringNotContainsString('<h1 class="nx-sr-only">', $html);
-    }
-
     public function test_forums_index_has_visible_heading_and_tabs(): void
     {
         /** @var User $user */

@@ -1,6 +1,6 @@
 # 👷‍♀️ 第一阶段：构建阶段，包含所有开发依赖
 # T-13: Digest-pinned for reproducible builds. Update via Renovate.
-FROM php:8.5-fpm-alpine@sha256:64535609509e0fd5c8529359e6b599a68ce42089defd565f7881efdae7687cea AS builder
+FROM php:8.5-fpm-alpine@sha256:cb7b14ce4f380d9c3785a6a5c88fb1624026bdf6c907c5620605809cc541adc5 AS builder
 
 RUN apk add --no-cache \
     $PHPIZE_DEPS \
@@ -43,7 +43,7 @@ RUN pecl channel-update pecl.php.net \
     && docker-php-ext-enable redis
 
 # 👨‍🍳 第二阶段：运行阶段，仅包含必要运行环境
-FROM php:8.5-fpm-alpine@sha256:64535609509e0fd5c8529359e6b599a68ce42089defd565f7881efdae7687cea
+FROM php:8.5-fpm-alpine@sha256:cb7b14ce4f380d9c3785a6a5c88fb1624026bdf6c907c5620605809cc541adc5
 
 # 复制已构建的扩展
 COPY --from=builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
@@ -62,7 +62,7 @@ RUN apk add --no-cache \
     libxml2 \
     gmp \
     oniguruma \
-    git~=2.54 \
+    git~=2.56 \
     mysql-client~=11.8 \
     mariadb-connector-c~=3.4
 

@@ -216,7 +216,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('system/cleanup', [SystemMaintenanceController::class, 'cleanup']);
     Route::post('system/clear-cache', [AdminToolsController::class, 'clearCacheSubmit']);
     Route::post('system/location', [AdminToolsController::class, 'locationSubmit']);
-    Route::post('system/test-ip', [AdminToolsController::class, 'testIpSubmit']);
     Route::post('admin/user-ban-log', [AdminToolsController::class, 'userBanLogSubmit']);
     Route::post('admin/users/reset', [UserAdminController::class, 'resetSubmit']);
     Route::post('admin/users/self-enable', [UserAdminController::class, 'selfEnableSubmit']);
@@ -345,7 +344,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('bitbucketlog', [InfoController::class, 'bitbucketlog'])->name('bitbucketlog.legacy');
     Route::get('increment-bulk', [SystemBulkController::class, 'incrementBulk'])->name('increment-bulk.legacy');
     Route::get('setlist_lookup', [SystemBulkController::class, 'setlistLookup'])->middleware('throttle:setlist')->name('setlist_lookup.legacy');
-    Route::get('testip', [AdminToolsController::class, 'testip'])->name('testip.legacy');
 });
 
 // Passkey assertion endpoints called by the login page — guest-facing,

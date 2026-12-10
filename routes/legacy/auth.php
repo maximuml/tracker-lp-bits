@@ -206,5 +206,4 @@ Route::get('/maxlogin', fn () => redirect('/nexusphp/security/login-attempts'))-
 Route::post('/maxlogin', fn () => redirect('/nexusphp/security/login-attempts'))->name('maxlogin.legacy.post');
 $get301('/setlist_lookup', '/web/setlist_lookup');
 Route::post('/take-increment-bulk', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('take-increment-bulk.legacy');
-$get301('/testip', '/web/testip');
-Route::post('/testip', [CompatRedirectController::class, 'post']);
+$get301('/testip', '/web/staffpanel');

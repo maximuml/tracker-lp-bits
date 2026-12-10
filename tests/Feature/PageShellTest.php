@@ -353,18 +353,6 @@ final class PageShellTest extends TestCase
         $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Clear cache<\/h1>/', $html);
     }
 
-    public function test_testip_page_has_visible_heading(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/testip');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Test IP address<\/h1>/', $html);
-    }
-
     public function test_adduser_page_has_visible_heading_and_add_form(): void
     {
         /** @var User $user */

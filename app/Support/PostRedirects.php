@@ -101,7 +101,6 @@ final class PostRedirects
         'downloadnotice' => ['target' => '/web/torrents/download-notice'],
         'thanks' => ['target' => '/web/torrents/thanks'],
         'take-increment-bulk' => ['target' => '/web/system/increment-bulk'],
-        'testip' => ['target' => '/web/system/test-ip'],
 
         // Stray dispatcher living in routes/web.php
         'usercp' => [

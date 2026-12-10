@@ -90,7 +90,6 @@ const PAGES = [
   ['staff-ipcheck', '/ipcheck.php'],
   ['staff-cheaters', '/cheaters.php'],
   ['staff-stats', '/stats.php'],
-  ['staff-testip', '/testip.php'],
   ['staff-unco', '/unco.php'],
   ['staff-adduser', '/adduser.php'],
   ['staff-reset', '/reset.php'],

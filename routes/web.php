@@ -214,7 +214,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('system/update', [SystemBulkController::class, 'systemUpdate']);
     Route::post('system/increment-bulk', [SystemBulkController::class, 'incrementBulkSend']);
     Route::post('system/cleanup', [SystemMaintenanceController::class, 'cleanup']);
-    Route::post('system/mail-test', [SystemMaintenanceController::class, 'mailtestSubmit']);
     Route::post('system/clear-cache', [AdminToolsController::class, 'clearCacheSubmit']);
     Route::post('system/location', [AdminToolsController::class, 'locationSubmit']);
     Route::post('system/test-ip', [AdminToolsController::class, 'testIpSubmit']);
@@ -339,7 +338,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('users', [UserAdminController::class, 'users'])->name('users.legacy');
     Route::get('staffpanel', [StaffPageController::class, 'staffpanel'])->name('staffpanel.legacy');
     Route::get('location', [AdminToolsController::class, 'location'])->name('location.legacy');
-    Route::get('mailtest', [SystemMaintenanceController::class, 'mailtest'])->name('mailtest.legacy');
     Route::get('reset', [UserAdminController::class, 'reset'])->name('reset.legacy');
     Route::get('self-enable', [UserAdminController::class, 'selfEnable'])->name('self-enable.legacy');
     Route::get('unco', [UserAdminController::class, 'unco'])->name('unco.legacy');

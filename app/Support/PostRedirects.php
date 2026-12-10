@@ -92,7 +92,6 @@ final class PostRedirects
         'docleanup' => ['target' => '/web/system/cleanup'],
         'location' => ['target' => '/web/system/location'],
         'preview' => ['target' => '/web/preview'],
-        'mailtest' => ['target' => '/web/system/mail-test'],
         'reset' => ['target' => '/web/admin/users/reset'],
         'self-enable' => ['target' => '/web/admin/users/self-enable'],
         'unco' => ['target' => '/web/admin/users/unco'],

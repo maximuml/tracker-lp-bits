@@ -72,7 +72,6 @@ final class DestructiveActionsRedirectTest extends TestCase
             ['/takeupdate', '/web/system/update'],
             ['/take-increment-bulk', '/web/system/increment-bulk'],
             ['/docleanup', '/web/system/cleanup'],
-            ['/mailtest', '/web/system/mail-test'],
             ['/clearcache', '/web/system/clear-cache'],
             ['/location', '/web/system/location'],
             ['/testip', '/web/system/test-ip'],

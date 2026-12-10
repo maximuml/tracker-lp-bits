@@ -145,7 +145,6 @@ final class UpgradeService
 
         // @since 1.6.3 — add usersearch.php and unco.php
         $this->addMenu('modpanel', [
-            ['name' => 'Confirm user', 'url' => '/web/unco', 'info' => 'Confirm user to complete registration'],
         ], $log);
 
         // @since 1.7.0 — add attendance_card to users

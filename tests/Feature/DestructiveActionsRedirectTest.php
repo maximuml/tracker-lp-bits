@@ -77,7 +77,6 @@ final class DestructiveActionsRedirectTest extends TestCase
             ['/user-ban-log', '/web/admin/user-ban-log'],
             ['/reset', '/web/admin/users/reset'],
             ['/self-enable', '/web/admin/users/self-enable'],
-            ['/unco', '/web/admin/users/unco'],
             ['/bitbucketlog', '/web/admin/bitbucket-log'],
             ['/donated', '/web/info/donated'],
             ['/thanks', '/web/torrents/thanks'],

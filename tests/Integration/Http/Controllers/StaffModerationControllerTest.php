@@ -218,8 +218,8 @@ final class StaffModerationControllerTest extends TestCase
         $response = $controller->modtaskSubmit($request);
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertStringContainsString('/web/unco', $response->getTargetUrl());
-        $this->assertStringContainsString('status=1', $response->getTargetUrl());
+        $this->assertStringContainsString('/nexusphp/users', $response->getTargetUrl());
+        $this->assertStringContainsString('pending', $response->getTargetUrl());
     }
 
     /**

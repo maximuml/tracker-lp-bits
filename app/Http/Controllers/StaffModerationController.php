@@ -90,7 +90,7 @@ class StaffModerationController extends BasePageController
 
             $this->modtaskRepository->confirmUser($userId, $confirm);
 
-            return redirect(Url::absolute($baseUrl).'/web/unco?status=1');
+            return redirect(Url::absolute($baseUrl).'/nexusphp/users?tableFilters[status][value]=pending');
         }
 
         if ($action !== 'edituser') {

@@ -219,7 +219,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('admin/user-ban-log', [AdminToolsController::class, 'userBanLogSubmit']);
     Route::post('admin/users/reset', [UserAdminController::class, 'resetSubmit']);
     Route::post('admin/users/self-enable', [UserAdminController::class, 'selfEnableSubmit']);
-    Route::post('admin/users/unco', [UserAdminController::class, 'uncoSubmit']);
     Route::post('torrents/thanks', [TorrentBookmarkController::class, 'thanksSubmit']);
     Route::post('torrents/download-notice', [TorrentDownloadController::class, 'downloadnoticeSubmit']);
     Route::post('bonus/magic', [BonusHistoryController::class, 'magicSubmit']);
@@ -337,7 +336,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('location', [AdminToolsController::class, 'location'])->name('location.legacy');
     Route::get('reset', [UserAdminController::class, 'reset'])->name('reset.legacy');
     Route::get('self-enable', [UserAdminController::class, 'selfEnable'])->name('self-enable.legacy');
-    Route::get('unco', [UserAdminController::class, 'unco'])->name('unco.legacy');
     Route::get('bitbucketlog', [InfoController::class, 'bitbucketlog'])->name('bitbucketlog.legacy');
     Route::get('increment-bulk', [SystemBulkController::class, 'incrementBulk'])->name('increment-bulk.legacy');
     Route::get('setlist_lookup', [SystemBulkController::class, 'setlistLookup'])->middleware('throttle:setlist')->name('setlist_lookup.legacy');

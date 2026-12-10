@@ -13,7 +13,6 @@ use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserClass as UserClassEnum;
 use App\Http\Requests\ResetUserRequest;
 use App\Http\Requests\SelfEnableRequest;
-use App\Http\Requests\UncoRequest;
 use App\Models\Setting;
 use App\Repositories\StaffDirectoryRepository;
 use App\Repositories\UserListingRepository;
@@ -382,42 +381,4 @@ class UserAdminController extends BasePageController
         return $this->renderPage($request, 'self-enable', true, ['vm' => SelfEnablePageViewModel::fromPageData($viewData)]);
     }
 
-    public function unco(Request $request): View|RedirectResponse|Response
-    {
-        if ($this->actor->isGuest()) {
-            $qs = $request->getQueryString();
-
-            return redirect('/web/unco'.($qs ? '?'.$qs : ''));
-        }
-
-        if (UserDisplay::currentClass() < UC_MODERATOR) {
-            return $this->abortResponse('Sorry', 'Access denied.');
-        }
-
-        $status = $request->query('status');
-        if ($status) {
-            PageResponses::assertId($status, true);
-        }
-
-        $rows = $this->staffDirectoryRepository->listPendingOrdered()
-            ->map(fn ($user) => $user->getAttributes())
-            ->toArray();
-
-        if (empty($rows)) {
-            if ($status) {
-                return $this->abortResponse('Updated!', 'The user account has been updated.');
-            }
-
-            return $this->abortResponse('Ups!', 'Nothing Found...');
-        }
-
-        return $this->renderPage($request, 'unco', true, [
-            'vm' => new UncoPageViewModel(status: $status !== null ? (int) $status : null, rows: $rows),
-        ]);
-    }
-
-    public function uncoSubmit(UncoRequest $request): View|RedirectResponse|Response
-    {
-        return $this->unco($request);
-    }
 }

@@ -106,7 +106,7 @@
         },
         {
             "file": "app/Services/Installer/UpgradeService.php",
-            "line": 207,
+            "line": 205,
             "method": "runLegacyFixups",
             "pattern": "DB::statement",
             "purpose": "Upgrade fixup (since 1.8.x): append missing notification option markers to users.notifs via UPDATE concat/instr",
@@ -116,7 +116,7 @@
         },
         {
             "file": "app/Services/Installer/UpgradeService.php",
-            "line": 289,
+            "line": 287,
             "method": "runExtraMigrate",
             "pattern": "DB::statement",
             "purpose": "Drop legacy torrents.tags column after the tag-pivot migration",

@@ -9,43 +9,30 @@ use App\Auth\AuthContext;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
-use App\Enums\UserClass as UserClassEnum;
 use App\Http\Requests\SendInviteRequest;
 use App\Http\Requests\SystemUpdateRequest;
-use App\Jobs\BulkUserMessageJob;
 use App\Models\Invite;
 use App\Models\Setting;
-use App\Models\User;
 use App\Repositories\InviteRepository;
 use App\Repositories\ModerationRepository;
 use App\Repositories\UserDetailRepository;
-use App\Repositories\UserListingRepository;
 use App\Services\PermissionChecker;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
 use App\Support\Email;
-use App\Support\Environment;
-use App\Support\Format;
 use App\Support\Locale;
 use App\Support\Lock;
-use App\Support\Log;
 use App\Support\Logger;
 use App\Support\Mail;
-use App\Support\RedisGuard;
-use App\Support\RequestValues;
 use App\Support\SafeExceptionMessage;
 use App\Support\SetlistLookup;
 use App\Support\Url;
-use App\Support\UserDisplay;
 use App\Support\Validators;
 use App\ViewModels\Email\InviteEmailViewModel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
-use Illuminate\View\View;
 
 class SystemBulkController extends BasePageController
 {
@@ -55,7 +42,7 @@ class SystemBulkController extends BasePageController
 
     private ?NexusCache $cache;
 
-    public function __construct(private readonly ModerationRepository $moderationRepository, private readonly UserListingRepository $userListingRepository, private readonly PermissionChecker $permissionChecker, private readonly InviteRepository $inviteRepository, private readonly UserDetailRepository $userDetailRepository,
+    public function __construct(private readonly ModerationRepository $moderationRepository, private readonly PermissionChecker $permissionChecker, private readonly InviteRepository $inviteRepository, private readonly UserDetailRepository $userDetailRepository,
         UserModerationRepositoryInterface $userModerationRepository,
         ActorContext $actor,
         ?NexusCache $cache,
@@ -290,5 +277,4 @@ class SystemBulkController extends BasePageController
             return response()->json(['success' => false, 'error' => 'Setlist lookup failed.']);
         }
     }
-
 }

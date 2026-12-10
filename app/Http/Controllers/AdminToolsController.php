@@ -9,14 +9,12 @@ use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\LocationPostRequest;
 use App\Http\Requests\UserBanLogRequest;
 use App\Repositories\UserModerationRepository;
-use App\Support\Cache\NexusCache;
 use App\Support\Html\SafeHtml;
 use App\Support\Network;
 use App\Support\Pagination;
 use App\Support\RequestValues;
 use App\Support\UserDisplay;
 use App\Support\Validators;
-use App\ViewModels\ClearcachePageViewModel;
 use App\ViewModels\LocationPageViewModel;
 use App\ViewModels\UserBanLogPageViewModel;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +27,6 @@ class AdminToolsController extends BasePageController
     public function __construct(private readonly UserModerationRepository $userModerationRepository,
         private readonly LocationServiceInterface $locationService,
         private readonly ActorContext $actor,
-        private readonly ?NexusCache $cache,
     ) {}
 
     public function userBanLog(Request $request): View|RedirectResponse|Response

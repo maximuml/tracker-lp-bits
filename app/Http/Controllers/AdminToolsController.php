@@ -29,7 +29,6 @@ use Illuminate\View\View;
 class AdminToolsController extends BasePageController
 {
     public function __construct(private readonly UserModerationRepository $userModerationRepository,
-        private readonly ModerationRepository $moderationRepository,
         private readonly LocationServiceInterface $locationService,
         private readonly ActorContext $actor,
         private readonly ?NexusCache $cache,

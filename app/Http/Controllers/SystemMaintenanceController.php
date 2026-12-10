@@ -19,7 +19,6 @@ use Illuminate\View\View;
 class SystemMaintenanceController extends BasePageController
 {
     public function __construct(
-        private readonly ActorContext $actor,
         private readonly CleanupServiceInterface $cleanupService,
     ) {}
 

@@ -458,20 +458,6 @@ final class PageShellTest extends TestCase
         $this->assertStringContainsString('name="q"', $html);
     }
 
-    public function test_usersearch_page_has_visible_heading_and_search_fields(): void
-    {
-        /** @var User $user */
-        $user = User::factory()->create(['class' => UserClass::SYSOP->value]);
-
-        $response = $this->withNexusCookie($user)->get('/web/usersearch');
-
-        $response->assertOk();
-        $html = (string) $response->getContent();
-        $this->assertMatchesRegularExpression('/<h1 class="nx-page__title">Administrative User Search<\/h1>/', $html);
-        $this->assertStringContainsString('name="n"', $html);
-        $this->assertStringContainsString('name="em"', $html);
-    }
-
     public function test_forums_index_has_visible_heading_and_tabs(): void
     {
         /** @var User $user */

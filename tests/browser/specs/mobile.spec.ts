@@ -151,7 +151,6 @@ test.describe('mobile staff forms', () => {
   // document.scrollWidth — measure the container itself plus the
   // geometry of its controls instead.
   for (const path of [
-    '/web/usersearch',
     '/web/modrules',
     '/web/invite?id=1',
     '/web/shoutbox_history',

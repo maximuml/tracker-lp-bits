@@ -54,11 +54,11 @@ final class StaffDirectoryRepositoryTest extends TestCase
     public function test_panel_menu_exists_matches_legacy_and_canonical(): void
     {
         DB::table('sysoppanel')->insert(['name' => 'Bans', 'url' => 'bans.php', 'info' => 'i']);
-        DB::table('sysoppanel')->insert(['name' => 'Search', 'url' => '/web/usersearch', 'info' => 'i']);
+        DB::table('sysoppanel')->insert(['name' => 'Search', 'url' => '/web/staffpanel', 'info' => 'i']);
 
         $this->assertTrue($this->repository->panelMenuExists('sysoppanel', 'bans.php'));
         $this->assertTrue($this->repository->panelMenuExists('sysoppanel', '/bans.php'));
-        $this->assertTrue($this->repository->panelMenuExists('sysoppanel', '/web/usersearch'));
+        $this->assertTrue($this->repository->panelMenuExists('sysoppanel', '/web/staffpanel'));
         $this->assertFalse($this->repository->panelMenuExists('sysoppanel', 'absent.php'));
     }
 

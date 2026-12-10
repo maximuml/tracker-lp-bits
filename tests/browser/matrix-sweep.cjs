@@ -78,7 +78,6 @@ const PAGES = [
   ['getrss', '/getrss.php'],
   ['news', '/web/news'],
   ['donate', '/donate.php'],
-  ['usersearch', '/usersearch.php'],
   ['contactstaff', '/web/contactstaff'],
   // staff single-page tools
   ['staff-masspm', '/staffmess.php'],

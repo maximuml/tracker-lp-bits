@@ -136,7 +136,7 @@ Route::post('/faqmanage', [CompatRedirectController::class, 'post']);
 $get301('/faqactions', '/web/faqactions');
 Route::post('/faqactions', [CompatRedirectController::class, 'post']);
 $get301('/search', '/web/search');
-$get301('/usersearch', '/web/usersearch');
+$get301('/usersearch', '/nexusphp/users');
 $get301('/autocomplete_torrents', '/web/autocomplete_torrents');
 Route::get('/comment/add', [WebCommentController::class, 'create'])->middleware('throttle:comment');
 Route::post('/comment', [WebCommentController::class, 'store'])->middleware('throttle:comment');

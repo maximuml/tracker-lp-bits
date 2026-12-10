@@ -306,7 +306,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('report', [ModerationController::class, 'report'])->name('report.legacy');
     Route::get('reports', [ModerationController::class, 'reports'])->name('reports.legacy');
     Route::get('search', [SearchController::class, 'search'])->name('search.legacy');
-    Route::get('usersearch', [SearchController::class, 'usersearch'])->name('usersearch.legacy');
     Route::get('autocomplete_torrents', [TorrentAjaxController::class, 'autocompleteTorrents'])->name('autocomplete_torrents.legacy');
     Route::get('shoutbox_history', [ShoutboxController::class, 'shoutboxHistory'])->name('shoutbox_history.legacy');
     Route::get('notifications', [NotificationController::class, 'index'])->middleware('throttle:notifications')->name('notifications.legacy');

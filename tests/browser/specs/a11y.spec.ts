@@ -340,7 +340,6 @@ test.describe('staff form accessible names', () => {
     '/web/modrules?act=newsect',
     '/web/makepoll',
     '/web/faqactions?action=addsection',
-    '/web/adduser',
     '/userdetails?id=10001',
     '/web/clearcache',
     '/web/settings?action=basicsettings',

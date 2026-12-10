@@ -85,16 +85,6 @@
             "reason": "INSERT ... SELECT with a literal NOW() column appended cannot be expressed by the query builder (insertUsing cannot append expressions)"
         },
         {
-            "file": "app/Repositories/MysqlStatsRepository.php",
-            "line": 30,
-            "method": "status",
-            "pattern": "DB::select",
-            "purpose": "Read MySQL server status variables (SHOW STATUS) for the admin stats page",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "SHOW STATUS is a server administration statement, not table DML; there is no query-builder equivalent"
-        },
-        {
             "file": "app/Services/Installer/UpgradeService.php",
             "line": 75,
             "method": "runLegacyFixups",
@@ -116,7 +106,7 @@
         },
         {
             "file": "app/Services/Installer/UpgradeService.php",
-            "line": 208,
+            "line": 207,
             "method": "runLegacyFixups",
             "pattern": "DB::statement",
             "purpose": "Upgrade fixup (since 1.8.x): append missing notification option markers to users.notifs via UPDATE concat/instr",
@@ -126,7 +116,7 @@
         },
         {
             "file": "app/Services/Installer/UpgradeService.php",
-            "line": 290,
+            "line": 289,
             "method": "runExtraMigrate",
             "pattern": "DB::statement",
             "purpose": "Drop legacy torrents.tags column after the tag-pivot migration",

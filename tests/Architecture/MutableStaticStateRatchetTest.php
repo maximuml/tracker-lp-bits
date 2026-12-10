@@ -59,7 +59,6 @@ final class MutableStaticStateRatchetTest extends TestCase
     private const WORKER_SAFE_ALLOWLIST = [
         'Repositories/TorrentRepository.php', // const-like include/filter tables
         'Repositories/UserRepository.php', // const-like include tables
-        'Repositories/MysqlStatsRepository.php', // const unit/date tables
         'Repositories/MeiliSearchRepository.php', // shared client + const maps
         'Repositories/TorrentDownloadRepository.php', // HKDF memo keyed by passkey
         'Services/MeiliSearchFilterService.php', // const query maps

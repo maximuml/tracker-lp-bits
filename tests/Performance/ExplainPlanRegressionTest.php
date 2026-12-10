@@ -15,7 +15,6 @@ use App\Repositories\TopicRepository;
 use App\Repositories\ToptenRepository;
 use App\Repositories\TorrentDetailRepository;
 use App\Repositories\TorrentListingRepository;
-use App\Repositories\UserSearchRepository;
 use App\Services\Announce\PeerLifecycle;
 use App\Services\Announce\PeerLimitGuard;
 use App\Services\Cleanup\Tasks\PeerCleanupTask;
@@ -346,26 +345,6 @@ final class ExplainPlanRegressionTest extends TestCase
     }
 
     // --- user search --------------------------------------------------------
-
-    public function test_admin_user_search_by_username_uses_index(): void
-    {
-        // Deterministic username: UserSearchRepository::hasWildcard()
-        // treats _ % ? * as wildcards, and faker names may contain them —
-        // a wildcard would turn the exact-match into a LIKE range scan.
-        $user = User::factory()->create(['username' => 'admsearch'.random_int(10000, 99999)]);
-
-        $queries = $this->captureQueries(
-            fn () => app(UserSearchRepository::class)->administrativeSearch(['n' => $user->username], false)
-        );
-
-        $plan = $this->explainFirstForTable($queries, 'u', 'admin user search');
-        $row = $this->assertTableUsesIndex($plan, 'u', 'admin user search by username');
-        $this->assertContains(
-            $row->type,
-            ['const', 'eq_ref', 'ref'],
-            'exact username search should hit users_username_unique.',
-        );
-    }
 
     // --- unread forum / PM --------------------------------------------------
 

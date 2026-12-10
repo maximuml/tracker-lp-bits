@@ -32,7 +32,6 @@ use App\Contracts\Repositories\UsercpLookupRepositoryInterface;
 use App\Contracts\Repositories\UsercpRepositoryInterface;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
-use App\Contracts\Repositories\UserSearchRepositoryInterface;
 use App\Repositories\AttachmentRepository;
 use App\Repositories\AuthRepository;
 use App\Repositories\CategoryRepository;
@@ -61,7 +60,6 @@ use App\Repositories\UsercpLookupRepository;
 use App\Repositories\UsercpRepository;
 use App\Repositories\UserModerationRepository;
 use App\Repositories\UserRepository;
-use App\Repositories\UserSearchRepository;
 use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -251,14 +249,6 @@ final class RepositoryContractTest extends TestCase
         $mock = Mockery::mock(UsercpLookupRepositoryInterface::class);
         $this->app->instance(UsercpLookupRepositoryInterface::class, $mock);
         $this->assertSame($mock, $this->app->make(UsercpLookupRepositoryInterface::class));
-    }
-
-    public function test_user_search_repository_interface_binding(): void
-    {
-        $this->assertInstanceOf(UserSearchRepository::class, $this->app->make(UserSearchRepositoryInterface::class));
-        $mock = Mockery::mock(UserSearchRepositoryInterface::class);
-        $this->app->instance(UserSearchRepositoryInterface::class, $mock);
-        $this->assertSame($mock, $this->app->make(UserSearchRepositoryInterface::class));
     }
 
     public function test_usercp_repository_interface_binding(): void

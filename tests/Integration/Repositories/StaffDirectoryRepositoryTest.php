@@ -46,9 +46,9 @@ final class StaffDirectoryRepositoryTest extends TestCase
 
     public function test_insert_panel_menu_stores_root_relative_url(): void
     {
-        $id = $this->repository->insertPanelMenu('adminpanel', ['name' => 'New', 'url' => 'adduser.php', 'info' => 'i']);
+        $id = $this->repository->insertPanelMenu('adminpanel', ['name' => 'New', 'url' => 'staffpanel', 'info' => 'i']);
 
-        $this->assertSame('/adduser.php', DB::table('adminpanel')->where('id', $id)->value('url'));
+        $this->assertSame('/staffpanel', DB::table('adminpanel')->where('id', $id)->value('url'));
     }
 
     public function test_panel_menu_exists_matches_legacy_and_canonical(): void

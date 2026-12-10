@@ -9,7 +9,6 @@ use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\ClearCacheRequest;
 use App\Http\Requests\LocationPostRequest;
 use App\Http\Requests\UserBanLogRequest;
-use App\Repositories\ModerationRepository;
 use App\Repositories\UserModerationRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Html\SafeHtml;
@@ -333,5 +332,4 @@ class AdminToolsController extends BasePageController
         ]);
 
     }
-
 }

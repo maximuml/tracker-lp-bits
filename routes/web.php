@@ -245,7 +245,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('polls/overview', [PollController::class, 'polloverviewSubmit']);
     Route::post('faq/manage', [FaqController::class, 'faqManageSubmit']);
     Route::post('faq/actions', [FaqController::class, 'faqActionsSubmit']);
-    Route::post('admin/users/add', [UserAdminController::class, 'adduserSubmit']);
     Route::post('admin/bitbucket-log', [InfoController::class, 'bitbucketLogSubmit']);
     Route::post('info/donated', [InfoController::class, 'donatedSubmit']);
     Route::post('offers/create', [OfferController::class, 'store']);
@@ -339,7 +338,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('reset', [UserAdminController::class, 'reset'])->name('reset.legacy');
     Route::get('self-enable', [UserAdminController::class, 'selfEnable'])->name('self-enable.legacy');
     Route::get('unco', [UserAdminController::class, 'unco'])->name('unco.legacy');
-    Route::get('adduser', [UserAdminController::class, 'adduser'])->name('adduser.legacy');
     Route::get('bitbucketlog', [InfoController::class, 'bitbucketlog'])->name('bitbucketlog.legacy');
     Route::get('increment-bulk', [SystemBulkController::class, 'incrementBulk'])->name('increment-bulk.legacy');
     Route::get('setlist_lookup', [SystemBulkController::class, 'setlistLookup'])->middleware('throttle:setlist')->name('setlist_lookup.legacy');

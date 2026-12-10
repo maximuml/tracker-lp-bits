@@ -11,7 +11,6 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserClass as UserClassEnum;
-use App\Http\Requests\AddUserRequest;
 use App\Http\Requests\ResetUserRequest;
 use App\Http\Requests\SelfEnableRequest;
 use App\Http\Requests\UncoRequest;
@@ -420,38 +419,5 @@ class UserAdminController extends BasePageController
     public function uncoSubmit(UncoRequest $request): View|RedirectResponse|Response
     {
         return $this->unco($request);
-    }
-
-    public function adduser(Request $request): Response|RedirectResponse|View
-    {
-        $administratorClass = defined('UC_ADMINISTRATOR') ? \constant('UC_ADMINISTRATOR') : 0;
-        if (UserDisplay::currentClass() < $administratorClass) {
-            return $this->abortResponse('Error', 'Access denied.');
-        }
-
-        return $this->renderPage($request, 'adduser', true);
-    }
-
-    public function adduserSubmit(AddUserRequest $request): Response|RedirectResponse|View
-    {
-        $administratorClass = defined('UC_ADMINISTRATOR') ? \constant('UC_ADMINISTRATOR') : 0;
-        if (UserDisplay::currentClass() < $administratorClass) {
-            return $this->abortResponse('Error', 'Access denied.');
-        }
-
-        $userRep = $this->userRepository;
-        try {
-            $newUser = $userRep->store([
-                'username' => $request->post('username'),
-                'email' => $request->post('email'),
-                'password' => $request->post('password'),
-                'password_confirmation' => $request->post('password2'),
-            ]);
-        } catch (\Exception $e) {
-            return $this->abortResponse('ERROR', SafeExceptionMessage::message($e));
-        }
-
-        return redirect('/userdetails?id='.(int) $newUser->id);
-
     }
 }

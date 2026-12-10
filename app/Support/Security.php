@@ -53,7 +53,7 @@ final class Security
             return $src;
         }
 
-        $dangerScriptsPattern = '/(logout|login|ajax|announce|scrape|adduser|modtask|docleanup|freeleech|take.*)\.php/i';
+        $dangerScriptsPattern = '/(logout|login|ajax|announce|scrape|modtask|docleanup|freeleech|take.*)\.php/i';
         if (preg_match($dangerScriptsPattern, $path)) {
             $msg = sprintf('[DANGER_URL]: %s [%s]', $src, RequestContext::instance()->getRequestId());
             Logger::writeWithContext($msg, 'alert');

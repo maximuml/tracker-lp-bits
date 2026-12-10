@@ -95,7 +95,6 @@ final class PostRedirects
         'reset' => ['target' => '/web/admin/users/reset'],
         'self-enable' => ['target' => '/web/admin/users/self-enable'],
         'unco' => ['target' => '/web/admin/users/unco'],
-        'adduser' => ['target' => '/web/admin/users/add'],
         'bitbucketlog' => ['target' => '/web/admin/bitbucket-log'],
         'delete' => ['target' => '/web/torrents/delete'],
         'downloadnotice' => ['target' => '/web/torrents/download-notice'],

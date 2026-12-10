@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\Repositories\AuthRepositoryInterface;
+use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
@@ -27,6 +28,7 @@ class WebAuthService
         private readonly UserRepositoryInterface $userRepository,
         private readonly AuthRepositoryInterface $authRepository,
         private readonly UserAccountRepository $userAccountRepository,
+        private readonly UserModerationRepositoryInterface $userModerationRepository,
     ) {}
 
     private static function getMaxLoginAttempts(): int
@@ -171,7 +173,12 @@ class WebAuthService
 
         if (! $user->enabled && (int) SiteConfig::current()->bonus->selfEnable() <= 0) {
             $this->recordFailedAttempt($ip);
-            throw new AuthenticationException('Account disabled.');
+            $message = 'Account disabled.';
+            $banLog = $this->userModerationRepository->latestBanLogForUser((int) ($user->id ?? 0));
+            if ($banLog !== null && $banLog->reason !== null && $banLog->reason !== '') {
+                $message .= ' Reason: '.$banLog->reason;
+            }
+            throw new AuthenticationException($message);
         }
 
         if (! empty($user->two_step_secret)) {

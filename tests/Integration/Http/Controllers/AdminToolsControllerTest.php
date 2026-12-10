@@ -74,23 +74,40 @@ final class AdminToolsControllerTest extends TestCase
         $this->assertStringContainsString('/web/user-ban-log?q=spam', $response->getTargetUrl());
     }
 
-    public function test_user_ban_log_denies_regular_user(): void
+    public function test_user_ban_log_scopes_regular_user_to_own_records(): void
     {
-        $this->mockCurrentUser(['id' => 1, 'username' => 'u', 'class' => 1]);
+        /** @var User $user */
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        app(CurrentUser::class)->set($user->toLegacyArray());
+        app()->instance(ActorContext::class, ActorContext::fromAuth($user));
+
+        $repository = Mockery::mock(UserModerationRepository::class);
+        $repository->shouldReceive('banLogsForUser')->once()->with((int) $user->id)->andReturn(new Collection);
+        $repository->shouldNotReceive('countBanLogs');
+        $repository->shouldNotReceive('listBanLogs');
+        app()->instance(UserModerationRepository::class, $repository);
 
         $controller = app(AdminToolsController::class);
-        $request = Request::create('/user-ban-log', 'GET');
+        $request = Request::create('/user-ban-log', 'GET', ['q' => 'ignored']);
         app()->instance('request', $request);
 
         $response = $controller->userBanLog($request);
 
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+        $this->assertInstanceOf(View::class, $response);
     }
 
-    public function test_user_ban_log_submit_denies_regular_user(): void
+    public function test_user_ban_log_submit_scopes_regular_user_to_own_records(): void
     {
-        $this->mockCurrentUser(['id' => 1, 'username' => 'u', 'class' => 1]);
+        /** @var User $user */
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        app(CurrentUser::class)->set($user->toLegacyArray());
+        app()->instance(ActorContext::class, ActorContext::fromAuth($user));
+
+        $repository = Mockery::mock(UserModerationRepository::class);
+        $repository->shouldReceive('banLogsForUser')->once()->with((int) $user->id)->andReturn(new Collection);
+        app()->instance(UserModerationRepository::class, $repository);
 
         $controller = app(AdminToolsController::class);
         $request = UserBanLogRequest::create('/admin/user-ban-log', 'POST');
@@ -98,8 +115,7 @@ final class AdminToolsControllerTest extends TestCase
 
         $response = $controller->userBanLogSubmit($request);
 
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+        $this->assertInstanceOf(View::class, $response);
     }
 
     public function test_user_ban_log_passes_raw_search_term_to_repository(): void
@@ -261,18 +277,31 @@ final class AdminToolsControllerTest extends TestCase
         ], $calls[0]['data'] ?? null);
     }
 
-    public function test_user_ban_log_denies_authenticated_user_below_moderator_class(): void
+    public function test_user_ban_log_scopes_user_below_moderator_class_to_own_records(): void
     {
-        $this->loginAsClass(\constant('UC_MODERATOR') - 1);
+        /** @var User $user */
+        $user = User::factory()->class(\constant('UC_MODERATOR') - 1)->create();
+        $this->actingAs($user);
+        app(CurrentUser::class)->set($user->toLegacyArray());
+        app()->instance(ActorContext::class, ActorContext::fromAuth($user));
+
+        $repository = Mockery::mock(UserModerationRepository::class);
+        $repository->shouldReceive('banLogsForUser')->once()->with((int) $user->id)->andReturn(new Collection);
+        $repository->shouldNotReceive('countBanLogs');
+        $repository->shouldNotReceive('listBanLogs');
+        app()->instance(UserModerationRepository::class, $repository);
 
         $controller = app(AdminToolsController::class);
-        $request = Request::create('/user-ban-log', 'GET');
+        $request = Request::create('/user-ban-log', 'GET', ['q' => 'ignored']);
         app()->instance('request', $request);
 
         $response = $controller->userBanLog($request);
 
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Permission denied', (string) $response->getContent());
+        $this->assertInstanceOf(View::class, $response);
+        $vm = $response->getData()['vm'] ?? null;
+        $this->assertInstanceOf(UserBanLogPageViewModel::class, $vm);
+        $this->assertFalse($vm->isModerator);
+        $this->assertSame('', $vm->q);
     }
 
     public function test_user_ban_log_moderator_receives_all_header_columns(): void
@@ -297,6 +326,7 @@ final class AdminToolsControllerTest extends TestCase
             ['id', 'uid', 'username', 'reason', 'created_at'],
             array_keys($vm->header),
         );
+        $this->assertTrue($vm->isModerator);
     }
 
     public function test_user_ban_log_casts_integer_search_input_to_string(): void

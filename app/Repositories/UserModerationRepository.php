@@ -363,6 +363,18 @@ class UserModerationRepository extends BaseRepository implements UserModerationR
     /**
      * @return \Illuminate\Database\Eloquent\Collection<int, UserBanLog>
      */
+    public function banLogsForUser(int $userId): \Illuminate\Database\Eloquent\Collection
+    {
+        return UserBanLog::query()
+            ->where('uid', $userId)
+            ->orderBy('id', 'desc')
+            ->take(100)
+            ->get();
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, UserBanLog>
+     */
     public function listBanLogs(?string $usernameQuery, int $offset, int $perPage): \Illuminate\Database\Eloquent\Collection
     {
         return UserBanLog::query()

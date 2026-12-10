@@ -22,6 +22,7 @@ final class UserBanLogPageViewModel extends ViewModel
         public readonly array $rows,
         public readonly array $pager,
         public readonly string $serverRequestUri,
+        public readonly bool $isModerator,
     ) {}
 
     /**
@@ -31,7 +32,7 @@ final class UserBanLogPageViewModel extends ViewModel
      */
     public static function fromPageData(array $data): self
     {
-        return new self(...array_intersect_key($data, array_flip(['q', 'header', 'rows', 'pager', 'serverRequestUri'])));
+        return new self(...array_intersect_key($data, array_flip(['q', 'header', 'rows', 'pager', 'serverRequestUri', 'isModerator'])));
     }
 
     /**

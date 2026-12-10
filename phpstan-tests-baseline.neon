@@ -3466,7 +3466,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 9
+			path: tests/Integration/Services/WebAuthServiceTest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
 			path: tests/Integration/Services/WebAuthServiceTest.php
 
 		-

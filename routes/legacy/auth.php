@@ -172,7 +172,6 @@ Route::post('/delacctadmin', fn () => redirect('/nexusphp/system-actions'))->nam
 Route::get('/deletedisabled', fn () => redirect('/nexusphp/system-actions'))->name('deletedisabled.legacy');
 Route::get('/massmail', fn () => redirect('/nexusphp/system-actions'))->name('massmail.legacy');
 Route::post('/massmail', fn () => redirect('/nexusphp/system-actions'))->name('massmail.legacy.post');
-Route::post('/takeamountupload', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takeamountupload.legacy');
 Route::post('/takeinvite', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takeinvite.legacy');
 Route::post('/takeupdate', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takeupdate.legacy');
 $get301('/users', '/web/users');
@@ -198,10 +197,9 @@ Route::post('/delete', [CompatRedirectController::class, 'post'])->middleware('r
 $get301('/downloadnotice', '/web/downloadnotice');
 Route::post('/downloadnotice', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations');
 Route::post('/thanks', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('thanks.legacy');
-$get301('/increment-bulk', '/web/increment-bulk');
+$get301('/increment-bulk', '/web/staffpanel');
 // Phase 5.6: maxlogin migrated to Filament LoginAttemptResource
 Route::get('/maxlogin', fn () => redirect('/nexusphp/security/login-attempts'))->name('maxlogin.legacy');
 Route::post('/maxlogin', fn () => redirect('/nexusphp/security/login-attempts'))->name('maxlogin.legacy.post');
 $get301('/setlist_lookup', '/web/setlist_lookup');
-Route::post('/take-increment-bulk', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('take-increment-bulk.legacy');
 $get301('/testip', '/web/staffpanel');

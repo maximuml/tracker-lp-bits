@@ -86,7 +86,6 @@ final class PostRedirects
         'settings' => ['target' => '/web/settings/submit'],
         'freeleech' => ['target' => '/web/bonus/freeleech'],
         'magic' => ['target' => '/web/bonus/magic'],
-        'takeamountupload' => ['target' => '/web/system/amount-upload'],
         'takeinvite' => ['target' => '/web/invites/send'],
         'takeupdate' => ['target' => '/web/system/update'],
         'docleanup' => ['target' => '/web/system/cleanup'],
@@ -98,7 +97,6 @@ final class PostRedirects
         'delete' => ['target' => '/web/torrents/delete'],
         'downloadnotice' => ['target' => '/web/torrents/download-notice'],
         'thanks' => ['target' => '/web/torrents/thanks'],
-        'take-increment-bulk' => ['target' => '/web/system/increment-bulk'],
 
         // Stray dispatcher living in routes/web.php
         'usercp' => [

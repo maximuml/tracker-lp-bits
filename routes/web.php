@@ -210,9 +210,7 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::post('torrents/fast-delete', [TorrentDeleteController::class, 'fastDeleteTorrent']);
     Route::post('torrents/delete', [TorrentDeleteController::class, 'deleteTorrent']);
     Route::post('invites/send', [SystemBulkController::class, 'sendInvite']);
-    Route::post('system/amount-upload', [SystemBulkController::class, 'amountUpload']);
     Route::post('system/update', [SystemBulkController::class, 'systemUpdate']);
-    Route::post('system/increment-bulk', [SystemBulkController::class, 'incrementBulkSend']);
     Route::post('system/cleanup', [SystemMaintenanceController::class, 'cleanup']);
     Route::post('system/clear-cache', [AdminToolsController::class, 'clearCacheSubmit']);
     Route::post('system/location', [AdminToolsController::class, 'locationSubmit']);
@@ -337,7 +335,6 @@ Route::group(['prefix' => 'web', 'middleware' => ['auth.nexus:nexus-web', 'throt
     Route::get('reset', [UserAdminController::class, 'reset'])->name('reset.legacy');
     Route::get('self-enable', [UserAdminController::class, 'selfEnable'])->name('self-enable.legacy');
     Route::get('bitbucketlog', [InfoController::class, 'bitbucketlog'])->name('bitbucketlog.legacy');
-    Route::get('increment-bulk', [SystemBulkController::class, 'incrementBulk'])->name('increment-bulk.legacy');
     Route::get('setlist_lookup', [SystemBulkController::class, 'setlistLookup'])->middleware('throttle:setlist')->name('setlist_lookup.legacy');
 });
 

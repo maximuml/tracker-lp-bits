@@ -33,7 +33,7 @@ class BrowserExtendedSeeder extends Seeder
         /** @var User $owner */
         $owner = User::query()->where('username', 'sysop')->first()
             ?? User::query()->first()
-            ?? User::factory()->create();
+            ?? User::factory()->argon2id()->create();
 
         $users = $this->seedUsers();
         $this->seedDisabledUser();
@@ -56,7 +56,7 @@ class BrowserExtendedSeeder extends Seeder
             $user = User::query()->where('username', $username)->first();
             if (! $user instanceof User) {
                 /** @var User $created */
-                $created = User::factory()->create([
+                $created = User::factory()->argon2id()->create([
                     'username' => $username,
                     'email' => $username.'@example.com',
                     'class' => $index % 6 + 1,
@@ -240,7 +240,7 @@ class BrowserExtendedSeeder extends Seeder
             if (User::query()->where('username', $username)->exists()) {
                 continue;
             }
-            User::factory()->create([
+            User::factory()->argon2id()->create([
                 'username' => $username,
                 'email' => $username.'@example.com',
                 'enabled' => UserEnabled::NO->value,

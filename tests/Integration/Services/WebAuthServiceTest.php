@@ -123,4 +123,46 @@ final class WebAuthServiceTest extends TestCase
             $this->authenticate($user->username, '123456'),
         );
     }
+
+    public function test_disabled_user_without_ban_log_gets_plain_disabled_error(): void
+    {
+        $user = User::factory()->disabled()->create();
+
+        $this->assertSame(
+            'Account disabled.',
+            $this->authenticate($user->username, '123456'),
+        );
+    }
+
+    public function test_disabled_user_with_ban_log_gets_reason_in_error(): void
+    {
+        $user = User::factory()->disabled()->create();
+        DB::table('user_ban_logs')->insert([
+            'uid' => $user->id,
+            'username' => $user->username,
+            'operator' => 1,
+            'reason' => 'Cheating on ratio',
+        ]);
+
+        $this->assertSame(
+            'Account disabled. Reason: Cheating on ratio',
+            $this->authenticate($user->username, '123456'),
+        );
+    }
+
+    public function test_disabled_user_with_wrong_password_gets_generic_error_without_reason(): void
+    {
+        $user = User::factory()->disabled()->create();
+        DB::table('user_ban_logs')->insert([
+            'uid' => $user->id,
+            'username' => $user->username,
+            'operator' => 1,
+            'reason' => 'Cheating on ratio',
+        ]);
+
+        $this->assertSame(
+            'Username or password invalid.',
+            $this->authenticate($user->username, 'wrongpassword'),
+        );
+    }
 }

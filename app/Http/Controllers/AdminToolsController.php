@@ -37,18 +37,21 @@ class AdminToolsController extends BasePageController
             return redirect('/web/user-ban-log'.($qs ? '?'.$qs : ''));
         }
 
-        if (UserDisplay::currentClass() < UC_MODERATOR) {
-            return $this->abortResponse('Error', 'Permission denied.');
-        }
+        $isModerator = UserDisplay::currentClass() >= UC_MODERATOR;
 
-        $q = is_scalar($request->input('q', '')) ? (string) $request->input('q', '') : '';
-
-        $queryParam = $q === '' ? null : $q;
-        $total = $this->userModerationRepository->countBanLogs($queryParam);
         $perPage = 50;
-        [$paginationTop, $paginationBottom, $limit, $offset, , , $pager] = Pagination::pager($perPage, $total, '?');
-        $rows = $this->userModerationRepository->listBanLogs($queryParam, $offset, $perPage)
-            ->toArray();
+        if ($isModerator) {
+            $q = is_scalar($request->input('q', '')) ? (string) $request->input('q', '') : '';
+            $queryParam = $q === '' ? null : $q;
+            $total = $this->userModerationRepository->countBanLogs($queryParam);
+            [, , , $offset, , , $pager] = Pagination::pager($perPage, $total, '?');
+            $rows = $this->userModerationRepository->listBanLogs($queryParam, $offset, $perPage)
+                ->toArray();
+        } else {
+            $q = '';
+            $rows = $this->userModerationRepository->banLogsForUser($this->actor->id)->toArray();
+            [, , , , , , $pager] = Pagination::pager($perPage, count($rows), '?');
+        }
 
         $header = [
             'id' => 'ID',
@@ -63,10 +66,9 @@ class AdminToolsController extends BasePageController
                 'q' => $q,
                 'header' => $header,
                 'rows' => $rows,
-                'paginationTop' => $paginationTop,
-                'paginationBottom' => $paginationBottom,
                 'pager' => $pager,
                 'serverRequestUri' => RequestValues::serverValue('REQUEST_URI'),
+                'isModerator' => $isModerator,
             ])]);
     }
 

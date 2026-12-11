@@ -53,6 +53,14 @@ class IpLogPolicy extends BasePolicy
         return $this->can($user);
     }
 
+    /**
+     * @return list<string>
+     */
+    protected function hardDeniedAbilities(): array
+    {
+        return ['create', 'update'];
+    }
+
     private function can(User $user): bool
     {
         if ($user->class >= UserClassEnum::SYSOP->value) {

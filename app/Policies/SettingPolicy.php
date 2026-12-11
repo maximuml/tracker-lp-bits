@@ -67,6 +67,14 @@ class SettingPolicy extends BasePolicy
         return false;
     }
 
+    /**
+     * @return list<string>
+     */
+    protected function hardDeniedAbilities(): array
+    {
+        return ['create', 'delete'];
+    }
+
     private function can(User $user): bool
     {
         if ($user->class >= UserClassEnum::SYSOP->value) {

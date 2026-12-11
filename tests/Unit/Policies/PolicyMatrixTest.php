@@ -213,21 +213,35 @@ final class PolicyMatrixTest extends TestCase
 
     // ─── BasePolicy::before — the STAFFLEADER override ──────────────
 
-    public function test_before_grants_everything_at_staffleader(): void
+    public function test_before_grants_regular_abilities_at_staffleader(): void
     {
         $leader = $this->userAt(UserClassEnum::STAFFLEADER->value);
 
-        // even over abilities that are hard-false for sysop — pinned as-is:
-        // a staffleader CAN create ip-logs and settings through the override
-        $this->assertTrue((bool) (new IpLogPolicy)->before($leader, 'create'));
-        $this->assertTrue((bool) (new SettingPolicy)->before($leader, 'delete'));
+        $this->assertTrue((bool) (new IpLogPolicy)->before($leader, 'viewAny'));
+        $this->assertTrue((bool) (new IpLogPolicy)->before($leader, 'view'));
+        $this->assertTrue((bool) (new IpLogPolicy)->before($leader, 'delete'));
+        $this->assertTrue((bool) (new SettingPolicy)->before($leader, 'viewAny'));
+        $this->assertTrue((bool) (new SettingPolicy)->before($leader, 'update'));
     }
 
-    public function test_before_returns_null_below_staffleader(): void
+    public function test_before_denies_hard_denied_abilities_even_at_staffleader(): void
+    {
+        $leader = $this->userAt(UserClassEnum::STAFFLEADER->value);
+
+        // system-managed records stay read-only even for the top class:
+        // ip-log rows are audit writes, settings rows are seeded
+        $this->assertFalse((bool) (new IpLogPolicy)->before($leader, 'create'));
+        $this->assertFalse((bool) (new IpLogPolicy)->before($leader, 'update'));
+        $this->assertFalse((bool) (new SettingPolicy)->before($leader, 'create'));
+        $this->assertFalse((bool) (new SettingPolicy)->before($leader, 'delete'));
+    }
+
+    public function test_before_returns_null_below_staffleader_for_regular_abilities(): void
     {
         $sysop = $this->userAt(UserClassEnum::SYSOP->value);
 
-        $this->assertNull((new IpLogPolicy)->before($sysop, 'create'));
+        $this->assertNull((new IpLogPolicy)->before($sysop, 'viewAny'));
+        $this->assertNull((new SettingPolicy)->before($sysop, 'update'));
     }
 
     // ─── Usercp: self-service only ──────────────────────────────────

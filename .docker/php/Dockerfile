@@ -67,18 +67,12 @@ RUN apk add --no-cache \
     mariadb-connector-c~=3.4
 
 # Upgrade past the pinned base image: curl/libcurl 8.21.0-r0 has
-# CVE-2026-82209/-80229/-80230/-80255/-13608/-18924/-19931,
-# nghttp2-libs 1.69.0-r0 has CVE-2026-58055 (fixed in 1.70.0-r0),
-# pcre2 10.48-r0 has CVE-2026-103111 (fixed in 10.49-r0),
-# zlib 1.3.1.x has CVE-2026-85091 (fixed in 1.3.2-r1+),
-# brotli-libs 1.2.0-r1 has CVE-2026-111497 (fixed in 1.2.1-r0),
-# libxml2 2.13.9-r2 has CVE-2026-11979, CVE-2026-86138/-86139/-86140/
-# -86142/-86143/-86144 (fixed in 2.13.9-r5; `apk add` does not upgrade
-# packages already installed in the base image),
-# openssl libcrypto3/libssl3 3.5.9-r0 has CVE-2026-107494/-124709/-121482/
-# -84786 (fixed in 3.5.10-r0 / 3.5.9-r2),
-# busybox 1.37.0-r31 has CVE-2026-140044 (fixed in 1.37.0-r32).
-RUN apk upgrade --no-cache curl libcurl nghttp2-libs pcre2 zlib brotli-libs libxml2 libcrypto3 libssl3 busybox busybox-binsh ssl_client
+# Base-image CVE treadmill: the pinned alpine snapshot accumulates CVEs
+# faster than upstream rebuilds the official image. Upgrade all userland
+# packages from the alpine repo at build time instead of chasing
+# per-package pins — php itself is compiled from source in the official
+# image, so only the shared-library attack surface is affected.
+RUN apk upgrade --no-cache
 
 # 配置 www.conf
 RUN sed -i \

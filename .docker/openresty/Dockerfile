@@ -4,14 +4,11 @@ FROM openresty/openresty:alpine@sha256:8994aa2aaab5f52fe4de69264af620b4b5da47dfd
 # 安装基础依赖
 RUN apk add --no-cache gettext~=1.0 bash~=5.3 curl~=8.23 openssl~=3.5 socat~=1.8
 
-# CVE-2026-93990: base image ships libexpat 2.8.4; apk add does not
-# upgrade packages already present in the base layer, so pull the fix
-# explicitly until the pinned digest is bumped past it.
-RUN apk add --no-cache 'expat>=2.8.5' 'libexpat>=2.8.5'
-
-# CVE-2026-46675: same for libpng — base layer carries a pre-1.6.59
-# build (png_read_end use-after-free); pull the patched one.
-RUN apk add --no-cache 'libpng>=1.6.59'
+# Base-image CVE treadmill: the digest-pinned base accumulates CVEs
+# (libexpat, libpng, …) faster than the pin is bumped. Upgrade all
+# userland packages from the alpine repo at build time instead of
+# chasing per-package pins.
+RUN apk upgrade --no-cache
 
 # CVE-2026-85091: zlib 1.3.1.x heap overflow in gz_vacate; upgrade to
 # the patched build until the pinned digest moves past it.

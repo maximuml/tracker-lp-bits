@@ -71,6 +71,32 @@ final class UxAudit3CriticalTest extends TestCase
         $this->assertStringContainsString((string) __('news.std_news_title_empty'), $html);
     }
 
+    public function test_news_notify_checkbox_keeps_submitted_state_after_validation_failure(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->admin()->create();
+
+        // Submitted checked: the re-rendered form keeps it checked.
+        $this->withNexusCookie($user)
+            ->from('/web/news')
+            ->post('/web/news/add', ['subject' => '', 'body' => 'x', 'notify' => 'yes']);
+        $page = $this->withNexusCookie($user)->get('/web/news');
+        $this->assertMatchesRegularExpression(
+            '/<input type="checkbox" name="notify" value="yes" checked/',
+            (string) $page->getContent(),
+        );
+
+        // Submitted unchecked: a saved/default checked state must not resurrect.
+        $this->withNexusCookie($user)
+            ->from('/web/news')
+            ->post('/web/news/add', ['subject' => '', 'body' => 'x']);
+        $page = $this->withNexusCookie($user)->get('/web/news');
+        $this->assertDoesNotMatchRegularExpression(
+            '/<input type="checkbox" name="notify" value="yes" checked/',
+            (string) $page->getContent(),
+        );
+    }
+
     public function test_offer_create_with_empty_name_preserves_typed_input(): void
     {
         /** @var User $user */

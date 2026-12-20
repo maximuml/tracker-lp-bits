@@ -133,6 +133,17 @@ abstract class ForumServiceTestCase extends TestCase
         }
     }
 
+    protected function assertValidationError(Request $request, string $field, string $needle): void
+    {
+        try {
+            $this->callService($request);
+            $this->fail('Expected validation exception');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertArrayHasKey($field, $e->errors());
+            $this->assertStringContainsString($needle, $e->errors()[$field][0]);
+        }
+    }
+
     /** @return ForumRepository&Mockery\MockInterface */
     protected function mockForumRepo(): mixed
     {

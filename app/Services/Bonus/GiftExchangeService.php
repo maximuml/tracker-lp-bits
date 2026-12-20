@@ -16,6 +16,7 @@ use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Bonus transfers to other users: charity distribution to low-ratio
@@ -35,11 +36,11 @@ final class GiftExchangeService
     {
         $points = (int) $request->post('bonuscharity', 0);
         if ($points < 1000 || $points > 50000) {
-            PageResponses::abort(__('mybonus.text_error'), __('mybonus.bonus_amount_not_allowed_two'), false);
+            throw ValidationException::withMessages(['points' => __('mybonus.bonus_amount_not_allowed_two')]);
         }
         $ratiocharity = (float) $request->post('ratiocharity', 0);
         if ($ratiocharity < 0.1 || $ratiocharity > 0.8) {
-            PageResponses::abort(__('mybonus.text_error'), __('mybonus.bonus_ratio_not_allowed'), false);
+            throw ValidationException::withMessages(['points' => __('mybonus.bonus_ratio_not_allowed')]);
         }
         if ($actor->seedbonus() < $points) {
             return null;
@@ -90,7 +91,7 @@ final class GiftExchangeService
         }
         $useridgift = (int) $giftReceiver->id;
         if ($points < (float) $bonusarray['points']) {
-            PageResponses::abort(__('mybonus.text_error'), __('mybonus.bonus_amount_not_allowed'), false);
+            throw ValidationException::withMessages(['bonusgift' => __('mybonus.bonus_amount_not_allowed')]);
         }
         if ($actor->seedbonus() < $points) {
             return null;
@@ -103,7 +104,7 @@ final class GiftExchangeService
             $aftertaxpoint -= $basictaxBonus;
         }
         if ($aftertaxpoint <= 0) {
-            PageResponses::abort(__('mybonus.text_error'), __('mybonus.bonus_amount_not_allowed'), false);
+            throw ValidationException::withMessages(['bonusgift' => __('mybonus.bonus_amount_not_allowed')]);
         }
         if ($actor->id === $useridgift) {
             PageResponses::abort(__('mybonus.text_huh'), view('components.my.sections.abort-karma-self')->render(), false);

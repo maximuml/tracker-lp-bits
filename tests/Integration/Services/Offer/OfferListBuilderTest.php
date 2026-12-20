@@ -15,6 +15,7 @@ use App\Support\RuntimeContext;
 use App\Support\Time;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -178,10 +179,14 @@ final class OfferListBuilderTest extends TestCase
 
     public function test_invalid_sort_aborts(): void
     {
-        $this->assertAbortContains(
-            fn () => $this->builder()->build($this->curUser(['id' => 7]), 7, $this->request(['sort' => 'evil']), $this->globalData()),
-            (string) __('offers.std_smell_rat'),
-        );
+        // UX-audit-3 №2: a tampered sort parameter is input validation —
+        // redirect-back error, not a full-page abort.
+        try {
+            $this->builder()->build($this->curUser(['id' => 7]), 7, $this->request(['sort' => 'evil']), $this->globalData());
+            $this->fail('Expected validation exception');
+        } catch (ValidationException $e) {
+            $this->assertSame((string) __('offers.std_smell_rat'), $e->errors()['sort'][0]);
+        }
     }
 
     public function test_sort_name_desc_flips_to_asc_order_clause(): void

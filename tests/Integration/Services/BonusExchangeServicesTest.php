@@ -11,6 +11,7 @@ use App\Services\Bonus\GiftExchangeService;
 use App\Services\Bonus\TrafficExchangeService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
@@ -163,7 +164,7 @@ final class BonusExchangeServicesTest extends TestCase
         try {
             $service->sendGift($request, $this->actor($sender), ['points' => 100], 100.0, '/', 100.0, 0.0);
             $this->fail('Expected abort when tax eats the gift');
-        } catch (HttpResponseException) {
+        } catch (ValidationException) {
             $this->assertSame(5000.0, $this->bonusOf($sender->id));
             $this->assertSame(0.0, $this->bonusOf($receiver->id));
         }
@@ -181,7 +182,7 @@ final class BonusExchangeServicesTest extends TestCase
         try {
             $service->sendCharity($request, $this->actor($sender), 999.0, '/');
             $this->fail('Expected abort for 999');
-        } catch (HttpResponseException) {
+        } catch (ValidationException) {
             $this->assertSame(100000.0, $this->bonusOf($sender->id));
         }
     }

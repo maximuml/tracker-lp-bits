@@ -32,7 +32,7 @@ final class ForumReplyPostingTest extends ForumServiceTestCase
             'body' => 'Test body',
         ]);
 
-        $this->assertAbortContent($request, (string) __('forums.std_bad_topic_id'));
+        $this->assertValidationError($request, 'topicid', (string) __('forums.std_bad_topic_id'));
     }
 
     public function test_handle_post_reply_outputs_error_when_topic_locked(): void

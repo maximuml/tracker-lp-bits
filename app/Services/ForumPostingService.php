@@ -22,6 +22,7 @@ use App\Support\UserDisplay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Handles forum post submission (new topic, reply, edit). Moderation
@@ -88,7 +89,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
         switch ($type) {
             case 'new':
                 if (! $this->data->forums->forumExists($id)) {
-                    PageResponses::abort(__('forums.std_error'), __('forums.std_no_forum_id'));
+                    throw ValidationException::withMessages(['id' => __('forums.std_no_forum_id')]);
                 }
                 $forumid = $id;
                 $hassubject = true;
@@ -97,7 +98,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
             case 'reply':
                 $forumid = $this->data->topics->topicExists($id);
                 if ($forumid === null) {
-                    PageResponses::abort(__('forums.std_error'), __('forums.std_bad_topic_id'));
+                    throw ValidationException::withMessages(['topicid' => __('forums.std_bad_topic_id')]);
                 }
                 $topicid = $id;
                 break;
@@ -120,11 +121,11 @@ final class ForumPostingService implements ForumPostingServiceInterface
         if ($hassubject) {
             $subject = trim($subject);
             if ($subject === '') {
-                PageResponses::abort(__('forums.std_error'), __('forums.std_must_enter_subject'));
+                throw ValidationException::withMessages(['subject' => __('forums.std_must_enter_subject')]);
             }
             $maxsubjectlength = SiteConfig::current()->main->maxSubjectLength();
             if (strlen($subject) > $maxsubjectlength) {
-                PageResponses::abort(__('forums.std_error'), __('forums.std_subject_limited'));
+                throw ValidationException::withMessages(['subject' => __('forums.std_subject_limited')]);
             }
         }
 
@@ -143,7 +144,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
         }
 
         if ($body === '') {
-            PageResponses::abort(__('forums.std_error'), __('forums.std_no_body_text'));
+            throw ValidationException::withMessages(['body' => __('forums.std_no_body_text')]);
         }
 
         $userid = (int) ($user['id'] ?? 0);
@@ -212,7 +213,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
             $timenow = defined('TIMENOW') ? (int) constant('TIMENOW') : time();
             if (strtotime($lastPost) > ($timenow - 10)) {
                 $secs = 10 - ($timenow - strtotime($lastPost));
-                PageResponses::abort(__('forums.std_error'), (__('forums.std_post_flooding')).$secs.(__('forums.std_seconds_before_making')), false);
+                throw ValidationException::withMessages(['body' => __('forums.std_post_flooding').$secs.__('forums.std_seconds_before_making')]);
             }
         }
 

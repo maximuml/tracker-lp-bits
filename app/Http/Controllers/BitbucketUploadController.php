@@ -19,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 class BitbucketUploadController extends Controller
@@ -96,7 +97,7 @@ class BitbucketUploadController extends Controller
             ? array_values(array_filter($uploaded, fn ($f) => $f instanceof UploadedFile && $f->isValid()))
             : [];
         if ($files === []) {
-            PageResponses::abort(__('bitbucketupload.std_upload_failed'), __('bitbucketupload.std_nothing_received'), false);
+            throw ValidationException::withMessages(['file' => __('bitbucketupload.std_nothing_received')]);
         }
 
         $allowedMimes = ['image/gif', 'image/jpeg', 'image/png'];

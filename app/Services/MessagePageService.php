@@ -21,6 +21,7 @@ use App\ViewModels\Message\MessageBoxOption;
 use App\ViewModels\MessagePageViewModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Prepares section data for the messages page, replacing the legacy
@@ -131,10 +132,7 @@ class MessagePageService
         if ($mailbox !== self::PM_INBOX && $mailbox !== self::PM_SENT_BOX) {
             $pmBoxName = $this->mailboxRepository->getMailboxName($userId, $mailbox);
             if (! $pmBoxName) {
-                PageResponses::abort(
-                    __('messages.std_error'),
-                    __('messages.std_invalid_mailbox')
-                );
+                throw ValidationException::withMessages(['mailbox' => __('messages.std_invalid_mailbox')]);
             }
             $mailboxName = (string) $pmBoxName;
         } elseif ($mailbox === self::PM_INBOX) {
@@ -299,10 +297,7 @@ class MessagePageService
     {
         $pmId = (int) $request->input('id', 0);
         if ($pmId <= 0) {
-            PageResponses::abort(
-                __('messages.std_error'),
-                __('messages.std_no_permission')
-            );
+            throw ValidationException::withMessages(['id' => __('messages.std_no_permission')]);
         }
 
         $messageModel = $this->messageRepository->getMessageForUser($pmId, $userId);

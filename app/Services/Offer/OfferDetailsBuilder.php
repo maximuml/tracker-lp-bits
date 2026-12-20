@@ -22,6 +22,7 @@ use App\Support\UserDisplay;
 use App\ViewModels\Offer\OfferAllowedBadge;
 use App\ViewModels\Offer\OfferDetailsViewModel;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Builds the single-offer details section (badges, votes, pager, descr).
@@ -39,7 +40,7 @@ final class OfferDetailsBuilder
     {
         $id = (int) $request->query('id', 0);
         if (! $id) {
-            PageResponses::abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['id' => __('offers.std_smell_rat')]);
         }
 
         $offer = $this->offerRepository->findOffer($id);

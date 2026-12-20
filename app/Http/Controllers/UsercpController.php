@@ -18,11 +18,11 @@ use App\Models\User;
 use App\Policies\UsercpPolicy;
 use App\Services\UsercpPageService;
 use App\Support\Cache;
-use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UsercpController extends BasePageController
@@ -99,10 +99,7 @@ class UsercpController extends BasePageController
 
         $allowedActions = ['personal', 'tracker', 'forum', 'security'];
         if ($action !== '' && ! in_array($action, $allowedActions, true)) {
-            PageResponses::abort(
-                (string) (__('usercp.std_error')),
-                (string) (__('usercp.std_invalid_action'))
-            );
+            throw ValidationException::withMessages(['action' => (string) __('usercp.std_invalid_action')]);
         }
 
         return $this->renderPage($request, 'usercp', true, [

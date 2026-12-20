@@ -38,13 +38,13 @@
         },
         {
             "file": "app/Http/Controllers/ModerationController.php",
-            "line": 85,
+            "line": 89,
             "op": "invalidate",
             "family": "staff_report_count"
         },
         {
             "file": "app/Http/Controllers/ModerationController.php",
-            "line": 86,
+            "line": 90,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },

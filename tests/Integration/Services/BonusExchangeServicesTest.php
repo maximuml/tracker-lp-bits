@@ -11,9 +11,9 @@ use App\Services\Bonus\GiftExchangeService;
 use App\Services\Bonus\TrafficExchangeService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 

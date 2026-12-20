@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Forum;
 use App\Models\User;
+use App\Support\Cache\NexusCache;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -43,8 +45,8 @@ final class UxAudit3ValidationTest extends TestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
-        $forum = \App\Models\Forum::factory()->create();
-        app(\App\Support\Cache\NexusCache::class)->redis?->flushDB();
+        $forum = Forum::factory()->create();
+        app(NexusCache::class)->redis?->flushDB();
 
         $response = $this->withNexusCookie($user)
             ->from('/web/forums?action=post&type=new&id='.$forum->id)

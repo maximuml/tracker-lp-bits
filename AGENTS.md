@@ -1289,4 +1289,26 @@ by final repository classes or static methods — see W2-01/W2-02).
   templates at zero; interactivity uses Livewire `wire:*` or vanilla JS.
 - **Consequences:** The CSP-compatible interactivity rule is now enforced,
   not just documented.
-||||||| parent of 8a318a876 (test(modernization): ADR 0038 — cache-keys.json registry + scanner + sync/coverage ratchet)
+
+### ADR 0044: Escaping belongs to the output layer alone (Accepted, modernization plan)
+
+- **Context:** values were escaped before persistence and again at render —
+  the avatar pipeline reached three passes (save-time in `BitbucketService`,
+  read-time in controllers, render-time in Blade), breaking avatar URLs
+  containing `&` and double-encoding everything else.
+- **Decision:** `htmlspecialchars()` is the output layer's responsibility
+  (Blade `{{ }}` for plain text, `Format`/`BBCode`/`Tag` when building
+  trusted HTML). Read/model/ViewModel paths pass raw values. Enforced by
+  `OutputEscapingRatchetTest`: per-namespace frozen baselines, lower-only.
+  Stored entities in `users.avatar`/`bitbucket.name` were decoded by a
+  one-time migration.
+
+### ADR 0045: no `<form>` as a direct child of an x-data-table slot (Accepted, modernization plan)
+
+- **Context:** `x-data-table` renders its slot inside `<tbody>`, where
+  `<form>` is invalid — the browser hoists it out and the row controls lose
+  their form owner, silently breaking bulk actions (reports moderation was
+  dead in production).
+- **Decision:** forms wrap the whole table or controls use the `form`
+  attribute. Enforced at zero tolerance by `FormInTableRatchetTest`.
+

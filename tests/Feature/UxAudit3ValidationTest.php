@@ -45,6 +45,7 @@ final class UxAudit3ValidationTest extends TestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        /** @var Forum $forum */
         $forum = Forum::factory()->create();
         app(NexusCache::class)->redis?->flushDB();
 

@@ -164,19 +164,6 @@ final class OfferListBuilderTest extends TestCase
         return $this->actor(array_merge(['id' => 7, 'timetype' => 1, 'appendnew' => 'yes', 'last_offer' => '2000-01-01 00:00:00'], $overrides));
     }
 
-    private function assertAbortContains(callable $fn, string $needle): void
-    {
-        set_error_handler(static fn (int $severity): bool => true, E_NOTICE | E_WARNING | E_USER_NOTICE | E_USER_WARNING);
-        try {
-            $fn();
-            $this->fail('Expected abort');
-        } catch (HttpResponseException $e) {
-            $this->assertStringContainsString(e($needle), (string) $e->getResponse()->getContent());
-        } finally {
-            restore_error_handler();
-        }
-    }
-
     public function test_invalid_sort_aborts(): void
     {
         // UX-audit-3 №2: a tampered sort parameter is input validation —

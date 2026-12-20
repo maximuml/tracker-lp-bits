@@ -35,7 +35,14 @@ final class UsercpSecurityBuilder implements UsercpSecurityBuilderInterface
         $secret = '';
         $qrCodeUrl = '';
         if (! $hasSecret) {
-            $secret = TwoFactorAuthHelper::createSecret();
+            // After a failed confirmation the flashed input carries the
+            // secret the member already scanned — regenerating it here
+            // would silently invalidate their authenticator entry.
+            $req = request();
+            $secret = $req->hasSession() ? (string) $req->session()->getOldInput('two_step_secret', '') : '';
+            if ($secret === '') {
+                $secret = TwoFactorAuthHelper::createSecret();
+            }
             $siteConfig = SiteConfig::current();
             $label = sprintf('%s(%s)', $siteConfig->basic->siteName(), $actor->username);
             $qrCodeUrl = TwoFactorAuthHelper::qrCodeUrl($label, $secret);

@@ -64,8 +64,12 @@ class ModerationController extends BasePageController
 
         $repo = $this->moderationRepository;
         $doTakeReport = function (int $reportid, string $type, string $reason) use ($currentUserId, $cache, $repo): Response {
+            // UX-audit-3 №9: a missing reason is an input-validation failure —
+            // the full-page abort destroyed the report's context (which user,
+            // torrent or post was being reported). Redirect back with the
+            // error flashed so the chrome shows it in place.
             if (! Validators::isId($reportid) || $reason === '') {
-                return $this->abortResponse(__('report.std_error'), __('report.std_missing_reason'), true, 400);
+                return redirect()->back()->withErrors(['reason' => __('report.std_missing_reason')])->withInput();
             }
 
             if ($repo->reportExists($currentUserId, $reportid, $type)) {

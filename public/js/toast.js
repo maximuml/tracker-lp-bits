@@ -655,10 +655,13 @@
 
         if (n.url) {
             el.style.cursor = 'pointer';
-            el.addEventListener('click', function (e) {
-                if (e.target === close) {
-                    return;
-                }
+            // UX-audit-3 №12: the toast is a clickable control — expose it to
+            // keyboard users (focus order, button role, Enter/Space activate).
+            el.setAttribute('tabindex', '0');
+            if (!el.hasAttribute('role')) {
+                el.setAttribute('role', 'button');
+            }
+            var activateToast = function () {
                 // Audit3-12: only relative paths and http(s) URLs — a future
                 // notification payload field must not become an open redirect
                 // or javascript: vector.
@@ -667,6 +670,21 @@
                     return;
                 }
                 window.location.href = u;
+            };
+            el.addEventListener('click', function (e) {
+                if (e.target === close) {
+                    return;
+                }
+                activateToast();
+            });
+            el.addEventListener('keydown', function (e) {
+                if (e.target === close) {
+                    return;
+                }
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activateToast();
+                }
             });
         }
 

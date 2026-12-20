@@ -33,7 +33,7 @@ class ForumTopicActionRequest extends FormRequest
     protected function failedValidation(Validator $validator): void
     {
         throw new HttpResponseException(
-            redirect('/forums')->withErrors($validator)->withInput()
+            redirect()->back()->withErrors($validator)->withInput()
         );
     }
 }

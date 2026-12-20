@@ -29,7 +29,7 @@ final class ForumNewTopicPostingTest extends ForumServiceTestCase
             'body' => 'Test body',
         ]);
 
-        $this->assertAbortContent($request, (string) __('forums.std_no_forum_id'));
+        $this->assertValidationError($request, 'id', (string) __('forums.std_no_forum_id'));
     }
 
     public function test_handle_post_new_topic_aborts_when_create_topic_fails(): void

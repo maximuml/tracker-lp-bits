@@ -12,13 +12,13 @@
     @if ($vm->hasSubject)
     <div class="nx-compose__field">
         <label for="subject">{{ __('functions.row_subject') }}</label>
-        <input type="text" id="subject" name="subject" maxlength="{{ $vm->maxSubjectLength }}" value="{{ $vm->subject }}"@if (isset($errors) && $errors->has('subject')) aria-invalid="true" aria-describedby="compose-subject-error"@endif>
+        <input type="text" id="subject" name="subject" maxlength="{{ $vm->maxSubjectLength }}" value="{{ old('subject', $vm->subject) }}"@if (isset($errors) && $errors->has('subject')) aria-invalid="true" aria-describedby="compose-subject-error"@endif>
         @if (isset($errors) && $errors->has('subject'))<p class="nx-field__error" id="compose-subject-error">{{ $errors->first('subject') }}</p>@endif
     </div>
     @endif
     <div class="nx-compose__field">
         <label for="body">{{ __('functions.row_body') }}</label>
-        <livewire:bbcode-editor form="compose" text="body" :content="$vm->body" :compact="true" :required="true" :invalid="isset($errors) && $errors->has('body')" :described-by="isset($errors) && $errors->has('body') ? 'compose-body-error' : ''" />
+        <livewire:bbcode-editor form="compose" text="body" :content="old('body', $vm->body)" :compact="true" :required="true" :invalid="isset($errors) && $errors->has('body')" :described-by="isset($errors) && $errors->has('body') ? 'compose-body-error' : ''" />
         @if (isset($errors) && $errors->has('body'))<p class="nx-field__error" id="compose-body-error">{{ $errors->first('body') }}</p>@endif
     </div>
     <div class="nx-compose__foot">

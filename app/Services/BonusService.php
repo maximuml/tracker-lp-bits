@@ -17,6 +17,7 @@ use App\Support\PageResponses;
 use App\Support\RequestValues;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Bonus exchange dispatcher: validates the request, guards against
@@ -123,7 +124,7 @@ final class BonusService
         if ($art === 'cancel_hr') {
             $hrId = $request->post('hr_id');
             if (empty($hrId)) {
-                PageResponses::abort('Error', 'Invalid H&R ID: '.($hrId ?? ''), false, false);
+                throw ValidationException::withMessages(['hr_id' => 'Invalid H&R ID: '.($hrId ?? '')]);
             }
             $this->purchase->consumeToCancelHitAndRun($userid, $hrId);
 

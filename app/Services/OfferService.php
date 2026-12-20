@@ -100,7 +100,7 @@ final class OfferService
         $curuser = $this->curUser();
         $userId = (int) ($curuser['id'] ?? 0);
         if (! Validators::isId($userId)) {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['userid' => __('offers.std_smell_rat')]);
         }
 
         // UX-audit-3 №3: input-validation failures redirect back with the
@@ -125,7 +125,7 @@ final class OfferService
         $picture = (string) $request->input('picture');
         if ($picture !== '') {
             if (! preg_match('/^https?:\/\/[^\s\'"<>]+\.(jpg|gif|png)$/i', $picture)) {
-                $this->abort(__('offers.std_error'), __('offers.std_wrong_image_format'));
+                throw ValidationException::withMessages(['picture' => __('offers.std_wrong_image_format')]);
             }
             $pic = '[img]'.$picture."[/img]\n";
         }
@@ -163,7 +163,7 @@ final class OfferService
     {
         $offerId = (int) $request->input('id');
         if (! Validators::isId($offerId)) {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['offerid' => __('offers.std_smell_rat')]);
         }
 
         $offerRecord = $this->offerRepository->findOffer($offerId);
@@ -185,7 +185,7 @@ final class OfferService
 
         $sure = (int) $request->input('sure');
         if ($sure !== 0 && $sure !== 1) {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['sure' => __('offers.std_smell_rat')]);
         }
 
         if ($sure === 0) {

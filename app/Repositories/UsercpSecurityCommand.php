@@ -14,7 +14,6 @@ use App\Support\AuthCookie;
 use App\Support\Cache;
 use App\Support\Config\SiteConfig;
 use App\Support\Mail;
-use App\Support\PageResponses;
 use App\Support\PasswordHasher;
 use App\Support\Security\PasskeyGenerator;
 use App\Support\Token;
@@ -107,24 +106,24 @@ final class UsercpSecurityCommand
         $response = (string) $request->input('response', '');
         $oldPassword = (string) $request->input('oldpassword', '');
         if ($response === '' && $oldPassword === '') {
-            PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_enter_old_password')));
+            throw ValidationException::withMessages(['oldpassword' => (string) __('usercp.std_enter_old_password')])->redirectTo('/usercp?action=security');
         }
 
         // For argon2id users, verify via plaintext password (sent over HTTPS)
         $userAlgo = (string) ($user->passhash_algo ?? PasswordHasher::ALGO_SHA256);
         if ($oldPassword !== '' && $userAlgo === PasswordHasher::ALGO_ARGON2ID) {
             if (! password_verify($oldPassword, (string) $user->passhash)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_wrong_password_note')));
+                throw ValidationException::withMessages(['oldpassword' => (string) __('usercp.std_wrong_password_note')])->redirectTo('/usercp?action=security');
             }
         } else {
             $challenge = $this->getChallenge((string) $user->username);
             if (empty($challenge)) {
-                PageResponses::abort((string) (__('usercp.std_error')), 'expired!');
+                throw ValidationException::withMessages(['oldpassword' => 'expired!'])->redirectTo('/usercp?action=security');
             }
 
             $expectedResponse = hash_hmac('sha256', (string) $user->passhash, (string) $challenge);
             if (! hash_equals($expectedResponse, $response)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_wrong_password_note')));
+                throw ValidationException::withMessages(['oldpassword' => (string) __('usercp.std_wrong_password_note')])->redirectTo('/usercp?action=security');
             }
         }
 
@@ -152,7 +151,7 @@ final class UsercpSecurityCommand
             }
 
             if (! TwoFactorAuthHelper::verifyCode($secretToVerify, $twoStepSecretHash)) {
-                PageResponses::abort((string) (__('usercp.std_error')), 'Invalid two step code');
+                throw ValidationException::withMessages(['twostepcode' => 'Invalid two step code'])->redirectTo('/usercp?action=security');
             }
         }
 
@@ -171,11 +170,11 @@ final class UsercpSecurityCommand
 
         if ($emailChangeAllowed && $smtpType !== 'none' && $email !== '' && $email !== $user->email) {
             if (! Validators::isEmail($email)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_wrong_email_address_format')));
+                throw ValidationException::withMessages(['email' => (string) __('usercp.std_wrong_email_address_format')])->redirectTo('/usercp?action=security');
             }
 
             if ($this->emailExistsForOther($email, (int) $user->id)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_email_in_use')));
+                throw ValidationException::withMessages(['email' => (string) __('usercp.std_email_in_use')])->redirectTo('/usercp?action=security');
             }
 
             $changedemail = 1;

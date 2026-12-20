@@ -14,11 +14,11 @@ use App\Support\Cache\NexusCache;
 use App\Support\RuntimeContext;
 use App\Support\Time;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Validation\ValidationException;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
@@ -163,25 +163,16 @@ final class OfferListBuilderTest extends TestCase
         return $this->actor(array_merge(['id' => 7, 'timetype' => 1, 'appendnew' => 'yes', 'last_offer' => '2000-01-01 00:00:00'], $overrides));
     }
 
-    private function assertAbortContains(callable $fn, string $needle): void
-    {
-        set_error_handler(static fn (int $severity): bool => true, E_NOTICE | E_WARNING | E_USER_NOTICE | E_USER_WARNING);
-        try {
-            $fn();
-            $this->fail('Expected abort');
-        } catch (HttpResponseException $e) {
-            $this->assertStringContainsString(e($needle), (string) $e->getResponse()->getContent());
-        } finally {
-            restore_error_handler();
-        }
-    }
-
     public function test_invalid_sort_aborts(): void
     {
-        $this->assertAbortContains(
-            fn () => $this->builder()->build($this->curUser(['id' => 7]), 7, $this->request(['sort' => 'evil']), $this->globalData()),
-            (string) __('offers.std_smell_rat'),
-        );
+        // UX-audit-3 №2: a tampered sort parameter is input validation —
+        // redirect-back error, not a full-page abort.
+        try {
+            $this->builder()->build($this->curUser(['id' => 7]), 7, $this->request(['sort' => 'evil']), $this->globalData());
+            $this->fail('Expected validation exception');
+        } catch (ValidationException $e) {
+            $this->assertSame((string) __('offers.std_smell_rat'), $e->errors()['sort'][0]);
+        }
     }
 
     public function test_sort_name_desc_flips_to_asc_order_clause(): void

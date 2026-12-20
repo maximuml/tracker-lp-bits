@@ -23,6 +23,7 @@ use App\Services\ForumService;
 use App\Support\Cache\NexusCache;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Mockery;
 use Tests\Concerns\MakesCurrentUser;
 use Tests\Concerns\SeedsLegacySettings;
@@ -130,6 +131,17 @@ abstract class ForumServiceTestCase extends TestCase
             }
         } catch (\Throwable $e) {
             $this->fail('Expected HttpResponseException, got '.$e::class);
+        }
+    }
+
+    protected function assertValidationError(Request $request, string $field, string $needle): void
+    {
+        try {
+            $this->callService($request);
+            $this->fail('Expected validation exception');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey($field, $e->errors());
+            $this->assertStringContainsString($needle, $e->errors()[$field][0]);
         }
     }
 

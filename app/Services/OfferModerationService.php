@@ -19,6 +19,7 @@ use App\Support\Url;
 use App\Support\Validators;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 /**
@@ -61,7 +62,7 @@ final class OfferModerationService
 
         $offid = (int) $request->input('offerid');
         if (! Validators::isId($offid)) {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['offid' => __('offers.std_smell_rat')]);
         }
 
         $offer = $this->offerRepository->findOffer($offid);

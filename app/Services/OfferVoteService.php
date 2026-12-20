@@ -20,6 +20,7 @@ use App\Support\Url;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 /**
@@ -65,7 +66,7 @@ final class OfferVoteService
             $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
         }
         if ($vote !== 'yeah' && $vote !== 'against') {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['vote' => __('offers.std_smell_rat')]);
         }
 
         $userid = $this->actor->id;

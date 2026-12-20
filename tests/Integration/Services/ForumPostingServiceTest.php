@@ -34,7 +34,7 @@ final class ForumPostingServiceTest extends ForumServiceTestCase
             'body' => 'Test body',
         ]);
 
-        $this->assertAbortContent($request, (string) __('forums.std_must_enter_subject'));
+        $this->assertValidationError($request, 'subject', (string) __('forums.std_must_enter_subject'));
     }
 
     public function test_handle_post_aborts_when_subject_too_long(): void
@@ -59,7 +59,7 @@ final class ForumPostingServiceTest extends ForumServiceTestCase
             'body' => 'Test body',
         ]);
 
-        $this->assertAbortContent($request, (string) __('forums.std_subject_limited'));
+        $this->assertValidationError($request, 'subject', (string) __('forums.std_subject_limited'));
     }
 
     public function test_handle_post_aborts_when_body_empty(): void

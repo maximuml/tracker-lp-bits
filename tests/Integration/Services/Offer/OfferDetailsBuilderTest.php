@@ -18,6 +18,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Validation\ValidationException;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
@@ -149,7 +150,14 @@ final class OfferDetailsBuilderTest extends TestCase
 
     public function test_zero_id_aborts(): void
     {
-        $this->assertAbortContains(fn () => $this->callBuild(request: $this->request(['id' => 0])), (string) __('offers.std_smell_rat'));
+        // UX-audit-3 №2: tampered ids are input-validation failures — the
+        // user gets a redirect-back error instead of the full-page abort.
+        try {
+            $this->callBuild(request: $this->request(['id' => 0]));
+            $this->fail('Expected validation exception');
+        } catch (ValidationException $e) {
+            $this->assertSame((string) __('offers.std_smell_rat'), $e->errors()['id'][0]);
+        }
     }
 
     public function test_missing_offer_aborts(): void

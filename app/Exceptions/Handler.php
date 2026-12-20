@@ -44,6 +44,13 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        // Legacy credential-equivalent fields: plaintext or password-derived
+        // hashes must never round-trip into flashed input.
+        'oldpassword',
+        'passagain',
+        'chpassword',
+        'wantpassword',
+        'response',
     ];
 
     /**

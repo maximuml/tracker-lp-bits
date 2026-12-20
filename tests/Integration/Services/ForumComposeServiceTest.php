@@ -15,6 +15,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Validation\ValidationException;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
@@ -151,6 +152,18 @@ final class ForumComposeServiceTest extends TestCase
         }
     }
 
+    /** @param  callable(): mixed  $fn */
+    private function assertValidationContains(callable $fn, string $field, string $needle): void
+    {
+        try {
+            $fn();
+            $this->fail('Expected validation exception');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey($field, $e->errors());
+            $this->assertStringContainsString($needle, $e->errors()[$field][0]);
+        }
+    }
+
     private function callWithSuppressedErrors(callable $fn): mixed
     {
         set_error_handler(function (int $severity): bool {
@@ -185,8 +198,9 @@ final class ForumComposeServiceTest extends TestCase
 
         $this->mockPostRepo()->shouldReceive('getPostForQuote')->with(999)->andReturn(null);
 
-        $this->assertAbortContains(
+        $this->assertValidationContains(
             fn () => $this->service()->buildComposeFrame(999, 'quote'),
+            'postid',
             (string) __('forums.std_no_post_id'),
         );
     }
@@ -307,8 +321,9 @@ final class ForumComposeServiceTest extends TestCase
 
         $repo->shouldReceive('forumExists')->with(999)->andReturn(false);
 
-        $this->assertAbortContains(
+        $this->assertValidationContains(
             fn () => $this->service()->checkWhetherExist(999, 'forum'),
+            'id',
             (string) __('forums.std_no_forum_id'),
         );
     }
@@ -320,8 +335,9 @@ final class ForumComposeServiceTest extends TestCase
 
         $this->mockTopicRepo()->shouldReceive('topicExists')->with(999)->andReturn(null);
 
-        $this->assertAbortContains(
+        $this->assertValidationContains(
             fn () => $this->service()->checkWhetherExist(999, 'topic'),
+            'topicid',
             (string) __('forums.std_bad_topic_id'),
         );
     }
@@ -333,8 +349,9 @@ final class ForumComposeServiceTest extends TestCase
 
         $this->mockPostRepo()->shouldReceive('postExists')->with(999)->andReturn(null);
 
-        $this->assertAbortContains(
+        $this->assertValidationContains(
             fn () => $this->service()->checkWhetherExist(999, 'post'),
+            'topicid',
             (string) __('forums.std_no_post_id'),
         );
     }

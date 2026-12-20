@@ -1,8 +1,14 @@
 var uploadOfferSelect = document.querySelector('select[name="offer"]');
 if (uploadOfferSelect) {
+    // The select value is server-meaningful on submit (voter notification,
+    // offer finalization) — track the last state the user actually confirmed
+    // so a canceled overwrite can restore it instead of leaving the form
+    // pointing at an offer whose data was never applied.
+    var lastConfirmedOffer = uploadOfferSelect.value;
     uploadOfferSelect.addEventListener("change", function () {
         var id = this.value;
         if (id == 0) {
+            lastConfirmedOffer = id;
             return;
         }
         nativePost("/web/offers/show", { id: id }, function (response) {
@@ -21,6 +27,7 @@ if (uploadOfferSelect) {
             if (hasTyped) {
                 var message = uploadOfferSelect.getAttribute('data-overwrite-confirm') || 'Replace the current text with the offer data?';
                 if (!window.confirm(message)) {
+                    uploadOfferSelect.value = lastConfirmedOffer;
                     return;
                 }
             }
@@ -34,6 +41,7 @@ if (uploadOfferSelect) {
                 catEl.value = response.data.category;
                 catEl.dispatchEvent(new Event('change'));
             }
+            lastConfirmedOffer = id;
         });
     });
 }

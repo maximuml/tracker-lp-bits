@@ -16,7 +16,7 @@
                         @if ($selectPlaceholder !== null)
                         <option value="0">{{ $selectPlaceholder }}</option>
                         @endif
-                        @foreach ($selectOptions as $opt)<option value="{{ $opt->id }}"{{ $opt->id === $selectSelected ? ' selected' : '' }}>{{ $opt->name }}</option>
+                        @foreach ($selectOptions as $opt)<option value="{{ $opt->id }}"{{ (int) old($selectName, (string) $selectSelected) === $opt->id ? ' selected' : '' }}>{{ $opt->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -24,20 +24,20 @@
             <div class="nx-setrow">
                 <label class="nx-setrow__label" for="offer-name">{{ __('offers.row_title') }}<span class="text-nxm-danger">*</span></label>
                 <div class="nx-setrow__control">
-                    <input type="text" id="offer-name" name="name" value="{{ $nameValue }}" />
+                    <input type="text" id="offer-name" name="name" value="{{ old('name', $nameValue) }}" />
                 </div>
             </div>
             <div class="nx-setrow">
                 <label class="nx-setrow__label" for="offer-picture">{{ __('offers.row_post_or_photo') }}</label>
                 <div class="nx-setrow__control">
-                    <input type="text" id="offer-picture" name="picture" value="{{ $pictureValue }}" />
+                    <input type="text" id="offer-picture" name="picture" value="{{ old('picture', $pictureValue) }}" />
                     <p class="nx-setrow__hint">{{ __('offers.text_link_to_picture') }} <a href="/web/tags" title="What is Tag?">{{ __('offers.text_tag') }}</a> {{ __('offers.text_link_to_picture_end') }}</p>
                 </div>
             </div>
             <div class="nx-setrow">
                 <span class="nx-setrow__label">{{ __('offers.row_description') }}<span class="text-nxm-danger">*</span></span>
                 <div class="nx-setrow__control">
-                    <livewire:bbcode-editor form="compose" text="body" :content="$bodyContent" :compact="true" />
+                    <livewire:bbcode-editor form="compose" text="body" :content="old('body', $bodyContent)" :compact="true" />
                 </div>
             </div>
         </section>

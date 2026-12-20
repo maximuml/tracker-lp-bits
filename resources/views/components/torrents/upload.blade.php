@@ -140,7 +140,7 @@
                 <div class="nx-setrow">
                     <label class="nx-setrow__label" for="offer">{{ __('upload.row_your_offer') }}@if (! $vm->uploadFreely)<span class="text-nxm-danger">*</span>@endif</label>
                     <div class="nx-setrow__control">
-                        <select name="offer" id="offer"@error('offer') aria-invalid="true" aria-describedby="offer-error"@enderror>
+                        <select name="offer" id="offer" data-overwrite-confirm="{{ __('upload.text_overwrite_offer_confirm') }}"@error('offer') aria-invalid="true" aria-describedby="offer-error"@enderror>
                             <option value="0">{{ __('upload.select_choose_one') }}</option>
                             @foreach ($vm->offerRows as $offerrow)
                                 <option value="{{ (int) $offerrow['id'] }}"@selected((string) old('offer', '0') === (string) $offerrow['id'])>{{ $offerrow['name'] }}</option>

@@ -345,14 +345,14 @@ final class TorrentUploadFormTest extends TestCase
 
         // The offer select only renders when the user owns offer rows.
         $offer = new Offer;
-        $offer->fill([
+        $offer->forceFill([
             'userid' => $user->id,
             'name' => 'Upload Overwrite Offer',
             'descr' => 'desc',
             'added' => now(),
+            'category' => (int) Category::query()->value('id'),
+            'allowed' => OfferAllowed::ALLOWED->value,
         ]);
-        $offer->category = (int) Category::query()->value('id');
-        $offer->allowed = OfferAllowed::ALLOWED->value;
         $offer->save();
 
         $response = $this->withNexusCookie($user)->get('/web/upload');

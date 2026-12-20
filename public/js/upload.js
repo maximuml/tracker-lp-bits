@@ -21,6 +21,12 @@ if (uploadOfferSelect) {
             // UX-audit-3 №5: applying an offer overwrites the title, the
             // description (clearContent empties the editor) and the category.
             // Ask first when any of them holds user-typed content.
+            // Stale responses are dropped entirely: if the user has already
+            // moved to another offer, this response must neither prompt nor
+            // revert — the newer selection owns the form state.
+            if (uploadOfferSelect.value !== id) {
+                return;
+            }
             var descrEl = document.querySelector('textarea[name="descr"]');
             var nameNow = document.getElementById("name");
             var hasTyped = (descrEl && descrEl.value.trim() !== '') || (nameNow && nameNow.value.trim() !== '');

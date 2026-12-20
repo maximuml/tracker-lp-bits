@@ -7,6 +7,7 @@ namespace Tests\Integration\Services;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\OfferVote;
 use App\Enums\UserClass;
+use App\Exceptions\InsufficientPermissionException;
 use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\OfferCommentRepository;
@@ -248,6 +249,26 @@ final class OfferServiceTest extends TestCase
         ]);
 
         $this->assertServiceThrows($request);
+    }
+
+    public function test_handle_create_external_entrypoint_throws_permission_exception(): void
+    {
+        // Infection kill for the PublicVisibility mutant on handleCreate:
+        // the controller invokes this method externally, so tightening its
+        // visibility must surface as an Error here rather than the domain
+        // exception — a generic catch would let the mutant escape.
+        $this->unauthenticatedUser();
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'new_offer' => 1,
+            'name' => 'Test Offer',
+            'type' => 1,
+            'body' => 'Description',
+        ]);
+
+        $this->expectException(InsufficientPermissionException::class);
+        $this->service->handleCreate($request);
     }
 
     // --- handleAllow: permission denied ---

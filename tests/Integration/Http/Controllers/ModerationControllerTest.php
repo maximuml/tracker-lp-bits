@@ -80,7 +80,9 @@ final class ModerationControllerTest extends TestCase
         // UX-audit-3 №9: the missing reason is input validation — a
         // redirect-back carrying field errors, not the full-page abort.
         $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertNotNull($response->getSession()->get('errors'));
+        $session = $response->getSession();
+        $this->assertNotNull($session);
+        $this->assertNotNull($session->get('errors'));
     }
 
     public function test_report_returns_invalid_action_for_guest_with_invalid_params(): void

@@ -560,7 +560,7 @@
         },
         {
             "file": "app/Repositories/UsercpSecurityCommand.php",
-            "line": 340,
+            "line": 339,
             "op": "invalidate",
             "family": "key:Token::challengeKey"
         },
@@ -752,19 +752,19 @@
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 53,
+            "line": 54,
             "op": "invalidate",
             "family": "var:ForumPostingService.php:$key"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 183,
+            "line": 184,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 188,
+            "line": 189,
             "op": "invalidate",
             "family": "post_{\u2026}_content"
         },
@@ -818,49 +818,49 @@
         },
         {
             "file": "app/Services/MessageMailboxService.php",
-            "line": 68,
+            "line": 69,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },
         {
             "file": "app/Services/MessageMailboxService.php",
-            "line": 83,
+            "line": 84,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },
         {
             "file": "app/Services/MessageMailboxService.php",
-            "line": 165,
+            "line": 166,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },
         {
             "file": "app/Services/MessagePageService.php",
-            "line": 357,
+            "line": 352,
             "op": "invalidate",
             "family": "user_{\u2026}_unread_message_count"
         },
         {
             "file": "app/Services/MessagePageService.php",
-            "line": 443,
+            "line": 438,
             "op": "write",
             "family": "fmt_pm_{\u2026}"
         },
         {
             "file": "app/Services/MessageService.php",
-            "line": 149,
+            "line": 150,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },
         {
             "file": "app/Services/MessageService.php",
-            "line": 222,
+            "line": 223,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },
         {
             "file": "app/Services/Offer/OfferDetailsBuilder.php",
-            "line": 88,
+            "line": 89,
             "op": "write",
             "family": "fmt_offer_{\u2026}"
         },

@@ -63,7 +63,7 @@ class ModerationController extends BasePageController
         $takereason = trim((string) $request->post('reason'));
 
         $repo = $this->moderationRepository;
-        $doTakeReport = function (int $reportid, string $type, string $reason) use ($currentUserId, $cache, $repo): Response {
+        $doTakeReport = function (int $reportid, string $type, string $reason) use ($currentUserId, $cache, $repo): Response|RedirectResponse {
             // UX-audit-3 №9: a missing reason is an input-validation failure —
             // the full-page abort destroyed the report's context (which user,
             // torrent or post was being reported). Redirect back with the

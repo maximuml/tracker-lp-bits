@@ -25,6 +25,8 @@
           data-auth-form="hash" data-username-name="wantusername"
           data-password-class="wantpassword" data-password-hash-name="wantpassword"
           data-password-confirm-class="passagain" data-password-required="1"
+          data-min-length="{{ \App\Services\PasswordSetup::MIN_PASSWORD_LENGTH }}"
+          data-max-length="{{ \App\Services\PasswordSetup::MAX_PASSWORD_LENGTH }}"
           data-tip-short="{{ \App\Support\Locale::trans('signup.password_too_short', [], null) }}"
           data-tip-long="{{ \App\Support\Locale::trans('signup.password_too_long', [], null) }}"
           data-tip-equal-username="{{ \App\Support\Locale::trans('signup.password_equals_username', [], null) }}"

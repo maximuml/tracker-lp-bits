@@ -111,8 +111,13 @@
         var password = passwordEl ? passwordEl.value : '';
 
         if (d.passwordRequired === '1') {
-            if (password.length < 6) { showError(theForm, d.tipShort, passwordEl); return; }
-            if (password.length > 40) { showError(theForm, d.tipLong, passwordEl); return; }
+            // UX-audit-3 №15: thresholds come from the server-rendered data
+            // attributes (PasswordSetup constants), not a hardcoded copy —
+            // a server-side policy change must not split the two checks.
+            var minLength = parseInt(d.minLength || '6', 10);
+            var maxLength = parseInt(d.maxLength || '40', 10);
+            if (password.length < minLength) { showError(theForm, d.tipShort, passwordEl); return; }
+            if (password.length > maxLength) { showError(theForm, d.tipLong, passwordEl); return; }
         }
         if (usernameEl && usernameEl.value === password) {
             showError(theForm, d.tipEqualUsername, passwordEl);

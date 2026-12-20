@@ -15,7 +15,7 @@ use Tests\TestCase;
  * constants are the single source also rendered into the client-side
  * check's data attributes (UX-audit-3 №15).
  */
-#[TestCategory(TestCategory::UNIT)]
+#[TestCategory(TestCategory::SERVICE_INTEGRATION)]
 final class PasswordSetupTest extends TestCase
 {
     private function service(): PasswordSetup

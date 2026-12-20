@@ -89,6 +89,10 @@ final class PageResponses
         $renderer = self::pageRenderer();
 
         return (string) $renderer->headerHtml($title)
+            // Confirm/prompt pages rendered through captureAbort never reach
+            // layouts/app — without this, flashed validation errors are
+            // invisible exactly where the user must correct their input.
+            .view('layouts.partials.validation-errors')->render()
             .view('partials.std-message', [
                 'heading' => $heading,
                 'text' => $text,

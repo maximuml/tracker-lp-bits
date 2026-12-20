@@ -17,6 +17,7 @@ use App\Support\Cache\NexusCache;
 use App\Support\CurrentUser;
 use App\Support\Permissions;
 use App\ViewModels\ReportsPageViewModel;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -76,8 +77,12 @@ final class ModerationControllerTest extends TestCase
 
         $response = $controller->report($request);
 
-        $this->assertInstanceOf(Response::class, $response);
-        $this->assertStringContainsString('Missing Reason', (string) $response->getContent());
+        // UX-audit-3 №9: the missing reason is input validation — a
+        // redirect-back carrying field errors, not the full-page abort.
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $session = $response->getSession();
+        $this->assertNotNull($session);
+        $this->assertNotNull($session->get('errors'));
     }
 
     public function test_report_returns_invalid_action_for_guest_with_invalid_params(): void

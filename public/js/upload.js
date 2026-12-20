@@ -1,8 +1,14 @@
 var uploadOfferSelect = document.querySelector('select[name="offer"]');
 if (uploadOfferSelect) {
+    // The select value is server-meaningful on submit (voter notification,
+    // offer finalization) — track the last state the user actually confirmed
+    // so a canceled overwrite can restore it instead of leaving the form
+    // pointing at an offer whose data was never applied.
+    var lastConfirmedOffer = uploadOfferSelect.value;
     uploadOfferSelect.addEventListener("change", function () {
         var id = this.value;
         if (id == 0) {
+            lastConfirmedOffer = id;
             return;
         }
         nativePost("/web/offers/show", { id: id }, function (response) {
@@ -11,6 +17,25 @@ if (uploadOfferSelect) {
                     window.layer.alert(response.msg || 'Request failed');
                 }
                 return;
+            }
+            // UX-audit-3 №5: applying an offer overwrites the title, the
+            // description (clearContent empties the editor) and the category.
+            // Ask first when any of them holds user-typed content.
+            // Stale responses are dropped entirely: if the user has already
+            // moved to another offer, this response must neither prompt nor
+            // revert — the newer selection owns the form state.
+            if (uploadOfferSelect.value !== id) {
+                return;
+            }
+            var descrEl = document.querySelector('textarea[name="descr"]');
+            var nameNow = document.getElementById("name");
+            var hasTyped = (descrEl && descrEl.value.trim() !== '') || (nameNow && nameNow.value.trim() !== '');
+            if (hasTyped) {
+                var message = uploadOfferSelect.getAttribute('data-overwrite-confirm') || 'Replace the current text with the offer data?';
+                if (!window.confirm(message)) {
+                    uploadOfferSelect.value = lastConfirmedOffer;
+                    return;
+                }
             }
             var nameEl = document.getElementById("name");
             if (nameEl) nameEl.value = response.data.name;
@@ -22,6 +47,7 @@ if (uploadOfferSelect) {
                 catEl.value = response.data.category;
                 catEl.dispatchEvent(new Event('change'));
             }
+            lastConfirmedOffer = id;
         });
     });
 }

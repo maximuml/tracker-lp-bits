@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\OfferAllowed;
 use App\Enums\UserClass;
 use App\Models\Category;
+use App\Models\Offer;
 use App\Models\SearchBox;
 use App\Models\Torrent;
 use App\Models\User;
@@ -334,5 +336,31 @@ final class TorrentUploadFormTest extends TestCase
         file_put_contents($path, Bencode::encode($data));
 
         return new UploadedFile($path, 'release.torrent', 'application/x-bittorrent', null, true);
+    }
+
+    public function test_offer_select_carries_overwrite_confirmation_message(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->admin()->create();
+
+        // The offer select only renders when the user owns offer rows.
+        $offer = new Offer;
+        $offer->forceFill([
+            'userid' => $user->id,
+            'name' => 'Upload Overwrite Offer',
+            'descr' => 'desc',
+            'added' => now(),
+            'category' => (int) Category::query()->value('id'),
+            'allowed' => OfferAllowed::ALLOWED->value,
+        ]);
+        $offer->save();
+
+        $response = $this->withNexusCookie($user)->get('/web/upload');
+
+        $response->assertOk();
+        $html = (string) $response->getContent();
+        // UX-audit-3 №5: applying an offer overwrites typed input — the
+        // select must carry the confirmation message for upload.js.
+        $this->assertStringContainsString('data-overwrite-confirm=', $html);
     }
 }

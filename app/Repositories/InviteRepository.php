@@ -30,7 +30,11 @@ class InviteRepository
         $query = DB::table('users as u')->where('u.invited_by', $inviterId);
 
         if (isset($filters['status']) && $filters['status'] !== '') {
-            $query->where('u.status', $filters['status']);
+            // Audit3-review: the filter arrives as text ('pending'/'confirmed')
+            // but the column is tinyint since the enum conversion — passing the
+            // text through matched pending accounts for BOTH filter values.
+            $status = $filters['status'];
+            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe((string) $status)->value);
         }
         if (isset($filters['enabled']) && $filters['enabled'] !== '') {
             $query->where('u.enabled', $filters['enabled'] === 'yes');
@@ -50,7 +54,8 @@ class InviteRepository
             ->leftJoin('torrents as t', 't.owner', '=', 'u.id');
 
         if (isset($filters['status']) && $filters['status'] !== '') {
-            $query->where('u.status', $filters['status']);
+            $status = $filters['status'];
+            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe((string) $status)->value);
         }
         if (isset($filters['enabled']) && $filters['enabled'] !== '') {
             $query->where('u.enabled', $filters['enabled'] === 'yes');

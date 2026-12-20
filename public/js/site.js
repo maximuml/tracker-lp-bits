@@ -1598,6 +1598,20 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('submit', function (e) {
         if (e.defaultPrevented) { return; }
         var form = e.target;
+        // A control disabled before the browser constructs the entry list is
+        // excluded from it — the clicked button's name/value (setdealt, delete, …)
+        // would never reach the server. Mirror the submitter into a hidden
+        // input first, then disable synchronously: double-submit protection
+        // must be immediate, deferring re-opens the double-click window.
+        var submitter = e.submitter;
+        if (submitter && submitter.name && submitter.matches('[data-submit-once]')) {
+            var mirror = document.createElement('input');
+            mirror.type = 'hidden';
+            mirror.name = submitter.name;
+            mirror.value = submitter.value;
+            mirror.setAttribute('data-submit-once-mirror', '');
+            form.appendChild(mirror);
+        }
         form.querySelectorAll('[data-submit-once]:not(:disabled)').forEach(function (button) {
             button.disabled = true;
             button.setAttribute('data-submit-once-submitting', '');
@@ -1607,6 +1621,9 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-submit-once-submitting]').forEach(function (button) {
             button.disabled = false;
             button.removeAttribute('data-submit-once-submitting');
+        });
+        document.querySelectorAll('[data-submit-once-mirror]').forEach(function (mirror) {
+            mirror.remove();
         });
     });
 })();

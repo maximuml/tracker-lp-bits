@@ -12,6 +12,18 @@ if (uploadOfferSelect) {
                 }
                 return;
             }
+            // UX-audit-3 №5: applying an offer overwrites the title, the
+            // description (clearContent empties the editor) and the category.
+            // Ask first when any of them holds user-typed content.
+            var descrEl = document.querySelector('textarea[name="descr"]');
+            var nameNow = document.getElementById("name");
+            var hasTyped = (descrEl && descrEl.value.trim() !== '') || (nameNow && nameNow.value.trim() !== '');
+            if (hasTyped) {
+                var message = uploadOfferSelect.getAttribute('data-overwrite-confirm') || 'Replace the current text with the offer data?';
+                if (!window.confirm(message)) {
+                    return;
+                }
+            }
             var nameEl = document.getElementById("name");
             if (nameEl) nameEl.value = response.data.name;
             clearContent();

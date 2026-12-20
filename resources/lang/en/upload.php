@@ -92,6 +92,7 @@ View more detailed information and download it (you may need to log in), please 
     'text_processing' => 'Processing:',
     'row_your_offer' => 'Your offer',
     'text_please_select_offer' => 'If you are uploading one of your offers please select it here so the voters will be notified.',
+    'text_overwrite_offer_confirm' => 'Replace the current title, description and category with the offer\'s data?',
     'row_show_uploader' => 'Show Uploader',
     'checkbox_hide_uploader_note' => "Don't show my username in 'Uploaded By' field.",
     'text_read_rules' => 'I read the rules before this uploading.',

@@ -10,6 +10,7 @@ use App\Models\Offer;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Support\Cache;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -181,6 +182,7 @@ class CommentRepository
             }
 
             User::query()->where('id', $userId)->update(['last_comment' => Carbon::now()]);
+            UserPartitionSync::sync($userId, ['last_comment' => Carbon::now()]);
         });
 
         if ($typeMap !== null && $parentId > 0) {
@@ -257,6 +259,8 @@ class CommentRepository
             }
 
             User::query()->where('id', $userId)->update(['last_comment' => $now]);
+
+            UserPartitionSync::sync($userId, ['last_comment' => $now]);
 
             return (int) $comment->id;
         });

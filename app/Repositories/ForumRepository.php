@@ -8,6 +8,7 @@ use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Models\Forum;
 use App\Models\User;
 use App\Support\Cache;
+use App\Support\UserPartitionSync;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -98,7 +99,10 @@ class ForumRepository extends BaseRepository implements ForumRepositoryInterface
 
     public function updateUserForumAccess(int $userId, string $date): bool
     {
-        return (bool) User::query()->where('id', $userId)->update(['forum_access' => $date]);
+        $updated = (bool) User::query()->where('id', $userId)->update(['forum_access' => $date]);
+        UserPartitionSync::sync($userId, ['forum_access' => $date]);
+
+        return $updated;
     }
 
     /**

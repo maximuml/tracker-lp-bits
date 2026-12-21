@@ -254,127 +254,127 @@
         },
         {
             "file": "app/Repositories/CommentRepository.php",
-            "line": 190,
+            "line": 192,
             "op": "invalidate",
             "family": "{\u2026}__last_comment_content"
         },
         {
             "file": "app/Repositories/ForumRepository.php",
-            "line": 39,
+            "line": 40,
             "op": "invalidate",
             "family": "forums_list"
         },
         {
             "file": "app/Repositories/ForumRepository.php",
-            "line": 40,
+            "line": 41,
             "op": "invalidate",
             "family": "forum_moderator_array"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 33,
+            "line": 34,
             "op": "write",
             "family": "latest_torrents{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 63,
+            "line": 64,
             "op": "write",
             "family": "helper:cacheKey"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 90,
+            "line": 91,
             "op": "write",
             "family": "today_active_users{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 112,
+            "line": 113,
             "op": "write",
             "family": "user_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 139,
+            "line": 143,
             "op": "write",
             "family": "torrent_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 164,
+            "line": 168,
             "op": "write",
             "family": "class_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 179,
+            "line": 183,
             "op": "write",
             "family": "current_poll{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 188,
+            "line": 192,
             "op": "write",
             "family": "poll_voted{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 197,
+            "line": 201,
             "op": "write",
             "family": "poll_user_vote{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 225,
+            "line": 229,
             "op": "invalidate",
             "family": "poll_voted{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 226,
+            "line": 230,
             "op": "invalidate",
             "family": "poll_user_vote{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 237,
+            "line": 241,
             "op": "write",
             "family": "poll_results{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 280,
+            "line": 284,
             "op": "invalidate",
             "family": "latest_news{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 285,
+            "line": 289,
             "op": "invalidate",
             "family": "user_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 286,
+            "line": 290,
             "op": "invalidate",
             "family": "torrent_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 287,
+            "line": 291,
             "op": "invalidate",
             "family": "class_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 295,
+            "line": 299,
             "op": "write",
             "family": "latest_news{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 314,
+            "line": 318,
             "op": "write",
             "family": "latest_forum_posts{\u2026}"
         },

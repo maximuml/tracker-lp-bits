@@ -67,4 +67,96 @@ final class UserPartitionSync
             }
         }
     }
+
+    /**
+     * Mirror a batch users upsert — every row carries 'id' plus the
+     * columns the job writes. Partitioned columns are regrouped per
+     * table and upserted there keyed by user_id; non-partitioned keys
+     * are ignored, so callers pass the row set unchanged.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    public static function syncBatch(array $rows): void
+    {
+        $grouped = [];
+        foreach ($rows as $row) {
+            $userId = (int) ($row['id'] ?? 0);
+            if ($userId <= 0) {
+                continue;
+            }
+            foreach ($row as $column => $value) {
+                $table = User::$partitionedColumns[$column] ?? null;
+                if ($table !== null && ! $value instanceof Expression) {
+                    $grouped[$table][$userId][$column] = $value;
+                }
+            }
+        }
+
+        foreach ($grouped as $table => $perUser) {
+            $upsertRows = [];
+            $updateColumns = [];
+            foreach ($perUser as $userId => $data) {
+                $upsertRows[] = array_merge(['user_id' => $userId], $data);
+                foreach (array_keys($data) as $column) {
+                    $updateColumns[$column] = true;
+                }
+            }
+            try {
+                DB::table($table)->upsert($upsertRows, ['user_id'], array_keys($updateColumns));
+            } catch (QueryException $e) {
+                if ($e->getCode() !== '23000') {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * Mirror an atomic delta write (`SET col = col + delta` on users).
+     * Upsert cannot express a delta — the insert branch would evaluate
+     * against NULL — so this is a direct conditional update: partition
+     * rows are created at registration/backfill, and a missing row means
+     * the user vanished mid-request exactly like in sync().
+     */
+    public static function syncDelta(int $userId, string $column, float|int $delta): void
+    {
+        $table = User::$partitionedColumns[$column] ?? null;
+        if ($table === null) {
+            return;
+        }
+
+        DB::table($table)
+            ->where('user_id', $userId)
+            ->update([
+                $column => DB::raw(DB::getQueryGrammar()->wrap($column).' + '.(float) $delta), // @phpstan-ignore argument.type
+            ]);
+    }
+
+    /**
+     * Mirror a mass update whose WHERE constrains columns that exist in
+     * the partition table as well (they are mirrors of the same data).
+     * $applyWhere receives the partition-table query builder and must
+     * add the same constraints the users update used.
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public static function syncMassUpdate(array $fields, callable $applyWhere): int
+    {
+        $grouped = [];
+        foreach ($fields as $column => $value) {
+            $table = User::$partitionedColumns[$column] ?? null;
+            if ($table !== null && ! $value instanceof Expression) {
+                $grouped[$table][$column] = $value;
+            }
+        }
+
+        $total = 0;
+        foreach ($grouped as $table => $data) {
+            $query = DB::table($table);
+            $applyWhere($query);
+            $total += $query->update($data);
+        }
+
+        return $total;
+    }
 }

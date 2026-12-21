@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\DTOs\Auth\ActorContext;
+use App\Logging\SensitiveDataRedactor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
@@ -53,7 +54,13 @@ final class Logger
         }
 
         $uid = $user['id'] ?? 0;
-        $passkey = $passkey ?? '';
+        // Deep-audit №3: this writer bypasses the Monolog pipeline, so the
+        // SensitiveDataRedactor tap never sees the line. Apply the same
+        // redaction inline, and never write the raw passkey: the first 8
+        // chars of its sha1 still correlate one user's lines without
+        // handing a live tracker credential to every log reader.
+        $passkey = $passkey !== null && $passkey !== '' ? substr(sha1($passkey), 0, 8) : '';
+        $log = SensitiveDataRedactor::instance()->redactString($log);
 
         $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
         $nexus = RequestContext::instance();

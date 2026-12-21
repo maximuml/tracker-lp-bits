@@ -8,6 +8,7 @@ use App\Enums\UserClass;
 use App\Enums\UserStatus;
 use App\Models\User;
 use App\Models\UserBanLog;
+use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,14 +28,22 @@ final class UserCleanupRepository extends BaseRepository
 
     public function resetSeedBonusCounters(string $cutoff): int
     {
-        return User::query()
+        $fields = [
+            'seed_points_per_hour' => 0,
+            'seed_bonus_per_hour' => 0,
+            'seeding_torrent_count' => 0,
+            'seeding_torrent_size' => 0,
+        ];
+        $result = User::query()
             ->where('seed_points_updated_at', '<', $cutoff)
-            ->update([
-                'seed_points_per_hour' => 0,
-                'seed_bonus_per_hour' => 0,
-                'seeding_torrent_count' => 0,
-                'seeding_torrent_size' => 0,
-            ]);
+            ->update($fields);
+        // The constraint column is itself mirrored in user_seed_stats,
+        // so the mass update can be replayed there as-is.
+        UserPartitionSync::syncMassUpdate($fields, function ($query) use ($cutoff): void {
+            $query->where('seed_points_updated_at', '<', $cutoff);
+        });
+
+        return $result;
     }
 
     public function deleteStaleUnconfirmedAccounts(int $deadlineTs): int

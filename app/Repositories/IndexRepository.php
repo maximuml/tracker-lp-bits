@@ -17,6 +17,7 @@ use App\Models\PollAnswer;
 use App\Models\Post;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -130,7 +131,10 @@ class IndexRepository
 
     public function touchLastHome(int $userId): bool
     {
-        return (bool) User::query()->where('id', $userId)->update(['last_home' => now()]);
+        $updated = (bool) User::query()->where('id', $userId)->update(['last_home' => now()]);
+        UserPartitionSync::sync($userId, ['last_home' => now()]);
+
+        return $updated;
     }
 
     /** @return  array<int|string, mixed> */

@@ -12,6 +12,7 @@ use App\Support\Decimal;
 use App\Support\Json;
 use App\Support\Logger;
 use App\Support\QueryLog;
+use App\Support\UserPartitionSync;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -54,6 +55,7 @@ class BonusConsumptionRepository extends BaseRepository
                 throw new \InvalidArgumentException('User not found');
             }
             DB::table('users')->where('id', (int) $freeUser->id)->update($userUpdates);
+            UserPartitionSync::sync((int) $freeUser->id, $userUpdates);
             Cache::clearUser((int) $freeUser->id, (string) $freeUser->passkey);
 
             return;
@@ -96,6 +98,10 @@ class BonusConsumptionRepository extends BaseRepository
                 Logger::writeWithContext((string) ('update user seedbonus affected rows: '.$affectedRows.' != 1, query: '.QueryLog::last()), (string) 'error', (bool) false);
                 throw new \RuntimeException('Update user seedbonus fail.');
             }
+            // Mirrored only after the CAS row check passed — seedbonus
+            // itself is not partitioned, but callers piggyback arbitrary
+            // columns in $userUpdates and sync() filters those that are.
+            UserPartitionSync::sync($userId, $userUpdates);
             $nowStr = now()->toDateTimeString();
             $bonusLog = [
                 'business_type' => $logBusinessType,

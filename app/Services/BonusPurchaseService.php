@@ -22,6 +22,7 @@ use App\Repositories\UserRepository;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Logger;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -102,6 +103,7 @@ final class BonusPurchaseService
             Logger::writeWithContext((string) "comment: {$comment}", (string) 'info', (bool) false);
             $this->consumptionRepository->consumeUserBonus($user, $requireBonus, BusinessType::BUY_ATTENDANCE_CARD->value, $comment);
             User::query()->where('id', $user->id)->increment('attendance_card');
+            UserPartitionSync::syncDelta((int) $user->id, 'attendance_card', 1);
         });
 
         return true;

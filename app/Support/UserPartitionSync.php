@@ -113,10 +113,13 @@ final class UserPartitionSync
 
     /**
      * Mirror an atomic delta write (`SET col = col + delta` on users).
-     * Upsert cannot express a delta — the insert branch would evaluate
-     * against NULL — so this is a direct conditional update: partition
-     * rows are created at registration/backfill, and a missing row means
-     * the user vanished mid-request exactly like in sync().
+     * Implemented as an upsert-delta: the update branch adds to the
+     * existing mirror, the insert branch seeds it with the delta itself —
+     * correct whenever the users column started at zero, which is the
+     * only way a mirror row can be missing (registration/backfill create
+     * no rows for fresh accounts, and those start at zero by schema).
+     * A 23000 on the insert race means the user vanished mid-request,
+     * exactly like in sync().
      */
     public static function syncDelta(int $userId, string $column, float|int $delta): void
     {
@@ -125,11 +128,23 @@ final class UserPartitionSync
             return;
         }
 
-        DB::table($table)
-            ->where('user_id', $userId)
-            ->update([
-                $column => DB::raw(DB::getQueryGrammar()->wrap($column).' + '.(float) $delta), // @phpstan-ignore argument.type
-            ]);
+        $grammar = DB::getQueryGrammar();
+        $wrappedTable = $grammar->wrapTable($table);
+        $wrappedColumn = $grammar->wrap($column);
+        $sql = sprintf(
+            'insert into %s (user_id, %s) values (?, ?) on duplicate key update %s = %s + ?',
+            $wrappedTable,
+            $wrappedColumn,
+            $wrappedColumn,
+            $wrappedColumn,
+        );
+        try {
+            DB::statement($sql, [$userId, (float) $delta, (float) $delta]);
+        } catch (QueryException $e) {
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+        }
     }
 
     /**

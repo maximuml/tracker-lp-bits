@@ -143,6 +143,21 @@ final class UserPartitionSyncTest extends TestCase
         $this->assertEquals(110.0, (float) \DB::table('user_seed_stats')->where('user_id', $user->id)->value('seed_points'));
     }
 
+    public function test_sync_delta_seeds_missing_partition_row_with_first_credit(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        \DB::table('user_seed_stats')->where('user_id', $user->id)->delete();
+
+        UserPartitionSync::syncDelta($user->id, 'seed_points', 12.5);
+
+        $this->assertEquals(12.5, (float) \DB::table('user_seed_stats')->where('user_id', $user->id)->value('seed_points'));
+
+        UserPartitionSync::syncDelta($user->id, 'seed_points', 2.0);
+
+        $this->assertEquals(14.5, (float) \DB::table('user_seed_stats')->where('user_id', $user->id)->value('seed_points'));
+    }
+
     public function test_sync_delta_ignores_non_partitioned_column(): void
     {
         /** @var User $user */

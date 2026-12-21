@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Глубокий аудит NexusPHP — tracker-lp-bits</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #1b1f24;
+    --muted: #5b6570;
+    --line: #dfe3e8;
+    --crit: #b3261e;
+    --crit-bg: #fdecea;
+    --warn: #8a5300;
+    --warn-bg: #fff5e0;
+    --low: #1f5c8b;
+    --low-bg: #e8f2fa;
+    --ok: #1c6b3f;
+    --ok-bg: #e7f5ec;
+    --code-bg: #f2f4f7;
+    --accent: #2f5d8c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+
+  header.masthead {
+    background: linear-gradient(160deg, #1f2b3a 0%, #2f5d8c 100%);
+    color: #fff;
+    padding: 44px 0 38px;
+    margin-bottom: 28px;
+  }
+
+  header.masthead .wrap { padding-bottom: 0; }
+
+  header.masthead h1 {
+    margin: 0 0 6px;
+    font-size: 30px;
+    letter-spacing: -0.3px;
+    font-weight: 650;
+  }
+
+  header.masthead .sub {
+    margin: 0;
+    color: #cbd8e8;
+    font-size: 15px;
+  }
+
+  .meta {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .meta span {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 30px;
+  }
+
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    font-weight: 650;
+  }
+
+  nav.toc ol { margin: 0; padding-left: 20px; }
+  nav.toc li { margin: 3px 0; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+
+  section { margin-bottom: 38px; }
+
+  h2.sec {
+    font-size: 21px;
+    margin: 0 0 4px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    font-weight: 650;
+  }
+
+  h3 {
+    font-size: 16.5px;
+    margin: 26px 0 8px;
+    font-weight: 650;
+  }
+
+  p { margin: 9px 0; }
+  p.lead { color: var(--muted); }
+
+  code, kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.885em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid #e3e7ec;
+  }
+
+  pre {
+    background: #1f2733;
+    color: #e6edf3;
+    padding: 14px 16px;
+    border-radius: 7px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.8px;
+    line-height: 1.55;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  pre .c { color: #7d8896; font-style: italic; }
+  pre .k { color: #ff9e64; }
+  pre .s { color: #a5d6a7; }
+  pre .f { color: #79c0ff; }
+
+  .finding {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    border-radius: 7px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+
+  .finding.crit { border-left-color: var(--crit); }
+  .finding.warn { border-left-color: #c98200; }
+  .finding.low  { border-left-color: var(--low); }
+  .finding.ok   { border-left-color: var(--ok); }
+
+  .finding > h3 { margin: 0 0 2px; font-size: 16.5px; }
+  .finding > h3 .num { color: var(--muted); font-weight: 600; margin-right: 6px; }
+
+  .loc {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+
+  .tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 11.5px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    vertical-align: 2px;
+    margin-left: 8px;
+  }
+
+  .tag.crit { background: var(--crit-bg); color: var(--crit); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.low  { background: var(--low-bg);  color: var(--low); }
+  .tag.ok   { background: var(--ok-bg);   color: var(--ok); }
+
+  .fix {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: #f0f7f2;
+    border: 1px solid #cfe6d8;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  .fix strong { color: var(--ok); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  th { background: #eef1f5; font-weight: 650; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+
+  td.yes { color: var(--ok); font-weight: 650; }
+  td.no  { color: var(--crit); font-weight: 650; }
+
+  ul.tight { margin: 8px 0; padding-left: 22px; }
+  ul.tight li { margin: 4px 0; }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin: 18px 0 8px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 15px 18px;
+    border-top-width: 3px;
+  }
+
+  .card.crit { border-top-color: var(--crit); }
+  .card.warn { border-top-color: #c98200; }
+  .card.low  { border-top-color: var(--low); }
+  .card.total { border-top-color: var(--accent); }
+
+  .card .n { font-size: 27px; font-weight: 680; line-height: 1.1; }
+  .card .t { color: var(--muted); font-size: 13px; margin-top: 3px; }
+
+  .note {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 7px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+    padding-top: 18px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    header.masthead h1 { font-size: 23px; }
+    .wrap { padding: 0 16px 64px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    header.masthead { background: #2f5d8c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .finding, .card, table { break-inside: avoid; }
+    nav.toc { break-after: page; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Глубокий аудит кода — NexusPHP tracker</h1>
+    <p class="sub">Логические и функциональные дефекты в <code>app/Repositories</code>, <code>app/Models</code>,
+      <code>app/Services</code>, <code>app/Support</code>, <code>app/Http</code>, <code>app/ViewModels</code>,
+      <code>app/Contracts/Repositories</code> и связанном коде.</p>
+    <div class="meta">
+      <span>ветка: arena/4f081fb3-tracker-lp-bits</span>
+      <span>база: 3819f38fce1e6d85a13e3156e00964e772a8748e</span>
+      <span>дата: 2026-12-19</span>
+      <span>Laravel 13 · PHP 8.4 · MySQL 9 · Redis 7</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>Содержание</h2>
+  <ol>
+    <li><a href="#summary">Сводка и порядок исправления</a></li>
+    <li><a href="#crit">Критичные дефекты</a>
+      <ol type="a">
+        <li><a href="#f1">NotificationFeed::since() — потеря событий и застревание курсоров</a></li>
+        <li><a href="#f2">bcsub() без scale — усечение дебета бонусов</a></li>
+        <li><a href="#f3">ForumModerationService — три несогласованные cache-инвалидации</a></li>
+        <li><a href="#f4">Дубликаты имён офферов без unique-constraint</a></li>
+        <li><a href="#f5">PM flood — окно 10 с против countdown 60 с</a></li>
+      </ol>
+    </li>
+    <li><a href="#warn">Средние дефекты</a>
+      <ol type="a">
+        <li><a href="#f6">link_ext — plain string трактуется как доверенный HTML</a></li>
+        <li><a href="#f7">Protocol-relative URL проходят валидацию</a></li>
+        <li><a href="#f8">ChromeAlerts — trusted-wrap для всех alert-текстов</a></li>
+        <li><a href="#f9">View-объекты вместо SafeHtml в top-level view data</a></li>
+        <li><a href="#f10">Досрочный рендер View в статической фабрике</a></li>
+      </ol>
+    </li>
+    <li><a href="#low">Низкие и мелкие находки</a></li>
+    <li><a href="#clean">Проверено и не подтверждено (false positives)</a></li>
+    <li><a href="#method">Методика и покрытие</a></li>
+  </ol>
+</nav>
+
+<section id="summary">
+  <h2 class="sec">1. Сводка и порядок исправления</h2>
+  <p class="lead">Проверено 20 находок: 5 критичных, 5 средних, 10 низких. Каждая подтверждена трассировкой
+    по коду; для находки №1 выполнено независимое моделирование алгоритма.</p>
+
+  <div class="summary-cards">
+    <div class="card crit"><div class="n">5</div><div class="t">Критичных</div></div>
+    <div class="card warn"><div class="n">5</div><div class="t">Средних</div></div>
+    <div class="card low"><div class="n">10</div><div class="t">Низких</div></div>
+    <div class="card total"><div class="n">30</div><div class="t">Интерфейсов сверено</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th style="width:52px">#</th><th>Находка</th><th>Файл</th><th>Severity</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Курсоры доставки застревают, элементы теряются безвозвратно</td><td><code>app/Support/NotificationFeed.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>2</td><td>Дебет бонуса усекается до целого (bcmath scale = 0)</td><td><code>app/Repositories/BonusConsumptionRepository.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>3</td><td>Не сбрасываются счётчики постов за сегодня при удалении</td><td><code>app/Services/ForumModerationService.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>4</td><td>Дубликаты имён офферов при правке</td><td><code>app/Services/OfferService.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>5</td><td>Несовпадение flood-окна и countdown для PM</td><td><code>app/Services/MessageService.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>6</td><td>Plain string в link_ext не экранируется</td><td><code>app/Support/UserDisplay.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>7</td><td>Protocol-relative URL (<code>//host</code>) проходят валидацию</td><td><code>app/Support/BBCode.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>8</td><td>Alert-тексты оборачиваются как доверенный HTML</td><td><code>app/ViewModels/Chrome/ChromeAlerts.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>9</td><td>Сырой View вместо SafeHtml в данных верхнего уровня</td><td><code>app/ViewModels/Torrent/TorrentDetailsViewFactory.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>10</td><td>Досрочный рендер View-партиала в статической фабрике</td><td><code>app/ViewModels/SiteChromeViewModel.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>11</td><td>Hash имени миниатюры не включает quality</td><td><code>app/Support/CoverThumb.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>12</td><td>staff_cheater_count никогда не инвалидируется</td><td><code>app/ViewModels/Chrome/ChromeUserBar.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>13</td><td>Обращение к Redis без RedisGuard</td><td><code>app/Models/Setting.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>14</td><td>Экранирование значения, используемого как ключ match</td><td><code>app/Services/BonusPageService.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>15</td><td>Гонка на info_hash при загрузке торента</td><td><code>app/Services/UploadService.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>16</td><td>Текст ошибки не соответствует проверке</td><td><code>app/Repositories/UserModerationCommentCommand.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>17</td><td>Интерфейс не забиндин в контейнере</td><td><code>app/Contracts/PeerLimitGuardInterface.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>18</td><td>Мёртвый код: UserSearch-репозитории и ViewModels</td><td><code>app/Repositories/UserSearch*.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>19</td><td>Незавершённая подсистема user_roles / user_permissions</td><td><code>app/Services/ToolMaintenanceService.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>20</td><td>Мёртвое поле extraModules</td><td><code>app/Services/IndexPageService.php</code></td><td><span class="tag low">низк</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Рекомендуемый порядок</h3>
+  <ul class="tight">
+    <li><strong>№1</strong> — ломает доставку уведомлений и дублирует события SSE; блокирует корректность push-канала.</li>
+    <li><strong>№2</strong> — деньги: недоплата при каждой покупке в bonus-магазине.</li>
+    <li><strong>№3</strong> — тривиальная правка (копия из <code>ForumPostingService</code>).</li>
+    <li><strong>№4</strong> — добавить <code>offerNameExists()</code> в <code>handleEdit()</code> + уникальный индекс на <code>offers.name</code>.</li>
+    <li><strong>№5</strong> — привести окно и countdown к одному значению.</li>
+  </ul>
+
+  <div class="note">
+    <strong>Изменений в код не вносилось</strong> — документ описывает только результаты аудита.
+  </div>
+</section>
+
+<section id="crit">
+  <h2 class="sec">2. Критичные дефекты</h2>
+
+  <div class="finding crit" id="f1">
+    <h3><span class="num">№1</span> NotificationFeed::since() — курсоры доставки застревают, элементы теряются безвозвратно</h3>
+    <p class="loc">app/Support/NotificationFeed.php:66-118</p>
+
+    <p><strong>Механика.</strong> По каждому каналу выполняется выборка <code>self::LIMIT</code> = 20
+      <em>самых старых</em> непрочитанных записей (<code>$oldestFirst = true</code>). Затем выборки сливаются и
+      сортируются через <code>sortMerged()</code> по <code>timestamp DESC</code>, после чего берётся срез
+      первых 20 (<code>$page</code>).</p>
+
+    <p>Курсор продвигается так:</p>
+<pre><code><span class="f">$delivered</span> = <span class="k">array_flip</span>(<span class="f">$deliveredByChannel</span>[<span class="f">$channel</span>] ?? []);
+<span class="f">$cursor</span> = (<span class="k">int</span>) (<span class="f">$cursors</span>[<span class="f">$channel</span>] ?? 0);
+<span class="c">// Advance over the longest delivered prefix of the fetched</span>
+<span class="c">// (already permission-filtered) id sequence.</span>
+<span class="k">foreach</span> (<span class="f">$items</span> <span class="k">as</span> <span class="f">$item</span>) {
+    <span class="f">$id</span> = (<span class="k">int</span>) <span class="f">$item</span>[<span class="c">'_seq'</span>];
+    <span class="k">if</span> (! <span class="k">isset</span>(<span class="f">$delivered</span>[<span class="f">$id</span>])) {
+        <span class="k">break</span>;
+    }
+    <span class="f">$cursor</span> = <span class="f">$id</span>;
+}</code></pre>
+
+    <p><strong>Дефект.</strong> Обход идёт по <code>$items</code> в порядке <strong>возрастания</strong> <code>_seq</code>
+      и останавливается на первом id, отсутствующем на странице. Но доставленное подмножество внутри канала — это
+      <strong>суффикс</strong> по id (страница содержит самые <em>новые</em> записи, вытеснившие старые), а не префикс.
+      Док-комментарий в коде прямо обещает «the delivered set is a contiguous prefix» — фактическая реализация
+      даёт суффикс.</p>
+
+    <p><strong>Воспроизведение.</strong> Алгоритм смоделирован независимо (<code>/tmp/notif_sim.py</code>).
+      Сценарий C: pm ids 1..25 и comment ids 1..25 с чередующимися timestamp:</p>
+<pre><code>step 1: pm 20-&gt;25, comment 0-&gt;0    <span class="c">← delivered comment seqs [6..20], fetched = [1..20]</span>
+step 2: pm 25-&gt;25, comment 0-&gt;20
+step 3: pm 25-&gt;25, comment 20-&gt;25</code></pre>
+
+    <ul class="tight">
+      <li><strong>Потеря.</strong> Comment ids 1..5 никогда не попадают на страницу (их вытесняют более новые pm) →
+        они никогда не доставляются (потеря всплывающего уведомления) и никогда не сдвигают курсор →
+        <strong>застревание курсора намертво</strong> на значении 0.</li>
+      <li><strong>Дублирование.</strong> Comment ids 6..20 доставляются повторно на каждом цикле SSE. Клиентский
+        <code>alreadySeen()</code> (<code>public/js/toast.js:307</code>) глушит только всплывашку, но не саму доставку
+        и не расходует лимит <code>seenIds</code> осмысленно.</li>
+      <li><strong>Голод.</strong> Сценарий B (pm старше comment): курсор pm остаётся <code>0-&gt;0</code> два полных
+        цикла, пока комментарии (свежие) забирают всю страницу. Свежие каналы бесконечно вытесняют старые.</li>
+    </ul>
+
+    <p>Клиент персистит курсоры в <code>localStorage</code> (<code>toast.js:21</code>), поэтому застревание
+      переживает перезагрузку страницы и сброс сессии.</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> Продвигать курсор по <em>наибольшему непрерывному префиксу</em> с учётом
+      пропусков: считать минимальный пропущенный id и продвигать только до <code>min_undelivered - 1</code>;
+      либо — привести слияние к <code>_seq ASC</code> для oldest-first режима, чтобы порядок страницы совпадал
+      с порядком выборки. Дополнительно: ограничивать повторную доставку элементов, уже присутствующих на странице,
+      но не сдвинувших курсор.
+    </div>
+  </div>
+
+  <div class="finding crit" id="f2">
+    <h3><span class="num">№2</span> BonusConsumptionRepository::consumeUserBonus() — bcsub() без scale</h3>
+    <p class="loc">app/Repositories/BonusConsumptionRepository.php:76</p>
+
+<pre><code><span class="f">$newUserBonus</span> = <span class="k">bcsub</span>(<span class="f">Decimal</span>::<span class="f">of</span>(<span class="f">$oldUserBonus</span>), <span class="f">Decimal</span>::<span class="f">of</span>(<span class="f">$requireBonus</span>));</code></pre>
+
+    <p><strong>Дефект.</strong> <code>bcsub</code> вызван без третьего аргумента <code>scale</code> → используется
+      <code>bcmath.scale = 0</code>. В <code>config/</code> и <code>.docker/php/</code> значение
+      <code>bcmath.scale</code> не задаётся → дефолт PHP = 0. Колонка <code>users.seedbonus</code> имеет тип
+      <code>decimal(20,1)</code> (<code>database/migrations/2023_06_01_013150_change_bonus_log_table_value_decimal.php</code>),
+      поэтому дробный остаток баланса — нормальное состояние.</p>
+
+    <p><strong>Последствие.</strong> Результат усекается к целому в сторону нуля:</p>
+    <table>
+      <thead><tr><th>Баланс</th><th>Стоимость</th><th>Ожидаемо</th><th>bcsub(scale=0)</th><th>Эффект</th></tr></thead>
+      <tbody>
+        <tr><td><code>100.5</code></td><td><code>0.3</code></td><td><code>100.2</code></td><td><code>100</code></td><td>недоплата 0.2</td></tr>
+        <tr><td><code>100.5</code></td><td><code>10.3</code></td><td><code>90.2</code></td><td><code>90</code></td><td>недоплата 0.2</td></tr>
+        <tr><td><code>100.0</code></td><td><code>10.0</code></td><td><code>90.0</code></td><td><code>90</code></td><td>совпадает</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>Это уже было исправлено в кредитном пути</strong> — <code>app/Services/BonusLedgerService.php:180-184</code>
+      содержит прямой комментарий:</p>
+<pre><code><span class="c">// Scale 10 keeps fractional deltas (e.g. saythanks 0.5):</span>
+<span class="c">// with the default bcmath.scale=0 the sum silently</span>
+<span class="c">// truncated to integer, produced a no-op UPDATE and tripped</span>
+<span class="c">// the affected-rows check below. The decimal(20,1) target</span>
+<span class="c">// columns round the result identically on write.</span>
+<span class="f">$newUserBonus</span> = <span class="k">bcadd</span>(<span class="f">Decimal</span>::<span class="f">of</span>(<span class="f">$oldUserBonus</span>), <span class="f">$delta</span>, <span class="k">10</span>);</code></pre>
+
+    <p>Дебетовый путь — единственный путь всех покупок в bonus-магазине — исправления не получил.</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> <code>bcsub(Decimal::of($oldUserBonus), Decimal::of($requireBonus), 10)</code>.
+      Дополнительно проверить <code>app/Services/BonusCalculator.php:72,87</code> — там <code>bcadd</code> тоже
+      вызывается без scale (в текущем коде безвредно: суммируются целые размеры, но ловушка та же).
+    </div>
+  </div>
+
+  <div class="finding crit" id="f3">
+    <h3><span class="num">№3</span> ForumModerationService — три несогласованные cache-инвалидации</h3>
+    <p class="loc">app/Services/ForumModerationService.php:131, 186-193</p>
+
+    <p>Создание поста (<code>app/Services/ForumPostingService.php:301-302</code>) сбрасывает <strong>оба</strong>
+      счётчика:</p>
+<pre><code><span class="f">$this</span>-&gt;<span class="f">cacheDelete</span>(<span class="s">'forum_'</span>.<span class="f">$forumid</span>.<span class="s">'_post_'</span>.<span class="f">$todayDate</span>.<span class="s">'_count'</span>);
+<span class="f">$this</span>-&gt;<span class="f">cacheDelete</span>(<span class="s">'today_'</span>.<span class="f">$todayDate</span>.<span class="s">'_posts_count'</span>);</code></pre>
+
+    <p>Пути удаления — нет:</p>
+    <table>
+      <thead>
+        <tr><th>Метод</th><th><code>forum_{id}_post_{date}_count</code></th><th><code>today_{date}_posts_count</code></th><th>Прочие</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>createReply()</code> <span style="color:var(--muted)">(ForumPostingService)</span></td>
+          <td class="yes">сбрасывается</td><td class="yes">сбрасывается</td>
+          <td><code>topic_{id}_post_count</code>, <code>user_{id}_post_count</code>, <code>total_posts_count</code>, <code>total_topics_count</code></td>
+        </tr>
+        <tr>
+          <td><code>deletePost()</code> <span style="color:var(--muted)">(стр. 186-193)</span></td>
+          <td class="no">НЕ сбрасывается</td><td class="no">НЕ сбрасывается</td>
+          <td><code>user_{id}_post_count</code> ✓, <code>topic_{id}_post_count</code> ✓, <code>total_posts_count</code> ✓, <code>forum_{id}_last_replied_topic_content</code> ✓ (условно)</td>
+        </tr>
+        <tr>
+          <td><code>deleteTopic()</code> <span style="color:var(--muted)">(стр. 131-134)</span></td>
+          <td class="yes">сбрасывается</td><td class="no">НЕ сбрасывается</td>
+          <td><code>total_posts_count</code> ✓, <code>total_topics_count</code> ✓; <strong>нет</strong> <code>topic_{id}_post_count</code> и <code>user_{id}_post_count</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>Последствие.</strong></p>
+    <ul class="tight">
+      <li><code>forum_{fid}_post_{date}_count</code> (TTL <strong>1800 с</strong>) — счётчик постов форума за сегодня на
+        главной форума (<code>ForumIndexService.php:74,92,136</code>) → <strong>завышен на 30 минут</strong> после удаления поста.</li>
+      <li><code>today_{date}_posts_count</code> (TTL <strong>700 с</strong>, читается в
+        <code>ForumIndexService.php:256-259</code>, показывается как «posts today») → <strong>завышен на ~12 минут</strong>
+        после удаления поста <em>или темы</em>.</li>
+    </ul>
+
+    <div class="fix">
+      <strong>Исправление.</strong> В <code>deletePost()</code> добавить
+      <code>$this-&gt;cacheDelete('forum_'.$forumid.'_post_'.$todayDate.'_count');</code> и
+      <code>$this-&gt;cacheDelete('today_'.$todayDate.'_posts_count');</code>.
+      В <code>deleteTopic()</code> добавить <code>'today_'</code>, а также
+      <code>'topic_'.$topicid.'_post_count'</code> и <code>'user_'.$targetUserid.'_post_count'</code>.
+    </div>
+  </div>
+
+  <div class="finding crit" id="f4">
+    <h3><span class="num">№4</span> Дубликаты имён офферов при правке</h3>
+    <p class="loc">app/Services/OfferService.php · app/Repositories/OfferRepository.php · database/migrations/2021_06_08_113437_create_offers_table.php</p>
+
+    <p><code>handleCreate()</code> вызывает <code>offerNameExists()</code> перед вставкой;
+      <code>handleEdit()</code> — <strong>нет</strong>. Уникального индекса на <code>offers.name</code> в миграции
+      не создано, поэтому проверка уникальности на уровне БД отсутствует.</p>
+
+    <p>Валидация формы (Laravel <code>unique</code>) не заменяет серверную проверку: она не защищает от гонки
+      двух параллельных правок и не покрывает вызовы из API/внутренних путей.</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> Вызвать <code>offerNameExists($name, $excludeId = null)</code> в
+      <code>handleEdit()</code> и добавить миграцию с уникальным индексом на <code>offers.name</code>
+      (предварительно проверив наличие исторических дублей).
+    </div>
+  </div>
+
+  <div class="finding crit" id="f5">
+    <h3><span class="num">№5</span> MessageService — рассинхрон flood-окна и countdown</h3>
+    <p class="loc">app/Services/MessageService.php:105-107</p>
+
+<pre><code><span class="f">$lastPmTs</span> = <span class="f">$sender</span>-&gt;<span class="f">last_pm</span>?-&gt;<span class="f">getTimestamp</span>();
+<span class="k">if</span> (<span class="f">$lastPmTs</span> !== <span class="k">null</span> &amp;&amp; <span class="f">$lastPmTs</span> &gt; (<span class="f">time</span>() - <span class="k">10</span>)) {
+    <span class="f">$secs</span> = <span class="k">60</span> - (<span class="f">time</span>() - <span class="f">$lastPmTs</span>);</code></pre>
+
+    <p><strong>Дефект.</strong> Проверка блокирует отправку, когда возраст последнего PM <strong>менее 10 секунд</strong>.
+      Countdown при этом сообщает пользователю <strong>60 секунд</strong> ожидания.</p>
+
+    <p>Пользователю показывают 60 секунд, а реальный блок снимается через 10 → следующие 50 секунд он видит
+      «подождите N сек» при всё ещё отклоняемой отправке.</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> Свести окно и countdown к одному значению (например, окно 60 с и
+      <code>$secs = 60 - (time() - $lastPmTs)</code> с той же константой в условии), либо согласовать константы
+      в <code>resources/lang/en/takemessage.php</code> и в коде.
+    </div>
+  </div>
+</section>
+
+<section id="warn">
+  <h2 class="sec">3. Средние дефекты</h2>
+
+  <div class="finding warn" id="f6">
+    <h3><span class="num">№6</span> UserDisplay::username() — plain string трактуется как доверенный HTML</h3>
+    <p class="loc">app/Support/UserDisplay.php:281, 339</p>
+
+<pre><code><span class="k">public static function</span> <span class="f">username</span>(
+    ...
+    <span class="k">string</span>|<span class="f">SafeHtml</span> <span class="f">$link_ext</span> = <span class="s">''</span>,
+    ...
+): <span class="f">SafeHtml</span> {
+    ...
+    <span class="c">// в теле:</span>
+    <span class="f">'linkExt'</span> =&gt; <span class="k">is_string</span>(<span class="f">$link_ext</span>) ? <span class="k">new</span> <span class="f">HtmlString</span>(<span class="f">$link_ext</span>) : <span class="f">$link_ext</span>,</code></pre>
+
+    <p>Сигнатура явно допускает plain string, но строка оборачивается в <code>HtmlString</code>
+      <strong>без экранирования</strong>, а <code>resources/views/components/support/user-link.blade.php:2</code>
+      выводит её как <code>{{ $linkExt }}</code> — для <code>Htmlable</code> это <code>toHtml()</code> без escape.</p>
+
+    <p>Единственный актуальный вызов (<code>app/Support/Shoutbox.php:392</code>) экранирует корректно
+      (<code>htmlspecialchars($nickReplyName, ENT_QUOTES)</code>), поэтому XSS сегодня не подтверждён.
+      Но это <strong>латентная XSS-ловушка</strong>: контракт предлагает «plain string» как допустимый вход, а код
+      трактует его как готовый HTML.</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> Обернуть plain string через <code>SafeHtml::fromPlainText()</code>
+      (экранирование) либо сузить сигнатуру до <code>SafeHtml</code> и убрать <code>is_string</code>-ветку.
+    </div>
+  </div>
+
+  <div class="finding warn" id="f7">
+    <h3><span class="num">№7</span> Protocol-relative URL (<code>//host</code>) проходят валидацию</h3>
+    <p class="loc">app/Support/BBCode.php:130-137 · app/Support/Url.php:101-112 · app/Support/Html/HtmlSanitizer.php:222-230</p>
+
+<pre><code><span class="c">// Also check for scheme-less but dangerous patterns like</span>
+<span class="c">// "//evil.com" (protocol-relative) — allow but they're fine.</span>
+<span class="c">// And "&#x6a;avascript:" that decoded to "javascript:" is</span>
+<span class="c">// already caught above.</span>
+<span class="k">return</span> <span class="f">$trimmed</span>;</code></pre>
+
+    <p><code>Url::rootRelative('//evil.com')</code> возвращает строку без изменений — ветка
+      <code>str_starts_with($url, '/')</code> срабатывает раньше проверки схемы. То же в
+      <code>HtmlSanitizer::isSafeUrl()</code>: <code>//evil.com</code> явно помечен как разрешённый
+      (<code>return true; // allowed — same scheme as page</code>) — но наследуется только схема, не хост.</p>
+
+    <p><strong>Последствие.</strong> Пользователь может написать <code>[url]//evil.com/phish[/url]</code> в посте или
+      комментарии → получить рабочую внешнюю ссылку со «своим» оформлением сайта (класс <code>faqlink</code>) и
+      <code>target="_blank"</code>, без визуального признака внешнего домена (фишинг). Для
+      <code>&lt;img src="//evil.com/track.gif"&gt;</code> — внешний пиксель из пользовательского контента
+      (трекинг).</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> В <code>Url::rootRelative()</code> и <code>BBCode::sanitizeUrl()</code>
+      отклонять <code>//</code>-префикс (и <code>/\</code>); в <code>HtmlSanitizer::isSafeUrl()</code> —
+      возвращать <code>false</code> для protocol-relative либо нормализовать к текущему хосту.
+    </div>
+  </div>
+
+  <div class="finding warn" id="f8">
+    <h3><span class="num">№8</span> ChromeAlerts — все alert-тексты оборачиваются как доверенный HTML</h3>
+    <p class="loc">app/ViewModels/Chrome/ChromeAlerts.php (финальный <code>array_map</code>)</p>
+
+    <p>Докблок объявляет <code>text: SafeHtml</code>, однако промежуточные алерты — plain strings, и финальный
+      <code>array_map</code> выполняет <code>SafeHtml::fromTrustedHtml((string) ($alert['text'] ?? ''))</code> —
+      <strong>без экранирования</strong>.</p>
+
+    <p>В частности, <code>MsgAlert::pendingAlerts()</code> (<code>app/Utils/MsgAlert.php</code>) отдаёт
+      <code>'text' =&gt; $item['text']</code> как plain string, который затем оборачивается как доверенный.</p>
+
+    <p>Текущие источники текстов — переводы, hardcoded строки (<code>MsgAlert::add()</code> в
+      <code>app/Services/Announce/TorrentGate.php:109</code>) и staff-authored <code>remark</code>
+      (колонка <code>torrents_state.remark</code>, правится через Filament) → XSS сегодня не подтверждён.
+      Но это смешивание доверенного и недоверенного в одном поле без границы: <code>fromTrustedHtml()</code>
+      для <code>text</code> из <code>MsgAlert</code> — латентный XSS при первом же недоверенном источнике.</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> Разделить доверенные и недоверенные источники: staff/translation-тексты —
+      <code>fromTrustedHtml()</code>, тексты из <code>MsgAlert</code> — <code>fromPlainText()</code>.
+    </div>
+  </div>
+
+  <div class="finding warn" id="f9">
+    <h3><span class="num">№9</span> View-объекты вместо SafeHtml в данных верхнего уровня</h3>
+    <p class="loc">app/ViewModels/Torrent/TorrentDetailsViewFactory.php:223 · app/ViewModels/Torrent/TorrentAction.php:26</p>
+
+<pre><code><span class="f">iconHtml</span>: <span class="k">view</span>(<span class="s">'components.torrents.icon-approval'</span>),</code></pre>
+
+    <p>В <code>TorrentAction</code> поле типизировано как <code>?Htmlable</code>, но фактически туда кладётся сырой
+      <code>Illuminate\View\View</code>. Blade-рендер при этом корректен: <code>e()</code> берёт ветку
+      <code>Htmlable</code> → <code>toHtml()</code>, поэтому XSS не подтверждён.</p>
+
+    <p>Проблема — в обходе типовой границы: <code>SafeHtml</code> введён именно ради различения «недоверенная строка»
+      и «санитизированный HTML», а здесь хранится объект, который не проходит через <code>SafeHtml</code>.
+      Это единственные два места в кодовой базе, где в ViewModel лежит <code>View</code> вместо
+      <code>SafeHtml::fromView()</code> — остальные четыре места используют <code>SafeHtml::fromView()</code>.</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> <code>iconHtml: SafeHtml::fromView('components.torrents.icon-approval')</code>
+      с типом <code>?SafeHtml</code>.
+    </div>
+  </div>
+
+  <div class="finding warn" id="f10">
+    <h3><span class="num">№10</span> Досрочный рендер View-партиала в статической фабрике</h3>
+    <p class="loc">app/ViewModels/SiteChromeViewModel.php:90</p>
+
+<pre><code>offlineMsgHtml: <span class="k">view</span>(<span class="s">'components.offline-warning'</span>),</code></pre>
+
+    <p><code>View</code> создаётся в статической фабрике <code>SiteChromeViewModel::load()</code> — на каждой
+      странице сайта, независимо от того, нужен ли он. При этом <code>View::gatherData()</code> рендерит значения
+      типа <code>Renderable</code> <strong>досрочно</strong> (при сборе данных родительского view), а сам партиал
+      выводится только под <code>@if($chrome-&gt;offlineMsg)</code>
+      (<code>resources/views/layouts/partials/header.blade.php:154-156</code>).</p>
+
+    <p>Итог: лишний рендер на каждой странице + обход границы <code>SafeHtml</code> (см. №9).</p>
+
+    <div class="fix">
+      <strong>Исправление.</strong> <code>offlineMsgHtml: SafeHtml::fromView('components.offline-warning')</code>
+      — рендер отложится до момента фактического использования, тип будет соответствовать конвенции проекта.
+    </div>
+  </div>
+</section>
+
+<section id="low">
+  <h2 class="sec">4. Низкие и мелкие находки</h2>
+
+  <div class="finding low" id="f11">
+    <h3><span class="num">№11</span> CoverThumb::url() — hash имени миниатюры не включает quality</h3>
+    <p class="loc">app/Support/CoverThumb.php</p>
+    <p>Имя файла/хеш строится без учёта параметра <code>quality</code> → запросы с разным quality могут
+      столкнуться на одном cached thumbnail. Добавить <code>quality</code> в хеш.</p>
+  </div>
+
+  <div class="finding low" id="f12">
+    <h3><span class="num">№12</span> staff_cheater_count никогда не инвалидируется</h3>
+    <p class="loc">app/ViewModels/Chrome/ChromeUserBar.php:101 · app/Filament/Resources/Security/CheaterResource.php:106,126</p>
+    <p>Шапка читает ключ <code>staff_cheater_count</code> (всего читеров). Filament-ресурс при пометке читера
+      обработанным сбрасывает <strong>другой</strong> ключ — <code>staff_new_cheater_count</code> (используется в
+      <code>ChromeAlerts</code>). Счётчик «всего читеров» в шапке устаревает до истечения TTL 900 с.</p>
+  </div>
+
+  <div class="finding low" id="f13">
+    <h3><span class="num">№13</span> Обращение к Redis без RedisGuard</h3>
+    <p class="loc">app/Models/Setting.php:111-121</p>
+    <p><code>Setting::updateUserTokenPermissionAllowedCache()</code> вызывает
+      <code>Redis::connection()->client()->unlink()</code> и <code>sAdd()</code> напрямую, тогда как весь остальной
+      код оборачивает обращения к Redis в <code>RedisGuard::attempt()</code> (fail-soft при падении Redis).
+      При недоступном Redis — необработанное исключение. Вызывается из Filament-редактора настроек и
+      <code>UpgradeService</code> (admin-only → impact ограничен).</p>
+  </div>
+
+  <div class="finding low" id="f14">
+    <h3><span class="num">№14</span> Экранирование значения, используемого как ключ match</h3>
+    <p class="loc">app/Services/BonusPageService.php:72-73</p>
+<pre><code><span class="f">$action</span> = <span class="k">htmlspecialchars</span>((<span class="k">string</span>) <span class="f">$request</span>-&gt;<span class="f">query</span>(<span class="s">'action'</span>, <span class="s">''</span>));
+<span class="f">$do</span>    = <span class="k">htmlspecialchars</span>((<span class="k">string</span>) <span class="f">$request</span>-&gt;<span class="f">query</span>(<span class="s">'do'</span>, <span class="s">''</span>));</code></pre>
+    <p><code>$do</code> используется как <strong>ключ match</strong> в <code>resolveDoMessage()</code>, а не как вывод:
+      экранирование применено не на том слое. Эксплуатируемых значений нет (все ключи буквенные), а
+      <code>$action</code>/<code>$do</code> в шаблоне не выводятся (передаются в <code>my.sections.bonus</code>,
+      где не используются) — латентная ловушка, не баг.</p>
+  </div>
+
+  <div class="finding low" id="f15">
+    <h3><span class="num">№15</span> Гонка на info_hash при загрузке торента</h3>
+    <p class="loc">app/Services/UploadService.php:96-103</p>
+    <p>Проверка <code>findIdByInfoHash()</code> выполняется <strong>вне</strong> транзакции вставки — два
+      параллельных загрузки одного торента оба её пройдут. Уникальный индекс на <code>torrents.info_hash</code>
+      (<code>database/migrations/2021_06_08_113437_create_torrents_table.php:21</code>) защищает целостность данных,
+      но пользователь получит 500 (<code>QueryException</code>) вместо дружелюбного редиректа
+      (<code>TorrentAlreadyExistsException</code>). Данные не повреждаются.</p>
+  </div>
+
+  <div class="finding low" id="f16">
+    <h3><span class="num">№16</span> Текст ошибки не соответствует проверке</h3>
+    <p class="loc">app/Repositories/UserModerationCommentCommand.php:73-75</p>
+    <p>Проверка <code>if ($new &lt; 0)</code>, а сообщение — «New value($new) lte 0». Значение ровно <code>0</code>
+      разрешается, хотя текст утверждает обратное. Привести формулировку в соответствие с условием.</p>
+  </div>
+
+  <div class="finding low" id="f17">
+    <h3><span class="num">№17</span> PeerLimitGuardInterface не забиндин в контейнере</h3>
+    <p class="loc">app/Contracts/PeerLimitGuardInterface.php · app/Services/AnnounceService.php:103</p>
+    <p>Ни в одном provider нет <code>bind()</code> для интерфейса. <code>AnnounceService</code> создаёт
+      <code>new PeerLimitGuard($dto, $torrent)</code> вручную; <code>PeerLifecycle</code> использует интерфейс
+      только как type-hint. Функционально работает, но интерфейс не используется по назначению — полиморфизм и
+      подмена в тестах невозможны.</p>
+  </div>
+
+  <div class="finding low" id="f18">
+    <h3><span class="num">№18</span> Мёртвый код: UserSearch-репозитории и ViewModels</h3>
+    <p class="loc">app/Repositories/UserSearch*.php (605 строк) · app/ViewModels/Usersearch/ (3 класса)</p>
+    <p>Ни один из них не вызывается ни из одного места в <code>app/</code>, <code>routes/</code> или
+      <code>tests/</code>. Подтверждено сквозным поиском по всем вызовам. Кандидат на удаление.</p>
+  </div>
+
+  <div class="finding low" id="f19">
+    <h3><span class="num">№19</span> Незавершённая подсистема user_roles / user_permissions</h3>
+    <p class="loc">app/Services/ToolMaintenanceService.php::listUserAllPermissions()</p>
+    <p>Массивы <code>$rolePermissions</code> и <code>$directPermissions</code> всегда пусты. Миграций и моделей
+      этих сущностей в проекте нет; имена таблиц <code>user_roles</code> / <code>user_permissions</code>
+      встречаются только как legacy-строки в <code>app/Console/Commands/UserResetIdAutoIncrement.php</code>.
+      Cache-ключи <code>user_role_ids:{uid}</code> и <code>direct_permissions:{uid}</code> — dead.</p>
+    <p>Это <strong>не</strong> подтверждённая дыра авторизации (нет data flow), а незавершённый функционал.</p>
+  </div>
+
+  <div class="finding low" id="f20">
+    <h3><span class="num">№20</span> Мёртвое поле extraModules</h3>
+    <p class="loc">app/Services/IndexPageService.php · resources/views/index/index.blade.php</p>
+    <p>Шаблон использует <code>{{ $extraModules }}</code>, но <code>IndexPageService</code> всегда задаёт
+      <code>''</code>. XSS сейчас нет (вывод экранирован), но поле — латентная ловушка escaping-а.</p>
+  </div>
+</section>
+
+<section id="clean">
+  <h2 class="sec">5. Проверено и не подтверждено (false positives)</h2>
+  <p class="lead">Гипотезы, выдвинутые в ходе аудита и снятые после трассировки по коду.</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:26%">Область</th><th>Вывод</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Интерфейсы vs реализации</strong></td>
+        <td>Автоматическая сверка <strong>всех 30</strong> <code>app/Contracts/Repositories/*</code> против
+          concrete-классов с резолвингом через биндинги <code>AppServiceProvider</code>: 10 расхождений —
+          только порядок union-типов и наследование <code>EloquentCollection extends Support\Collection</code>.
+          То же для 16 <code>app/Contracts/*.php</code> — 1 issue (№17). <strong>Drift не найден.</strong></td>
+      </tr>
+      <tr>
+        <td><strong>SQL injection</strong></td>
+        <td>Сырой SQL — только <code>DB::select</code> с placeholders
+          (<code>NotificationFeedRepository::sourceMaxima</code>),
+          <code>whereRaw('LOWER(username) = LOWER(?)')</code>, <code>whereRaw</code> с биндингами.
+          <code>TagRepository::getOrderByFieldIdString()</code> использует внутренние числовые ID.
+          Подтверждённых инъекций нет.</td>
+      </tr>
+      <tr>
+        <td><strong>XSS в комментариях / BBCode</strong></td>
+        <td><code>Comment::format()</code> сначала экранирует HTML; <code>BBCode::url()</code> декодирует entities,
+          валидирует схему, отклоняет <code>javascript:</code>/<code>data:</code>; <code>Security::filterSrc()</code>
+          фильтрует <code>src</code>; <code>HtmlSanitizer</code> работает на реальном DOM
+          (<code>\Dom\HTMLDocument</code>) с whitelist по тегам/атрибутам/CSS/схемам.
+          XSS не подтверждён.</td>
+      </tr>
+      <tr>
+        <td><strong>Top-level ViewModel → view data</strong></td>
+        <td><code>toArray()</code> применяется корректно; <code>SafeHtml</code>/<code>Htmlable</code> проходят
+          <code>{{ }}</code> без двойного экранирования (проверено <code>components/page.blade.php</code>,
+          <code>ComplainsPageViewModel</code>). Preview, moresmilies, invitation body и torrent description
+          экранируются корректно.</td>
+      </tr>
+      <tr>
+        <td><strong>Attachment: path traversal / IDOR</strong></td>
+        <td><code>getattachment()</code> — <code>id + dlkey</code>, проверка через <code>realpath</code> и строгий
+          prefix под attachment-каталогом; <code>coverImage()</code> ограничен <code>covers/</code>.
+          Upload — banned extensions, MIME/content checks, жёсткий лимит 5 МБ, GD-проверка размеров и pixel cap.
+          Не подтверждено.</td>
+      </tr>
+      <tr>
+        <td><strong>Authorization</strong></td>
+        <td><code>PostPolicy</code>/<code>TopicPolicy</code> (owner / moderator / <code>POST_MANAGE</code>),
+          locked-topic edit, <code>ForumAccessService::isModerator(postId,'post')</code>,
+          <code>BaseRepository::checkPermission</code> (оператор выше цели + требуемый класс),
+          Filament <code>canAccessPanel()</code> → <code>class &gt;= getAccessAdminClassMin()</code>,
+          API — <code>auth:sanctum</code> + permission, payload без <code>class</code>/<code>id</code>.
+          Все 120 FormRequest возвращают <code>authorize() === true</code> — единая архитектура, не дыра:
+          фактические проверки вынесены в controllers/services/policies.</td>
+      </tr>
+      <tr>
+        <td><strong>Гонки и атомарность</strong></td>
+        <td><code>BonusLedgerService</code> — <code>lockForUpdate</code> + CAS + запись в <code>bonus_logs</code>;
+          <code>transfer()</code> блокирует обе строки по возрастанию id (нет ABBA-дедлока).
+          <code>CommentRepository</code> — атомарный инкремент счётчиков.
+          <code>AttendanceRepository</code> — unique <code>(uid,date)</code> + транзакция, retroactive-декремент
+          карты через optimistic lock. <code>OfferVoteService</code> — защита от дубля голоса.
+          Критических гонок не найдено.</td>
+      </tr>
+      <tr>
+        <td><strong>Cache: ключи и инвалидация</strong></td>
+        <td><code>NexusCache</code> — put/get/getMany/forget, bypass, счётчики, serialize/unserialize
+          (<code>allowed_classes: false</code>). <code>config/cache.php</code>: <code>'prefix' =&gt; ''</code> и
+          <code>connection =&gt; 'default'</code> → Laravel-фасад и <code>NexusCache</code> <strong>разделяют</strong>
+          Redis DB и keyspace, поэтому инвалидация attachment-кэша реально работает.
+          Poll-кэш — оба согласованных варианта ключей удаляются. Passkey-кэш — старый и новый passkey
+          сбрасываются (<code>clearPasskeyLookup</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Redirects</strong></td>
+        <td><code>SafeReturnUrl::filter()</code> блокирует absolute, protocol-relative, backslash-prefixed и
+          опасные схемы; <code>ForumModerationService::redirectTo()</code> и <code>MessageService</code> его
+          используют. Открытых редиректов не найдено.</td>
+      </tr>
+      <tr>
+        <td><strong>Shoutbox / Offer voting</strong></td>
+        <td>Authorization, locking, edit-окна, атомарные счётчики, SSE-чтение истории и упоминаний —
+          критических дефектов не найдено.</td>
+      </tr>
+      <tr>
+        <td><strong>Upload / announce</strong></td>
+        <td><code>AnnounceRequest</code> валидирует passkey / infohash / peer_id через value-objects;
+          <code>TrackerThrottle</code> fail-open при мёртвом Redis; ошибки announce не проглатываются;
+          client-error-флаг обрабатывается корректно.</td>
+      </tr>
+      <tr>
+        <td><strong>Request-scoped state</strong></td>
+        <td><code>app/Support/State/</code> + <code>app/Listeners/ResetNexus.php</code> — корректный сброс
+          guard-инстансов и мемо между request/job.</td>
+      </tr>
+      <tr>
+        <td><strong>Moderation / user class</strong></td>
+        <td>Гипотеза о привилегии через <code>UserRepository::store()</code> не подтвердилась;
+          <code>BaseRepository::checkPermission</code> требует, чтобы оператор был выше цели по классу
+          и имел требуемый authority-класс.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="method">
+  <h2 class="sec">6. Методика и покрытие</h2>
+
+  <h3>Как проверялось</h3>
+  <ul class="tight">
+    <li><strong>Сверка контрактов.</strong> Скрипт на Python: парсинг всех <code>app/Contracts/Repositories/*.php</code>
+      и <code>app/Contracts/*.php</code>, резолвинг concrete-классов через биндинги
+      <code>AppServiceProvider</code> (с учётом <code>use</code>-алиасов), нормализация параметров и
+      union-типов, сравнение с разрешением наследования. Результат — раздел 5.</li>
+    <li><strong>Моделирование алгоритмов.</strong> Алгоритм <code>NotificationFeed::since()</code> воспроизведён
+      на Python (<code>/tmp/notif_sim.py</code>) — три сценария backlog'а. Именно моделирование, а не чтение,
+      выявило направление ошибки в префиксе курсора.</li>
+    <li><strong>Сборка карт cache-ключей.</strong> Скрипт собрал все литеральные ключи <code>put</code> /
+      <code>get</code> / <code>forget</code> по <code>app/</code> и сверил множества — отсюда находки
+      №3, №12 и проверка работоспособности инвалидации attachment-кэша.</li>
+    <li><strong>Трассировка по коду</strong> каждой гипотезы до конкретной строки с проверкой типов,
+      схемы БД, конфигурации и порядка middleware.</li>
+    <li><strong>Проверка окружения.</strong> <code>bcmath.scale</code> — в <code>config/</code> и
+      <code>.docker/php/</code> не задаётся → дефолт PHP = 0. Разделение Redis-хранилищ —
+      <code>config/cache.php</code> (<code>prefix =&gt; ''</code>, <code>connection =&gt; 'default'</code>) и
+      <code>config/database.php</code>.</li>
+  </ul>
+
+  <h3>Что осталось вне глубокой трассировки</h3>
+  <ul class="tight">
+    <li>Динамические ключи кэша, собираемые из переменных в рантайме, — проверены выборочно, не полным
+      статическим анализом.</li>
+    <li>Поведение под реальной нагрузкой и конкуренцией на MySQL-уровне не воспроизводилось —
+      выводы по гонкам сделаны по коду (транзакции, <code>lockForUpdate</code>, CAS, уникальные индексы).</li>
+    <li>Filament-ресурсы (<code>app/Filament/</code>) проверялись выборочно — на границе панели
+      (<code>canAccessPanel</code>) и на точечных инвалидациях кэша.</li>
+    <li>Устаревший PHP-код в <code>routes/legacy/</code> и <code>public/</code> проверялся на предмет
+      редиректов и авторизации, но не на полное соответствие современному коду.</li>
+  </ul>
+
+  <div class="note">
+    <strong>Рекомендуемый первый шаг.</strong> Начать с №1 (ломает доставку уведомлений и дублирует события SSE)
+    и №2 (деньги), затем №3 — правка на три строки копируется из <code>ForumPostingService</code>.
+  </div>
+</section>
+
+<footer>
+  <p>Документ сгенерирован по результатам глубокого аудита кода.<br>
+  Ветка <code>arena/4f081fb3-tracker-lp-bits</code>, базовый commit <code>3819f38fce1e6d85a13e3156e00964e772a8748e</code>.
+  Изменения в исходный код не вносились.</p>
+</footer>
+
+</div>
+</body>
+</html>

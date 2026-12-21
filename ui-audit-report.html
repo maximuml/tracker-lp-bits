@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аудит UI-слоя NexusPHP — tracker-lp-bits</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #1b1f24;
+    --muted: #5b6570;
+    --line: #dfe3e8;
+    --crit: #b3261e;
+    --crit-bg: #fdecea;
+    --warn: #8a5300;
+    --warn-bg: #fff5e0;
+    --low: #1f5c8b;
+    --low-bg: #e8f2fa;
+    --ok: #1c6b3f;
+    --ok-bg: #e7f5ec;
+    --code-bg: #f2f4f7;
+    --accent: #2f5d8c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+
+  header.masthead {
+    background: linear-gradient(160deg, #1f2b3a 0%, #2f5d8c 100%);
+    color: #fff;
+    padding: 44px 0 38px;
+    margin-bottom: 28px;
+  }
+
+  header.masthead .wrap { padding-bottom: 0; }
+
+  header.masthead h1 {
+    margin: 0 0 6px;
+    font-size: 30px;
+    letter-spacing: -0.3px;
+    font-weight: 650;
+  }
+
+  header.masthead .sub {
+    margin: 0;
+    color: #cbd8e8;
+    font-size: 15px;
+  }
+
+  .meta {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .meta span {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 30px;
+  }
+
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    font-weight: 650;
+  }
+
+  nav.toc ol { margin: 0; padding-left: 20px; }
+  nav.toc li { margin: 3px 0; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+
+  section { margin-bottom: 38px; }
+
+  h2.sec {
+    font-size: 21px;
+    margin: 0 0 4px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    font-weight: 650;
+  }
+
+  h3 {
+    font-size: 16.5px;
+    margin: 26px 0 8px;
+    font-weight: 650;
+  }
+
+  p { margin: 9px 0; }
+  p.lead { color: var(--muted); }
+
+  code, kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.885em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid #e3e7ec;
+  }
+
+  pre {
+    background: #1f2733;
+    color: #e6edf3;
+    padding: 14px 16px;
+    border-radius: 7px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.8px;
+    line-height: 1.55;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  pre .c { color: #7d8896; font-style: italic; }
+  pre .k { color: #ff9e64; }
+  pre .s { color: #a5d6a7; }
+  pre .f { color: #79c0ff; }
+
+  .finding {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    border-radius: 7px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+
+  .finding.crit { border-left-color: var(--crit); }
+  .finding.warn { border-left-color: var(--warn); }
+  .finding.low  { border-left-color: var(--low); }
+  .finding.ok   { border-left-color: var(--ok); }
+
+  .finding h3 { margin-top: 0; }
+  .finding h3 .num {
+    display: inline-block;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin-right: 7px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .finding .loc {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 2px 0 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  th, td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  thead th {
+    background: #eef1f5;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    font-weight: 650;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .tag.crit { background: var(--crit-bg); color: var(--crit); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.low  { background: var(--low-bg);  color: var(--low); }
+  .tag.ok   { background: var(--ok-bg);   color: var(--ok); }
+
+  .note {
+    background: #eef4fb;
+    border: 1px solid #cddff0;
+    border-radius: 7px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .note.warn {
+    background: var(--warn-bg);
+    border-color: #f0dcae;
+  }
+
+  .note.crit {
+    background: var(--crit-bg);
+    border-color: #f3c6c1;
+  }
+
+  .summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .summary-cards .card {
+    flex: 1 1 140px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .summary-cards .card .n {
+    font-size: 28px;
+    font-weight: 680;
+    line-height: 1.15;
+  }
+
+  .summary-cards .card .t {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .summary-cards .card.crit .n { color: var(--crit); }
+  .summary-cards .card.warn .n { color: var(--warn); }
+  .summary-cards .card.low  .n { color: var(--low); }
+  .summary-cards .card.total .n { color: var(--accent); }
+
+  ul.tight { margin: 8px 0; padding-left: 22px; }
+  ul.tight li { margin: 4px 0; }
+
+  .kv {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.8px;
+    background: var(--code-bg);
+    border: 1px solid #e3e7ec;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    white-space: pre-wrap;
+  }
+
+  footer.end {
+    border-top: 1px solid var(--line);
+    margin-top: 44px;
+    padding-top: 18px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Инспекция и аудит UI-слоя</h1>
+    <p class="sub">NexusPHP (tracker-lp-bits) — Blade, Livewire 4, Filament 5, клиентский JS</p>
+    <div class="meta">
+      <span>401 Blade-шаблон</span>
+      <span>237 Blade-компонентов</span>
+      <span>13 Livewire-компонентов</span>
+      <span>15 JS-файлов / 5121 строка</span>
+      <span>135 Filament-ресурсов</span>
+      <span>0 {!! !!}</span>
+      <span>0 inline on*=</span>
+      <span>5102 экранированных интерполяций</span>
+      <span>19 находок</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>Содержание</h2>
+  <ol>
+    <li><a href="#summary">Сводка и порядок исправления</a></li>
+    <li><a href="#crit">Критичные дефекты</a>
+      <ol type="a">
+        <li><a href="#f1">Двойное HTML-экранирование URL аватара и Bitbucket</a></li>
+        <li><a href="#f2">Форма внутри таблицы — мёртвые bulk-операции</a></li>
+        <li><a href="#f3">Alpine.js не используется ни разу — ADR 0043 построен на неверных данных</a></li>
+      </ol>
+    </li>
+    <li><a href="#warn">Средние дефекты</a>
+      <ol type="a">
+        <li><a href="#f4">label[for] указывает на несуществующие id</a></li>
+        <li><a href="#f5">Страницы-списки без состояния «пусто»</a></li>
+        <li><a href="#f6">Livewire: нет индикации загрузки и защиты от двойного submit</a></li>
+        <li><a href="#f7">Троекратное экранирование в цепочке аватаров</a></li>
+      </ol>
+    </li>
+    <li><a href="#low">Низкие и мелкие находки</a></li>
+    <li><a href="#clean">Проверено и не подтверждено (false positives)</a></li>
+    <li><a href="#baseline">Измеренный baseline UI-слоя</a></li>
+    <li><a href="#method">Методика и покрытие</a></li>
+  </ol>
+</nav>
+
+<section id="summary">
+  <h2 class="sec">1. Сводка и порядок исправления</h2>
+  <p class="lead">Проверено 19 находок: 3 критичных, 4 средних, 12 низких. Каждая подтверждена трассировкой
+    по коду и/или воспроизведена моделированием. Отдельно зафиксировано <strong>фундаментальное
+    расхождение с roadmap</strong>: заявленная миграция на Alpine.js в репозитории отсутствует полностью.</p>
+
+  <div class="summary-cards">
+    <div class="card crit"><div class="n">3</div><div class="t">Критичных</div></div>
+    <div class="card warn"><div class="n">4</div><div class="t">Средних</div></div>
+    <div class="card low"><div class="n">12</div><div class="t">Низких</div></div>
+    <div class="card total"><div class="n">401</div><div class="t">Blade-шаблонов</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th style="width:52px">#</th><th>Находка</th><th>Файл</th><th>Severity</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Двойное экранирование URL: аватар и Bitbucket-ссылки указывают на несуществующий файл</td><td><code>app/Services/BitbucketService.php:114</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>2</td><td><code>&lt;form&gt;</code> внутри <code>&lt;tbody&gt;</code> — bulk-операции модерации не отправляют данные</td><td><code>resources/views/reports/index.blade.php:8</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>3</td><td>Alpine.js не используется ни разу — ADR 0043 описывает несуществующий объём работ</td><td><code>resources/views/**</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>4</td><td>8 пар <code>label[for]</code> указывают на несуществующие <code>id</code></td><td><code>resources/views/location/index.blade.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>5</td><td>Таблицы бонус-журнала и репортов без состояния «пусто»</td><td><code>resources/views/bonus-log/index.blade.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>6</td><td>8 Livewire-компонентов без индикации загрузки и защиты от повторного submit</td><td><code>resources/views/livewire/*</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>7</td><td>Троекратное экранирование в цепочке аватаров</td><td><code>app/Http/Controllers/FriendsController.php:84</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>8</td><td><code>&lt;form&gt;</code> без парного <code>&lt;/form&gt;</code> при <code>canConfirm === false</code></td><td><code>resources/views/invite/index.blade.php:56</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>9</td><td>Битбакет-лог: URL и имя файла экранируются дважды</td><td><code>app/Http/Controllers/InfoController.php:296</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>10</td><td>Отсутствуют <code>wire:loading</code> на 2 кнопках отправки</td><td><code>resources/views/livewire/comment-section.blade.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>11</td><td>Нет состояний <code>wire:error</code> / <code>wire:offline</code> во всех Livewire-шаблонах</td><td><code>resources/views/livewire/*</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>12</td><td><code>window.location.href</code> без валидации URL в toast-клике</td><td><code>public/js/toast.js:663</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>13</td><td>Заголовок таблицы репортов — <code>&lt;th&gt;</code> без <code>&lt;thead&gt;</code></td><td><code>resources/views/reports/index.blade.php:9</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>14</td><td>Пустой результат в <code>meili_autocomplete</code> не отличим от «ничего не найдено»</td><td><code>public/js/meili_autocomplete.js</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>15</td><td>Поля формы в <code>location</code> без <code>autocomplete</code> и подсказки формата IP</td><td><code>resources/views/location/index.blade.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>16</td><td><code>input type="image"</code> для PayPal — нестандартная семантика</td><td><code>resources/views/donate/index.blade.php:46</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>17</td><td>Устаревший <code>readonly</code> passkey дублирует <code>data-copy-value</code></td><td><code>resources/views/usercp/sections/home.blade.php:23</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>18</td><td>Валидация формы на клиенте дублирует серверную, но расходится с ней</td><td><code>public/js/auth-form.js</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>19</td><td>Отсутствует <code>aria-describedby</code> на поле поиска в шапке</td><td><code>resources/views/layouts/partials/header.blade.php:38</code></td><td><span class="tag low">низк</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Рекомендуемый порядок</h3>
+  <ul class="tight">
+    <li><strong>№2</strong> — ломает работоспособность двух живых bulk-операций модерации; правка на 3 строки.</li>
+    <li><strong>№1</strong> — ломает отображение аватара для любого файла со спецсимволом в имени; требует миграции данных.</li>
+    <li><strong>№3</strong> — не дефект кода, а дефект плана: ADR 0043 и спринт 4 переписать до начала работ.</li>
+    <li><strong>№4, №5</strong> — быстрые a11y/UX-правки с измеримым эффектом.</li>
+    <li><strong>№6, №10, №11</strong> — единообразные <code>wire:loading</code>/<code>wire:error</code> во всех 13 Livewire-компонентах.</li>
+  </ul>
+
+  <div class="note">
+    <strong>Изменений в код не вносилось</strong> — документ описывает только результаты аудита UI-слоя.
+    Backend-аудит: <code>audit-report.html</code>. Roadmap: <code>docs/modernization-plan.md</code>.
+  </div>
+</section>
+
+<section id="crit">
+  <h2 class="sec">2. Критичные дефекты</h2>
+
+  <div class="finding crit" id="f1">
+    <h3><span class="num">№1</span> Двойное HTML-экранирование URL — аватар и Bitbucket-ссылки указывают на несуществующий файл</h3>
+    <p class="loc">app/Services/BitbucketService.php:114 · app/DTOs/Usercp/PersonalSettingsDto.php:97 · resources/views/usercp/sections/personal.blade.php:77,79 · resources/views/bitbucketlog/index.blade.php:16</p>
+
+    <p><strong>Механика.</strong> URL аватара <em>до</em> сохранения в БД экранируется через
+      <code>htmlspecialchars()</code>, после чего Blade экранирует его <em>повторно</em> при выводе в
+      атрибут <code>src</code>/<code>value</code>.</p>
+
+<pre><code><span class="c">// app/Services/BitbucketService.php:114 — URL сохраняется в БД уже экранированным</span>
+<span class="f">$url</span> = <span class="k">str_replace</span>(<span class="s">' '</span>, <span class="s">'%20'</span>, <span class="k">htmlspecialchars</span>(<span class="f">Url::absolute</span>(<span class="f">$baseUrl</span>).<span class="s">"/{$bitbucket}/{$filename}"</span>));
+...
+<span class="f">$this</span>-&gt;<span class="f">userAccountRepository</span>-&gt;<span class="f">updateById</span>((<span class="k">int</span>) <span class="f">$currentUser</span>[<span class="s">'id'</span>], [<span class="s">'avatar'</span> =&gt; <span class="f">$url</span>]);</code></pre>
+
+<pre><code><span class="c">// resources/views/usercp/sections/personal.blade.php:77 — Blade экранирует второй раз</span>
+&lt;<span class="f">img</span> id=<span class="s">"avatarimg"</span> src=<span class="s">"{{ \App\Support\Url::rootRelative($personal-&gt;avatar !== '' ? $personal-&gt;avatar : $personal-&gt;defaultAvatarUrl) }}"</span> ...&gt;</code></pre>
+
+    <p>Имя файла берётся из <code>$file-&gt;getClientOriginalName()</code> — это пользовательский ввод.
+      Валидация в <code>uploadAvatar()</code> удаляет только управляющие символы и запрещает разделители пути
+      (<code>pathinfo($filename)['basename'] !== $filename</code>), но <strong>не запрещает</strong>
+      <code>&amp;</code>, <code>&lt;</code>, <code>"</code>.</p>
+
+    <p><strong>Воспроизведение.</strong> Моделирование двух проходов экранирования:</p>
+    <div class="kv">файл: a&amp;b.png
+хранится:   https://site.tld/bitbucket/a&amp;amp;b.png
+выводится:  https://site.tld/bitbucket/a&amp;amp;amp;b.png
+браузер:    https://site.tld/bitbucket/a&amp;amp;b.png   ← 404, файл на диске называется a&amp;b.png
+
+файл: a"b.png
+хранится:   https://site.tld/bitbucket/a&amp;quot;b.png
+выводится:  https://site.tld/bitbucket/a&amp;amp;quot;b.png
+браузер:    https://site.tld/bitbucket/a&amp;quot;b.png   ← 404</div>
+
+    <p>Файл физически сохраняется на диск под исходным именем (<code>$bucketDir.'/'.$filename</code>), то есть
+      <strong>на диске он есть, а ссылка на него всегда битая</strong>. Затронуты: аватар в профиле
+      (<code>&lt;option value&gt;</code> и <code>&lt;img src&gt;</code>), аватар в шапке
+      (<code>Avatar::forUser()</code>), список Bitbucket (<code>&lt;img src&gt;</code> + <code>&lt;a href&gt;</code>),
+      страница загрузки в Bitbucket.</p>
+
+    <div class="note crit">
+      <strong>Миграция данных обязательна.</strong> Уже сохранённые значения в <code>users.avatar</code> и
+      <code>bitbucket.name/url</code> содержат HTML-э entities. Простое удаление вызова
+      <code>htmlspecialchars()</code> из сервиса не исправит уже записанные строки — потребуется
+      обратное декодирование (один проход <code>html_entity_decode</code>) для существующих записей.
+    </div>
+
+    <p><strong>Исправление.</strong> Экранирование — исключительно ответственность слоя вывода.
+      Убрать <code>htmlspecialchars()</code> из <code>BitbucketService::uploadAvatar()</code> и
+      <code>PersonalSettingsDto::sanitizeAvatar()</code>; при этом в <code>PersonalSettingsDto</code> проверка
+      регулярным выражением уже ограничивает URL доменом расширения — она принимает только
+      <code>https://…</code> с картинкой, что не даёт инъекции. Однократно проверить вывод:
+      <code>htmlspecialchars</code> в Blade достаточно для контекста атрибута.</p>
+  </div>
+
+  <div class="finding crit" id="f2">
+    <h3><span class="num">№2</span> <code>&lt;form&gt;</code> внутри <code>&lt;tbody&gt;</code> — bulk-операции модерации не отправляют данные</h3>
+    <p class="loc">resources/views/reports/index.blade.php:8-36 · resources/views/invite/index.blade.php:56-110</p>
+
+    <p><strong>Механика.</strong> Компонент <code>x-data-table</code> рендерит <code>{{ $slot }}</code>
+      внутри <code>&lt;tbody&gt;</code>. В <code>reports/index.blade.php</code> тег <code>&lt;form&gt;</code>
+      является <em>прямым потомком</em> слота и оборачивает элементы <code>&lt;tr&gt;</code>:</p>
+
+<pre><code>&lt;<span class="f">x-data-table</span> :caption=<span class="s">"__('reports.text_reports')"</span> captionHidden class=<span class="s">"mx-auto"</span>&gt;
+&lt;<span class="f">form</span> method=post action=<span class="s">"/web/system/update"</span>&gt;@csrf
+&lt;<span class="f">tr</span>&gt;
+    &lt;<span class="f">th</span> ...&gt;{{ __('reports.col_added')}}&lt;/<span class="f">th</span>&gt;
+    ...
+&lt;/<span class="f">tr</span>&gt;
+@<span class="k">foreach</span> (<span class="f">$vm</span>-&gt;<span class="f">rows</span> as <span class="f">$row</span>)
+    &lt;<span class="f">tr</span>&gt;
+        ...
+        &lt;<span class="f">td</span>&gt;&lt;<span class="f">input</span> type=<span class="s">"checkbox"</span> name=<span class="s">"delreport[]"</span> value=<span class="s">"{{ (int) $row['id'] }}"</span> ... /&gt;&lt;/<span class="f">td</span>&gt;
+    &lt;/<span class="f">tr</span>&gt;
+@<span class="k">endforeach</span>
+&lt;/<span class="f">form</span></code></pre>
+
+    <p>По спецификации HTML <code>&lt;form&gt;</code> не является допустимым содержимым
+      <code>&lt;tbody&gt;</code> (только <code>&lt;tr&gt;</code>). HTML-парсер браузера применяет
+      error-recovery: <strong>форма выносится из таблицы, а её содержимое остаётся</strong>.
+      В результате чекбоксы <code>delreport[]</code> теряют владельца формы и <strong>не отправляются</strong>.</p>
+
+    <p>Серверная сторона обрабатывает это корректно и отвечает ошибкой:</p>
+
+<pre><code><span class="c">// app/Http/Controllers/SystemBulkController.php:230</span>
+<span class="f">$delreport</span> = (<span class="k">array</span>) <span class="f">$request</span>-&gt;<span class="f">post</span>(<span class="s">'delreport'</span>);
+<span class="k">if</span> (<span class="k">empty</span>(<span class="f">$delreport</span>)) {
+    <span class="k">return</span> <span class="f">$this</span>-&gt;<span class="f">abortResponse</span>(<span class="s">'Error'</span>, <span class="f">__</span>(<span class="s">'functions.select_at_least_one_record'</span>));
+}</code></pre>
+
+    <p>Маршрут <code>/web/system/update</code> живой (<code>routes/web.php:213</code>), обработчик рабочий,
+      права проверяются корректно. Страница репортов — рабочий инструмент модерации с массовыми
+      действиями «Set dealt with» и «Delete». <strong>Обе кнопки не делают ничего</strong>: пользователь
+      отмечает чекбоксы, нажимает кнопку и получает «Select at least one record».</p>
+
+    <p><strong>Затронуто 2 страницы:</strong></p>
+    <table>
+      <thead><tr><th>Файл</th><th>Строка</th><th>Что ломается</th><th>Состояние эндпоинта</th></tr></thead>
+      <tbody>
+        <tr><td><code>resources/views/reports/index.blade.php</code></td><td>8</td><td>Массовое «пометить обработанным» и «удалить» по репортам</td><td><span class="tag crit">живой</span> — <code>/web/system/update</code></td></tr>
+        <tr><td><code>resources/views/invite/index.blade.php</code></td><td>56</td><td>Массовое подтверждение приглашённых (<code>conusr[]</code>)</td><td><span class="tag warn">заглушка</span> — <code>/takeconfirm</code> уже редиректит в Filament</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note warn">
+      Для <code>invite</code> дефект HTML реален, но пользовательский эффект перекрыт тем, что обработчик
+      <code>/takeconfirm</code> (routes/legacy/auth.php:116) уже мигрирован в Filament и сам по себе
+      ничего не делает. Приёмка этого пункта — вместе с восстановлением bulk-подтверждения приглашений.
+    </div>
+
+    <p><strong>Исправление.</strong> Обернуть <code>&lt;table&gt;</code> целиком в <code>&lt;form&gt;</code>
+      (валидно: «таблица внутри формы»), либо вынести форму наружу <code>x-data-table</code> и связать
+      контролы через атрибут <code>form="id"</code>. Первый вариант проще: добавить
+      <code>&lt;x-slot:form&gt;</code>-обёртку в <code>x-data-table</code> или перенести
+      <code>&lt;form&gt;</code> в компонент <code>x-data-table</code> через <code>@props</code>.</p>
+
+    <p><strong>Проверка регрессии.</strong> Нужен ratchet-тест, запрещающий <code>&lt;form&gt;</code>
+      прямым потомком слота таблицы — иначе дефект вернётся при следующей миграции страницы.</p>
+  </div>
+
+  <div class="finding crit" id="f3">
+    <h3><span class="num">№3</span> Alpine.js не используется ни разу — ADR 0043 построен на неверных данных</h3>
+    <p class="loc">resources/views/** (401 шаблон) · docs/modernization-plan.md:289-306</p>
+
+    <p><strong>Проверка.</strong> Сплошной поиск по всем Blade-шаблонам:</p>
+    <div class="kv">x-data=          0     (Alpine-область видимости — не используется)
+x-on: / @click    0     (Alpine-обработчики — не используются)
+x-show / x-model   0
+x-bind / x-text    0
+x-if / x-for       0
+x-data (как текст) 156   ← из них 155 = префикс компонента x-data-table
+                         и 1 = комментарий в layouts/partials/footer.blade.php:57</div>
+
+    <p>Все 1049 вхождений <code>x-*</code> — это <strong>имена Blade-компонентов</strong>
+      (<code>x-data-table</code> 154, <code>x-settings-row</code> 134, <code>x-page</code> 96,
+      <code>x-slot:head</code> 74, <code>x-torrent</code> 17, <code>x-forum</code> 14, …), а не директивы Alpine.</p>
+
+    <p>Интерактивность реализована двумя альтернативными способами:</p>
+    <ul class="tight">
+      <li><strong>13 Livewire-компонентов</strong> — <code>wire:click</code> (30), <code>wire:submit</code> (5),
+        <code>wire:model</code> (5), <code>wire:loading</code> (4). Их директивы требуют
+        <code>unsafe-eval</code>, который в legacy-CSP <em>разрешён</em> осознанно.</li>
+      <li><strong>15 vanilla-JS файлов</strong> (5121 строка) — <code>data-*</code>-хуки:
+        <code>site.js</code> (63 различных хука), <code>shoutbox.js</code> (19), <code>shoutbox-index.js</code> (9),
+        <code>bbcode-editor.js</code> (6).</li>
+    </ul>
+
+    <div class="note crit">
+      <strong>ADR 0043 в roadmap построен на ошибочном подсчёте.</strong> «156 вхождений <code>x-data</code>
+      (151 строка, 47 файлов)» — это 155 вхождений имени компонента <code>x-data-table</code> плюс один
+      комментарий. Ни одного Alpine-выражения в репозитории нет. Спринт 4 «Инвентаризация
+      <code>x-data</code> → Livewire» в таком виде не имеет предмета работы: миграция уже выполнена
+      <em>не через Alpine</em>, а двумя другими путями.
+    </div>
+
+    <p><strong>Что это меняет в плане.</strong> ADR 0043 и строка спринта 9 в таблице приоритетов
+      должны быть переписаны. Реальная задача фронтенд-спринта — не «инвентаризация <code>x-data</code>»,
+      а <strong>унификация двух разных механизмов интерактивности</strong> (vanilla <code>data-*</code>-хуки
+      против Livewire) и решение, какой из них канонический. Это принципиально другой объём работ
+      (не «большая», а «средняя» задача) с другими критериями приёмки.</p>
+
+    <p>Дополнительно: <code>AGENTS.md</code> фиксирует «Plain Alpine <code>x-data</code> needs
+      <code>unsafe-eval</code>, which the strict public CSP does not allow — do not add <code>x-data</code>
+      to legacy-chrome pages». Фактически legacy-CSP <em>разрешает</em> <code>unsafe-eval</code>
+      (<code>app/Http/Middleware/SecurityHeaders.php:66</code>), потому что Livewire без него не работает.
+      Запрет в <code>AGENTS.md</code> неактуален в части формулировки — он описывает ограничение,
+      которого нет.</p>
+  </div>
+</section>
+
+<section id="warn">
+  <h2 class="sec">3. Средние дефекты</h2>
+
+  <div class="finding warn" id="f4">
+    <h3><span class="num">№4</span> Восемь пар <code>label[for]</code> указывают на несуществующие <code>id</code></h3>
+    <p class="loc">resources/views/location/index.blade.php:37-44</p>
+
+    <p>В файле присутствуют восемь меток с атрибутом <code>for</code>, и <strong>ни одного</strong>
+      атрибута <code>id</code> во всём файле:</p>
+    <div class="kv">for="loc-location_main"        for="loc-location_sub"
+for="loc-start_ip"              for="loc-end_ip"
+for="loc-theory_upspeed"        for="loc-theory_downspeed"
+for="loc-practical_upspeed"     for="loc-practical_downspeed"
+
+id= — отсутствуют полностью</div>
+
+    <p>Ассоциация <code>label</code>↔input не работает: клик по тексту метки не фокусирует поле,
+      скринридер не объявляет имя поля. При этом <em>тот же файл</em> в двух соседних строках
+      (<code>location.col_name</code> и <code>location.col_pic</code>) использует корректный
+      <code>aria-label</code> — то есть страница мигрирована на а11y-атрибуты частично, и эти восемь
+      полей были пропущены.</p>
+
+    <p>Проверка по всему репозиторию: других случаев «<code>label[for]</code> → отсутствующий <code>id</code>»
+      нет. Три дополнительных совпадения (<code>for="body"</code> в <code>components/compose.blade.php</code>,
+      <code>components/forum/compose.blade.php</code>, <code>sendmessage/index.blade.php</code>) —
+      <strong>ложные срабатывания</strong>: <code>id="body"</code> рендерится Livewire-компонентом
+      <code>bbcode-editor</code> (<code>&lt;textarea id="{{ $text }}"&gt;</code> с <code>text="body"</code>),
+      ассоциация корректна через границу компонента.</p>
+  </div>
+
+  <div class="finding warn" id="f5">
+    <h3><span class="num">№5</span> Страницы-списки без состояния «пусто»</h3>
+    <p class="loc">resources/views/bonus-log/index.blade.php:45-60 · resources/views/reports/index.blade.php:18-36</p>
+
+    <p>Компонент <code>x-empty-state</code> существует и используется в 18 шаблонах, но на нескольких
+      страницах-списках не задействован. <code>@foreach</code> по пустому массиву просто не выводит строк,
+      и пользователь видит пустую таблицу с одними заголовками — без объяснения, это «нет данных»
+      или «фильтр ничего не нашёл».</p>
+
+<pre><code><span class="c">// resources/views/bonus-log/index.blade.php:45 — нет ветки @empty</span>
+@<span class="k">foreach</span> (<span class="f">$vm</span>-&gt;<span class="f">rows</span> as <span class="f">$row</span>)
+&lt;<span class="f">tr</span>&gt;...&lt;/<span class="f">tr</span>&gt;
+@<span class="k">endforeach</span>
+&lt;/<span class="f">x-data-table</span>&gt;</code></pre>
+
+    <p>Для <code>reports</code> дефект усугубляется наличием формы с кнопками «Set dealt with»/«Delete»
+      — при пустом списке пользователь видит активные кнопки, которые заведомо не сработают.</p>
+
+    <p><strong>Исправление.</strong> Добавить <code>@empty</code>-ветку с <code>&lt;x-empty-state&gt;</code>
+      и/или скрыть панель действий при пустом наборе.</p>
+  </div>
+
+  <div class="finding warn" id="f6">
+    <h3><span class="num">№6</span> Livewire: нет индикации загрузки и защиты от повторного submit в 8 компонентах</h3>
+    <p class="loc">resources/views/livewire/comment-section.blade.php:14 · index-poll.blade.php:33-36 · bbcode-editor.blade.php · descr-row.blade.php · magic-section.blade.php · news-item.blade.php · offer-vote.blade.php · thanks-section.blade.php</p>
+
+    <p>Из 13 Livewire-компонентов индикатор <code>wire:loading</code> есть только у 4
+      (<code>peer-list</code>, <code>setlist-lookup</code>, <code>shoutbox</code>, <code>torrent-file-list</code>).
+      Остальные 8 компонентов отправляют запрос на сервер без какого-либо визуального отклика и без
+      блокировки повторного нажатия.</p>
+
+    <p><strong>Степень влияния оценена по каждому случаю:</strong></p>
+    <table>
+      <thead><tr><th>Компонент</th><th>Действие</th><th>Серверная защита от дубля</th><th>Риск</th></tr></thead>
+      <tbody>
+        <tr><td><code>offer-vote</code></td><td>голос за/против</td><td><strong>есть</strong> — <code>userVoted()</code> отклоняет повторный голос</td><td><span class="tag ok">нет</span></td></tr>
+        <tr><td><code>comment-section</code></td><td>отправка комментария</td><td><strong>есть</strong> — <code>assertNotFlood()</code>, 10 с</td><td><span class="tag ok">нет</span> — но см. примечание</td></tr>
+        <tr><td><code>bbcode-editor</code></td><td>вставка BBCode</td><td>нет (локальная операция)</td><td><span class="tag low">UX</span></td></tr>
+        <tr><td><code>descr-row</code>, <code>magic-section</code>, <code>news-item</code>, <code>thanks-section</code></td><td>разворачивание/сворачивание</td><td>нет (локальная операция)</td><td><span class="tag low">UX</span></td></tr>
+        <tr><td><code>index-poll</code></td><td>голосование в опросе</td><td>не проверено</td><td><span class="tag low">требует проверки</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      Flood-защита комментариев работает между запросами: <code>CommentRepository::create()</code> пишет
+      <code>users.last_comment</code> в той же транзакции, а каждый Livewire-запрос — отдельный HTTP-запрос
+      с повторной загрузкой модели <code>User</code>. Поэтому двойной клик не создаёт два комментария,
+      а второй запрос получает 403 «flooding». Однако <strong>пользователь не получает обратной связи</strong>:
+      кнопка остаётся активной, а ошибка отображается текстом в блоке статуса.
+    </div>
+
+    <p>Для <code>index-poll</code> серверная защита от повторного голоса не прослеживается в просмотренном
+      коде — это отдельная точка для проверки.</p>
+  </div>
+
+  <div class="finding warn" id="f7">
+    <h3><span class="num">№7</span> Троекратное экранирование в цепочке аватаров</h3>
+    <p class="loc">app/Http/Controllers/FriendsController.php:84 · app/Http/Controllers/ForumController.php:173 · app/ViewModels/Comment/CommentTableFactory.php:57 · app/Services/UserDetailPageService.php:134 · resources/views/components/support/avatar-img.blade.php:3</p>
+
+    <p>Дефект №1 имеет продолжение: кроме места записи, экранирование выполняется ещё и в слоях чтения.
+      Полная цепочка для аватара друга пользователя:</p>
+
+<pre><code><span class="c">// 1. запись (BitbucketService:114 или PersonalSettingsDto:97)</span>
+users.avatar = <span class="s">"https://site/bitbucket/a&amp;amp;b.png"</span>      <span class="c">← экранировано</span>
+
+<span class="c">// 2. чтение (FriendsController:84 / ForumController:173 / CommentTableFactory:57)</span>
+<span class="f">$avatar</span> = <span class="k">htmlspecialchars</span>(<span class="f">$friend</span>[<span class="s">'avatar'</span>], <span class="k">ENT_QUOTES</span>, <span class="s">'UTF-8'</span>);  <span class="c">← экранировано ещё раз</span>
+
+<span class="c">// 3. вывод (components/support/avatar-img.blade.php:3)</span>
+&lt;<span class="f">img</span> src=<span class="s">"{{ \App\Support\Url::rootRelative($url) }}"</span> ...&gt;        <span class="c">← экранировано в третий раз</span></code></pre>
+
+    <p>Итог для <code>a&amp;b.png</code>:</p>
+    <div class="kv">проход 1:  https://site/bitbucket/a&amp;amp;b.png
+проход 2:  https://site/bitbucket/a&amp;amp;amp;b.png
+проход 3:  https://site/bitbucket/a&amp;amp;amp;amp;b.png
+браузер видит: https://site/bitbucket/a&amp;amp;b.png    ← 404</div>
+
+    <p>Отдельно отмечу, что экранирование <em>в слое чтения</em> (шаги 2) само по себе бессмысленно:
+      значение возвращается в Blade-шаблон как обычная строка и там экранируется третий раз.
+      Экранирование на уровне чтения нужно убрать <strong>везде</strong>, где значение попадает в
+      <code>{{ }}</code>, и оставить только там, где строится <em>доверенный HTML</em>
+      (например, <code>Format::highlight()</code>, <code>Format::formatComment()</code> — там
+      экранирование корректно, так как результат оборачивается в <code>SafeHtml</code>).</p>
+  </div>
+</section>
+
+<section id="low">
+  <h2 class="sec">4. Низкие и мелкие находки</h2>
+
+  <div class="finding low" id="f8">
+    <h3><span class="num">№8</span> <code>&lt;form&gt;</code> без парного <code>&lt;/form&gt;</code></h3>
+    <p class="loc">resources/views/invite/index.blade.php:56 ↔ 109</p>
+    <p>Открывающий <code>&lt;form&gt;</code> на строке 56 выводится безусловно, закрывающий — внутри
+      <code>@if ($vm->canConfirm)</code>. При <code>canConfirm === false</code> получается незакрытый тег.
+      Парсер закрывает его неявно в конце <code>&lt;tbody&gt;</code>, поэтому визуального эффекта нет,
+      но разметка невалидна и зависит от error-recovery парсера.</p>
+  </div>
+
+  <div class="finding low" id="f9">
+    <h3><span class="num">№9</span> Битбакет-лог: URL и имя файла экранируются дважды</h3>
+    <p class="loc">app/Http/Controllers/InfoController.php:296 · resources/views/bitbucketlog/index.blade.php:16</p>
+    <pre><code><span class="c">// контроллер</span>
+<span class="s">'url'</span> =&gt; <span class="k">str_replace</span>(<span class="s">' '</span>, <span class="s">'%20'</span>, <span class="k">htmlspecialchars</span>(<span class="s">"/bitbucket/$name"</span>)),
+<span class="c">// шаблон</span>
+&lt;<span class="f">a</span> href=<span class="s">"{{ $item['url'] }}"</span>&gt;&lt;<span class="f">img</span> src=<span class="s">"{{ $item['url'] }}"</span> ...&gt;</code></pre>
+    <p>Тот же класс дефекта, что №1, но для списка лога. <code>$name</code> — имя файла в БД,
+      экранируется дважды. В отличие от №1, здесь имя берётся из БД, а не из имени загруженного файла,
+      но значение там также сохранялось из пользовательского ввода.</p>
+  </div>
+
+  <div class="finding low" id="f10">
+    <h3><span class="num">№10</span> Отсутствуют <code>wire:loading</code> на 2 кнопках отправки</h3>
+    <p class="loc">resources/views/livewire/comment-section.blade.php:14 · resources/views/livewire/index-poll.blade.php:33</p>
+    <p>Конкретные кнопки <code>type="submit"</code> не имеют ни <code>wire:loading.attr="disabled"</code>,
+      ни <code>wire:target</code>, в отличие от принятой практики в остальных компонентах
+      (<code>setlist-lookup</code>, <code>shoutbox</code>).</p>
+  </div>
+
+  <div class="finding low" id="f11">
+    <h3><span class="num">№11</span> Нет состояний <code>wire:error</code> и <code>wire:offline</code> ни в одном Livewire-шаблоне</h3>
+    <p class="loc">resources/views/livewire/* (12 файлов)</p>
+    <p>При потере сети Livewire-запрос завершается ошибкой, но пользователь не получает обратной связи —
+      интерфейс выглядит как «ничего не произошло». Компонент <code>comment-section</code> показывает
+      ошибку через собственное свойство <code>$status</code>, что частично закрывает проблему, но
+      остальные компоненты не показывают ничего.</p>
+  </div>
+
+  <div class="finding low" id="f12">
+    <h3><span class="num">№12</span> <code>window.location.href</code> без валидации URL в toast-клике</h3>
+    <p class="loc">public/js/toast.js:663</p>
+    <pre><code><span class="k">if</span> (<span class="f">n.url</span>) {
+    ...
+    el.<span class="f">addEventListener</span>(<span class="s">'click'</span>, <span class="k">function</span> (<span class="f">e</span>) {
+        ...
+        <span class="f">window</span>.<span class="f">location</span>.<span class="f">href</span> = <span class="f">n.url</span>;
+    });
+}</code></pre>
+    <p>Значение <code>n.url</code> присваивается без проверки схемы. Проверено: <strong>сейчас значение
+      не контролируется пользователем</strong> — все четыре источника формируют внутренние пути
+      жёстко в коде (<code>/web/shoutbox_history</code>, <code>/web/details/{id}#comments</code>,
+      <code>/forums?action=viewtopic&amp;topicid=…</code>, <code>/staffbox?action=viewanswer&amp;msgid=…</code>,
+      <code>/web/messages?action=viewmessage&amp;id=…</code>). То есть это <strong>не подтверждённый
+      вектор атаки</strong>, а латентная опасность: любое будущее поле URL в payload нотификаций
+      немедленно станет open-redirect / <code>javascript:</code>-вектором. Рекомендуется проверять
+      схему на границе (<code>https:</code>/<code>http:</code>/относительный путь).</p>
+  </div>
+
+  <div class="finding low" id="f13">
+    <h3><span class="num">№13</span> Заголовок таблицы репортов — <code>&lt;th&gt;</code> без <code>&lt;thead&gt;</code></h3>
+    <p class="loc">resources/views/reports/index.blade.php:9-17</p>
+    <p>Строка с <code>&lt;th scope="col"&gt;</code> размещена непосредственно в <code>&lt;tbody&gt;</code>.
+      HTML-парсер автоматически обернёт её в неявный <code>&lt;thead&gt;</code> — визуально всё корректно,
+      но разметка не соответствует собственной конвенции проекта (везде в <code>x-data-table</code>
+      используется <code>&lt;x-slot:head&gt;</code>). В сочетании с дефектом №2 этот участок разметки
+      особенно хрупок.</p>
+  </div>
+
+  <div class="finding low" id="f14">
+    <h3><span class="num">№14</span> Пустой результат автодополнения не отличим от «ничего не найдено»</h3>
+    <p class="loc">public/js/meili_autocomplete.js</p>
+    <p>При пустом ответе Meilisearch список очищается (<code>meiliAutoList.innerHTML = ''</code>)
+      без показа сообщения «ничего не найдено». Для поиска по логинам/названиям это означает
+      визуально пустой выпадающий список без объяснения.</p>
+  </div>
+
+  <div class="finding low" id="f15">
+    <h3><span class="num">№15</span> Поля формы в разделе «Локации» без подсказки формата IP</h3>
+    <p class="loc">resources/views/location/index.blade.php:39-40</p>
+    <p><code>start_ip</code> и <code>end_ip</code> — свободный текст без <code>pattern</code>,
+      <code>placeholder</code> и <code>autocomplete</code>. Ошибка формата обнаруживается только
+      после отправки на сервер. Это админ-страница с низким трафиком, поэтому severity низкий.</p>
+  </div>
+
+  <div class="finding low" id="f16">
+    <h3><span class="num">№16</span> <code>input type="image"</code> для кнопки PayPal</h3>
+    <p class="loc">resources/views/donate/index.blade.php:46</p>
+    <p><code>&lt;input type="image" src="/pic/paypalbutton.gif" name="I1" alt="Make payments with PayPal"&gt;</code>
+      — устаревшая семантика; в проекте повсюду используется <code>&lt;button&gt;</code>
+      (<code>x-button</code>). Форма PayPal — внешний POST, здесь это допустимо, но кнопка
+      отображается как устаревший input-графический элемент. Кроме того, стиль изображения
+      не следует за темой.</p>
+  </div>
+
+  <div class="finding low" id="f17">
+    <h3><span class="num">№17</span> Устаревший <code>readonly</code> passkey дублирует <code>data-copy-value</code></h3>
+    <p class="loc">resources/views/usercp/sections/home.blade.php:23</p>
+    <pre><code>&lt;<span class="f">input</span> type=<span class="s">"text"</span> class=<span class="s">"nx-copyfield__input"</span> id=<span class="s">"ucp-passkey"</span> readonly
+       aria-label=<span class="s">"{{ __('usercp.row_passkey') }}"</span>
+       value=<span class="s">"&#8226;&#8226;…"</span>
+       data-copy-value=<span class="s">"{{ (string) ($curUser['passkey'] ?? '') }}"</span>
+       data-mask-value=<span class="s">"&#8226;…"</span> /&gt;</code></pre>
+    <p>Значение passkey хранится в DOM-атрибуте <code>data-copy-value</code> — это ожидаемо
+      (нужно для копирования). Но сам <code>value</code> замаскирован, тогда как рядом находится
+      <code>x-settings-row-small</code> с <code>passkeyLogin-&gt;passkey</code> — тоже в DOM.
+      Настоящей утечки нет, однако <code>readonly</code> на этом поле избыточен: значение всё равно
+      доступно через <code>data-copy-value</code>.</p>
+  </div>
+
+  <div class="finding low" id="f18">
+    <h3><span class="num">№18</span> Клиентская валидация формы авторизации расходится с серверной</h3>
+    <p class="loc">public/js/auth-form.js · resources/views/usercp/sections/security.blade.php:12-16</p>
+    <p>Подсказки длины/равенства паролей передаются в JS через <code>data-tip-*</code>, но проверка
+      выполняется только на клиенте. Серверная проверка обязательна (и есть), однако при расхождении
+      порогов клиент покажет «пароль слишком короткий» там, где сервер примет значение, и наоборот.
+      Пороги берутся из переводов (<code>signup.password_too_short</code>), то есть расхождение
+      возможно при смене текста перевода.</p>
+  </div>
+
+  <div class="finding low" id="f19">
+    <h3><span class="num">№19</span> Поле поиска в шапке без <code>aria-describedby</code></h3>
+    <p class="loc">resources/views/layouts/partials/header.blade.php:38</p>
+    <p><code>&lt;input type="text" name="search" …&gt;</code> имеет <code>aria-label</code>, но рядом
+      есть <code>&lt;select name="search_area" aria-label="…"&gt;</code> и кнопка отправки —
+      взаимосвязь между ними не описана. В остальном шапка сделана хорошо
+      (<code>aria-current</code>, <code>aria-expanded</code>, <code>aria-controls</code>,
+      <code>aria-live</code> на бейдже соединения, <code>role="region"</code> у панели уведомлений).</p>
+  </div>
+</section>
+
+<section id="clean">
+  <h2 class="sec">5. Проверено и не подтверждено (false positives)</h2>
+  <p class="lead">Ниже — гипотезы, выдвинутые по ходу аудита и снятые после проверки. Они не являются
+    находками; приведены, чтобы не тратить на них время повторно.</p>
+
+  <table>
+    <thead><tr><th>Гипотеза</th><th>Результат проверки</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Массовая XSS через <code>{!! !!}</code> в шаблонах</td>
+        <td><span class="tag ok">не подтверждено</span> — <strong>0</strong> вхождений <code>{!! !!}</code> во всём <code>resources/views</code>.</td>
+      </tr>
+      <tr>
+        <td>Inline-обработчики <code>onclick</code> обходят CSP</td>
+        <td><span class="tag ok">не подтверждено</span> — <strong>0</strong> inline <code>on*=</code>-обработчиков.</td>
+      </tr>
+      <tr>
+        <td>Директива <code>@safeHtml</code> не экранирует недоверенные значения</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>AppServiceProvider.php:343-351</code> реализует fail-safe: не-<code>SafeHtml</code> значения экранируются через <code>htmlspecialchars(…, ENT_QUOTES|ENT_HTML5|ENT_SUBSTITUTE)</code>. Все 15 применений — <code>SafeHtml</code>-типизированные.</td>
+      </tr>
+      <tr>
+        <td>DOM-XSS через <code>innerHTML</code> в клиентском JS</td>
+        <td><span class="tag ok">не подтверждено</span> — все 11 вхождений <code>innerHTML</code> в <code>public/js</code> используют либо статические строки, либо вывод полностью экранированного Blade-представления (<code>getusertorrentlistajax</code>), либо <code>textContent</code>. В <code>shoutbox.js</code> вывод проходит через <code>shoutboxEscapeHtml()</code>.</td>
+      </tr>
+      <tr>
+        <td>Public-объекты Livewire позволяют массовое присваивание</td>
+        <td><span class="tag ok">не подтверждено</span> — все идентифицирующие свойства помечены <code>#[Locked]</code>; проверка <code>tests/Architecture/LivewireLockedPropertiesTest.php</code> это фиксирует.</td>
+      </tr>
+      <tr>
+        <td>Отсутствует <code>alt</code> у изображений</td>
+        <td><span class="tag ok">не подтверждено</span> — <strong>0</strong> изображений без <code>alt</code> во всех 401 шаблонах.</td>
+      </tr>
+      <tr>
+        <td>Ссылки с <code>target="_blank"</code> без <code>rel="noopener"</code></td>
+        <td><span class="tag ok">не подтверждено</span> — <strong>0</strong> таких случаев.</td>
+      </tr>
+      <tr>
+        <td>Пустые ссылки <code>&lt;a&gt;&lt;/a&gt;</code></td>
+        <td><span class="tag ok">не подтверждено</span> — единственное совпадение (<code>log/index.blade.php:113</code>) — это якорь-цель, а не ссылка.</td>
+      </tr>
+      <tr>
+        <td>POST-формы без CSRF-токена</td>
+        <td><span class="tag ok">не подтверждено</span> — 3 кандидата проверены: <code>delete_poll_confirm</code> использует явный <code>&lt;input name="_token"&gt;</code>, <code>usercp/security</code> содержит <code>@csrf</code> (за пределами окна сканирования), PayPal — внешний POST.</td>
+      </tr>
+      <tr>
+        <td>Таблицы без горизонтальной прокрутки ломают мобильную вёрстку</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>x-data-table</code> оборачивает таблицу в <code>&lt;div class="overflow-x-auto" tabindex="0"&gt;</code>. Найдено ровно 1 исключение — <code>filament/widgets/stat-table.blade.php</code> (внутри Filament-панели, где действует собственная вёрстка).</td>
+      </tr>
+      <tr>
+        <td>Фиксированная ширина ломает responsive</td>
+        <td><span class="tag ok">не подтверждено</span> — 3 вхождения <code>width="128"/"160"</code> — это размеры изображений (иконки клиентов, QR-код), не блоки вёрстки.</td>
+      </tr>
+      <tr>
+        <td>Alpine.js не загружается, поэтому <code>x-data</code> не работает</td>
+        <td><span class="tag ok">не применимо</span> — Alpine не используется вообще (находка №3). Livewire 4 бандлит Alpine внутри <code>livewire.js</code> (<code>public/vendor/livewire/livewire.js</code>, 94 упоминания Alpine), <code>@livewireScripts</code> подключён безусловно.</td>
+      </tr>
+      <tr>
+        <td>CSP блокирует клиентские скрипты (нет nonce на внешних <code>&lt;script&gt;</code>)</td>
+        <td><span class="tag ok">не подтверждено</span> — legacy-политика включает <code>script-src 'self' 'unsafe-eval' 'nonce-…'</code> (<code>SecurityHeaders.php:66</code>), внешние скрипты с того же origin разрешены через <code>'self'</code>; inline-скрипты несут nonce.</td>
+      </tr>
+      <tr>
+        <td>Двойной инъект ассетов Livewire (<code>inject_assets</code> + <code>@livewireScripts</code>)</td>
+        <td><span class="tag ok">не подтверждено</span> — Livewire отслеживает факт вывода директивы и не дублирует.</td>
+      </tr>
+      <tr>
+        <td>Порядок загрузки: <code>@livewireScripts</code> после <code>site.js</code> ломает интерактивность</td>
+        <td><span class="tag ok">не подтверждено</span> — ни один из 15 файлов <code>public/js</code> не обращается к Alpine напрямую; зависимости от порядка загрузки нет.</td>
+      </tr>
+      <tr>
+        <td>Двойной клик по комментарию создаёт два комментария</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>CommentService::assertNotFlood()</code> отклоняет повтор в течение 10 с; запись <code>users.last_comment</code> происходит в той же транзакции, что и создание комментария, а Livewire-запросы независимы.</td>
+      </tr>
+      <tr>
+        <td>Двойное голосование в оффере</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>OfferVote::vote()</code> проверяет <code>userVoted()</code> до мутации.</td>
+      </tr>
+      <tr>
+        <td>Двойной submit в отчётах приводит к двойному удалению</td>
+        <td><span class="tag ok">не подтверждено</span> — поражено тем же дефектом №2: запрос не уходит вовсе.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="baseline">
+  <h2 class="sec">6. Измеренный baseline UI-слоя</h2>
+  <p class="lead">Значения для ratchet-тестов и планирования спринта 4.</p>
+
+  <table>
+    <thead><tr><th>Метрика</th><th style="width:110px">Значение</th><th>Комментарий</th></tr></thead>
+    <tbody>
+      <tr><td>Blade-шаблонов всего</td><td><strong>401</strong></td><td>включая <code>layouts/</code> и <code>components/</code></td></tr>
+      <tr><td>из них Blade-компонентов</td><td><strong>237</strong></td><td><code>resources/views/components/</code></td></tr>
+      <tr><td>Livewire-компонентов</td><td><strong>13</strong></td><td><code>app/Livewire/</code></td></tr>
+      <tr><td>Livewire-шаблонов</td><td><strong>12</strong></td><td><code>resources/views/livewire/</code></td></tr>
+      <tr><td>Клиентских JS-файлов</td><td><strong>15</strong> / 5121 строка</td><td><code>public/js/</code>; <code>site.js</code> — 61.9 КБ</td></tr>
+      <tr><td>Filament-ресурсов</td><td><strong>135</strong></td><td><code>app/Filament/Resources/</code></td></tr>
+      <tr><td>Сырой вывод <code>{!! !!}</code></td><td><strong>0</strong></td><td>baseline уже нулевой</td></tr>
+      <tr><td>Inline <code>on*=</code>-обработчики</td><td><strong>0</strong></td><td>baseline уже нулевой</td></tr>
+      <tr><td>Экранированных интерполяций <code>{{ }}</code></td><td><strong>5102</strong></td><td>основной механизм вывода</td></tr>
+      <tr><td>Применений <code>@safeHtml</code></td><td><strong>15</strong></td><td>7 personal, 4 security, 4 forum — все fail-safe</td></tr>
+      <tr><td><code>htmlspecialchars()</code> в <code>app/</code></td><td><strong>59</strong> строк</td><td>основной источник дефекта двойного экранирования</td></tr>
+      <tr><td><code>x-data=</code> (Alpine)</td><td><strong>0</strong></td><td>Alpine не используется</td></tr>
+      <tr><td>Alpine-директивы (<code>x-on</code>, <code>@click</code>, <code>x-show</code>, …)</td><td><strong>0</strong></td><td>—</td></tr>
+      <tr><td>Blade-компонентов с префиксом <code>x-</code></td><td><strong>1049</strong> вхождений</td><td>все — имена компонентов, не директивы</td></tr>
+      <tr><td><code>wire:*</code>-директив</td><td><strong>95</strong></td><td>30 <code>wire:click</code>, 5 <code>wire:submit</code>, 4 <code>wire:loading</code></td></tr>
+      <tr><td>Изображений без <code>alt</code></td><td><strong>0</strong></td><td>—</td></tr>
+      <tr><td>Страниц с <code>target="_blank"</code> без <code>noopener</code></td><td><strong>0</strong></td><td>—</td></tr>
+      <tr><td>Использований <code>x-empty-state</code></td><td><strong>18</strong> шаблонов</td><td>покрытие неполное (находка №5)</td></tr>
+      <tr><td>Страниц с таблицей без <code>overflow-x-auto</code></td><td><strong>1</strong></td><td>внутри Filament</td></tr>
+      <tr><td>Компонентов Livewire с <code>wire:loading</code></td><td><strong>4</strong> из 13</td><td>дефицит (находка №6)</td></tr>
+      <tr><td>Страниц с таблицей, содержащих <code>&lt;form&gt;</code> прямым потомком <code>&lt;tbody&gt;</code></td><td><strong>2</strong></td><td>дефект (находка №2)</td></tr>
+      <tr><td>Пар <code>label[for]</code> → отсутствующий <code>id</code></td><td><strong>8</strong></td><td>в одном файле (находка №4)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="method">
+  <h2 class="sec">7. Методика и покрытие</h2>
+
+  <h3>Что проверялось</h3>
+  <ul class="tight">
+    <li><strong>Экранирование и XSS.</strong> Поиск <code>{!! !!}</code>, <code>@php</code>, <code>@html</code>,
+      <code>wire:html</code>, <code>innerHTML</code>, <code>eval</code>, <code>document.write</code>;
+      трассировка 59 мест <code>htmlspecialchars()</code> в <code>app/</code> до потребителя и проверка
+      контекста вывода (HTML-текст / атрибут / доверенный HTML).</li>
+    <li><strong>Доступность.</strong> <code>alt</code>, <code>label</code>/<code>for</code>/<code>aria-*</code>,
+      роли и <code>aria-current</code>/<code>aria-expanded</code>/<code>aria-live</code>,
+      <code>target="_blank"</code>/<code>noopener</code>, пустые интерактивные элементы,
+      <code>scope</code> на <code>&lt;th&gt;</code>.</li>
+    <li><strong>Валидность форм и разметки.</strong> CSRF, вложенность <code>&lt;form&gt;</code>,
+      структура таблиц (<code>&lt;thead&gt;</code>/<code>&lt;tbody&gt;</code>), соответствие
+      <code>label</code>↔<code>input</code>.</li>
+    <li><strong>Responsive.</strong> Таблицы без прокрутки, фиксированные ширины, breakpoints,
+      <code>overflow-x</code> в компонентах.</li>
+    <li><strong>CSP и интерактивность.</strong> Политика <code>SecurityHeaders</code> для legacy и Filament,
+      nonce-мост, порядок загрузки скриптов, наличие Alpine, требования <code>unsafe-eval</code>
+      для Livewire.</li>
+    <li><strong>Livewire.</strong> Все 13 компонентов и 12 шаблонов: <code>#[Locked]</code>,
+      состояния загрузки/пустоты/ошибки, серверные guard'ы от повторных операций.</li>
+    <li><strong>Клиентский JS.</strong> Все 15 файлов (5121 строка): DOM-XSS через <code>innerHTML</code>,
+      <code>data-*</code>-хуки, обработка ошибок сети, <code>window.location</code>.</li>
+    <li><strong>Состояния.</strong> Наличие «пусто»/«загрузка»/«ошибка» на страницах-списках и
+      в Livewire-компонентах.</li>
+  </ul>
+
+  <h3>Ограничения</h3>
+  <ul class="tight">
+    <li>В окружении отсутствуют браузерные движки (<code>chromium</code>, <code>firefox</code>,
+      <code>playwright</code>, <code>wkhtmltoimage</code> не найдены) — визуальная проверка и
+      скриншоты невозможны. Выводы о DOM-mutation (§2) получены из спецификации HTML-парсера
+      и подтверждены эталонными примерами.</li>
+    <li>PHP-рантайм недоступен (<code>php: command not found</code>) — проверка выполнена
+      статическим анализом и моделированием на Python с воспроизведением флагов
+      <code>htmlspecialchars</code> / <code>e()</code>.</li>
+    <li>Серверные обработчики дефекта №2 не воспроизводились вживую (нужен PHP + браузер);
+      цепочка «форма потеряна → массив пуст → 403» подтверждена по коду обработчика
+      (<code>SystemBulkController.php:230-241</code>) и по спецификации HTML.</li>
+    <li>Filament-панель (135 ресурсов) проверялась выборочно: конфигурация панели, политика доступа,
+      собственный layout. Внутренние view-шаблоны Filament не разбирались — они вне
+      <code>resources/views</code> и генерируются пакетом.</li>
+  </ul>
+
+  <h3>Связанные документы</h3>
+  <ul class="tight">
+    <li><code>audit-report.html</code> — аудит backend-слоя (20 находок).</li>
+    <li><code>docs/modernization-plan.md</code> — roadmap (ADR 0035-0043). <strong>Требует правки:</strong>
+      ADR 0043 и спринт 4 основаны на неверном подсчёте <code>x-data</code> (находка №3).</li>
+  </ul>
+</section>
+
+<footer class="end">
+  <p>Отчёт подготовлен статическим анализом репозитория <code>maximuml/tracker-lp-bits</code>,
+    ветка <code>arena/4f081fb3-tracker-lp-bits</code>. Изменений в код приложения не вносилось.</p>
+</footer>
+
+</div>
+</body>
+</html>

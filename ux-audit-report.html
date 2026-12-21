@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX-аудит NexusPHP — tracker-lp-bits</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #1b1f24;
+    --muted: #5b6570;
+    --line: #dfe3e8;
+    --crit: #b3261e;
+    --crit-bg: #fdecea;
+    --warn: #8a5300;
+    --warn-bg: #fff5e0;
+    --low: #1f5c8b;
+    --low-bg: #e8f2fa;
+    --ok: #1c6b3f;
+    --ok-bg: #e7f5ec;
+    --code-bg: #f2f4f7;
+    --accent: #2f5d8c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+
+  header.masthead {
+    background: linear-gradient(160deg, #1f2b3a 0%, #2f5d8c 100%);
+    color: #fff;
+    padding: 44px 0 38px;
+    margin-bottom: 28px;
+  }
+
+  header.masthead .wrap { padding-bottom: 0; }
+
+  header.masthead h1 {
+    margin: 0 0 6px;
+    font-size: 30px;
+    letter-spacing: -0.3px;
+    font-weight: 650;
+  }
+
+  header.masthead .sub {
+    margin: 0;
+    color: #cbd8e8;
+    font-size: 15px;
+  }
+
+  .meta {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .meta span {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  nav.toc {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 30px;
+  }
+
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    font-weight: 650;
+  }
+
+  nav.toc ol { margin: 0; padding-left: 20px; }
+  nav.toc li { margin: 3px 0; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+
+  section { margin-bottom: 38px; }
+
+  h2.sec {
+    font-size: 21px;
+    margin: 0 0 4px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    font-weight: 650;
+  }
+
+  h3 {
+    font-size: 16.5px;
+    margin: 26px 0 8px;
+    font-weight: 650;
+  }
+
+  p { margin: 9px 0; }
+  p.lead { color: var(--muted); }
+
+  code, kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.885em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid #e3e7ec;
+  }
+
+  pre {
+    background: #1f2733;
+    color: #e6edf3;
+    padding: 14px 16px;
+    border-radius: 7px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.8px;
+    line-height: 1.55;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  pre .c { color: #7d8896; font-style: italic; }
+  pre .k { color: #ff9e64; }
+  pre .s { color: #a5d6a7; }
+  pre .f { color: #79c0ff; }
+
+  .finding {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    border-radius: 7px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+
+  .finding.crit { border-left-color: var(--crit); }
+  .finding.warn { border-left-color: var(--warn); }
+  .finding.low  { border-left-color: var(--low); }
+  .finding.ok   { border-left-color: var(--ok); }
+
+  .finding h3 { margin-top: 0; }
+  .finding h3 .num {
+    display: inline-block;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin-right: 7px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .finding .loc {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 2px 0 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  th, td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  thead th {
+    background: #eef1f5;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    font-weight: 650;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .tag.crit { background: var(--crit-bg); color: var(--crit); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.low  { background: var(--low-bg);  color: var(--low); }
+  .tag.ok   { background: var(--ok-bg);   color: var(--ok); }
+
+  .note {
+    background: #eef4fb;
+    border: 1px solid #cddff0;
+    border-radius: 7px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .note.warn {
+    background: var(--warn-bg);
+    border-color: #f0dcae;
+  }
+
+  .note.crit {
+    background: var(--crit-bg);
+    border-color: #f3c6c1;
+  }
+
+  .summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .summary-cards .card {
+    flex: 1 1 140px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .summary-cards .card .n {
+    font-size: 28px;
+    font-weight: 680;
+    line-height: 1.15;
+  }
+
+  .summary-cards .card .t {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .summary-cards .card.crit .n { color: var(--crit); }
+  .summary-cards .card.warn .n { color: var(--warn); }
+  .summary-cards .card.low  .n { color: var(--low); }
+  .summary-cards .card.total .n { color: var(--accent); }
+
+  ul.tight { margin: 8px 0; padding-left: 22px; }
+  ul.tight li { margin: 4px 0; }
+
+  .kv {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.8px;
+    background: var(--code-bg);
+    border: 1px solid #e3e7ec;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    white-space: pre-wrap;
+  }
+
+  footer.end {
+    border-top: 1px solid var(--line);
+    margin-top: 44px;
+    padding-top: 18px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>UX-аудит: обратная связь, сохранение ввода, потоки задач</h1>
+    <p class="sub">NexusPHP (tracker-lp-bits) — пользовательские сценарии, формы, уведомления</p>
+    <div class="meta">
+      <span>13 FormRequest с withErrors</span>
+      <span>322 abort-вызовов</span>
+      <span>77 из них — валидационные</span>
+      <span>9 файлов используют old()</span>
+      <span>0 flash-сообщений</span>
+      <span>21 old() во всех шаблонах</span>
+      <span>6 точек редиректа без вывода ошибок</span>
+      <span>16 находок</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>Содержание</h2>
+  <ol>
+    <li><a href="#summary">Сводка и порядок исправления</a></li>
+    <li><a href="#crit">Критичные дефекты</a>
+      <ol type="a">
+        <li><a href="#f1">Ошибки валидации перенаправляются на страницы, которые их не выводят</a></li>
+        <li><a href="#f2">77 валидационных abort() — полностраничная ошибка 403 и потеря ввода</a></li>
+        <li><a href="#f3">Форма оффера не восстанавливает введённое при ошибке</a></li>
+        <li><a href="#f4">Редактор новостей теряет весь набранный текст</a></li>
+      </ol>
+    </li>
+    <li><a href="#warn">Средние дефекты</a>
+      <ol type="a">
+        <li><a href="#f5">Выбор оффера в форме загрузки молча затирает введённое</a></li>
+        <li><a href="#f6">Всплывающие уведомления не объявляются скринридером</a></li>
+        <li><a href="#f7">Уведомление исчезает через 6 секунд — нельзя успеть прочитать</a></li>
+        <li><a href="#f8">Два независимых канала обратной связи в магазине бонусов</a></li>
+      </ol>
+    </li>
+    <li><a href="#low">Низкие и мелкие находки</a></li>
+    <li><a href="#clean">Проверено и не подтверждено (false positives)</a></li>
+    <li><a href="#baseline">Измеренный baseline UX-слоя</a></li>
+    <li><a href="#method">Методика и покрытие</a></li>
+  </ol>
+</nav>
+
+<section id="summary">
+  <h2 class="sec">1. Сводка и порядок исправления</h2>
+  <p class="lead">Проверено 16 находок: 4 критичных, 4 средних, 8 низких. Каждая подтверждена трассировкой
+    по коду. Общая картина: <strong>инфраструктура обратной связи в приложении фрагментарна</strong> —
+    валидация есть почти везде, но три разных механизма доставки ошибки пользователю работают
+    несовместимо друг с другом, и в шести точках доставка не работает вовсе.</p>
+
+  <div class="summary-cards">
+    <div class="card crit"><div class="n">4</div><div class="t">Критичных</div></div>
+    <div class="card warn"><div class="n">4</div><div class="t">Средних</div></div>
+    <div class="card low"><div class="n">8</div><div class="t">Низких</div></div>
+    <div class="card total"><div class="n">322</div><div class="t">abort-вызовов</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th style="width:52px">#</th><th>Находка</th><th>Файл</th><th>Severity</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Ошибки валидации уходят на страницы, которые их не выводят — сообщение теряется</td><td><code>app/Http/Requests/*.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>2</td><td>77 валидационных <code>abort()</code> → полностраничная ошибка 403, ввод уничтожается</td><td><code>app/Http/Controllers/*</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>3</td><td>Форма оффера: 0 вызовов <code>old()</code> — имя, описание, категория теряются</td><td><code>resources/views/offers/sections/_form.blade.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>4</td><td>Редактор новостей: 0 вызовов <code>old()</code> — весь текст статьи теряется</td><td><code>resources/views/news/index.blade.php</code></td><td><span class="tag crit">крит</span></td></tr>
+      <tr><td>5</td><td>Выбор оффера в форме загрузки молча затирает заголовок, описание и категорию</td><td><code>public/js/upload.js:18-27</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>6</td><td>Всплывающие уведомления не объявляются скринридером — нет <code>aria-live</code></td><td><code>public/js/toast.js:135-140</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>7</td><td>Уведомление исчезает через 6 с, паузы на наведении нет (WCAG 2.2.1)</td><td><code>public/js/toast.js:668-670</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>8</td><td>Два несовместимых канала обратной связи в магазине бонусов</td><td><code>resources/views/my/sections/bonus_shop.blade.php</code></td><td><span class="tag warn">средн</span></td></tr>
+      <tr><td>9</td><td>Отчёт без причины → полностраничная ошибка, теряется контекст жалобы</td><td><code>app/Http/Controllers/ModerationController.php:68</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>10</td><td>Причина удаления оффера — поле без метки и без <code>aria-label</code></td><td><code>resources/views/offers/delete-confirm-form.blade.php</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>11</td><td><code>delete-confirm-form.blade.php</code> — мёртвый шаблон без ссылок</td><td><code>resources/views/offers/</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>12</td><td>Всплывающее уведомление недоступно с клавиатуры (нет <code>tabindex</code>)</td><td><code>public/js/toast.js:626-651</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>13</td><td>Автодополнение не показывает «ничего не найдено»</td><td><code>public/js/meili_autocomplete.js:145</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>14</td><td>Поля IP в админ-разделе без подсказки формата</td><td><code>resources/views/location/index.blade.php:39-40</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>15</td><td>Клиентская проверка пароля расходится с серверной (пороги — из перевода)</td><td><code>public/js/auth-form.js</code></td><td><span class="tag low">низк</span></td></tr>
+      <tr><td>16</td><td>Ошибка в Livewire-компонентах показывается текстом, но не в <code>role="alert"</code></td><td><code>resources/views/livewire/comment-section.blade.php:17</code></td><td><span class="tag low">низк</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Рекомендуемый порядок</h3>
+  <ul class="tight">
+    <li><strong>№1</strong> — правится за один шаблон: добавить блок вывода <code>$errors</code> в общий каркас страницы. Убирает «молчащие» ошибки сразу в 6 местах.</li>
+    <li><strong>№3, №4</strong> — добавить <code>old()</code> в 2 формы. Возвращает пользователю то, что он набрал. Наименьшее изменение, наибольший эффект.</li>
+    <li><strong>№2</strong> — большой объём (77 мест); требует согласованного API «ошибка поля», а не разовой правки.</li>
+    <li><strong>№5</strong> — добавить подтверждение перед затиранием полей; 3 строки в <code>upload.js</code>.</li>
+    <li><strong>№6, №7</strong> — <code>aria-live</code> на контейнер уведомлений + пауза таймера на наведении/фокусе.</li>
+  </ul>
+
+  <div class="note">
+    <strong>Изменений в код не вносилось</strong> — документ описывает только результаты аудита.
+    Связанные отчёты: <code>audit-report.html</code> (backend, 20 находок),
+    <code>ui-audit-report.html</code> (UI-слой, 19 находок).
+  </div>
+</section>
+
+<section id="crit">
+  <h2 class="sec">2. Критичные дефекты</h2>
+
+  <div class="finding crit" id="f1">
+    <h3><span class="num">№1</span> Ошибки валидации перенаправляются на страницы, которые их не выводят</h3>
+    <p class="loc">app/Http/Requests/*.php (13 FormRequest) · resources/views/offers/index.blade.php · resources/views/my/bonus.blade.php · resources/views/messages/index.blade.php</p>
+
+    <p><strong>Механика.</strong> 13 FormRequest перенаправляют при ошибке валидации по схеме
+      <code>redirect(...)-&gt;withErrors($validator)-&gt;withInput()</code>. Ошибки складываются в сессию
+      и должны быть выведены на целевой странице. Шесть из тринадцати целевых страниц
+      <strong>не содержат ни одного упоминания <code>$errors</code></strong> — ошибка сохраняется
+      в сессии и молча игнорируется.</p>
+
+<pre><code><span class="c">// app/Http/Requests/ExchangeBonusRequest.php:31-36</span>
+<span class="k">protected function</span> <span class="f">failedValidation</span>(<span class="f">Validator</span> <span class="f">$validator</span>): <span class="k">void</span>
+{
+    <span class="k">throw new</span> <span class="f">HttpResponseException</span>(
+        <span class="f">redirect</span>(<span class="s">'/web/mybonus'</span>)-&gt;<span class="f">withErrors</span>(<span class="f">$validator</span>)-&gt;<span class="f">withInput</span>()
+    );
+}</code></pre>
+
+    <p>Целевая страница:</p>
+
+<pre><code><span class="c">// resources/views/my/bonus.blade.php — ошибок нет вообще</span>
+@<span class="k">extends</span>(<span class="s">'layouts.app'</span>)
+
+@section(<span class="s">'content'</span>)
+@<span class="k">include</span>(<span class="s">'my.sections.bonus'</span>, [<span class="s">'action'</span> =&gt; <span class="f">$action</span> ?? <span class="s">''</span>])
+@<span class="k">endsection</span></code></pre>
+
+    <p>Цепочка включает <code>my/sections/bonus.blade.php</code> → <code>my/sections/bonus_shop.blade.php</code>,
+      где выводится только <code>$shop->msg</code> (сообщение сервиса), но не <code>$errors</code>
+      (ошибка валидатора). Это два независимых, несовместимых канала обратной связи.</p>
+
+    <table>
+      <thead><tr><th>Цель редиректа</th><th>FormRequest</th><th>Вывод <code>$errors</code></th><th>Сценарий</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>/web/offers</code></td>
+          <td><code>StoreOfferRequest</code>, <code>UpdateOfferRequest</code>, <code>DeleteOfferRequest</code>, <code>AllowOfferRequest</code>, <code>FinishOfferRequest</code></td>
+          <td><span class="tag crit">нет</span></td>
+          <td>Создание/правка/удаление оффера, модерация</td>
+        </tr>
+        <tr>
+          <td><code>/web/mybonus</code></td>
+          <td><code>ExchangeBonusRequest</code></td>
+          <td><span class="tag crit">нет</span></td>
+          <td><strong>Покупка за бонусные очки</strong></td>
+        </tr>
+        <tr>
+          <td><code>/web/messages</code></td>
+          <td><code>DeleteMailboxMessageRequest</code>, <code>MoveOrDeleteMessageRequest</code></td>
+          <td><span class="tag crit">нет</span></td>
+          <td>Удаление и перемещение личных сообщений</td>
+        </tr>
+        <tr>
+          <td><code>/web/messages?action=editmailboxes</code></td>
+          <td><code>EditMailboxesRequest</code></td>
+          <td><span class="tag crit">нет</span></td>
+          <td>Настройка ящиков</td>
+        </tr>
+        <tr>
+          <td><code>/usercp?action=*</code></td>
+          <td><code>UpdatePersonalSettingsRequest</code>, <code>UpdateSecuritySettingsRequest</code>, <code>UpdateTrackerSettingsRequest</code>, <code>UpdateForumSettingsRequest</code></td>
+          <td><span class="tag ok">есть</span></td>
+          <td>— (корректный образец)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>Пользовательский эффект.</strong> Пользователь отправляет форму, получает редирект
+      на страницу, которая выглядит как обычно, и <strong>не получает никакого сообщения</strong>.
+      Форма очищена (значения приходят из БД, а не из <code>old()</code>), ошибка потеряна.
+      Воспроизвести в уме проще всего на обмене бонусов: пользователь жмёт «купить»,
+      ничего не происходит, он жмёт ещё раз — и снова ничего.</p>
+
+    <div class="note crit">
+      <strong>Ошибка в 5 из 5 проверенных целей редиректа на «офферы» и «бонусы» — то есть
+      не «забыли в одном месте», а системная: блок вывода ошибок есть только там, где его
+      добавили вручную в <code>usercp/index.blade.php</code>.</strong>
+    </div>
+
+    <p><strong>Исправление.</strong> Вынести вывод ошибок в общий каркас. Компонент
+      <code>x-alert</code> уже есть и корректен (<code>role="alert"</code> для типа error,
+      <code>role="status"</code> для остальных) — нужен лишь блок в layout или в компонент
+      страницы. Например, в <code>x-page</code> или в <code>layouts/app.blade.php</code>:</p>
+
+<pre><code><span class="c">{{-- resources/views/layouts/app.blade.php, перед @yield('content') --}}</span>
+@<span class="k">if</span> (<span class="f">$errors</span> ?? <span class="k">null</span>)
+    &lt;<span class="f">x-alert</span> type=<span class="s">"error"</span> :title=<span class="s">"__('functions.std_error')"</span>&gt;
+        @<span class="k">foreach</span> (<span class="f">$errors</span>-&gt;<span class="f">all</span>() as <span class="f">$message</span>)
+            &lt;<span class="f">div</span>&gt;{{ $message }}&lt;/<span class="f">div</span>&gt;
+        @<span class="k">endforeach</span>
+    &lt;/<span class="f">x-alert</span>&gt;
+@<span class="k">endif</span></code></pre>
+
+    <p>Это одна правка, закрывающая все шесть точек сразу, и устраняющая расхождение
+      с <code>usercp</code>, который делает то же самое вручную.</p>
+  </div>
+
+  <div class="finding crit" id="f2">
+    <h3><span class="num">№2</span> 77 валидационных <code>abort()</code> — полностраничная ошибка 403 и потеря ввода</h3>
+    <p class="loc">app/Http/Controllers/{ModerationController,NewsController,LogController,FriendsController,SettingsController,PollController,…}.php · app/Services/{OfferService,OfferModerationService,OfferVoteService}.php</p>
+
+    <p><strong>Механика.</strong> В приложении 322 вызова <code>PageResponses::abort()</code> /
+      <code>abortResponse()</code>. Из них <strong>77 — это отказ по причине некорректного
+      пользовательского ввода</strong> (не «нет прав» и не «не найдено»):</p>
+
+    <div class="kv">app/Http/Controllers/ModerationController.php   — 9   (std_missing_reason, std_invalid_user_id, std_invalid_torrent_id, …)
+app/Http/Controllers/NewsController.php         — 9   (std_news_body_empty, std_news_title_empty, std_invalid_news_id)
+app/Http/Controllers/FriendsController.php      — 7   (std_invalid_id, std_already_in_list)
+app/Http/Controllers/LogController.php          — 6   (std_invalid_action)
+app/Services/OfferService.php                   — 5   (std_must_enter_name, std_must_select_category, std_must_enter_description)
+app/Http/Controllers/StaffMessageController.php — 2
+app/Http/Controllers/SettingsController.php      — 3
+… и ещё в 12 файлах</div>
+
+    <p>Каждый такой вызов рендерит <strong>отдельную полностраничную страницу с HTTP 403</strong>
+      (<code>PageResponses::captureAbort()</code> → <code>partials.std-message</code>):</p>
+
+<pre><code><span class="c">// app/Services/OfferService.php:105-118 — handleCreate()</span>
+<span class="f">$name</span> = (<span class="k">string</span>) <span class="f">$request</span>-&gt;<span class="f">input</span>(<span class="s">'name'</span>);
+<span class="k">if</span> (<span class="f">$name</span> === <span class="s">''</span>) {
+    <span class="f">$this</span>-&gt;<span class="f">abort</span>(<span class="f">__</span>(<span class="s">'offers.std_error'</span>), <span class="f">__</span>(<span class="s">'offers.std_must_enter_name'</span>));
+}</code></pre>
+
+    <p><strong>Что это значит для пользователя, четырежды:</strong></p>
+    <ul class="tight">
+      <li><strong>Теряется весь ввод.</strong> Форма перерисовывается с нуля — имя, описание,
+        категория, текст статьи. Пользователь должен вводить всё заново.</li>
+      <li><strong>Теряется контекст.</strong> Полностраничная ошибка не содержит формы и ссылок
+        «вернуться назад» на исходную страницу.</li>
+      <li><strong>Неверный HTTP-код.</strong> Ошибка ввода пользователя возвращает <strong>403 Forbidden</strong>,
+        а не 422 Unprocessable Entity. Для 403 браузеры и прокси применяют отдельную обработку
+        (часто «доступ запрещён» с требованием авторизации), а мониторинг и логи не могут
+        отличить «пользователь ошибся» от «нет прав».</li>
+      <li><strong>Ломается кнопка «Назад».</strong> Страница ошибки — это новая запись в истории
+        браузера; возврат «назад» возвращает на страницу ошибки, а не на форму.</li>
+    </ul>
+
+    <p><strong>Соотношение.</strong> 37 из 322 abort-вызовов — это легитимный отказ по правам
+      (<code>std_permission_denied</code>, <code>std_smell_rat</code>); для них полностраничная
+      страница и 403 — правильное поведение. Проблема именно в 77 <em>валидационных</em>,
+      которые по своей природе должны возвращать пользователя на форму с подсвеченной ошибкой.</p>
+
+    <div class="note warn">
+      <strong>Почему это не чинится одной правкой.</strong> Механизмы намеренно разные:
+      <code>abort()</code> — для отказа, <code>withErrors()</code> — для валидации.
+      Но вызывающий код не различает их: валидационные проверки написаны вручную
+      (<code>if ($name === '')</code>) вперемешку с проверками прав. Нужен явный API
+      «ошибка поля» — например, <code>ValidationException::withMessages()</code> с
+      <code>redirect()->back()</code>, — и постепенный перенос 77 мест на него.
+    </div>
+
+    <p><strong>Рекомендуемый порядок.</strong> Начать с самых дорогих потерь:
+      <code>OfferService::handleCreate/handleEdit</code> (5), <code>NewsController::newsAdd/newsEdit</code> (9),
+      <code>ModerationController</code> (9) — это 23 места, покрывающие формы, где ввод
+      стоит пользователю реальных усилий (описание оффера, текст статьи, причина жалобы).</p>
+  </div>
+
+  <div class="finding crit" id="f3">
+    <h3><span class="num">№3</span> Форма оффера не восстанавливает введённое при ошибке</h3>
+    <p class="loc">resources/views/offers/sections/_form.blade.php · resources/views/offers/sections/add_offer.blade.php · resources/views/offers/sections/edit_offer.blade.php</p>
+
+    <p>Форма оффера — самая длинная пользовательская форма после формы загрузки: тип, название,
+      ссылка на картинку, описание в BBCode-редакторе. Она использует единый partial
+      <code>_form.blade.php</code> для добавления и правки.</p>
+
+<pre><code><span class="c">// resources/views/offers/sections/_form.blade.php</span>
+&lt;<span class="f">input</span> type=<span class="s">"text"</span> id=<span class="s">"offer-name"</span> name=<span class="s">"name"</span> value=<span class="s">"{{ $nameValue }}"</span> /&gt;
+&lt;<span class="f">input</span> type=<span class="s">"text"</span> id=<span class="s">"offer-picture"</span> name=<span class="s">"picture"</span> value=<span class="s">"{{ $pictureValue }}"</span> /&gt;
+&lt;<span class="f">livewire</span>:<span class="f">bbcode-editor</span> form=<span class="s">"compose"</span> text=<span class="s">"body"</span> :content=<span class="s">"$bodyContent"</span> :compact=<span class="s">"true"</span> /&gt;</code></pre>
+
+<pre><code><span class="c">// resources/views/offers/sections/add_offer.blade.php — значения жёстко заданы</span>
+<span class="s">'nameValue'</span> =&gt; <span class="s">''</span>,
+<span class="s">'pictureValue'</span> =&gt; <span class="s">''</span>,
+<span class="s">'bodyContent'</span> =&gt; <span class="f">$add_offer</span>[<span class="s">'bodyContent'</span>] ?? <span class="s">''</span>,</code></pre>
+
+    <p><strong>Ни одного вызова <code>old()</code></strong> — ни в partial, ни в вызывающих
+      шаблонах. При этом <code>StoreOfferRequest</code> и <code>UpdateOfferRequest</code>
+      вызывают <code>withInput()</code>, то есть сессия старого ввода заполняется —
+      и его никто не читает.</p>
+
+    <p>Сценарий: пользователь пишет оффер, отправляет, получает ошибку валидации
+      (например, категория не выбрана), возвращается на страницу офферов — и видит
+      <strong>пустую форму</strong>. Текст описания, набранный в BBCode-редакторе, потерян.</p>
+
+    <p>Для <strong>правки</strong> оффера ситуация ещё хуже: <code>'nameValue' =&gt; $edit_offer['title']</code>
+      — подставляется значение из БД, то есть форма показывает <em>старое</em> название,
+      а не то, что пользователь только что отредактировал. Пользователь видит форму
+      «с откатом» и не понимает, что его правка пропала.</p>
+
+    <p><strong>Исправление.</strong> Во всех трёх местах заменить жёсткие значения на
+      <code>old()</code> с откатом на текущее:</p>
+
+<pre><code><span class="c">// _form.blade.php</span>
+value=<span class="s">"{{ old('name', $nameValue) }}"</span>
+value=<span class="s">"{{ old('picture', $pictureValue) }}"</span>
+:content=<span class="s">"{{ old('body', $bodyContent) }}"</span>
+
+<span class="c">// add_offer.blade.php</span>
+<span class="s">'nameValue'</span> =&gt; <span class="f">old</span>(<span class="s">'name'</span>, <span class="s">''</span>),
+<span class="s">'pictureValue'</span> =&gt; <span class="f">old</span>(<span class="s">'picture'</span>, <span class="s">''</span>),
+<span class="s">'bodyContent'</span> =&gt; <span class="f">old</span>(<span class="s">'body'</span>, <span class="f">$add_offer</span>[<span class="s">'bodyContent'</span>] ?? <span class="s">''</span>),
+
+<span class="c">// edit_offer.blade.php</span>
+<span class="s">'nameValue'</span> =&gt; <span class="f">old</span>(<span class="s">'name'</span>, <span class="f">$edit_offer</span>[<span class="s">'title'</span>]),</code></pre>
+
+    <p>Дополнительно: в partial нет ни одного <code>@error(...)</code> — подсветки
+      конкретного неверного поля нет, только общий текст ошибки (и он теряется, см. №1).</p>
+  </div>
+
+  <div class="finding crit" id="f4">
+    <h3><span class="num">№4</span> Редактор новостей теряет весь набранный текст</h3>
+    <p class="loc">app/Http/Controllers/NewsController.php:225,229,278,282 · resources/views/news/index.blade.php</p>
+
+    <p>Редактор новостей — форма для длинного текста (объявления трекера). Валидация
+      выполняется через <code>abortResponse()</code>:</p>
+
+<pre><code><span class="c">// app/Http/Controllers/NewsController.php:223-231 — newsAdd()</span>
+<span class="f">$body</span> = (<span class="k">string</span>) <span class="f">$request</span>-&gt;<span class="f">input</span>(<span class="s">'body'</span>, <span class="s">''</span>);
+<span class="k">if</span> (<span class="f">$body</span> === <span class="s">''</span>) {
+    <span class="k">return</span> <span class="f">$this</span>-&gt;<span class="f">abortResponse</span>(<span class="f">__</span>(<span class="s">'news.std_error'</span>), <span class="f">__</span>(<span class="s">'news.std_news_body_empty'</span>));
+}
+<span class="f">$title</span> = (<span class="k">string</span>) <span class="f">$request</span>-&gt;<span class="f">input</span>(<span class="s">'subject'</span>, <span class="s">''</span>);
+<span class="k">if</span> (<span class="f">$title</span> === <span class="s">''</span>) {
+    <span class="k">return</span> <span class="f">$this</span>-&gt;<span class="f">abortResponse</span>(<span class="f">__</span>(<span class="s">'news.std_error'</span>), <span class="f">__</span>(<span class="s">'news.std_news_title_empty'</span>));
+}</code></pre>
+
+    <p>В шаблонах новостей <strong>нет ни одного вызова <code>old()</code></strong>
+      (проверено: <code>grep -rn "old(" resources/views/news/</code> — пусто).
+      Пользователь, написавший объявление на несколько абзацев и забывший заголовок,
+      теряет весь текст.</p>
+
+    <p>Это самый дорогой по стоимости ввода случай в приложении: восстановление требует
+      не набора заново, а повторного нахождения текста.</p>
+
+    <p><strong>Исправление.</strong> Заменить два <code>abortResponse()</code> на
+      <code>redirect()->back()->withErrors()->withInput()</code> и добавить
+      <code>old('subject')</code> / <code>old('body')</code> в шаблон формы.</p>
+  </div>
+</section>
+
+<section id="warn">
+  <h2 class="sec">3. Средние дефекты</h2>
+
+  <div class="finding warn" id="f5">
+    <h3><span class="num">№5</span> Выбор оффера в форме загрузки молча затирает заголовок, описание и категорию</h3>
+    <p class="loc">public/js/upload.js:1-27 · resources/views/components/torrents/upload.blade.php:140-152</p>
+
+    <p>В форме загрузки торрента есть поле «свой оффер». При его изменении скрипт
+      подтягивает данные оффера и <strong>подставляет их в форму</strong>:</p>
+
+<pre><code><span class="c">// public/js/upload.js:18-27</span>
+<span class="k">var</span> <span class="f">nameEl</span> = <span class="f">document</span>.<span class="f">getElementById</span>(<span class="s">"name"</span>);
+<span class="k">if</span> (<span class="f">nameEl</span>) <span class="f">nameEl</span>.<span class="f">value</span> = <span class="f">response</span>.data.<span class="f">name</span>;
+<span class="f">clearContent</span>();                                    <span class="c">// ta.value = '' — очищает редактор</span>
+<span class="f">doInsert</span>(<span class="f">response</span>.data.<span class="f">descr</span>, <span class="s">''</span>, <span class="k">false</span>);  <span class="c">// вставляет описание оффера</span>
+<span class="k">var</span> <span class="f">catEl</span> = <span class="f">document</span>.<span class="f">getElementById</span>(<span class="s">"browsecat"</span>);
+<span class="k">if</span> (<span class="f">catEl</span>) {
+    <span class="f">catEl</span>.disabled = <span class="k">false</span>;
+    <span class="f">catEl</span>.<span class="f">value</span> = <span class="f">response</span>.data.<span class="f">category</span>;
+}</code></pre>
+
+    <p><strong>Проблема.</strong> Это не «заполнить пустые поля», а <strong>перезапись</strong>:
+      <code>clearContent()</code> устанавливает <code>ta.value = ''</code>, то есть
+      <strong>уже набранное описание стирается</strong>. Никакого подтверждения нет
+      (в <code>upload.js</code> нет ни одного вызова <code>confirm</code>).</p>
+
+    <p>Сценарий: пользователь пишет описание, переключается в выпадающий список офферов,
+      чтобы свериться с прошлым оффером, — и его текст исчезает. Он может даже не заметить:
+      описание оффера выглядит правдоподобно.</p>
+
+    <p><strong>Исправление.</strong> Перед перезаписью спрашивать подтверждение, если поле
+      непустое:</p>
+
+<pre><code><span class="c">// public/js/upload.js — перед перезаписью</span>
+<span class="k">var</span> <span class="f">ta</span> = <span class="f">document</span>.<span class="f">querySelector</span>(<span class="s">'textarea[name="body"]'</span>);
+<span class="k">if</span> (<span class="f">ta</span> &amp;&amp; <span class="f">ta</span>.<span class="f">value</span>.<span class="f">trim</span>() !== <span class="s">''</span>) {
+    <span class="k">if</span> (!<span class="f">window</span>.<span class="f">confirm</span>(<span class="f">t</span>(<span class="s">'overwriteDescription'</span>, <span class="s">'Replace the description with the offer text?'</span>))) {
+        <span class="k">return</span>;
+    }
+}</code></pre>
+
+    <p>Альтернатива — не перезаписывать, а только предлагать: кнопка «заполнить из оффера»,
+      появляющаяся рядом с полем. Это сохраняет текущий текст по умолчанию.</p>
+  </div>
+
+  <div class="finding warn" id="f6">
+    <h3><span class="num">№6</span> Всплывающие уведомления не объявляются скринридером</h3>
+    <p class="loc">public/js/toast.js:135-140, 619-651</p>
+
+    <p>Контейнер уведомлений создаётся скриптом и <strong>не получает <code>aria-live</code></strong>:</p>
+
+<pre><code><span class="c">// public/js/toast.js:135-140</span>
+<span class="k">var</span> <span class="f">container</span> = <span class="f">document</span>.<span class="f">getElementById</span>(<span class="f">CONTAINER_ID</span>);
+<span class="k">if</span> (!<span class="f">container</span>) {
+    <span class="f">container</span> = <span class="f">document</span>.<span class="f">createElement</span>(<span class="s">'div'</span>);
+    <span class="f">container</span>.<span class="f">id</span> = <span class="f">CONTAINER_ID</span>;
+    <span class="f">document</span>.<span class="f">body</span>.<span class="f">appendChild</span>(<span class="f">container</span>);
+}</code></pre>
+
+    <p>Сам элемент уведомления тоже не имеет роли — ни <code>role="status"</code>,
+      ни <code>role="alert"</code>, ни <code>aria-live</code> (проверено: в <code>toast.js</code>
+      нет ни одного упоминания <code>role</code> или <code>aria-live</code>).</p>
+
+    <p><strong>Эффект.</strong> Скринридер не объявляет ни о чём: пришло личное сообщение,
+      упомянули ли в шуточке, пришло ли уведомление о комментарии. Пользователь скринридера
+      <strong>не узнает о входящем сообщении вообще</strong>, пока не откроет панель уведомлений
+      вручную. При этом в шапке <code>#nx-conn-badge</code> <code>aria-live="polite"</code>
+      проставлен корректно — то есть в проекте механизм известен, но не применён к самому
+      важному каналу.</p>
+
+    <p><strong>Исправление.</strong> Добавить роль живому региону на контейнер:</p>
+
+<pre><code><span class="c">// public/js/toast.js:137-139</span>
+<span class="f">container</span> = <span class="f">document</span>.<span class="f">createElement</span>(<span class="s">'div'</span>);
+<span class="f">container</span>.<span class="f">id</span> = <span class="f">CONTAINER_ID</span>;
+<span class="f">container</span>.<span class="f">setAttribute</span>(<span class="s">'aria-live'</span>, <span class="s">'polite'</span>);
+<span class="f">container</span>.<span class="f">setAttribute</span>(<span class="s">'aria-atomic'</span>, <span class="s">'false'</span>);</code></pre>
+
+    <p>Для уведомлений о новом личном сообщении уместнее <code>aria-live="assertive"</code>
+      (или <code>role="alert"</code> на самом элементе) — они несут информацию, требующую
+      немедленного внимания. Практичнее разделить: контейнер — <code>polite</code>,
+      а для типа <code>pm</code> — <code>role="alert"</code> на элементе.</p>
+  </div>
+
+  <div class="finding warn" id="f7">
+    <h3><span class="num">№7</span> Уведомление исчезает через 6 секунд — паузы на наведении нет</h3>
+    <p class="loc">public/js/toast.js:667-670</p>
+
+<pre><code><span class="c">// public/js/toast.js:667-670</span>
+<span class="f">container</span>.<span class="f">appendChild</span>(<span class="f">el</span>);
+
+<span class="f">setTimeout</span>(<span class="k">function</span> () {
+    <span class="f">removeToast</span>(<span class="f">el</span>);
+}, <span class="n">6000</span>);</code></pre>
+
+    <p>Таймер запускается сразу и <strong>не приостанавливается</strong> при наведении
+      или фокусе (в <code>toast.js</code> нет ни одного обработчика
+      <code>mouseenter</code>/<code>mouseleave</code>/<code>focusin</code>). Текст уведомления —
+      тема сообщения и его отправитель, а само уведомление <strong>кликабельно</strong>
+      (переход к сообщению):</p>
+
+<pre><code><span class="c">// public/js/toast.js:656-664</span>
+<span class="k">if</span> (<span class="f">n.url</span>) {
+    <span class="f">el</span>.<span class="f">style</span>.<span class="f">cursor</span> = <span class="s">'pointer'</span>;
+    <span class="f">el</span>.<span class="f">addEventListener</span>(<span class="s">'click'</span>, <span class="k">function</span> (<span class="f">e</span>) {
+        ...
+        <span class="f">window</span>.<span class="f">location</span>.<span class="f">href</span> = <span class="f">n.url</span>;
+    });
+}</code></pre>
+
+    <p><strong>Сценарий отказа.</strong> Пользователь читает уведомление о личном сообщении,
+      отвлекается, через 6 секунд уведомление исчезает. Ссылка на непрочитанное сообщение
+      потеряна — в панели уведомлений её может уже не быть (прочитано при клике), а в ленте
+      сообщений найти её сложно.</p>
+
+    <p><strong>Соответствие WCAG.</strong> Критерий 2.2.1 (Timing Adjustable) требует, чтобы
+      пользователь мог отключить, настроить или продлить ограничение по времени для
+      информации, которую нужно прочитать или использовать, <strong>если ограничение не
+      является исключительным</strong>. Уведомление — именно такой случай: оно несёт
+      ссылку, которую нужно успеть нажать. 6 секунд — недостаточный интервал, а механизма
+      продления нет.</p>
+
+    <p><strong>Исправление.</strong> Три уровня решения (по возрастанию сложности):</p>
+    <ul class="tight">
+      <li>Пауза таймера при наведении и фокусе — минимально достаточное исправление
+        (WCAG-комплаентно для распространённого паттерна).</li>
+      <li>Увеличение интервала до 10–15 секунд для уведомлений со ссылкой.</li>
+      <li>Полное решение: не удалять автоматически, а переносить в панель уведомлений
+        (счётчик на колокольчике её и так увеличивает) — уведомление остаётся доступным
+        до тех пор, пока пользователь его не прочитает.</li>
+    </ul>
+  </div>
+
+  <div class="finding warn" id="f8">
+    <h3><span class="num">№8</span> Два несовместимых канала обратной связи в магазине бонусов</h3>
+    <p class="loc">resources/views/my/sections/bonus_shop.blade.php:6-8 · app/Http/Requests/ExchangeBonusRequest.php</p>
+
+<pre><code><span class="c">// resources/views/my/sections/bonus_shop.blade.php:6-8 — работающий канал</span>
+@<span class="k">if</span> ((<span class="k">string</span>) <span class="f">$shop</span>-&gt;<span class="f">msg</span> !== <span class="s">''</span>)
+    &lt;<span class="f">x-alert</span> type=<span class="s">"success"</span>&gt;{{ <span class="f">$shop</span>-&gt;<span class="f">msg</span> }}&lt;/<span class="f">x-alert</span>&gt;
+@<span class="k">endif</span></code></pre>
+
+    <p>Магазин бонусов показывает <code>$shop->msg</code> — сообщение, сформированное
+      сервисом. Ошибки валидатора из <code>ExchangeBonusRequest</code> попадают в
+      <code>$errors</code>, который в этом шаблоне <strong>не выводится</strong> (см. №1).</p>
+
+    <p>Итог: пользователь видит сообщение об успехе, но не видит сообщения об ошибке —
+      то есть в одном экране работает один канал и молчит второй. Для операции, которая
+      списывает бонусные очки, это особенно плохо: пользователь не понимает, почему
+      покупка не прошла, и может повторять попытку.</p>
+
+    <p><strong>Исправление.</strong> Единый канал: после исправления №1 (блок ошибок
+      в каркасе страницы) ошибки валидации будут видны на всех страницах, включая магазин;
+      сообщение сервиса и ошибка валидации станут различимы по типу
+      (<code>x-alert</code> с <code>type="success"</code> против <code>type="error"</code>).</p>
+  </div>
+</section>
+
+<section id="low">
+  <h2 class="sec">4. Низкие и мелкие находки</h2>
+
+  <div class="finding low" id="f9">
+    <h3><span class="num">№9</span> Жалоба без причины → полностраничная ошибка, теряется контекст</h3>
+    <p class="loc">app/Http/Controllers/ModerationController.php:68 · resources/views/components/moderation/confirm.blade.php</p>
+    <p>Поле причины помечено обязательным текстом
+      (<code>({{ __('report.text_required') }})</code>), но при пустой причине сервер
+      отвечает <code>abortResponse(...)</code> — полностраничной ошибкой. Пользователь теряет
+      контекст того, на что жаловался (страницу, объект), и должен найти его заново.
+      На форме нет <code>required</code>-атрибута, поэтому браузер не блокирует отправку заранее.</p>
+  </div>
+
+  <div class="finding low" id="f10">
+    <h3><span class="num">№10</span> Поле причины удаления оффера без метки и без <code>aria-label</code></h3>
+    <p class="loc">resources/views/offers/delete-confirm-form.blade.php</p>
+    <pre><code>{{ __('offers.text_reason_is') }}&lt;<span class="f">input</span> type=<span class="s">"text"</span> name=<span class="s">"reason"</span>&gt;</code></pre>
+    <p>Единственный из оставшихся <code>&lt;input&gt;</code> в проекте без ассоциации с меткой
+      (<code>id</code> и <code>aria-label</code> отсутствуют). Скринридер объявит «поле ввода»
+      без назначения.</p>
+  </div>
+
+  <div class="finding low" id="f11">
+    <h3><span class="num">№11</span> <code>delete-confirm-form.blade.php</code> — мёртвый шаблон</h3>
+    <p class="loc">resources/views/offers/delete-confirm-form.blade.php</p>
+    <p>Шаблон не включается ни из одного места (<code>grep -rn "delete-confirm-form"</code>
+      даёт только сам файл). Фактический путь удаления оффера — <code>data-confirm</code>
+      на кнопке в <code>components/offers/table.blade.php</code>, то есть без поля причины
+      вовсе, хотя сервер её принимает (<code>OfferService.php:191</code>) и пишет в лог.
+      Либо шаблон мёртв, либо запрашиваемая причина удаления никогда не собирается.</p>
+  </div>
+
+  <div class="finding low" id="f12">
+    <h3><span class="num">№12</span> Всплывающее уведомление недоступно с клавиатуры</h3>
+    <p class="loc">public/js/toast.js:626-651</p>
+    <p>Уведомление — кликабельный элемент (<code>cursor: pointer</code>, обработчик <code>click</code>),
+      но у него нет <code>tabindex</code>, <code>role="button"</code> и обработчика
+      <code>keydown</code>. Пользователь, работающий с клавиатуры, не может ни открыть
+      сообщение по уведомлению, ни сфокусироваться на нём. Единственная доступная кнопка —
+      «закрыть» (<code>nexus-toast-close</code>), и она <strong>не в фокусном порядке</strong>
+      по той же причине (это <code>&lt;button&gt;</code>, он доступен, но уведомление целиком — нет).</p>
+  </div>
+
+  <div class="finding low" id="f13">
+    <h3><span class="num">№13</span> Автодополнение не показывает «ничего не найдено»</h3>
+    <p class="loc">public/js/meili_autocomplete.js:145</p>
+    <p>При пустом ответе список очищается (<code>meiliAutoList.innerHTML = ''</code>)
+      без показа сообщения. Выпадающий список просто исчезает — пользователь не понимает,
+      ничего не найдено или запрос ещё выполняется.</p>
+  </div>
+
+  <div class="finding low" id="f14">
+    <h3><span class="num">№14</span> Поля IP в админ-разделе без подсказки формата</h3>
+    <p class="loc">resources/views/location/index.blade.php:39-40</p>
+    <p><code>start_ip</code> и <code>end_ip</code> — свободный текст без <code>pattern</code>,
+      <code>placeholder</code> и <code>autocomplete</code>. Ошибка формата обнаруживается
+      только после отправки на сервер. Админ-страница с низким трафиком — severity низкий.</p>
+  </div>
+
+  <div class="finding low" id="f15">
+    <h3><span class="num">№15</span> Клиентская проверка пароля расходится с серверной</h3>
+    <p class="loc">public/js/auth-form.js · resources/views/usercp/sections/security.blade.php:12-16</p>
+    <p>Пороги длины и правила передаются в JS через <code>data-tip-*</code>, причём берутся
+      из переводов (<code>signup.password_too_short</code>). При смене текста перевода
+      клиентская проверка начнёт показывать «пароль слишком короткий» там, где сервер
+      примет значение, и наоборот. Серверная проверка при этом есть и она авторитетна —
+      расхождение приводит к ложным сообщениям, а не к дыре в безопасности.</p>
+  </div>
+
+  <div class="finding low" id="f16">
+    <h3><span class="num">№16</span> Ошибка в Livewire-компонентах не объявляется как <code>role="alert"</code></h3>
+    <p class="loc">resources/views/livewire/comment-section.blade.php:17</p>
+    <pre><code>&lt;<span class="f">div</span> class=<span class="s">"nx-field__error"</span> role=<span class="s">"alert"</span>&gt;{{ <span class="f">$status</span> }}&lt;/<span class="f">div</span>&gt;</code></pre>
+    <p>Здесь <code>role="alert"</code> проставлен корректно — это образец. Но аналогичная
+      обработка ошибки в других Livewire-компонентах отсутствует: <code>wire:error</code>
+      не используется ни в одном из 12 шаблонов (см. находку №11 отчёта
+      <code>ui-audit-report.html</code>). Компонент <code>comment-section</code> —
+      единственный, где ошибка доведена до пользователя через <code>role="alert"</code>.</p>
+  </div>
+</section>
+
+<section id="clean">
+  <h2 class="sec">5. Проверено и не подтверждено (false positives)</h2>
+  <p class="lead">Гипотезы, выдвинутые по ходу аудита и снятые после проверки. Не являются находками;
+    приведены, чтобы не тратить на них время повторно.</p>
+
+  <table>
+    <thead><tr><th>Гипотеза</th><th>Результат проверки</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Кнопка подтверждения удаления оффера не отправляет форму, потому что клик приходится по иконке</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>site.js:578</code> делает <code>target.click()</code>, где <code>target</code> — это <code>&lt;i&gt;</code> внутри кнопки. По DOM-спецификации <strong>activation target</strong> выбирается как ближайший предок с activation behaviour, то есть сама <code>&lt;button type="submit"&gt;</code> — её поведение активации выполняется, и форма отправляется. Подтверждено: jsdom #2449 («firing a click event on the span within a submit button will call the form's submit handler»), Chromium/Gecko/WebKit ведут себя так же. Гипотеза снята.</td>
+      </tr>
+      <tr>
+        <td>Ошибки валидации не показываются из-за отсутствия flash-механизма</td>
+        <td><span class="tag ok">не подтверждено</span> — flash-механизма в проекте действительно нет (0 вызовов <code>session()-&gt;flash</code>), но ошибки идут через <code>withErrors()</code>, а не через flash. Проблема не в отсутствии flash, а в том, что целевые шаблоны не выводят <code>$errors</code> (находка №1).</td>
+      </tr>
+      <tr>
+        <td>Форма загрузки торрента теряет введённое при ошибке</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>upload.blade.php</code> восстанавливает <code>name</code>, <code>cnname</code>, <code>type</code>, <code>offer</code>, <code>technical_info</code>, <code>uplver</code> через <code>old()</code>. Не восстанавливаются только <code>file</code> (невозможно) и <code>price</code>/<code>pos_state</code> (не критичны).</td>
+      </tr>
+      <tr>
+        <td>Страница результатов поиска не показывает «ничего не найдено»</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>search/index.blade.php</code> ветвится на <code>$vm-&gt;hasResults</code> и выводит <code>x-std-message</code> с заголовком «Search results for …».</td>
+      </tr>
+      <tr>
+        <td>Основной список торрентов не показывает пустое состояние</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>components/torrents/torrents.blade.php</code> имеет ветку <code>@else</code> с блоком <code>nxm-empty</code> (<code>role="status"</code>, заголовок, текст, кнопка «сбросить фильтры»).</td>
+      </tr>
+      <tr>
+        <td>Пагинация недоступна с клавиатуры</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>x-pagination</code> использует <code>&lt;nav aria-label&gt;</code>, <code>aria-current="page"</code>, <code>rel="prev"/"next"</code>, <code>aria-hidden</code> на многоточии.</td>
+      </tr>
+      <tr>
+        <td>Панель уведомлений не закрывается по Escape</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>toast.js:392-397</code> обрабатывает <code>Escape</code> и сбрасывает <code>aria-expanded</code>; есть и закрытие по клику вне панели.</td>
+      </tr>
+      <tr>
+        <td>Двойной клик по «Отправить» создаёт две записи</td>
+        <td><span class="tag ok">не подтверждено</span> — на серверной странице защита есть (<code>assertNotFlood()</code> для комментариев, <code>userVoted()</code> для голосов), на клиентской — <code>data-submit-once</code> отключает кнопку после отправки.</td>
+      </tr>
+      <tr>
+        <td>Ошибки в <code>usercp</code> не показываются</td>
+        <td><span class="tag ok">не подтверждено</span> — <code>usercp/index.blade.php:8-12</code> выводит <code>$errors</code> через <code>x-alert type="error"</code>. Это корректный образец, на который стоит ориентироваться при исправлении остальных страниц.</td>
+      </tr>
+      <tr>
+        <td>Валидация форм на клиенте обходит серверную</td>
+        <td><span class="tag ok">не подтверждено</span> — серверная валидация присутствует и является авторитетной; расхождение касается только текста подсказок (находка №15).</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="baseline">
+  <h2 class="sec">6. Измеренный baseline UX-слоя</h2>
+  <p class="lead">Значения для ratchet-тестов и планирования.</p>
+
+  <table>
+    <thead><tr><th>Метрика</th><th style="width:120px">Значение</th><th>Комментарий</th></tr></thead>
+    <tbody>
+      <tr><td>Вызовов <code>PageResponses::abort()</code> / <code>abortResponse()</code></td><td><strong>322</strong></td><td>37 — легитимный отказ по правам, 77 — валидация</td></tr>
+      <tr><td>Валидационных abort-вызовов</td><td><strong>77</strong></td><td>находка №2</td></tr>
+      <tr><td>FormRequest с <code>withErrors + withInput</code></td><td><strong>13</strong></td><td>6 из 13 целей редиректа не выводят <code>$errors</code></td></tr>
+      <tr><td>Целей редиректа, не выводящих <code>$errors</code></td><td><strong>6</strong></td><td>offers, mybonus, messages, editmailboxes</td></tr>
+      <tr><td>Вызовов <code>session()-&gt;flash()</code></td><td><strong>0</strong></td><td>flash-механизма в проекте нет</td></tr>
+      <tr><td>Файлов, использующих <code>old()</code></td><td><strong>9</strong> из 401</td><td>21 вызов всего</td></tr>
+      <tr><td>Форм без восстановления ввода</td><td><strong>3+</strong></td><td>offers, news, а также все abort-формы</td></tr>
+      <tr><td>Компонентов с <code>role="alert"</code> / <code>role="status"</code></td><td><strong>1</strong> (<code>x-alert</code>)</td><td>используется в 7 файлах</td></tr>
+      <tr><td>Livewire-шаблонов с <code>wire:error</code></td><td><strong>0</strong> из 12</td><td>ошибка через собственное свойство</td></tr>
+      <tr><td><code>aria-live</code> в <code>toast.js</code></td><td><strong>0</strong></td><td>уведомления не объявляются</td></tr>
+      <tr><td><code>role</code> в <code>toast.js</code></td><td><strong>0</strong></td><td>—</td></tr>
+      <tr><td>Пауза таймера уведомления при наведении</td><td><strong>нет</strong></td><td>6 секунд, WCAG 2.2.1</td></tr>
+      <tr><td>Подтверждений перед затиранием полей</td><td><strong>0</strong></td><td><code>upload.js</code> перезаписывает молча</td></tr>
+      <tr><td>Страниц с состоянием «пусто»</td><td><strong>18</strong></td><td>покрытие хорошее</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="method">
+  <h2 class="sec">7. Методика и покрытие</h2>
+
+  <h3>Что проверялось</h3>
+  <ul class="tight">
+    <li><strong>Доставка обратной связи.</strong> Все 322 <code>abort()</code>-вызова классифицированы
+      по типу (права / валидация / прочее); все 13 <code>FormRequest</code> с <code>withErrors</code>
+      проверены на наличие вывода <code>$errors</code> на целевой странице (по всей цепочке
+      <code>@include</code>).</li>
+    <li><strong>Сохранение ввода.</strong> Сопоставление <code>withInput()</code> с фактическим
+      использованием <code>old()</code> в соответствующих шаблонах; построчный анализ полей
+      форм загрузки, оффера и новостей.</li>
+    <li><strong>Потоки задач.</strong> Загрузка торрента, создание и правка оффера, редактор
+      новостей, жалоба, модерация, личные сообщения, обмен бонусов — по каждому проверена
+      цепочка «пользовательский ввод → ошибка → возврат к форме».</li>
+    <li><strong>Уведомления.</strong> Контейнер, роль, <code>aria-live</code>, таймер автоскрытия,
+      пауза при наведении/фокусе, доступность с клавиатуры.</li>
+    <li><strong>Пустые состояния и навигация.</strong> 18 страниц со состоянием «пусто»,
+      основной список торрентов, страница поиска, пагинация.</li>
+  </ul>
+
+  <h3>Ограничения</h3>
+  <ul class="tight">
+    <li>В окружении нет браузерных движков (<code>chromium</code>, <code>firefox</code>,
+      <code>playwright</code> не найдены) — поведение в браузере не воспроизводилось.
+      Выводы о DOM-модификации приведены со ссылкой на спецификацию и подтверждённые
+      эталонные случаи; гипотеза о кнопке подтверждения была снята именно этим способом.</li>
+    <li>PHP-рантайм недоступен (<code>php: command not found</code>) — проверка выполнена
+      статическим анализом кода и трассировкой цепочек вызовов.</li>
+    <li>Filament-панель (135 ресурсов) не разбиралась: она использует собственный механизм
+      форм и уведомлений, не зависящий от разобранных кодовых путей.</li>
+    <li>Оценка «стоимости ввода» в находках №3 и №4 — качественная: измерена длина полей
+      и наличие редактора, но не замерена фактическая частота повторного ввода.</li>
+  </ul>
+
+  <h3>Связанные документы</h3>
+  <ul class="tight">
+    <li><code>audit-report.html</code> — аудит backend-слоя (20 находок).</li>
+    <li><code>ui-audit-report.html</code> — аудит UI-слоя (19 находок): доступность, валидность
+      разметки, CSP, Livewire.</li>
+    <li><code>docs/modernization-plan.md</code> — roadmap (ADR 0035-0045).</li>
+  </ul>
+</section>
+
+<footer class="end">
+  <p>Отчёт подготовлен статическим анализом репозитория <code>maximuml/tracker-lp-bits</code>,
+    ветка <code>arena/4f081fb3-tracker-lp-bits</code>. Изменений в код приложения не вносилось.</p>
+</footer>
+
+</div>
+</body>
+</html>

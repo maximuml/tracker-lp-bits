@@ -74,8 +74,9 @@ class LoggerTest extends TestCase
             $this->assertFileExists($path);
             $content = file_get_contents($path);
             $this->assertStringContainsString('[42]', $content);
-            $this->assertStringContainsString('[explicit-passkey]', $content);
+            $this->assertStringContainsString('['.substr(sha1('explicit-passkey'), 0, 8).']', $content);
             $this->assertStringContainsString('unit message', $content);
+            $this->assertStringNotContainsString('explicit-passkey', $content);
             $this->assertStringNotContainsString('request-passkey', $content);
         } finally {
             @unlink(Logger::filePath());

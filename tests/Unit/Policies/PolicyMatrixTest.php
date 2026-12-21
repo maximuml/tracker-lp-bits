@@ -257,4 +257,16 @@ final class PolicyMatrixTest extends TestCase
         $this->assertFalse($policy->updatePersonal($self, $other));
         $this->assertFalse($policy->updateSecurity($self, $other));
     }
+
+    public function test_usercp_before_disables_staff_leader_override(): void
+    {
+        $policy = new UsercpPolicy;
+        $staffLeader = $this->userAt(UserClassEnum::STAFFLEADER->value, 1);
+
+        // Returning null (not true) means the ownership check in each
+        // method decides — a staff leader must not mutate other users'
+        // settings through these self-service abilities.
+        $this->assertNull($policy->before($staffLeader, 'updatePersonal'));
+        $this->assertNull($policy->before($staffLeader, 'updateSecurity'));
+    }
 }

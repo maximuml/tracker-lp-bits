@@ -143,6 +143,16 @@
             "bindings": true,
             "expected_index": "messages(receiver,id) for pm; PK-only maxima for shoutbox/comments/posts/staffmessages",
             "reason": "Called every poll interval per open notification stream; must stay a single indexed round trip — five separate max() queries would multiply idle-stream cost"
+        },
+        {
+            "file": "app/Support/UserPartitionSync.php",
+            "line": 142,
+            "method": "syncDelta",
+            "pattern": "DB::statement",
+            "purpose": "Mirror atomic delta writes (SET col = col + delta on users) into user partition tables as an upsert-delta — the insert branch seeds a missing mirror row with the delta itself",
+            "bindings": true,
+            "expected_index": "partition tables primary key on user_id",
+            "reason": "INSERT ... ON DUPLICATE KEY UPDATE with col = col + delta in the update branch has no query-builder equivalent: upsert() accepts only literal update values"
         }
     ]
 }

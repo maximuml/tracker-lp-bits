@@ -38,6 +38,8 @@ final class SensitiveDataRedactor
         'passkey',
         'auth_key',
         'secret',
+        'two_step_secret',
+        'client_secret',
         'editsecret',
         'token',
         'signature',
@@ -120,8 +122,12 @@ final class SensitiveDataRedactor
             ) ?? $value;
 
             // query-string / sprintf: password=secret123
+            // Deep-audit №5: \b treats underscore as a word character, so
+            // compound keys (two_step_secret, client_secret, old_passkey)
+            // never matched. A letter/digit lookbehind keeps real words
+            // out while letting underscore-joined prefixes through.
             $value = preg_replace(
-                '/\b('.preg_quote($key, '/').')\s*[:=]\s*[^&,\s\]"\']+/i',
+                '/(?<![a-zA-Z0-9])('.preg_quote($key, '/').')\s*[:=]\s*[^&,\s\[\]"\']+/i',
                 '$1='.self::PLACEHOLDER,
                 $value,
             ) ?? $value;

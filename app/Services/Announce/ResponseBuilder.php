@@ -106,10 +106,20 @@ final class ResponseBuilder
             foreach ($query->toBase()->inRandomOrder()->get() as $row) {
                 if ($this->dto->compact) {
                     if (! empty($row->ipv4)) {
-                        $peers .= inet_pton($row->ipv4).pack('n', (int) $row->port);
+                        // Deep-audit №6: a malformed stored IP makes
+                        // inet_pton return false — concatenated as an empty
+                        // string, the port bytes then shift every peer after
+                        // it. Skip the peer instead of corrupting the list.
+                        $packed4 = inet_pton((string) $row->ipv4);
+                        if ($packed4 !== false) {
+                            $peers .= $packed4.pack('n', (int) $row->port);
+                        }
                     }
                     if (! empty($row->ipv6)) {
-                        $peers6 .= inet_pton($row->ipv6).pack('n', (int) $row->port);
+                        $packed6 = inet_pton((string) $row->ipv6);
+                        if ($packed6 !== false) {
+                            $peers6 .= $packed6.pack('n', (int) $row->port);
+                        }
                     }
                 } else {
                     $ip = ! empty($row->ipv4) ? $row->ipv4 : ($row->ipv6 ?? '');

@@ -72,10 +72,11 @@ class LoggerTest extends TestCase
 
             $path = Logger::filePath();
             $this->assertFileExists($path);
-            $content = file_get_contents($path);
+            $content = (string) file_get_contents($path);
             $this->assertStringContainsString('[42]', $content);
-            $this->assertStringContainsString('[explicit-passkey]', $content);
+            $this->assertStringContainsString('['.substr(sha1('explicit-passkey'), 0, 8).']', $content);
             $this->assertStringContainsString('unit message', $content);
+            $this->assertStringNotContainsString('explicit-passkey', $content);
             $this->assertStringNotContainsString('request-passkey', $content);
         } finally {
             @unlink(Logger::filePath());
@@ -98,7 +99,7 @@ class LoggerTest extends TestCase
 
             $path = Logger::filePath();
             $this->assertFileExists($path);
-            $content = file_get_contents($path);
+            $content = (string) file_get_contents($path);
             $this->assertStringContainsString('[0]', $content);
             $this->assertStringContainsString(' default message', $content);
         } finally {

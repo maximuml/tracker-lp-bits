@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Models\User;
+use App\Support\UserPartitionSync;
 
 /**
  * User-row access on the announce/scrape hot path — narrow projections,
@@ -49,6 +50,11 @@ final class AnnounceUserRepository
      */
     public function updateById(int $id, array $fields): int
     {
-        return User::query()->where('id', $id)->update($fields);
+        $result = User::query()->where('id', $id)->update($fields);
+        // Hot path or not, the dual-write contract holds: last_access and
+        // friends are partitioned, and sync() no-ops on anything else.
+        UserPartitionSync::sync($id, $fields);
+
+        return $result;
     }
 }

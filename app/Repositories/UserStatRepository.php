@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Enums\UserStatus;
 use App\Models\User;
 use App\Support\PasswordHasher;
+use App\Support\UserPartitionSync;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
@@ -45,7 +46,10 @@ final class UserStatRepository
      */
     public function upsertSeedTimes(array $rows): int
     {
-        return User::query()->upsert($rows, ['id'], ['seedtime', 'leechtime', 'seed_time_updated_at']);
+        $result = User::query()->upsert($rows, ['id'], ['seedtime', 'leechtime', 'seed_time_updated_at']);
+        UserPartitionSync::syncBatch($rows);
+
+        return $result;
     }
 
     /**
@@ -58,7 +62,10 @@ final class UserStatRepository
      */
     public function upsertSeedBonus(array $rows): int
     {
-        return User::query()->upsert($rows, ['id'], ['seed_points_per_hour', 'seed_bonus_per_hour', 'seeding_torrent_count', 'seeding_torrent_size', 'seed_points_updated_at']);
+        $result = User::query()->upsert($rows, ['id'], ['seed_points_per_hour', 'seed_bonus_per_hour', 'seeding_torrent_count', 'seeding_torrent_size', 'seed_points_updated_at']);
+        UserPartitionSync::syncBatch($rows);
+
+        return $result;
     }
 
     /**
@@ -73,6 +80,10 @@ final class UserStatRepository
                 'seed_points' => DB::raw(DB::getQueryGrammar()->wrap('seed_points').' + '.(float) $seedPoints), // @phpstan-ignore argument.type
                 'seedbonus' => DB::raw(DB::getQueryGrammar()->wrap('seedbonus').' + '.(float) $seedbonus), // @phpstan-ignore argument.type
             ]);
+        // seedbonus is not partitioned; seed_points is — the delta must
+        // be mirrored as a delta, an absolute upsert would race other
+        // credits landing in between.
+        UserPartitionSync::syncDelta($userId, 'seed_points', $seedPoints);
     }
 
     public function countAll(): int

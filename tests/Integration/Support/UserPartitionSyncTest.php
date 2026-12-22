@@ -108,4 +108,80 @@ final class UserPartitionSyncTest extends TestCase
 
         $this->assertSame(0, UserActivity::query()->where('user_id', $userId)->count());
     }
+
+    public function test_sync_batch_mirrors_seed_stat_columns_per_user(): void
+    {
+        /** @var User $first */
+        $first = User::factory()->create();
+        /** @var User $second */
+        $second = User::factory()->create();
+        $rows = [
+            ['id' => $first->id, 'seed_points_per_hour' => 11.5, 'seeding_torrent_count' => 3, 'seedtime' => 99],
+            ['id' => $second->id, 'seed_points_per_hour' => 7.0, 'seeding_torrent_count' => 1, 'seedtime' => 55],
+        ];
+
+        UserPartitionSync::syncBatch($rows);
+
+        $firstStats = \DB::table('user_seed_stats')->where('user_id', $first->id)->first();
+        $secondStats = \DB::table('user_seed_stats')->where('user_id', $second->id)->first();
+        $this->assertNotNull($firstStats);
+        $this->assertNotNull($secondStats);
+        $this->assertEquals(11.5, (float) $firstStats->seed_points_per_hour);
+        $this->assertSame(3, (int) $firstStats->seeding_torrent_count);
+        $this->assertEquals(7.0, (float) $secondStats->seed_points_per_hour);
+    }
+
+    public function test_sync_delta_adds_to_existing_partition_value(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        \DB::table('user_seed_stats')->updateOrInsert(['user_id' => $user->id], ['seed_points' => 100]);
+
+        UserPartitionSync::syncDelta($user->id, 'seed_points', 12.5);
+        UserPartitionSync::syncDelta($user->id, 'seed_points', -2.5);
+
+        $this->assertEquals(110.0, (float) \DB::table('user_seed_stats')->where('user_id', $user->id)->value('seed_points'));
+    }
+
+    public function test_sync_delta_seeds_missing_partition_row_with_first_credit(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        \DB::table('user_seed_stats')->where('user_id', $user->id)->delete();
+
+        UserPartitionSync::syncDelta($user->id, 'seed_points', 12.5);
+
+        $this->assertEquals(12.5, (float) \DB::table('user_seed_stats')->where('user_id', $user->id)->value('seed_points'));
+
+        UserPartitionSync::syncDelta($user->id, 'seed_points', 2.0);
+
+        $this->assertEquals(14.5, (float) \DB::table('user_seed_stats')->where('user_id', $user->id)->value('seed_points'));
+    }
+
+    public function test_sync_delta_ignores_non_partitioned_column(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        UserPartitionSync::syncDelta($user->id, 'seedbonus', 50);
+
+        $this->assertNotEquals(50.0, (float) \DB::table('user_seed_stats')->where('user_id', $user->id)->value('seed_points'));
+    }
+
+    public function test_sync_mass_update_applies_constraint_on_partition_table(): void
+    {
+        /** @var User $stale */
+        $stale = User::factory()->create();
+        /** @var User $fresh */
+        $fresh = User::factory()->create();
+        \DB::table('user_seed_stats')->updateOrInsert(['user_id' => $stale->id], ['seed_points_updated_at' => '2020-01-01 00:00:00', 'seeding_torrent_count' => 5]);
+        \DB::table('user_seed_stats')->updateOrInsert(['user_id' => $fresh->id], ['seed_points_updated_at' => '2030-01-01 00:00:00', 'seeding_torrent_count' => 5]);
+
+        UserPartitionSync::syncMassUpdate(['seeding_torrent_count' => 0], function ($query): void {
+            $query->where('seed_points_updated_at', '<', '2025-01-01 00:00:00');
+        });
+
+        $this->assertSame(0, (int) \DB::table('user_seed_stats')->where('user_id', $stale->id)->value('seeding_torrent_count'));
+        $this->assertSame(5, (int) \DB::table('user_seed_stats')->where('user_id', $fresh->id)->value('seeding_torrent_count'));
+    }
 }

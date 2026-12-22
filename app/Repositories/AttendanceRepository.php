@@ -16,6 +16,7 @@ use App\Support\Logger;
 use App\Support\QueryLog;
 use App\Support\RequestValues;
 use App\Support\Time;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -259,6 +260,9 @@ class AttendanceRepository extends BaseRepository
                 Logger::writeWithContext((string) ("{$msg} fail, query: ".QueryLog::last()), (string) 'info', (bool) false);
                 throw new \RuntimeException("$msg fail");
             }
+            // Mirrored only after the conditional users update succeeded —
+            // otherwise a lost race would double-decrement the partition.
+            UserPartitionSync::syncDelta((int) $user->id, 'attendance_card', -1);
             Logger::writeWithContext((string) ("{$msg} success, query: ".QueryLog::last()), (string) 'info', (bool) false);
             $insert = [
                 'uid' => $user->id,

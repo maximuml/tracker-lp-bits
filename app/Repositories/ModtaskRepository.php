@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,8 @@ class ModtaskRepository
             'status' => UserStatus::fromStringSafe($status)->value,
             'info' => null,
         ]);
+        // status is a core column, info is partitioned — sync() filters.
+        UserPartitionSync::sync($userId, ['info' => null]);
     }
 
     public function getUser(int $userId): ?User
@@ -40,6 +43,9 @@ class ModtaskRepository
      */
     public function updateUser(int $userId, array $data): int
     {
-        return User::query()->where('id', $userId)->update($data);
+        $result = User::query()->where('id', $userId)->update($data);
+        UserPartitionSync::sync($userId, $data);
+
+        return $result;
     }
 }

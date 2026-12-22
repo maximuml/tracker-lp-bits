@@ -10,6 +10,7 @@ use App\Enums\UserStatus;
 use App\Models\LoginAttempt;
 use App\Models\RegImage;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Illuminate\Support\Facades\DB;
 
 class AuthRepository extends BaseRepository implements AuthRepositoryInterface
@@ -48,6 +49,7 @@ class AuthRepository extends BaseRepository implements AuthRepositoryInterface
     public function updateUserLang(int $userId, int $langId): void
     {
         DB::table('users')->where('id', $userId)->update(['lang' => $langId]);
+        UserPartitionSync::sync($userId, ['lang' => $langId]);
     }
 
     public function countUsers(): int

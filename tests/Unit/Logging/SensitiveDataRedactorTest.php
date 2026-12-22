@@ -60,6 +60,8 @@ final class SensitiveDataRedactorTest extends TestCase
             'api_key' => ['api_key', 'fake-api-key-value-18'],
             'access_token' => ['access_token', 'fake-access-value-19'],
             'refresh_token' => ['refresh_token', 'fake-refresh-value-20'],
+            'two_step_secret' => ['two_step_secret', 'fake-two-step-value-21'],
+            'client_secret' => ['client_secret', 'fake-client-secret-22'],
         ];
     }
 

@@ -37,7 +37,10 @@ class TorrentPurchaseRepository extends BaseRepository
         $redis = Redis::connection()->client();
         $total = 0;
         while (true) {
-            $list = TorrentBuyLog::query()->where('torrent_id', $torrentId)->forPage($page, $size)->get(['torrent_id', 'uid']);
+            // Deep-audit №7: paging without ORDER BY lets MySQL return rows in
+            // arbitrary physical order — rows inserted mid-scan can shift
+            // entries across page boundaries and buyers get skipped.
+            $list = TorrentBuyLog::query()->where('torrent_id', $torrentId)->orderBy('id')->forPage($page, $size)->get(['torrent_id', 'uid']);
             if ($list->isEmpty()) {
                 break;
             }

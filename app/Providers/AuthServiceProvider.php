@@ -9,27 +9,42 @@ use App\Auth\NexusWebUserProvider;
 use App\Contracts\Repositories\AuthRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\Enums\UserClass;
+use App\Models\AgentAllow;
+use App\Models\AgentDeny;
 use App\Models\AudioCodec;
 use App\Models\Category;
 use App\Models\Codec;
+use App\Models\HitAndRun;
 use App\Models\Icon;
+use App\Models\IpLog;
 use App\Models\Media;
 use App\Models\Message;
 use App\Models\Post;
 use App\Models\Processing;
 use App\Models\SearchBox;
 use App\Models\SecondIcon;
+use App\Models\Setting;
 use App\Models\Source;
 use App\Models\Standard;
+use App\Models\Tag;
 use App\Models\Topic;
 use App\Models\Torrent;
 use App\Models\TorrentCustomField;
+use App\Models\TorrentState;
 use App\Models\User;
+use App\Policies\AgentAllowPolicy;
+use App\Policies\AgentDenyPolicy;
 use App\Policies\CodecPolicy;
+use App\Policies\HitAndRunPolicy;
+use App\Policies\IpLogPolicy;
 use App\Policies\MessagePolicy;
 use App\Policies\PostPolicy;
+use App\Policies\SettingPolicy;
+use App\Policies\TagPolicy;
 use App\Policies\TopicPolicy;
 use App\Policies\TorrentPolicy;
+use App\Policies\TorrentStatePolicy;
+use App\Policies\UserPolicy;
 use App\Repositories\AnnounceUserRepository;
 use App\Services\WebAuthService;
 use App\Support\AuthCookie;
@@ -65,6 +80,15 @@ class AuthServiceProvider extends ServiceProvider
         Topic::class => TopicPolicy::class,
         Post::class => PostPolicy::class,
         Message::class => MessagePolicy::class,
+
+        AgentAllow::class => AgentAllowPolicy::class,
+        AgentDeny::class => AgentDenyPolicy::class,
+        HitAndRun::class => HitAndRunPolicy::class,
+        IpLog::class => IpLogPolicy::class,
+        Setting::class => SettingPolicy::class,
+        Tag::class => TagPolicy::class,
+        TorrentState::class => TorrentStatePolicy::class,
+        User::class => UserPolicy::class,
     ];
 
     /**

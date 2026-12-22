@@ -53,8 +53,11 @@ class UsercpController extends BasePageController
      */
     public function settingsPost(Request $request): array
     {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $this->policy->updatePersonal($user, $user), 403);
+
         return $this->success($this->repository->updatePersonal(
-            PersonalSettingsDto::fromRequest($request, Auth::user()?->avatar),
+            PersonalSettingsDto::fromRequest($request, $user->avatar),
         ));
     }
 
@@ -63,6 +66,9 @@ class UsercpController extends BasePageController
      */
     public function forum(Request $request): array
     {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $this->policy->updateForum($user, $user), 403);
+
         return $this->success($this->repository->updateForum(ForumSettingsDto::fromRequest($request)));
     }
 
@@ -71,6 +77,9 @@ class UsercpController extends BasePageController
      */
     public function tracker(Request $request): array
     {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $this->policy->updateTracker($user, $user), 403);
+
         return $this->success($this->repository->updateTracker(TrackerSettingsDto::fromRequest($request)));
     }
 
@@ -79,6 +88,9 @@ class UsercpController extends BasePageController
      */
     public function security(Request $request): array
     {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $this->policy->updateSecurity($user, $user), 403);
+
         return $this->success($this->repository->updateSecurityApi(SecuritySettingsDto::fromRequest($request)));
     }
 

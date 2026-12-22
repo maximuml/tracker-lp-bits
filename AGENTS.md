@@ -1312,3 +1312,20 @@ by final repository classes or static methods — see W2-01/W2-02).
 - **Decision:** forms wrap the whole table or controls use the `form`
   attribute. Enforced at zero tolerance by `FormInTableRatchetTest`.
 
+### ADR 0046: challenge endpoint exposes users.secret by design (Accepted, deep-audit wave 4)
+
+- **Context:** `POST /api/challenge` returns the per-user `users.secret`
+  (password pepper) to unauthenticated clients. An external audit flagged
+  this as critical secret exposure.
+- **Decision:** kept as-is. The exposure is inherent to challenge-response
+  authentication — browser-side JS must compute the response, so the salt
+  cannot be withheld. The claimed amplification is illusory in practice:
+  `secret` and `passhash` share one row in one table, so any leak that
+  hands an attacker the passhash (dump, backup, SQLi) delivers the secret
+  with it. Enumeration of existing usernames is already mitigated by
+  deterministic pseudo-secrets. For argon2id-upgraded accounts the secret
+  is unused entirely — the forward path is completing the argon2id
+  migration, not redesigning the endpoint.
+- **Consequences:** no code change; the endpoint contract is pinned. If a
+  future auth redesign removes challenge-response, this ADR is revisited.
+

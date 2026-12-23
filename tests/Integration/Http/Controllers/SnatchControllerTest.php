@@ -122,15 +122,15 @@ final class SnatchControllerTest extends TestCase
      * Audit5 N13: index() now authorizes the view policy against a real
      * torrent row — seed one and authenticate the request.
      *
-     * @return array{0: int}
+     * @return int
      */
     private function seedViewableTorrent(Request $request): int
     {
         $owner = User::factory()->create();
-        $torrent = Torrent::factory()->create(['owner' => $owner->id]);
+        $torrent = Torrent::factory()->create(['owner' => (int) $owner->getKey()]);
         $viewer = User::factory()->create();
         $request->setUserResolver(static fn () => $viewer);
 
-        return (int) $torrent->id;
+        return (int) (int) $torrent->getKey();
     }
 }

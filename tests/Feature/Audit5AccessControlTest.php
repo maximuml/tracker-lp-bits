@@ -137,6 +137,7 @@ final class Audit5AccessControlTest extends TestCase
         $owner = $this->createUser();
         $viewer = $this->createUser();
 
+        /** @var Torrent $torrent */
         $torrent = Torrent::factory()->create([
             'owner' => $owner->id,
             'approval_status' => 0,

@@ -28,6 +28,7 @@ final class RequirePasswordChange
      */
     private const EXEMPT_PATHS = [
         'usercp*',          // password change lives at /usercp(.php)?action=security
+        'web/usercp*',      // Audit5 N01: the modern form posts to /web/usercp/security[...]
         'logout*',
         'login*', 'takelogin*', 'signup*', 'takesignup*',
         'recover*', 'confirm*', 'verify*', 'error',

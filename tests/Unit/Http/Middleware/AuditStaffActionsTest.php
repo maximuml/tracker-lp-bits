@@ -151,6 +151,8 @@ final class AuditStaffActionsTest extends TestCase
             'passagain' => 'hunter2',
             'newpassword' => 'n3wp@ss',
             'download_support_passkey' => 'dlkey123',
+            'accountpassword' => 'smtp-secret',
+            'mail_api_token' => 'tok123',
             'nested' => ['a' => 1],
             'long' => str_repeat('x', 100),
         ]);
@@ -164,6 +166,9 @@ final class AuditStaffActionsTest extends TestCase
         $this->assertStringNotContainsString('TOTPS3CR3T', $out);
         $this->assertStringNotContainsString('n3wp@ss', $out);
         $this->assertStringNotContainsString('dlkey123', $out);
+        // Audit5 N07: keys merely mentioning a credential word stay out too.
+        $this->assertStringNotContainsString('smtp-secret', $out);
+        $this->assertStringNotContainsString('tok123', $out);
         $this->assertStringContainsString('nested=[complex]', $out);
         $this->assertStringContainsString('long='.str_repeat('x', 40), $out);
         $this->assertStringNotContainsString(str_repeat('x', 41), $out);

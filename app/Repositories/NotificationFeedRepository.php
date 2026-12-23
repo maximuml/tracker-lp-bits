@@ -136,6 +136,9 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
         return [
             'pm' => DB::table('messages')
                 ->where('receiver', $userId)
+                // Audit5 N24: location=0 rows are deleted for the receiver —
+                // the menu counter already excludes them, the feed must too.
+                ->where('location', '<>', 0)
                 ->where('unread', 1)
                 ->where('id', '>', (int) ($cursors['pm'] ?? 0))
                 ->count(),

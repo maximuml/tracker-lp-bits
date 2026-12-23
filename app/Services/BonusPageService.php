@@ -236,8 +236,11 @@ final class BonusPageService
         $dlamountlimitBonus = SiteConfig::current()->bonus->dlAmountLimit();
 
         $items = [];
-        for ($i = 0; $i < count($allBonus); $i++) {
-            $bonusarray = $allBonus[$i];
+        // Audit5 N17: buildBonusArray filters items but deliberately keeps
+        // the original keys (stable form mapping) — the keys are sparse,
+        // so a sequential 0..count loop both misses the tail and hits
+        // undefined keys. Iterate the array itself.
+        foreach ($allBonus as $i => $bonusarray) {
             if (
                 ($bonusarray['art'] === 'gift_1' && $bonusgiftBonus === 'no')
                 || ($bonusarray['art'] === 'cancel_hr' && ! HitAndRun::getIsEnabled())

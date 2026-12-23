@@ -36,6 +36,7 @@ enum BusinessType: int
     case TASK_PASS_REWARD = 21;
     case REWARD_TORRENT = 22;
     case SELF_ENABLE = 24;
+    case STAFF_ADJUSTMENT = 25;
 
     // Income types (1000+)
     case ROLE_WORK_SALARY = 1000;
@@ -82,6 +83,7 @@ enum BusinessType: int
             self::TASK_PASS_REWARD => 'Task success reward',
             self::REWARD_TORRENT => 'Reward torrent',
             self::SELF_ENABLE => 'Self enable',
+            self::STAFF_ADJUSTMENT => 'Staff adjustment',
             self::ROLE_WORK_SALARY => 'Role work salary',
             self::TORRENT_BE_DOWNLOADED => 'Torrent be downloaded',
             self::RECEIVE_REWARD => 'Receive reward',

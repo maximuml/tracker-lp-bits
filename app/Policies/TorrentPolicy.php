@@ -34,6 +34,16 @@ class TorrentPolicy extends BasePolicy
             return false;
         }
 
+        // Audit5 N13: hide unapproved torrents with the same rule the
+        // download policy applies — the details page enforced this
+        // implicitly through listing visibility, but every torrent_id
+        // endpoint now authorizes against this policy directly.
+        $approvalNotAllowed = $torrent->approval_status != TorrentApprovalStatus::ALLOW->value
+            && ! SiteConfig::current()->torrent->approvalStatusNoneVisible();
+        if ($approvalNotAllowed && ! Permission::canViewBannedTorrent($user) && $torrent->owner != $user->id) {
+            return false;
+        }
+
         if (! TorrentAccess::canAccess($torrent->id, $user->id) && $torrent->owner != $user->id) {
             return false;
         }

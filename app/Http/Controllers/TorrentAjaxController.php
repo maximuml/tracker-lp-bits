@@ -9,6 +9,9 @@ use App\Contracts\Repositories\TorrentAjaxRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
+use App\Enums\UserPrivacy;
+use App\Models\Torrent;
+use App\Models\User;
 use App\Services\PermissionChecker;
 use App\Support\Category;
 use App\Support\Format;
@@ -26,6 +29,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class TorrentAjaxController extends BasePageController
@@ -37,11 +42,34 @@ class TorrentAjaxController extends BasePageController
         protected UserTorrentListVmFactory $userTorrentListVmFactory,
     ) {}
 
+    /**
+     * Audit5 N13: every endpoint keyed by torrent id must enforce the same
+     * view policy as the details page — file/peer/snatch lists of banned or
+     * unapproved torrents are not public data.
+     */
+    private function torrentViewAllowed(int $torrentId): bool
+    {
+        $torrent = Torrent::find($torrentId);
+        if (! $torrent instanceof Torrent) {
+            return false;
+        }
+
+        $user = Auth::guard('nexus-web')->user();
+        if (! $user instanceof User) {
+            return false;
+        }
+
+        return Gate::forUser($user)->allows('view', $torrent);
+    }
+
     public function viewFileList(Request $request): Response|RedirectResponse
     {
         $torrentId = (int) $request->input('id', 0);
         if ($torrentId <= 0) {
             return response('', 400, ['Content-Type' => 'text/html; charset=utf-8']);
+        }
+        if (! $this->torrentViewAllowed($torrentId)) {
+            return response('', 403, ['Content-Type' => 'text/html; charset=utf-8']);
         }
 
         $files = $this->torrentAjaxRepository->fileList($torrentId)
@@ -66,6 +94,9 @@ class TorrentAjaxController extends BasePageController
         $torrentId = (int) $request->input('id', 0);
         if ($torrentId <= 0) {
             return response('', 400, ['Content-Type' => 'text/html; charset=utf-8']);
+        }
+        if (! $this->torrentViewAllowed($torrentId)) {
+            return response('', 403, ['Content-Type' => 'text/html; charset=utf-8']);
         }
 
         $actor = $this->actor->toLegacyArray();
@@ -92,6 +123,9 @@ class TorrentAjaxController extends BasePageController
     {
         $torrentId = (int) $request->input('id', 0);
         if ($torrentId <= 0) {
+            return redirect('/web/torrents');
+        }
+        if (! $this->torrentViewAllowed($torrentId)) {
             return redirect('/web/torrents');
         }
 
@@ -136,7 +170,7 @@ class TorrentAjaxController extends BasePageController
 
             $userrow = UserDisplay::row($arr['userid']);
             $privacy = is_array($userrow) ? (string) ($userrow['privacy'] ?? '') : '';
-            $anonymous = $privacy == 'strong';
+            $anonymous = UserPrivacy::isStrong($privacy);
             $revealName = $anonymous
                 && (Permission::can(PermissionEnum::VIEW_ANONYMOUS) || (int) $arr['userid'] === $currentUserId);
 
@@ -155,7 +189,7 @@ class TorrentAjaxController extends BasePageController
                 'completedAt' => Time::formatHtml($arr['completedat'], true, false),
                 'lastAction' => Time::formatHtml($arr['last_action'], true, false),
                 'reportUserId' => (int) $arr['userid'],
-                'reportLinked' => $privacy != 'strong' || Permission::can(PermissionEnum::VIEW_ANONYMOUS),
+                'reportLinked' => ! UserPrivacy::isStrong($privacy) || Permission::can(PermissionEnum::VIEW_ANONYMOUS),
             ];
         }
 

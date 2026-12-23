@@ -7,9 +7,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PrepareCommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
+use App\Models\Torrent;
 use App\Repositories\CommentRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
@@ -31,6 +33,11 @@ class CommentController extends Controller
      */
     public function index(Request $request): array
     {
+        // Audit5 N13: torrent comments follow the torrent view policy.
+        if ($request->type === 'torrent' && $request->filled('torrent_id')) {
+            $torrent = Torrent::findOrFail((int) $request->torrent_id);
+            Gate::forUser($request->user())->authorize('view', $torrent);
+        }
         $comments = $this->repository->getList($request, Auth::user());
         $resource = CommentResource::collection($comments);
 

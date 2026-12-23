@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ViewModels\Torrent;
 
 use App\Enums\Permission\PermissionEnum;
+use App\Enums\UserPrivacy;
 use App\Services\PermissionChecker;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -38,7 +39,7 @@ final class PeerTableFactory
         foreach ($arr as $e) {
             $privacy = $privacyData[$e['userid']] ?? '';
             $secs = max(1, $e['la'] - $e['st']);
-            $isStrongPrivacy = $privacy === 'strong' || (YesNo::isYes($torrent['anonymous'] ?? null) && $e['userid'] == $torrent['owner']);
+            $isStrongPrivacy = UserPrivacy::isStrong($privacy) || (YesNo::isYes($torrent['anonymous'] ?? null) && $e['userid'] == $torrent['owner']);
             $canView = $canViewAnonymous || $e['userid'] == $currentUserId;
 
             $uploaded = (float) $e['uploaded'];

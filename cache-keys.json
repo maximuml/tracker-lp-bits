@@ -56,13 +56,13 @@
         },
         {
             "file": "app/Http/Controllers/PollController.php",
-            "line": 335,
+            "line": 337,
             "op": "invalidate",
             "family": "current_poll_content"
         },
         {
             "file": "app/Http/Controllers/PollController.php",
-            "line": 336,
+            "line": 338,
             "op": "invalidate",
             "family": "current_poll_result"
         },
@@ -560,7 +560,7 @@
         },
         {
             "file": "app/Repositories/UsercpSecurityCommand.php",
-            "line": 341,
+            "line": 343,
             "op": "invalidate",
             "family": "key:Token::challengeKey"
         },

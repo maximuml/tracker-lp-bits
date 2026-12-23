@@ -176,8 +176,10 @@ class MessageRepository extends BaseRepository
         // Same write path as add() — the API channel used to skip the
         // receiver's inbox-count invalidation and the created event.
         $data = $dto->toArray();
-        Cache::clearInboxCount((int) $data['receiver']);
         $message = Message::query()->create($data);
+        // Audit5 K5: invalidating before the insert lets a parallel read
+        // re-cache the stale count — clear only after the write lands.
+        Cache::clearInboxCount((int) $data['receiver']);
         event(new MessageCreated($message));
 
         return $message;

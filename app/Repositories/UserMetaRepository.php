@@ -72,12 +72,25 @@ class UserMetaRepository extends BaseRepository
                     throw new \RuntimeException($msg);
                 }
             }
-            DB::transaction(function () use ($user, $meta, $params) {
+            // Audit5 N38: the card and the interval were read before the
+            // transaction — a parallel request could consume the same card.
+            // Lock the card row inside, re-verify, and delete atomically.
+            DB::transaction(function () use ($user, $params, $metaKey) {
+                $lockedMeta = UserMeta::query()
+                    ->where('uid', $user->id)
+                    ->where('meta_key', $metaKey)
+                    ->lockForUpdate()
+                    ->first();
+                if ($lockedMeta === null) {
+                    throw new \RuntimeException("User do not has this metaKey: $metaKey");
+                }
                 $this->changeUsername(
                     $user, UsernameChangeType::USER->value, $user, $params['username'],
                     SiteConfig::current()->system->changeUsernameCardAllowCharactersOutsideTheAlphabets()
                 );
-                $meta->delete();
+                if (! $lockedMeta->delete()) {
+                    throw new \RuntimeException('Username card already consumed');
+                }
                 Cache::clearUser($user->id, (string) $user->passkey);
             });
 

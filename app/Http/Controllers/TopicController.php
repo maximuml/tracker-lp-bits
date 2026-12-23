@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Auth\Permission;
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\DTOs\Forum\ListTopicsDto;
 use App\DTOs\Forum\StoreTopicDto;
 use App\DTOs\Forum\UpdateTopicDto;
+use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
 use App\Http\Resources\TopicResource;
 use App\Models\Topic;
@@ -17,9 +19,11 @@ use App\Models\User;
 use App\Repositories\TopicModerationRepository;
 use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
+use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class TopicController extends Controller
@@ -31,6 +35,7 @@ class TopicController extends Controller
         private readonly TopicModerationRepository $topicModerationRepository,
         private readonly CurrentUser $currentUser,
         private readonly ForumAccessService $forumAccess,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {}
 
     /**
@@ -68,14 +73,24 @@ class TopicController extends Controller
             throw ValidationException::withMessages(['forum' => ['Permission denied.']]);
         }
 
+        // Audit5 F8: the web channel writes topic+post+counters+bonus in
+        // one transaction (ForumPostingService) — the API channel wrote
+        // them stepwise and never awarded the bonus. Same shape here.
         $date = now()->toDateTimeString();
-        $topicId = $this->topicRepository->createTopic((int) $user->id, (int) $forum->id, $dto->subject);
-        $postId = $this->postRepository->createPost($topicId, (int) $user->id, $dto->body, $date);
+        [$topicId, $postId] = DB::transaction(function () use ($user, $forum, $dto, $date) {
+            $topicId = $this->topicRepository->createTopic((int) $user->id, (int) $forum->id, $dto->subject);
+            $postId = $this->postRepository->createPost($topicId, (int) $user->id, $dto->body, $date);
 
-        $this->topicRepository->updateTopicFirstLastPost($topicId, $postId);
-        $this->forumRepository->incrementForumTopicCount((int) $forum->id);
-        $this->forumRepository->incrementForumPostCount((int) $forum->id);
-        $this->postRepository->updateUserLastPost((int) $user->id, $date);
+            $this->topicRepository->updateTopicFirstLastPost($topicId, $postId);
+            $this->forumRepository->incrementForumTopicCount((int) $forum->id);
+            $this->forumRepository->incrementForumPostCount((int) $forum->id);
+            $this->postRepository->updateUserLastPost((int) $user->id, $date);
+
+            $starttopicBonus = SiteConfig::current()->bonus->startTopic();
+            $this->ledger->award((int) $user->id, (float) $starttopicBonus, BusinessType::FORUM_TOPIC_BONUS, 'Start topic');
+
+            return [$topicId, $postId];
+        });
 
         $topic = $this->topicRepository->getTopicById($topicId);
 

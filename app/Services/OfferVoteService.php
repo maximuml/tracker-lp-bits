@@ -94,11 +94,15 @@ final class OfferVoteService
         // without its counter. The transition is a conditional UPDATE, so
         // exactly one concurrent voter wins the flip; only the winner
         // notifies after commit.
-        [$offerVotes, $wonAllow, $wonDeny] = DB::transaction(function () use ($offerid, $userid, $vote, $minoffervotes, $finishtime) {
+        [$offerVotes, $wonAllow, $wonDeny] = DB::transaction(function () use ($offerid, $userid, $vote, $minoffervotes, $finishtime, $offervoteBonus) {
             if (! $this->offerVoteRepository->recordVote($offerid, $userid, $vote)) {
                 return [null, false, false];
             }
             $this->offerVoteRepository->incrementVote($offerid, $vote);
+            // Audit R1: awarding after the vote committed could lose the
+            // bonus to a mid-step failure — inside the transaction a
+            // failure rolls the vote back instead.
+            $this->ledger->award($userid, (float) $offervoteBonus, BusinessType::OFFER_VOTE, 'Offer vote');
 
             $offerVotes = $this->offerRepository->findOfferWithVotes($offerid);
             if ($offerVotes === null) {
@@ -153,7 +157,6 @@ final class OfferVoteService
             Log::writeWithContext("System denied offer {$offerVotes->name}", 'normal');
         }
 
-        $this->ledger->award($userid, (float) $offervoteBonus, BusinessType::OFFER_VOTE, 'Offer vote');
     }
 
     private function baseUrl(): string

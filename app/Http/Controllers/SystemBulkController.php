@@ -196,6 +196,15 @@ class SystemBulkController extends BasePageController
                 if ($hashRecord instanceof Invite) {
                     $hashRecord->update($update);
                 } else {
+                    // Audit5 N36: the permanent-invite path never verified
+                    // the permanent quota — debit first and stop when the
+                    // guarded decrement hits zero rows.
+                    if ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
+                        return $this->abortResponse(
+                            __('takeinvite.head_invitation_failed'),
+                            __('takeinvite.std_no_invites_left')
+                        );
+                    }
                     $insert = [
                         'inviter' => $currentUserId,
                         'invitee' => $email,
@@ -204,7 +213,6 @@ class SystemBulkController extends BasePageController
                     ] + $update;
                     unset($insert['valid']); // already included
                     $this->inviteRepository->insertInvites([$insert]);
-                    $this->inviteRepository->decrementInvites($currentUserId);
                 }
             }
         } finally {

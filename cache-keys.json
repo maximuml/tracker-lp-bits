@@ -1196,7 +1196,7 @@
         },
         {
             "file": "app/ViewModels/Comment/CommentTableFactory.php",
-            "line": 98,
+            "line": 107,
             "op": "write",
             "family": "fmt_comment_{\u2026}"
         },

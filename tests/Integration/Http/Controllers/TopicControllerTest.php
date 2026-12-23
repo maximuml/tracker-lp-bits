@@ -43,6 +43,7 @@ final class TopicControllerTest extends TestCase
 
     public function test_index_returns_topics_ordered_by_sticky(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
         $this->actingAs($user);
         $forum = Forum::factory()->create();
@@ -62,6 +63,7 @@ final class TopicControllerTest extends TestCase
 
     public function test_index_filters_by_forum_id(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
         $this->actingAs($user);
         $forum1 = Forum::factory()->create();
@@ -82,6 +84,7 @@ final class TopicControllerTest extends TestCase
 
     public function test_show_returns_single_topic(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
         $this->actingAs($user);
         $forum = Forum::factory()->create();

@@ -42,11 +42,12 @@ final class TorrentAjaxControllerTest extends TestCase
     {
         $owner = User::factory()->create();
         $torrent = Torrent::factory()->create(['owner' => (int) $owner->getKey()]);
+        /** @var User $viewer */
         $viewer = User::factory()->create();
         Auth::guard('nexus-web')->setUser($viewer);
         app()->instance(ActorContext::class, new ActorContext(
             id: (int) $viewer->getKey(),
-            username: (string) $viewer->username,
+            username: (string) $viewer->getAttribute('username'),
             class: UserClass::PEASANT,
             locale: 'en',
             stylesheet: 0,

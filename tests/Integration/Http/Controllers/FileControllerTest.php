@@ -29,6 +29,7 @@ final class FileControllerTest extends TestCase
 
     public function test_index_returns_files_for_torrent(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
         $this->actingAs($user);
         $torrent = Torrent::factory()->create(['owner' => (int) $user->getKey()]);
@@ -50,6 +51,7 @@ final class FileControllerTest extends TestCase
 
     public function test_index_returns_empty_for_torrent_without_files(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
         $this->actingAs($user);
         $torrent = Torrent::factory()->create(['owner' => (int) $user->getKey()]);

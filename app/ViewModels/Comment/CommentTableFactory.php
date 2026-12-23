@@ -66,7 +66,7 @@ final class CommentTableFactory
 
             $viewRows[] = new CommentRow(
                 id: (int) $row['id'],
-                userId: (int) $row['user'],
+                userId: $hideAuthor ? 0 : (int) $row['user'],
                 author: $hideAuthor
                     ? SafeHtml::fromPlainText((string) __('functions.text_anonymous'))
                     : UserDisplay::username((int) $row['user'], false, true, true, false, false, true),
@@ -74,7 +74,7 @@ final class CommentTableFactory
                 showViewOriginal: ! empty($row['editedby']) && $canManage,
                 avatar: $hideAuthor ? UserDisplay::avatarImageWithContext(Avatar::forUser(0, '')) : UserDisplay::avatarImageWithContext($avatar),
                 text: $this->renderComment((string) $row['text'], $renderedFmt),
-                editedBy: ! empty($row['editedby']) ? UserDisplay::username((int) $row['editedby']) : null,
+                editedBy: ! empty($row['editedby']) ? ($hideAuthor && (int) $row['editedby'] === (int) $row['user'] ? SafeHtml::fromPlainText((string) __('functions.text_anonymous')) : UserDisplay::username((int) $row['editedby'])) : null,
                 editedAt: ! empty($row['editedby']) ? Time::formatHtml((string) $row['editdate'], true, false) : null,
                 online: ($userRow['last_access'] ?? '') > $dt,
                 pmTitle: $hideAuthor ? '' : self::plainTitle('functions.title_send_message_to').(string) ($userRow['username'] ?? ''),

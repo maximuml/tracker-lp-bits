@@ -40,7 +40,7 @@ class TorrentPolicy extends BasePolicy
         // endpoint now authorizes against this policy directly.
         $approvalNotAllowed = $torrent->approval_status != TorrentApprovalStatus::ALLOW->value
             && ! SiteConfig::current()->torrent->approvalStatusNoneVisible();
-        if ($approvalNotAllowed && ! Permission::canViewBannedTorrent($user) && $torrent->owner != $user->id) {
+        if ($approvalNotAllowed && ! Permission::canViewBannedTorrent($user) && ! Permission::canApproveTorrent($user) && $torrent->owner != $user->id) {
             return false;
         }
 

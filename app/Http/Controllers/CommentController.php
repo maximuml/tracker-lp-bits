@@ -34,9 +34,13 @@ class CommentController extends Controller
     public function index(Request $request): array
     {
         // Audit5 N13: torrent comments follow the torrent view policy.
-        if ($request->type === 'torrent' && $request->filled('torrent_id')) {
-            $torrent = Torrent::findOrFail((int) $request->torrent_id);
-            Gate::forUser($request->user())->authorize('view', $torrent);
+        // getList keys on parent_id, not torrent_id — authorize the actual parent.
+        if ($request->type === 'torrent' || (! $request->filled('type') && $request->filled('parent_id'))) {
+            $parentId = (int) $request->input('parent_id', $request->input('torrent_id', 0));
+            if ($parentId > 0) {
+                $torrent = Torrent::findOrFail($parentId);
+                Gate::forUser($request->user())->authorize('view', $torrent);
+            }
         }
         $comments = $this->repository->getList($request, Auth::user());
         $resource = CommentResource::collection($comments);

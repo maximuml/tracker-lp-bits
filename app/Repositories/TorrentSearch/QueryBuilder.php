@@ -235,8 +235,9 @@ final class QueryBuilder
         $approvalStatusIconEnabled = SiteConfig::current()->torrent->approvalStatusIconEnabled();
         $approvalStatus = null;
         $showApprovalStatusFilter = false;
-        // when enable approval status icon, all user can use this filter, otherwise only staff member and approval none visible is 'no' can use
-        if ($approvalStatusIconEnabled || (Permission::canApproveTorrent() && ! $approvalStatusNoneVisible)) {
+        // Show the filter only when the user can meaningfully use it:
+        // everyone when unapproved torrents are visible, approvers only otherwise.
+        if ($approvalStatusNoneVisible || Permission::canApproveTorrent()) {
             $showApprovalStatusFilter = true;
         }
         // when user can use approval status filter, and pass `approval_status` parameter, will affect

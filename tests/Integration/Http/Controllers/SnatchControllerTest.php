@@ -121,8 +121,6 @@ final class SnatchControllerTest extends TestCase
     /**
      * Audit5 N13: index() now authorizes the view policy against a real
      * torrent row — seed one and authenticate the request.
-     *
-     * @return int
      */
     private function seedViewableTorrent(Request $request): int
     {

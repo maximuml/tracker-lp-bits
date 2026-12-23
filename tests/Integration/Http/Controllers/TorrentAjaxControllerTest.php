@@ -6,13 +6,16 @@ namespace Tests\Integration\Http\Controllers;
 
 use App\Contracts\Repositories\TorrentAjaxRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
+use App\Enums\UserClass;
 use App\Http\Controllers\TorrentAjaxController;
+use App\Models\Torrent;
 use App\Models\User;
 use App\Support\CurrentUser;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
@@ -31,7 +34,6 @@ final class TorrentAjaxControllerTest extends TestCase
         parent::tearDown();
     }
 
-
     /**
      * N13: torrentViewAllowed uses Auth::guard('nexus-web') + Gate — seed a real
      * torrent and authenticate a real user so the policy check passes.
@@ -39,13 +41,13 @@ final class TorrentAjaxControllerTest extends TestCase
     private function seedViewableTorrent(): int
     {
         $owner = User::factory()->create();
-        $torrent = \App\Models\Torrent::factory()->create(['owner' => (int) $owner->getKey()]);
+        $torrent = Torrent::factory()->create(['owner' => (int) $owner->getKey()]);
         $viewer = User::factory()->create();
-        \Illuminate\Support\Facades\Auth::guard('nexus-web')->setUser($viewer);
-        app()->instance(\App\DTOs\Auth\ActorContext::class, new \App\DTOs\Auth\ActorContext(
+        Auth::guard('nexus-web')->setUser($viewer);
+        app()->instance(ActorContext::class, new ActorContext(
             id: (int) $viewer->getKey(),
             username: (string) $viewer->username,
-            class: \App\Enums\UserClass::PEASANT,
+            class: UserClass::PEASANT,
             locale: 'en',
             stylesheet: 0,
             page: 0,

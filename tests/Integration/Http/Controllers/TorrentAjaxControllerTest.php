@@ -31,6 +31,32 @@ final class TorrentAjaxControllerTest extends TestCase
         parent::tearDown();
     }
 
+
+    /**
+     * N13: torrentViewAllowed uses Auth::guard('nexus-web') + Gate — seed a real
+     * torrent and authenticate a real user so the policy check passes.
+     */
+    private function seedViewableTorrent(): int
+    {
+        $owner = User::factory()->create();
+        $torrent = \App\Models\Torrent::factory()->create(['owner' => (int) $owner->getKey()]);
+        $viewer = User::factory()->create();
+        \Illuminate\Support\Facades\Auth::guard('nexus-web')->setUser($viewer);
+        app()->instance(\App\DTOs\Auth\ActorContext::class, new \App\DTOs\Auth\ActorContext(
+            id: (int) $viewer->getKey(),
+            username: (string) $viewer->username,
+            class: \App\Enums\UserClass::PEASANT,
+            locale: 'en',
+            stylesheet: 0,
+            page: 0,
+            passkey: null,
+            permissions: [],
+            user: $viewer,
+        ));
+
+        return (int) $torrent->getKey();
+    }
+
     public function test_view_file_list_returns_400_for_invalid_id(): void
     {
         $controller = app(TorrentAjaxController::class);
@@ -44,11 +70,12 @@ final class TorrentAjaxControllerTest extends TestCase
 
     public function test_view_file_list_returns_200_for_valid_id(): void
     {
+        $torrentId = $this->seedViewableTorrent();
         $repo = $this->mockTorrentAjaxRepository();
-        $repo->shouldReceive('fileList')->once()->with(1)->andReturn(new Collection);
+        $repo->shouldReceive('fileList')->once()->with($torrentId)->andReturn(new Collection);
 
         $controller = app(TorrentAjaxController::class);
-        $request = Request::create('/viewfilelist', 'GET', ['id' => 1]);
+        $request = Request::create('/viewfilelist', 'GET', ['id' => $torrentId]);
         app()->instance('request', $request);
 
         $response = $controller->viewFileList($request);
@@ -69,9 +96,9 @@ final class TorrentAjaxControllerTest extends TestCase
 
     public function test_view_peer_list_returns_200_for_valid_id(): void
     {
-        $this->mockCurrentUser([]);
+        $torrentId = $this->seedViewableTorrent();
         $repo = $this->mockTorrentAjaxRepository();
-        $repo->shouldReceive('peerList')->once()->with(1, Mockery::type(User::class))->andReturn([
+        $repo->shouldReceive('peerList')->once()->with($torrentId, Mockery::type(User::class))->andReturn([
             'torrent' => [],
             'seeders' => [],
             'leechers' => [],
@@ -86,7 +113,7 @@ final class TorrentAjaxControllerTest extends TestCase
         ]);
 
         $controller = app(TorrentAjaxController::class);
-        $request = Request::create('/viewpeerlist', 'GET', ['id' => 1]);
+        $request = Request::create('/viewpeerlist', 'GET', ['id' => $torrentId]);
         app()->instance('request', $request);
 
         $response = $controller->viewPeerList($request);

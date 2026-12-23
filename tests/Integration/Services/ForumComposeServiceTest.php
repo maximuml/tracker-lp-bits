@@ -383,6 +383,19 @@ final class ForumComposeServiceTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
+    public function test_check_whether_exist_hidden_forum_aborts(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->setUser(['class' => 1]);
+
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn(['id' => 1, 'name' => 'Hidden Forum', 'minclassread' => 10, 'minclasscreate' => 10]);
+
+        $this->assertAbortContains(
+            fn () => $this->service()->checkWhetherExist(1, 'forum'),
+            (string) __('forums.std_unpermitted_viewing_topic'),
+        );
+    }
+
     // --- buildNewTopic ---
 
     public function test_build_new_topic_with_valid_forumid_returns_compose_frame(): void

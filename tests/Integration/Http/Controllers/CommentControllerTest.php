@@ -43,6 +43,7 @@ final class CommentControllerTest extends TestCase
             'type' => 'torrent',
             'parent_id' => $torrent->id,
         ]);
+        $request->setUserResolver(static fn () => $user);
 
         $result = $controller->index($request);
 

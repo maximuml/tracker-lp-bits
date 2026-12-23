@@ -7,8 +7,12 @@ namespace Tests\Unit\Http\Controllers;
 use App\Http\Controllers\PeerController;
 use App\Http\Requests\PeerRequest;
 use App\Models\Peer;
+use App\Models\Torrent;
+use App\Models\User;
 use App\Services\TorrentStatsService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Mockery;
 use Tests\Attributes\TestCategory;
@@ -17,6 +21,8 @@ use Tests\TestCase;
 #[TestCategory(TestCategory::PURE_UNIT, TestCategory::MUTATION)]
 final class PeerControllerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected function tearDown(): void
     {
         Mockery::close();
@@ -34,16 +40,18 @@ final class PeerControllerTest extends TestCase
         $repository = Mockery::mock(TorrentStatsService::class);
         $repository->shouldReceive('listPeers')
             ->once()
-            ->with(10)
+            ->with(Mockery::type('int'))
             ->andReturn([
                 'seeder_list' => $seederList,
                 'leecher_list' => $leecherList,
             ]);
 
         $controller = new PeerController($repository);
-        $request = PeerRequest::create('/api/v1/peers', 'GET', ['torrent_id' => 10]);
+        $request = PeerRequest::create('/api/v1/x', 'GET', ['torrent_id' => 1]);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
+        $torrentId = $this->seedViewableTorrent($request);
+        $request->merge(['torrent_id' => $torrentId]);
         $request->validateResolved();
 
         $result = $controller->index($request);
@@ -60,16 +68,18 @@ final class PeerControllerTest extends TestCase
         $repository = Mockery::mock(TorrentStatsService::class);
         $repository->shouldReceive('listPeers')
             ->once()
-            ->with(10)
+            ->with(Mockery::type('int'))
             ->andReturn([
                 'seeder_list' => new Collection([]),
                 'leecher_list' => new Collection([]),
             ]);
 
         $controller = new PeerController($repository);
-        $request = PeerRequest::create('/api/v1/peers', 'GET', ['torrent_id' => 10]);
+        $request = PeerRequest::create('/api/v1/x', 'GET', ['torrent_id' => 1]);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
+        $torrentId = $this->seedViewableTorrent($request);
+        $request->merge(['torrent_id' => $torrentId]);
         $request->validateResolved();
 
         $result = $controller->index($request);
@@ -115,5 +125,21 @@ final class PeerControllerTest extends TestCase
         $peer->started = now()->toDateTimeString();
 
         return $peer;
+    }
+
+    /**
+     * Audit5 N13: index() now authorizes the view policy against a real
+     * torrent row — seed one and authenticate the request.
+     *
+     * @return array{0: int}
+     */
+    private function seedViewableTorrent(Request $request): int
+    {
+        $owner = User::factory()->create();
+        $torrent = Torrent::factory()->create(['owner' => $owner->id]);
+        $viewer = User::factory()->create();
+        $request->setUserResolver(static fn () => $viewer);
+
+        return (int) $torrent->id;
     }
 }

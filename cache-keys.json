@@ -56,13 +56,13 @@
         },
         {
             "file": "app/Http/Controllers/PollController.php",
-            "line": 332,
+            "line": 335,
             "op": "invalidate",
             "family": "current_poll_content"
         },
         {
             "file": "app/Http/Controllers/PollController.php",
-            "line": 333,
+            "line": 336,
             "op": "invalidate",
             "family": "current_poll_result"
         },
@@ -134,19 +134,19 @@
         },
         {
             "file": "app/Http/Controllers/TorrentRssController.php",
-            "line": 203,
+            "line": 205,
             "op": "write",
             "family": "var:TorrentRssController.php:$normalCacheKey"
         },
         {
             "file": "app/Http/Controllers/TorrentRssController.php",
-            "line": 215,
+            "line": 217,
             "op": "write",
             "family": "var:TorrentRssController.php:$prependCacheKey"
         },
         {
             "file": "app/Http/Controllers/TorrentRssController.php",
-            "line": 313,
+            "line": 315,
             "op": "write",
             "family": "var:TorrentRssController.php:$cacheKey"
         },
@@ -344,37 +344,37 @@
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 284,
+            "line": 286,
             "op": "invalidate",
             "family": "latest_news{\u2026}"
-        },
-        {
-            "file": "app/Repositories/IndexRepository.php",
-            "line": 289,
-            "op": "invalidate",
-            "family": "user_stats{\u2026}"
-        },
-        {
-            "file": "app/Repositories/IndexRepository.php",
-            "line": 290,
-            "op": "invalidate",
-            "family": "torrent_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
             "line": 291,
             "op": "invalidate",
+            "family": "user_stats{\u2026}"
+        },
+        {
+            "file": "app/Repositories/IndexRepository.php",
+            "line": 292,
+            "op": "invalidate",
+            "family": "torrent_stats{\u2026}"
+        },
+        {
+            "file": "app/Repositories/IndexRepository.php",
+            "line": 293,
+            "op": "invalidate",
             "family": "class_stats{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 299,
+            "line": 301,
             "op": "write",
             "family": "latest_news{\u2026}"
         },
         {
             "file": "app/Repositories/IndexRepository.php",
-            "line": 318,
+            "line": 320,
             "op": "write",
             "family": "latest_forum_posts{\u2026}"
         },
@@ -560,7 +560,7 @@
         },
         {
             "file": "app/Repositories/UsercpSecurityCommand.php",
-            "line": 339,
+            "line": 341,
             "op": "invalidate",
             "family": "key:Token::challengeKey"
         },
@@ -746,7 +746,7 @@
         },
         {
             "file": "app/Services/ForumModerationService.php",
-            "line": 239,
+            "line": 262,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },

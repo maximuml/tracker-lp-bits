@@ -11,8 +11,11 @@ use App\Models\Forum;
 use App\Models\Topic;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Policies\TorrentPolicy;
+use App\Support\Settings;
 use App\ViewModels\Comment\CommentTableFactory;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -127,5 +130,46 @@ final class Audit5AccessControlTest extends TestCase
         $vm = $factory->build([$comment->toArray()], 'torrent', (int) $comment->torrent);
 
         $this->assertStringContainsString((string) $author->username, (string) $vm->rows[0]->author);
+    }
+
+    public function test_torrent_policy_denies_pending_for_regular_user(): void
+    {
+        $owner = $this->createUser();
+        $viewer = $this->createUser();
+
+        $torrent = Torrent::factory()->create([
+            'owner' => $owner->id,
+            'approval_status' => 0,
+            'banned' => 0,
+        ]);
+
+        DB::table('settings')->updateOrInsert(['name' => 'torrent.approval_status_none_visible'], ['value' => 'no', 'autoload' => 1, 'updated_at' => now()]);
+        Settings::resetCache();
+        $policy = new TorrentPolicy;
+        /** @var User $viewerModel */
+        $viewerModel = User::find($viewer->id);
+        $this->assertFalse($policy->view($viewerModel, $torrent));
+        // Owner can always view own torrent
+        /** @var User $ownerModel */
+        $ownerModel = User::find($owner->id);
+        $this->assertTrue($policy->view($ownerModel, $torrent));
+    }
+
+    public function test_comment_table_factory_hides_pm_link_for_anonymous(): void
+    {
+        $author = $this->createUser();
+        $viewer = $this->createUser();
+        /** @var Comment $comment */
+        $comment = Comment::factory()->create([
+            'user' => $author->id,
+            'anonymous' => 1,
+        ]);
+
+        $this->actingAs($viewer, 'nexus-web');
+
+        $factory = app(CommentTableFactory::class);
+        $vm = $factory->build([$comment->toArray()], 'torrent', (int) $comment->torrent);
+
+        $this->assertSame(0, $vm->rows[0]->userId);
     }
 }

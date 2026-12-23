@@ -260,7 +260,9 @@ class PollController extends BasePageController
         // Audit5 N20: update through the repository so the poll caches
         // (current poll on the index page, result caches) are invalidated —
         // a bare model update left the front page showing the old question.
-        $this->pollRepository->createOrUpdate($data, (int) $poll->id);
+        if ($data !== []) {
+            $this->pollRepository->createOrUpdate($data, (int) $poll->id);
+        }
 
         $fresh = $poll->fresh();
         $fresh?->loadCount('answers');

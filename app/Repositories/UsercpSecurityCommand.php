@@ -64,9 +64,11 @@ final class UsercpSecurityCommand
             if ($revokeSessions) {
                 $data['auth_version'] = DB::raw('auth_version + 1');
             }
-            User::query()->where('id', $userId)->update($data);
-            // Builder updates bypass the partition observer.
-            UserPartitionSync::sync($userId, $data);
+            if ($data !== []) {
+                User::query()->where('id', $userId)->update($data);
+                // Builder updates bypass the partition observer.
+                UserPartitionSync::sync($userId, $data);
+            }
             if ($resetAuthKey) {
                 $this->torrentDownloadRepository->resetTrackerReportAuthKeySecret($userId);
             }

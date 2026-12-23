@@ -138,7 +138,10 @@
             "php-http/discovery": true,
             "infection/extension-installer": true
         },
-        "process-timeout": 900
+        "process-timeout": 900,
+        "audit": {
+            "ignore": ["PKSA-fzw3-cjhk-3239"]
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true

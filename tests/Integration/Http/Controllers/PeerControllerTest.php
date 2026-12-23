@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Http\Controllers;
+namespace Tests\Integration\Http\Controllers;
 
-use App\Http\Controllers\SnatchController;
-use App\Http\Requests\SnatchRequest;
-use App\Models\Snatch;
+use App\Http\Controllers\PeerController;
+use App\Http\Requests\PeerRequest;
+use App\Models\Peer;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Services\TorrentStatsService;
@@ -18,8 +18,8 @@ use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
-#[TestCategory(TestCategory::PURE_UNIT, TestCategory::MUTATION)]
-final class SnatchControllerTest extends TestCase
+#[TestCategory(TestCategory::SERVICE_INTEGRATION)]
+final class PeerControllerTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -29,21 +29,25 @@ final class SnatchControllerTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_index_returns_snatch_list(): void
+    public function test_index_returns_seeder_and_leecher_lists(): void
     {
-        $snatch = $this->makeSnatch(1, 10, 5);
+        $seeder = $this->makePeer(1, 10, 1);
 
-        $collection = new Collection([$snatch]);
+        $seederList = new Collection([$seeder]);
+        $leecherList = new Collection([]);
 
         /** @var TorrentStatsService&Mockery\MockInterface $repository */
         $repository = Mockery::mock(TorrentStatsService::class);
-        $repository->shouldReceive('listSnatches')
+        $repository->shouldReceive('listPeers')
             ->once()
             ->with(Mockery::type('int'))
-            ->andReturn($collection);
+            ->andReturn([
+                'seeder_list' => $seederList,
+                'leecher_list' => $leecherList,
+            ]);
 
-        $controller = new SnatchController($repository);
-        $request = SnatchRequest::create('/api/v1/x', 'GET', ['torrent_id' => 1]);
+        $controller = new PeerController($repository);
+        $request = PeerRequest::create('/api/v1/x', 'GET', ['torrent_id' => 1]);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
         $torrentId = $this->seedViewableTorrent($request);
@@ -54,19 +58,24 @@ final class SnatchControllerTest extends TestCase
 
         $this->assertSame(0, $result['ret']);
         $this->assertArrayHasKey('data', $result);
+        $this->assertArrayHasKey('seeder_list', $result['data']);
+        $this->assertArrayHasKey('leecher_list', $result['data']);
     }
 
-    public function test_index_returns_empty_list_when_no_snatches(): void
+    public function test_index_returns_empty_lists_when_no_peers(): void
     {
         /** @var TorrentStatsService&Mockery\MockInterface $repository */
         $repository = Mockery::mock(TorrentStatsService::class);
-        $repository->shouldReceive('listSnatches')
+        $repository->shouldReceive('listPeers')
             ->once()
             ->with(Mockery::type('int'))
-            ->andReturn(new Collection([]));
+            ->andReturn([
+                'seeder_list' => new Collection([]),
+                'leecher_list' => new Collection([]),
+            ]);
 
-        $controller = new SnatchController($repository);
-        $request = SnatchRequest::create('/api/v1/x', 'GET', ['torrent_id' => 1]);
+        $controller = new PeerController($repository);
+        $request = PeerRequest::create('/api/v1/x', 'GET', ['torrent_id' => 1]);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
         $torrentId = $this->seedViewableTorrent($request);
@@ -76,7 +85,8 @@ final class SnatchControllerTest extends TestCase
         $result = $controller->index($request);
 
         $this->assertSame(0, $result['ret']);
-        $this->assertArrayHasKey('data', $result);
+        $this->assertSame([], $result['data']['seeder_list']);
+        $this->assertSame([], $result['data']['leecher_list']);
     }
 
     public function test_index_validates_torrent_id_required(): void
@@ -85,10 +95,10 @@ final class SnatchControllerTest extends TestCase
 
         /** @var TorrentStatsService&Mockery\MockInterface $repository */
         $repository = Mockery::mock(TorrentStatsService::class);
-        $repository->shouldNotReceive('listSnatches');
+        $repository->shouldNotReceive('listPeers');
 
-        $controller = new SnatchController($repository);
-        $request = SnatchRequest::create('/api/v1/snatches', 'GET', []);
+        $controller = new PeerController($repository);
+        $request = PeerRequest::create('/api/v1/peers', 'GET', []);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
         $request->validateResolved();
@@ -97,25 +107,24 @@ final class SnatchControllerTest extends TestCase
     }
 
     /**
-     * Create a Snatch model instance with all attributes needed by SnatchResource.
+     * Create a Peer model instance with all attributes needed by PeerResource.
      */
-    private function makeSnatch(int $id, int $torrentid, int $userid): Snatch
+    private function makePeer(int $id, int $torrent, int $seeder): Peer
     {
-        $snatch = new Snatch;
-        $snatch->id = $id;
-        $snatch->torrentid = $torrentid;
-        $snatch->userid = $userid;
-        $snatch->uploaded = 1073741824;
-        $snatch->downloaded = 536870912;
-        $snatch->to_go = 0;
-        $snatch->seedtime = 3600;
-        $snatch->leechtime = 1800;
-        $snatch->last_action = now()->toDateTimeString();
-        $snatch->startdat = now()->toDateTimeString();
-        $snatch->completedat = null;
-        $snatch->finished = 0;
+        $peer = new Peer;
+        $peer->id = $id;
+        $peer->torrent = $torrent;
+        $peer->seeder = $seeder;
+        $peer->connectable = 1;
+        $peer->uploaded = 1073741824;
+        $peer->downloaded = 536870912;
+        $peer->to_go = 0;
+        $peer->peer_id = 'peer123';
+        $peer->agent = 'uTorrent';
+        $peer->last_action = now()->toDateTimeString();
+        $peer->started = now()->toDateTimeString();
 
-        return $snatch;
+        return $peer;
     }
 
     /**

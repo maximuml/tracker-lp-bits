@@ -101,7 +101,9 @@ class LogController extends BasePageController
 
     private function dailyLog(Request $request): View|RedirectResponse
     {
-        $q = htmlspecialchars(trim((string) ($request->input('query') ?? '')));
+        // Audit5 N33: the query must stay raw — pre-encoding corrupted
+        // both the SQL search and the redisplayed value.
+        $q = trim((string) ($request->input('query') ?? ''));
         $search = (string) ($request->input('search') ?? '');
         $canConfidential = Permission::can(PermissionEnum::CONFIDENTIAL_LOG);
 

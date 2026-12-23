@@ -38,10 +38,10 @@ final class SystemBulkInviteHashTest extends SystemBulkControllerTestCase
             'hash' => $hash,
         ]);
 
-        $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertStringContainsString('/web/invite?id='.$user->id.'&sent=1', $response->getTargetUrl());
-        // SMTP is disabled in the test settings, so the mail is not sent and
-        // the invitee is not marked on the hash.
+        // Audit5 N35: SMTP disabled → mail never left → the page must NOT
+        // claim sent=1 anymore; the failure abort is shown instead.
+        $this->assertNotInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame(403, $response->getStatusCode());
         Queue::assertNotPushed(SendLegacyMail::class);
         $this->assertDatabaseHas('invites', ['hash' => $hash, 'invitee' => '']);
     }

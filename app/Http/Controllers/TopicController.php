@@ -14,9 +14,9 @@ use App\Enums\Permission\PermissionEnum;
 use App\Http\Resources\TopicResource;
 use App\Models\Topic;
 use App\Models\User;
-use App\Repositories\TopicModerationRepository;
 use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
+use App\Services\ForumModerationService;
 use App\Support\CurrentUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,9 +28,9 @@ class TopicController extends Controller
         private readonly ForumRepositoryInterface $forumRepository,
         private readonly PostRepositoryInterface $postRepository,
         private readonly TopicRepository $topicRepository,
-        private readonly TopicModerationRepository $topicModerationRepository,
         private readonly CurrentUser $currentUser,
         private readonly ForumAccessService $forumAccess,
+        private readonly ForumModerationService $forumModerationService,
     ) {}
 
     /**
@@ -157,7 +157,9 @@ class TopicController extends Controller
             throw ValidationException::withMessages(['topic' => ['Permission denied.']]);
         }
 
-        $this->topicModerationRepository->deleteTopic((int) $topic->id);
+        // Audit5 N21: web and API must run the same deletion path —
+        // counter invalidation and start-topic bonus reversal included.
+        $this->forumModerationService->deleteTopicById((int) $topic->id);
 
         return $this->success(['success' => true], 'Topic deleted');
     }

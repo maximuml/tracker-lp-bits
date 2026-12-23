@@ -27,7 +27,7 @@ class ThankController extends Controller
      */
     public function index(Request $request): array
     {
-        $torrentId = $request->torrent_id;
+        $torrentId = (int) $request->torrent_id;
         $thanks = $this->torrentDetailRepository->paginateThanks($torrentId);
         $resource = ThankResource::collection($thanks);
 

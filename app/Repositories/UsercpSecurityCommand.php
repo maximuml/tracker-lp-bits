@@ -321,7 +321,9 @@ final class UsercpSecurityCommand
             $data['privacy'] = UserPrivacy::fromStringSafe($dto->privacy)->value;
         }
 
-        if ($data !== []) {
+        // Audit5 N15: a bare resetauthkey request carries no other field —
+        // gating on $data skipped the reset entirely.
+        if ($data !== [] || $resetAuthKey) {
             $this->updateSecurity((int) $user->id, $data, $resetAuthKey);
             Cache::clearUser($user->id, '');
         }

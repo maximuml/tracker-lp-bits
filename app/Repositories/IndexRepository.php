@@ -254,7 +254,9 @@ class IndexRepository
                 $items = [];
                 for ($i = 0; $i <= Poll::MAX_OPTION_INDEX; $i++) {
                     $option = $poll ? $poll->getAttribute("option{$i}") : '';
-                    if ($option) {
+                    // Audit5 N19: the string "0" is a legitimate option text
+                    // but falsy in PHP — compare explicitly.
+                    if ($option !== null && $option !== '') {
                         $items[] = [
                             'count' => $counts[$i] ?? 0,
                             'option' => (string) $option,

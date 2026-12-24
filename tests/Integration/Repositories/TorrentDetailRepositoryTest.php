@@ -220,6 +220,23 @@ final class TorrentDetailRepositoryTest extends TestCase
         $this->assertSame(2, $this->repository->getCommentCount($torrentId));
     }
 
+    public function test_get_comments_selects_anonymous_flag(): void
+    {
+        $torrentId = $this->createTorrent();
+
+        Comment::query()->insert([
+            ['user' => 1, 'torrent' => $torrentId, 'added' => now()->toDateTimeString(), 'text' => 'anon', 'ori_text' => 'anon', 'anonymous' => 1],
+        ]);
+
+        $row = $this->repository->getComments($torrentId, 0, 10)->first();
+
+        // Audit5 N06 regression: without `anonymous` in the select the
+        // masking logic in CommentTableFactory never engages and anonymous
+        // authors are deanonymized on the details page.
+        $this->assertNotNull($row);
+        $this->assertTrue((bool) $row->anonymous);
+    }
+
     public function test_get_comments_returns_empty_collection_when_none(): void
     {
         $torrentId = $this->createTorrent();

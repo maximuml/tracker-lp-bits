@@ -65,6 +65,6 @@ final class OfferCommentRepository extends BaseRepository implements OfferCommen
             ->orderBy('id')
             ->offset($offset)
             ->limit($perPage)
-            ->get(['id', 'text', 'user', 'added', 'editedby', 'editdate']);
+            ->get(['id', 'text', 'user', 'added', 'editedby', 'editdate', 'anonymous']);
     }
 }

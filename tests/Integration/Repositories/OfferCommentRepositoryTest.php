@@ -131,6 +131,23 @@ final class OfferCommentRepositoryTest extends TestCase
         $this->assertSame('comment 1', $comments[0]->text);
     }
 
+    public function test_get_comments_selects_anonymous_flag(): void
+    {
+        $id = $this->insertOffer('Anonymous Comment');
+        DB::table('comments')->insert([
+            'user' => $this->userId,
+            'offer' => $id,
+            'text' => 'anon',
+            'added' => now()->toDateTimeString(),
+            'anonymous' => 1,
+        ]);
+
+        // Audit5 N06 regression — same gap as the torrent path.
+        $comments = $this->repository->getComments($id, 0, 10)->all();
+        $this->assertCount(1, $comments);
+        $this->assertTrue((bool) $comments[0]->anonymous);
+    }
+
     private function insertOffer(string $name, int $yeah = 0, int $against = 0, int $category = 0, ?int $userId = null): int
     {
         return (int) DB::table('offers')->insertGetId([

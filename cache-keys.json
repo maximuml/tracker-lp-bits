@@ -104,19 +104,19 @@
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 249,
+            "line": 257,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 252,
+            "line": 260,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 253,
+            "line": 261,
             "op": "invalidate",
             "family": "staff_report_count"
         },
@@ -152,7 +152,7 @@
         },
         {
             "file": "app/Jobs/BulkUserMessageJob.php",
-            "line": 153,
+            "line": 154,
             "op": "write",
             "family": "helper:processedCacheKey"
         },
@@ -404,7 +404,7 @@
         },
         {
             "file": "app/Repositories/LanguageRepository.php",
-            "line": 63,
+            "line": 65,
             "op": "write",
             "family": "var:LanguageRepository.php:$cacheKey"
         },
@@ -884,13 +884,13 @@
         },
         {
             "file": "app/Services/PollVoteService.php",
-            "line": 60,
+            "line": 72,
             "op": "invalidate",
             "family": "current_poll_content"
         },
         {
             "file": "app/Services/PollVoteService.php",
-            "line": 61,
+            "line": 73,
             "op": "invalidate",
             "family": "current_poll_result"
         },

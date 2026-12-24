@@ -181,13 +181,16 @@ final class UserStatRepository
      * @param  array<int, int>  $classIds
      * @return Collection<int, int>
      */
-    public function listActiveUserIdsByClasses(array $classIds, int $offset, int $limit): Collection
+    public function listActiveUserIdsByClasses(array $classIds, int $afterId, int $limit): Collection
     {
+        // Audit5 N39: unordered offset/limit paging can skip or repeat
+        // recipients when the table shifts between pages — keyset by id.
         return User::query()
             ->whereIn('class', $classIds)
             ->where('enabled', true)
             ->where('status', UserStatus::CONFIRMED->value)
-            ->offset($offset)
+            ->where('id', '>', $afterId)
+            ->orderBy('id')
             ->limit($limit)
             ->pluck('id');
     }

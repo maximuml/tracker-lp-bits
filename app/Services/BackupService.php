@@ -122,12 +122,16 @@ class BackupService
         if ($tmpFile === false) {
             throw new \RuntimeException('Could not create temporary database credentials file');
         }
+        // Audit5 N40: bare values break the option file on `#` or quotes
+        // in the password — MySQL option files allow double-quoted values
+        // with backslash escaping.
+        $quoteOption = static fn (mixed $value): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], (string) $value).'"';
         $optionContent = sprintf(
             "[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n",
-            $config['username'],
-            $config['password'],
-            $config['host'] ?? '127.0.0.1',
-            $config['port'] ?? 3306
+            $quoteOption($config['username']),
+            $quoteOption($config['password']),
+            $quoteOption($config['host'] ?? '127.0.0.1'),
+            $quoteOption($config['port'] ?? 3306)
         );
         file_put_contents($tmpFile, $optionContent);
         chmod($tmpFile, 0600);

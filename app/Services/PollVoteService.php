@@ -10,6 +10,7 @@ use App\Models\Poll;
 use App\Repositories\IndexRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Records an index-poll vote — shared by the legacy POST /index
@@ -51,17 +52,25 @@ final class PollVoteService
             return false;
         }
 
-        // A concurrent duplicate loses the unique-key race here; only the
-        // winning insert may award the vote bonus and invalidate caches.
-        if (! $this->indexRepository->recordPollVote($pollId, $user['id'], $choice)) {
+        // Audit R1: the vote insert and the bonus commit in one
+        // transaction — a failure between the two used to strand one half.
+        // A concurrent duplicate still loses the unique-key race inside
+        // recordPollVote; only the winning insert reaches the award.
+        $pollvoteBonus = SiteConfig::current()->bonus->pollVote();
+        $recorded = DB::transaction(function () use ($pollId, $user, $choice, $pollvoteBonus) {
+            if (! $this->indexRepository->recordPollVote($pollId, $user['id'], $choice)) {
+                return false;
+            }
+            $this->ledger->award((int) $user['id'], (float) $pollvoteBonus, BusinessType::POLL_VOTE, 'Poll vote');
+
+            return true;
+        });
+        if (! $recorded) {
             return false;
         }
 
         $this->cache?->forget('current_poll_content');
         $this->cache?->forget('current_poll_result', true);
-
-        $pollvoteBonus = SiteConfig::current()->bonus->pollVote();
-        $this->ledger->award((int) $user['id'], (float) $pollvoteBonus, BusinessType::POLL_VOTE, 'Poll vote');
 
         return true;
     }

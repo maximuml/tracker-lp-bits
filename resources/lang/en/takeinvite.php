@@ -20,6 +20,7 @@ return [
     'std_error' => 'Error',
     'std_invite_denied' => 'Users of your class are not allowed to send invitation. How do you get here?',
     'std_no_invite' => 'You have no invitation. How do you get here?',
+    'std_no_invites_left' => 'You have no invitations left.',
     'std_invitation_already_sent_to' => 'Invitation failed! The email address ',
     'std_await_user_registeration' => ' has already received an invitation. Please wait for the user to register.',
 ];

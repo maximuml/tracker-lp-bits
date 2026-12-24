@@ -34,6 +34,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UserAdminController extends BasePageController
@@ -362,8 +363,28 @@ class UserAdminController extends BasePageController
             $userRep = $this->userRepository;
             $operator = $this->userRepository->findById($currentUserId);
             if ($operator) {
-                $this->ledger->debit($currentUserId, $total, BusinessType::SELF_ENABLE, $title);
-                $this->userModerationRepository->enableUser($operator, $currentUserId, $title);
+                // Audit5 N37: debit and enable ran as two separate steps on
+                // state read before the operation — two parallel submits
+                // could charge twice. Lock the row, re-check both
+                // conditions and run everything in one transaction.
+                try {
+                    DB::transaction(function () use ($currentUserId, $total, $title, $operator) {
+                        $locked = DB::table('users')
+                            ->where('id', $currentUserId)
+                            ->lockForUpdate()
+                            ->first(['id', 'enabled', 'seedbonus']);
+                        if ($locked === null || (bool) $locked->enabled) {
+                            throw new \RuntimeException('already enabled');
+                        }
+                        if ((float) $locked->seedbonus < $total) {
+                            throw new \RuntimeException('bonus not enough');
+                        }
+                        $this->ledger->debit($currentUserId, $total, BusinessType::SELF_ENABLE, $title);
+                        $this->userModerationRepository->enableUser($operator, $currentUserId, $title);
+                    });
+                } catch (\RuntimeException) {
+                    return redirect('/web/index');
+                }
             }
 
             return redirect('/web/index');

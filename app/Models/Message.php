@@ -46,8 +46,10 @@ class Message extends NexusModel
     /** @param  array<string, mixed>  $data */
     public static function add(array $data): self
     {
-        Cache::clearInboxCount($data['receiver']);
         $message = self::query()->create($data);
+        // Audit5 K5: invalidate only after the write lands (see
+        // MessageRepository::store).
+        Cache::clearInboxCount($data['receiver']);
         event(new MessageCreated($message));
 
         return $message;

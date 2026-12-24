@@ -58,7 +58,9 @@ class LanguageRepository extends BaseRepository
      */
     public function getLanguageList(string $type, ?bool $enabled = null): array
     {
-        $cacheKey = $type.'_lang_list';
+        // Audit5 N41: filtered and unfiltered lists shared one cache key —
+        // whichever caller came first decided the result for the other.
+        $cacheKey = $type.'_lang_list_'.($enabled === null ? 'all' : ($enabled ? 'enabled' : 'disabled'));
 
         return Cache::remember($cacheKey, 600, function () use ($type, $enabled) {
             $query = Language::query()->where($type, 1);

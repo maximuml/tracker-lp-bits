@@ -48,7 +48,8 @@ final class OfferVoteListBuilder
 
         return [
             'offerId' => $offerId,
-            'offerName' => htmlspecialchars($offerName),
+            // Audit5 N33: escaped at output, not here.
+            'offerName' => $offerName,
             'hasVotes' => ! $voteRows->isEmpty(),
             'noVotesNote' => __('offers.std_no_votes_yet'),
             'pagerTop' => $pagerTop,

@@ -242,6 +242,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             'auth_version' => DB::raw('auth_version + 1'),
         ];
         User::query()->where('id', $user->id)->update($update);
+        // Audit5 N11: auth_version invalidates web cookies but Sanctum
+        // tokens survive a password reset — revoke them in the same step.
+        $user->tokens()->delete();
         Cache::clearUser((int) $user->id, '');
 
         return true;

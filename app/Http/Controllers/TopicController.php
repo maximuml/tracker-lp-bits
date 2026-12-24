@@ -14,11 +14,12 @@ use App\DTOs\Forum\UpdateTopicDto;
 use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
 use App\Http\Resources\TopicResource;
+use App\Models\Forum;
 use App\Models\Topic;
 use App\Models\User;
-use App\Repositories\TopicModerationRepository;
 use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
+use App\Services\ForumModerationService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
 use Illuminate\Http\Request;
@@ -32,10 +33,10 @@ class TopicController extends Controller
         private readonly ForumRepositoryInterface $forumRepository,
         private readonly PostRepositoryInterface $postRepository,
         private readonly TopicRepository $topicRepository,
-        private readonly TopicModerationRepository $topicModerationRepository,
         private readonly CurrentUser $currentUser,
         private readonly ForumAccessService $forumAccess,
         private readonly BonusLedgerServiceInterface $ledger,
+        private readonly ForumModerationService $forumModerationService,
     ) {}
 
     /**
@@ -46,7 +47,9 @@ class TopicController extends Controller
     public function index(Request $request): array
     {
         $dto = ListTopicsDto::fromRequest($request);
-        $list = $this->topicRepository->listForIndex($dto->forumId);
+        $user = Auth::user();
+        $class = $user instanceof User ? (int) $user->class : 0;
+        $list = $this->topicRepository->listForIndex($dto->forumId, $class);
         $resource = TopicResource::collection($list);
 
         return $this->success($resource);
@@ -104,6 +107,16 @@ class TopicController extends Controller
      */
     public function show(Topic $topic): array
     {
+        // Audit5 N03: the post endpoint already enforces the forum read
+        // rule; the topic endpoints leaked the title and first post of
+        // hidden forums without it.
+        $forum = $topic->forum;
+        $user = Auth::user();
+        $class = $user instanceof User ? (int) $user->class : 0;
+        if (! $forum instanceof Forum || $class < (int) $forum->minclassread) {
+            throw ValidationException::withMessages(['topic' => ['Permission denied.']]);
+        }
+
         $topic->load('user', 'firstPost', 'lastPost');
 
         return $this->success(new TopicResource($topic));
@@ -172,7 +185,9 @@ class TopicController extends Controller
             throw ValidationException::withMessages(['topic' => ['Permission denied.']]);
         }
 
-        $this->topicModerationRepository->deleteTopic((int) $topic->id);
+        // Audit5 N21: web and API must run the same deletion path —
+        // counter invalidation and start-topic bonus reversal included.
+        $this->forumModerationService->deleteTopicById((int) $topic->id);
 
         return $this->success(['success' => true], 'Topic deleted');
     }

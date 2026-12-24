@@ -111,9 +111,18 @@ final class UserModerationAccountCommand
             'user_modify_logs' => 'user_id',
             'messages' => 'receiver',
         ];
-        foreach ($tables as $table => $key) {
-            DB::table($table)->whereIn($key, $uidArr)->delete();
-        }
+        // Audit5 N29: the wipe used to run without a transaction and
+        // forget dependents — Sanctum tokens and invites outlived the user.
+        DB::transaction(function () use ($tables, $uidArr): void {
+            foreach ($tables as $table => $key) {
+                DB::table($table)->whereIn($key, $uidArr)->delete();
+            }
+            DB::table('personal_access_tokens')
+                ->where('tokenable_type', User::class)
+                ->whereIn('tokenable_id', $uidArr)
+                ->delete();
+            DB::table('invites')->whereIn('inviter', $uidArr)->delete();
+        });
         Logger::writeWithContext((string) ('[DESTROY_USER]: '.json_encode($uidArr)), (string) 'error', (bool) false);
         $userBanLogs = [];
         foreach ($users as $user) {

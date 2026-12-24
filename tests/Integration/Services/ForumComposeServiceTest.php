@@ -319,7 +319,7 @@ final class ForumComposeServiceTest extends TestCase
         $repo = $this->mockForumRepo();
         $this->setUser();
 
-        $repo->shouldReceive('forumExists')->with(999)->andReturn(false);
+        $repo->shouldReceive('getForumRow')->with(999)->andReturn(null);
 
         $this->assertValidationContains(
             fn () => $this->service()->checkWhetherExist(999, 'forum'),
@@ -376,11 +376,24 @@ final class ForumComposeServiceTest extends TestCase
         $repo = $this->mockForumRepo();
         $this->setUser();
 
-        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn(['id' => 1, 'name' => 'Test Forum', 'minclassread' => 0, 'minclasscreate' => 0]);
 
         $this->callWithSuppressedErrors(fn () => $this->service()->checkWhetherExist(1, 'forum'));
 
         $this->expectNotToPerformAssertions();
+    }
+
+    public function test_check_whether_exist_hidden_forum_aborts(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->setUser(['class' => 1]);
+
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn(['id' => 1, 'name' => 'Hidden Forum', 'minclassread' => 10, 'minclasscreate' => 10]);
+
+        $this->assertAbortContains(
+            fn () => $this->service()->checkWhetherExist(1, 'forum'),
+            (string) __('forums.std_unpermitted_viewing_topic'),
+        );
     }
 
     // --- buildNewTopic ---
@@ -391,7 +404,7 @@ final class ForumComposeServiceTest extends TestCase
         $this->setUser();
         $this->setRequest(['forumid' => 1]);
 
-        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn(['id' => 1, 'name' => 'Test Forum', 'minclassread' => 0, 'minclasscreate' => 0]);
         $repo->shouldReceive('getForumName')->with(1)->andReturn('Test Forum');
 
         $result = $this->callWithSuppressedErrors(fn () => $this->service()->buildNewTopic(Request::create('/forums.php', 'GET', ['forumid' => 1])));
@@ -409,7 +422,7 @@ final class ForumComposeServiceTest extends TestCase
         $this->setRequest(['topicid' => 1]);
 
         $this->mockTopicRepo()->shouldReceive('topicExists')->with(1)->andReturn(1);
-        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn(['id' => 1, 'name' => 'Test Forum', 'minclassread' => 0, 'minclasscreate' => 0]);
         $this->mockTopicRepo()->shouldReceive('getTopicSubject')->with(1)->andReturn('Test Topic');
 
         $result = $this->callWithSuppressedErrors(fn () => $this->service()->buildReply(Request::create('/forums.php', 'GET', ['topicid' => 1])));

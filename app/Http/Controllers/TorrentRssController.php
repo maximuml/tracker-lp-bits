@@ -187,7 +187,9 @@ class TorrentRssController extends BasePageController
             }
         }
 
-        if ($hasStickyFirst || $hasStickySecond) {
+        // Audit5 N18: sticky=0,1 must include normal torrents too — drop
+        // them only when 0 is absent from the requested list.
+        if (($hasStickyFirst || $hasStickySecond) && ! $hasStickyNormal) {
             $noNormalResults = true;
         }
 

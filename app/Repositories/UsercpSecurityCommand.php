@@ -64,9 +64,11 @@ final class UsercpSecurityCommand
             if ($revokeSessions) {
                 $data['auth_version'] = DB::raw('auth_version + 1');
             }
-            User::query()->where('id', $userId)->update($data);
-            // Builder updates bypass the partition observer.
-            UserPartitionSync::sync($userId, $data);
+            if ($data !== []) {
+                User::query()->where('id', $userId)->update($data);
+                // Builder updates bypass the partition observer.
+                UserPartitionSync::sync($userId, $data);
+            }
             if ($resetAuthKey) {
                 $this->torrentDownloadRepository->resetTrackerReportAuthKeySecret($userId);
             }
@@ -321,7 +323,9 @@ final class UsercpSecurityCommand
             $data['privacy'] = UserPrivacy::fromStringSafe($dto->privacy)->value;
         }
 
-        if ($data !== []) {
+        // Audit5 N15: a bare resetauthkey request carries no other field —
+        // gating on $data skipped the reset entirely.
+        if ($data !== [] || $resetAuthKey) {
             $this->updateSecurity((int) $user->id, $data, $resetAuthKey);
             Cache::clearUser($user->id, '');
         }

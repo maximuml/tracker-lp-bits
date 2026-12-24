@@ -130,14 +130,32 @@ final class Strings
         if ($needleLength === 0) {
             return SafeHtml::fromTrustedHtml($haystack);
         }
-        $cursor = $haystack;
-        while (($cursor = stristr($cursor, $needle)) !== false) {
-            $match = substr($cursor, 0, $needleLength);
-            $cursor = substr($cursor, $needleLength);
-            $haystack = str_replace($match, $open.$match.$close, $haystack);
+        // Audit5 N08: the old loop re-applied str_replace to the whole
+        // mutated string, so matches landing inside the just-inserted
+        // markup wrapped again — exponential growth on adversarial input.
+        // Single pass over the original text, never re-scanning output,
+        // never touching tag interiors, hard cap on replacements.
+        $segments = preg_split('/(<[^>]*>)/', $haystack, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($segments === false) {
+            return SafeHtml::fromTrustedHtml($haystack);
+        }
+        $result = '';
+        $replacements = 0;
+        foreach ($segments as $i => $segment) {
+            if ($i % 2 === 1 || $segment === '') {
+                $result .= $segment;
+
+                continue;
+            }
+            while (($pos = stripos($segment, $needle)) !== false && $replacements < 1000) {
+                $result .= substr($segment, 0, $pos).$open.substr($segment, $pos, $needleLength).$close;
+                $segment = substr($segment, $pos + $needleLength);
+                $replacements++;
+            }
+            $result .= $segment;
         }
 
-        return SafeHtml::fromTrustedHtml($haystack);
+        return SafeHtml::fromTrustedHtml($result);
     }
 
     /**

@@ -39,6 +39,8 @@ final class MessageLookupRepository extends BaseRepository
 
     public function countUnreadFor(int $receiverId): int
     {
-        return Message::query()->where('receiver', $receiverId)->where('unread', true)->count();
+        // Audit5 N24: same unread query as the menu counter — location=0
+        // (deleted for the receiver) never counts.
+        return Message::query()->where('receiver', $receiverId)->where('location', '<>', 0)->where('unread', true)->count();
     }
 }

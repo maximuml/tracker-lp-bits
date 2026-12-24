@@ -28,6 +28,8 @@ final class RequirePasswordChange
      */
     private const EXEMPT_PATHS = [
         'usercp*',          // password change lives at /usercp(.php)?action=security
+        'web/usercp/security*',  // Audit5 N01: password change form posts here — NOT the whole usercp
+        'web/usercp/logout-all*',  // flagged users must still be able to log out
         'logout*',
         'login*', 'takelogin*', 'signup*', 'takesignup*',
         'recover*', 'confirm*', 'verify*', 'error',

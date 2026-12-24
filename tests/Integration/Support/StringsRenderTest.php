@@ -54,17 +54,14 @@ class StringsRenderTest extends TestCase
         $this->assertSame('nothing here', (string) Strings::highlight('xyz', 'nothing here'));
     }
 
-    public function test_highlight_double_wraps_repeated_matches_legacy_quirk(): void
+    public function test_highlight_wraps_repeated_matches_once(): void
     {
-        // Legacy quirk: each `stristr` iteration runs `str_replace` on
-        // the current `$subject`, which already contains the wrapper
-        // from the previous iteration. Two matches → two passes → the
-        // first wrapper gets re-wrapped. A "safe" refactor would emit
-        // each match wrapped only once, but call sites have been
-        // rendering this nested HTML for years and we keep it.
+        // Audit5 N08 superseded the legacy "double-wrap" quirk this test
+        // used to pin: the re-wrapping was the exponential-growth DoS
+        // vector itself, not a rendering contract worth keeping. Matches
+        // are now wrapped exactly once in a single pass.
         $this->assertSame(
-            'a<b><span class="striking"><b><span class="striking">x</span></b></span></b>'
-                .'b<b><span class="striking"><b><span class="striking">x</span></b></span></b>c',
+            'a<b><span class="striking">x</span></b>b<b><span class="striking">x</span></b>c',
             (string) Strings::highlight('x', 'axbxc'),
         );
     }

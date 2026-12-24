@@ -10,6 +10,7 @@ use App\Models\Comment;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\CommentRepository;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +44,7 @@ final class CommentControllerTest extends TestCase
             'type' => 'torrent',
             'parent_id' => $torrent->id,
         ]);
+        $request->setUserResolver(static fn () => $user);
 
         $result = $controller->index($request);
 
@@ -206,5 +208,49 @@ final class CommentControllerTest extends TestCase
         $controller->store($request);
 
         $this->assertSame(1, (int) $torrent->fresh()->comments);
+    }
+
+    public function test_index_denies_comments_for_unviewable_torrent(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->create();
+        /** @var Torrent $bannedTorrent */
+        $bannedTorrent = Torrent::factory()->create(['owner' => (int) $owner->getKey(), 'banned' => 1]);
+        /** @var User $viewer */
+        $viewer = User::factory()->create();
+        Auth::login($viewer);
+
+        $repository = new CommentRepository;
+        $controller = new CommentController($repository);
+        $request = Request::create('/api/comments', 'GET', [
+            'type' => 'torrent',
+            'parent_id' => (int) $bannedTorrent->getKey(),
+        ]);
+        $request->setUserResolver(static fn () => $viewer);
+
+        $this->expectException(AuthorizationException::class);
+        $controller->index($request);
+    }
+
+    public function test_index_authorizes_by_parent_id_when_type_missing(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->create();
+        /** @var Torrent $bannedTorrent */
+        $bannedTorrent = Torrent::factory()->create(['owner' => (int) $owner->getKey(), 'banned' => 1]);
+        /** @var User $viewer */
+        $viewer = User::factory()->create();
+        Auth::login($viewer);
+
+        $repository = new CommentRepository;
+        $controller = new CommentController($repository);
+        // no type param — the parent_id branch must still authorize
+        $request = Request::create('/api/comments', 'GET', [
+            'parent_id' => (int) $bannedTorrent->getKey(),
+        ]);
+        $request->setUserResolver(static fn () => $viewer);
+
+        $this->expectException(AuthorizationException::class);
+        $controller->index($request);
     }
 }

@@ -125,9 +125,7 @@ final class OfferListBuilder
         $rules = new OfferRulesViewModel(
             uploadClassName: UserClass::name((int) $globalData['uploadClass'], false, true, true),
             addofferClassName: UserClass::name((int) $globalData['addofferClass'], false, true, true),
-            skipApprovedCount: ($c = SiteConfig::current()->main->offerSkipApprovedCount()) > 0
-                ? $c
-                : null,
+            skipApprovedCount: SiteConfig::current()->main->offerSkipApprovedCount(),
             minVotes: (int) $globalData['minoffervotes'],
             showVoteTimeout: $globalData['offervotetimeoutMain'] > 0,
             voteTimeoutHours: (int) ($globalData['offervotetimeoutMain'] / 3600),

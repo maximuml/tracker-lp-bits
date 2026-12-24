@@ -6,7 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SnatchRequest;
 use App\Http\Resources\SnatchResource;
+use App\Models\Torrent;
 use App\Services\TorrentStatsService;
+use Illuminate\Support\Facades\Gate;
 
 class SnatchController extends Controller
 {
@@ -25,6 +27,9 @@ class SnatchController extends Controller
      */
     public function index(SnatchRequest $request): array
     {
+        // Audit5 N13: same view policy as the details page.
+        $torrent = Torrent::findOrFail((int) $request->torrent_id);
+        Gate::forUser($request->user())->authorize('view', $torrent);
         $snatches = $this->statsService->listSnatches($request->torrent_id);
         $resource = SnatchResource::collection($snatches);
 

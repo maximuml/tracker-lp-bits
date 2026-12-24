@@ -44,6 +44,9 @@ final class CommentTableFactory
         UserDisplay::preload(array_merge($uidArr, array_filter(array_map('intval', array_column($rows, 'editedby')))));
 
         $canManage = Permission::can(PermissionEnum::COM_MANAGE);
+        // Audit5 N06: anonymous comments leaked the author in the web table
+        // (the API already hid it). Same reveal rule as CommentResource.
+        $canViewAnonymous = Permission::can(PermissionEnum::VIEW_ANONYMOUS);
         $dt = date('Y-m-d H:i:s', TIMENOW - 900);
 
         $renderedFmt = $this->cache !== null && $rows !== []
@@ -54,21 +57,27 @@ final class CommentTableFactory
         foreach ($rows as $row) {
             $userRow = $userInfoArr->get($row['user'], User::defaultUser())->toArray();
 
+            $hideAuthor = ! empty($row['anonymous'])
+                && (int) $row['user'] !== (int) $this->actor->id
+                && ! $canViewAnonymous;
+
             $avatar = ($this->actor->value('avatars', false)) ? trim((string) ($userRow['avatar'] ?? '')) : ''; // Audit3-7: no read-layer escaping — output layer escapes
             $avatar = Avatar::forUser((int) $row['user'], $avatar);
 
             $viewRows[] = new CommentRow(
                 id: (int) $row['id'],
-                userId: (int) $row['user'],
-                author: UserDisplay::username((int) $row['user'], false, true, true, false, false, true),
+                userId: $hideAuthor ? 0 : (int) $row['user'],
+                author: $hideAuthor
+                    ? SafeHtml::fromPlainText((string) __('functions.text_anonymous'))
+                    : UserDisplay::username((int) $row['user'], false, true, true, false, false, true),
                 addedTime: Time::formatHtml((string) $row['added']),
                 showViewOriginal: ! empty($row['editedby']) && $canManage,
-                avatar: UserDisplay::avatarImageWithContext($avatar),
+                avatar: $hideAuthor ? UserDisplay::avatarImageWithContext(Avatar::forUser(0, '')) : UserDisplay::avatarImageWithContext($avatar),
                 text: $this->renderComment((string) $row['text'], $renderedFmt),
-                editedBy: ! empty($row['editedby']) ? UserDisplay::username((int) $row['editedby']) : null,
+                editedBy: ! empty($row['editedby']) ? ($hideAuthor && (int) $row['editedby'] === (int) $row['user'] ? SafeHtml::fromPlainText((string) __('functions.text_anonymous')) : UserDisplay::username((int) $row['editedby'])) : null,
                 editedAt: ! empty($row['editedby']) ? Time::formatHtml((string) $row['editdate'], true, false) : null,
                 online: ($userRow['last_access'] ?? '') > $dt,
-                pmTitle: self::plainTitle('functions.title_send_message_to').(string) ($userRow['username'] ?? ''),
+                pmTitle: $hideAuthor ? '' : self::plainTitle('functions.title_send_message_to').(string) ($userRow['username'] ?? ''),
                 canDelete: $canManage,
                 canEdit: (int) $row['user'] === (int) ($this->actor->id) || UserDisplay::currentClass() >= $commanageClass,
             );

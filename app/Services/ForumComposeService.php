@@ -12,6 +12,7 @@ use App\Repositories\PostLookupRepository;
 use App\Repositories\TopicRepository;
 use App\Support\Config\SiteConfig;
 use App\Support\PageResponses;
+use App\Support\UserDisplay;
 use App\ViewModels\Forum\ForumComposeViewModel;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -147,8 +148,15 @@ final class ForumComposeService
         PageResponses::assertId($id, true);
         switch ($place) {
             case 'forum':
-                if (! $this->forumRepository->forumExists((int) $id)) {
+                $row = $this->forumRepository->getForumRow((int) $id);
+                if ($row === null) {
                     throw ValidationException::withMessages(['id' => __('forums.std_no_forum_id')]);
+                }
+                // Audit5 N02: compose builders (quote/reply/newtopic/edit) all
+                // resolve through here — enforce the same read rule as
+                // viewtopic so hidden-forum posts cannot be quoted or answered.
+                if ((int) UserDisplay::currentClass() < (int) ($row['minclassread'] ?? 0)) {
+                    PageResponses::abort((string) __('forums.std_error'), (string) __('forums.std_unpermitted_viewing_topic'));
                 }
                 break;
 

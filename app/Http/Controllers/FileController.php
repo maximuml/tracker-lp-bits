@@ -6,8 +6,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\FileResource;
 use App\Models\File;
+use App\Models\Torrent;
 use App\Repositories\TorrentDetailRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class FileController extends Controller
 {
@@ -20,7 +22,10 @@ class FileController extends Controller
      */
     public function index(Request $request): array
     {
-        $torrentId = $request->torrent_id;
+        // Audit5 N13/N16: validate + cast the id, same view policy as the details page.
+        $torrentId = (int) $request->torrent_id;
+        $torrent = Torrent::findOrFail($torrentId);
+        Gate::forUser($request->user())->authorize('view', $torrent);
         $files = $this->torrentDetailRepository->listFilesForTorrent($torrentId);
         $resource = FileResource::collection($files);
 

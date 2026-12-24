@@ -3857,25 +3857,25 @@ parameters:
 			message: '#^Property App\\Models\\Peer\:\:\$last_action \(Carbon\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+			path: tests/Integration/Http/Controllers/PeerControllerTest.php
 
 		-
 			message: '#^Property App\\Models\\Peer\:\:\$seeder \(0\|1\|bool\) does not accept int\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+			path: tests/Integration/Http/Controllers/PeerControllerTest.php
 
 		-
 			message: '#^Property App\\Models\\Peer\:\:\$started \(Carbon\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+			path: tests/Integration/Http/Controllers/PeerControllerTest.php
 
 		-
 			message: '#^Property App\\Models\\Peer\:\:\$torrent \(int\<0, max\>\) does not accept int\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/PeerControllerTest.php
+			path: tests/Integration/Http/Controllers/PeerControllerTest.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Response\:\:status\(\)\.$#'
@@ -3899,25 +3899,25 @@ parameters:
 			message: '#^Property App\\Models\\Snatch\:\:\$last_action \(Carbon\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+			path: tests/Integration/Http/Controllers/SnatchControllerTest.php
 
 		-
 			message: '#^Property App\\Models\\Snatch\:\:\$startdat \(Carbon\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+			path: tests/Integration/Http/Controllers/SnatchControllerTest.php
 
 		-
 			message: '#^Property App\\Models\\Snatch\:\:\$torrentid \(int\<0, max\>\) does not accept int\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+			path: tests/Integration/Http/Controllers/SnatchControllerTest.php
 
 		-
 			message: '#^Property App\\Models\\Snatch\:\:\$userid \(int\<0, max\>\) does not accept int\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: tests/Unit/Http/Controllers/SnatchControllerTest.php
+			path: tests/Integration/Http/Controllers/SnatchControllerTest.php
 
 		-
 			message: '#^Parameter \#1 \$tokenRepository of class App\\Http\\Controllers\\TokenController constructor expects App\\Repositories\\TokenRepository, Mockery\\MockInterface given\.$#'

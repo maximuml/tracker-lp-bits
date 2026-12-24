@@ -235,18 +235,29 @@ final class QueryBuilder
         $approvalStatusIconEnabled = SiteConfig::current()->torrent->approvalStatusIconEnabled();
         $approvalStatus = null;
         $showApprovalStatusFilter = false;
-        // when enable approval status icon, all user can use this filter, otherwise only staff member and approval none visible is 'no' can use
-        if ($approvalStatusIconEnabled || (Permission::canApproveTorrent() && ! $approvalStatusNoneVisible)) {
+        // Show the filter only when the user can meaningfully use it:
+        // everyone when unapproved torrents are visible, approvers only otherwise.
+        if ($approvalStatusNoneVisible || Permission::canApproveTorrent()) {
             $showApprovalStatusFilter = true;
         }
         // when user can use approval status filter, and pass `approval_status` parameter, will affect
         // OR if [not approval can not be view] and not staff member, force to view  approval allowed
-        if ($showApprovalStatusFilter && isset($searchParams['approval_status']) && is_numeric($searchParams['approval_status'])) {
+        // Audit5 N09: with the icon tweak enabled any class could pass
+        // approval_status=0 and list unapproved torrents. The free-form
+        // filter is an approver-only tool; everyone else either gets the
+        // forced ALLOW constraint (when unapproved are hidden) or the
+        // unconstrained list the none-visible setting already implies.
+        $canApprove = Permission::canApproveTorrent();
+        // When unapproved torrents are visible to everyone the filter
+        // hides nothing, so any class may use it; when they are hidden,
+        // the free-form filter is an approver-only tool.
+        $mayUseFilter = $canApprove || $approvalStatusNoneVisible;
+        if ($showApprovalStatusFilter && $mayUseFilter && isset($searchParams['approval_status']) && is_numeric($searchParams['approval_status'])) {
             $approvalStatus = intval($searchParams['approval_status']);
             $this->pushWhere($wherea, $whereBindings, 'torrents.approval_status = ?', [(int) $approvalStatus]);
             $searchParams['approval_status'] = $approvalStatus;
             $addparam .= "approval_status=$approvalStatus&";
-        } elseif (! $approvalStatusNoneVisible && ! Permission::canApproveTorrent()) {
+        } elseif (! $approvalStatusNoneVisible && ! $canApprove) {
             $this->pushWhere($wherea, $whereBindings, 'torrents.approval_status = ?', [(int) TorrentApprovalStatus::ALLOW->value]);
             $searchParams['approval_status'] = TorrentApprovalStatus::ALLOW->value;
         }

@@ -75,7 +75,11 @@ class ImageCaptchaDriver implements CaptchaDriverInterface
     public function issue(): string
     {
         $random = Strings::randomCode(6);
-        $imagehash = hash('xxh128', $random);
+        // Audit5 N10: the identifier must not be derivable from the answer —
+        // xxh128 of a 6-char code is brute-forced in seconds, letting a
+        // solver precompute every hash/answer pair without ever looking at
+        // an image. Random identifier, answer stays server-side only.
+        $imagehash = bin2hex(random_bytes(16));
         $dateline = time();
         $this->regImageRepository->insert([
             'imagehash' => $imagehash,

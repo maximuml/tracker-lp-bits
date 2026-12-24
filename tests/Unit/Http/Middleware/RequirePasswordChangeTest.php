@@ -85,4 +85,14 @@ final class RequirePasswordChangeTest extends TestCase
         $response = $this->handleRequest(Request::create('/forums', 'GET'), null);
         $this->assertSame(200, $response->getStatusCode());
     }
+
+    public function test_web_usercp_security_paths_are_exempt(): void
+    {
+        // Audit5 N01: the modern password-change form posts here — a
+        // flagged user locked out of it can never clear the flag.
+        foreach (['/web/usercp/security', '/web/usercp/security/confirm'] as $path) {
+            $response = $this->handleRequest(Request::create($path, 'POST'), $this->flaggedUser());
+            $this->assertSame(200, $response->getStatusCode(), $path.' must be exempt');
+        }
+    }
 }

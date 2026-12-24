@@ -211,6 +211,12 @@ class SystemBulkController extends BasePageController
             $lock->release();
         }
 
+        // Audit5 N35: the redirect used to claim sent=1 even when the mail
+        // never left and no invite was created.
+        if ($sendResult !== true) {
+            return $this->abortResponse(__('takeinvite.head_invitation_failed'), __('takeinvite.std_error'));
+        }
+
         return redirect('/web/invite?id='.$currentUserId.'&sent=1');
     }
 

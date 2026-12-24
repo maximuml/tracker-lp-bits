@@ -247,9 +247,13 @@ class AttendanceRepository extends BaseRepository
             $points = $this->getContinuousPoints($continuousDays + 1);
             $log .= ", points: $points";
             Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
+            // Audit5 N22: the bonus half of this operation used to be a
+            // bare seedbonus increment with no bonus_logs row. The points
+            // now go through the ledger (inside this transaction, so a
+            // failure below still rolls everything back); the atomic
+            // update keeps only the attendance-card decrement it guards.
             $userUpdates = [
                 'attendance_card' => DB::raw(DB::getQueryGrammar()->wrap('attendance_card').' - 1'), // @phpstan-ignore argument.type
-                'seedbonus' => DB::raw(DB::getQueryGrammar()->wrap('seedbonus').' + '.(float) $points), // @phpstan-ignore argument.type
             ];
             $affectedRows = User::query()
                 ->where('id', $user->id)
@@ -263,6 +267,7 @@ class AttendanceRepository extends BaseRepository
             // Mirrored only after the conditional users update succeeded —
             // otherwise a lost race would double-decrement the partition.
             UserPartitionSync::syncDelta((int) $user->id, 'attendance_card', -1);
+            $this->bonusLedger->credit((int) $user->id, (float) $points, BusinessType::ATTENDANCE, 'Retroactive attendance '.$date->format('Y-m-d'));
             Logger::writeWithContext((string) ("{$msg} success, query: ".QueryLog::last()), (string) 'info', (bool) false);
             $insert = [
                 'uid' => $user->id,

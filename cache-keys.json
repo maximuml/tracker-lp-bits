@@ -866,13 +866,13 @@
         },
         {
             "file": "app/Services/Offer/OfferListBuilder.php",
-            "line": 189,
+            "line": 187,
             "op": "write",
             "family": "offer_{\u2026}_last_comment_content"
         },
         {
             "file": "app/Services/Offer/OfferListBuilder.php",
-            "line": 214,
+            "line": 212,
             "op": "write",
             "family": "fmt_tt_{\u2026}"
         },

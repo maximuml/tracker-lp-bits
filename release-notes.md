@@ -114,166 +114,164 @@
   (required — `deploy.sh` fails fast without it), and the entrypoint
   deletes any inherited `bootstrap/cache/config.php` before validating,
   because a cached config makes Laravel skip `.env` entirely.
-
 ## Highlights
 
-**v2.4.0 — 2026-12-16.** Covers `v2.3.0..v2.4.0` — 111 pull
-requests (#1519–#1632) and ~300 commits.
+**v2.5.0 — 2026-12-24.** Covers `v2.4.0..v2.5.0` — 36 pull
+requests (#1634–#1673) and ~150 commits.
 
-This release is a redesign and hardening wave: the shoutbox and the
-torrents listing are rebuilt on a modern visual language, the bbcode
-editor's browser `prompt()`/`alert()` calls are replaced by a native
-dialog layer, eight niche staff/devtool pages are retired in favour of
-Filament and the health endpoints, and a second audit round closes
-transaction, cache and validation findings. On the supply-chain side
-all Docker images now blanket-upgrade apk packages at build time, and
-Filament is raised to 5.12 closing seven security advisories.
+This release is a correctness and security hardening wave. Four audit
+rounds — application logic, UI/UX, a deep security pass and a final
+access-control sweep — close over sixty confirmed findings, and every
+fix was verified end-to-end in a browser harness before tagging. There
+are no headline features; the user-visible shape of the tracker is
+unchanged except where a fix corrects wrong behavior. Operators should
+read the access-control section carefully — several findings were
+live information-disclosure bugs.
 
-## New Features
+## Access control (audit round 5)
 
-- **Shoutbox redesign (V1 messenger)**
-  - Row anatomy with avatars, author/class/time header, grouping of
-    consecutive messages by the same author, reaction chips under the
-    text, hover-revealed edit/delete actions with a touch-device
-    fallback.
-  - The same anatomy across all three surfaces: the index card, the
-    standalone history view and the bare ajax view.
-  - History view: day dividers, absolute clock time in the server-local
-    timezone, compact one-line filters with reset, chip pager with a
-    result counter.
-  - Fixed alongside: the emoji panel and reaction pickers were always
-    visible (tailwind layer ordering ate `.nx-hidden`), the standalone
-    more/less toggle and nick-profile links were dead.
-
-- **Torrents listing redesign**
-  - List view: FREE flag on freeleech posters, uppercase promotion
-    chips, accent hover border, bolder stat figures.
-  - Posters view: horizontal media cards — 84×114 cover, two-line
-    title, badge + category row, meta line, footer with labelled stats
-    and always-visible actions.
-  - Fixed alongside: nested category link inside poster anchors
-    (invalid HTML — browsers tore the outer link).
-
-- **bbcode editor modernization**
-  - New `layer.prompt()` native-dialog replacement for every browser
-    `prompt()`/`alert()` in auth forms, passkeys, shoutbox and upload.
-  - Multiline prompts preserve line breaks, Enter submits multi-field
-    dialogs, IME composition Enter no longer submits prematurely,
-    multiline selections normalize correctly for URL/list/email tags,
-    `[*]` list formatting handles bulleted and multiline selections.
-
-- **User-facing additions**
-  - Ban log: users see their own records, and the ban reason is shown
-    in the login error.
-  - Passkeys: bare-IP access explains why passkeys are unavailable
-    instead of failing mid-ceremony.
-  - Setlist parsing: bare `DD.MM.YYYY` dates, `Artist Live at X`
-    naming, Linkinpedia path revived via public HTML parsing.
-
-## Removed features
-
-- **Eight niche staff/devtool pages retired** — `mysql_stats`,
-  `mailtest`, `testip`, `usersearch`, `adduser`, `unco`,
-  `increment-bulk` (mass bonus award) and `clearcache`. User search and
-  creation live in the Filament panel; SMTP is covered by the
-  healthcheck; cache flushes happen through deploys.
-- Dead code swept: the error-summary component, the `Progress` helper,
-  the empty `LangRepository`, seven undisplayed Filament widgets, three
-  one-off migration commands duplicated by the upgrade path, verified
-  dead classes/methods, residual GIF sprites and the dead tags feature
-  in `adminName`.
-- Classic theme.css merged into modern.css — one cascade, no per-pack
-  link.
+- **Hidden forums were readable.** Quoting/replying composed through a
+  path that skipped the `minclassread` check, and the topics API
+  (`GET /api/v1/topics`, `/topics/{id}`) returned titles and first posts
+  of hidden forums. All compose paths now share one visibility gate;
+  the API filters by the caller's class.
+- **`privacy = strong` never matched.** After the column conversion to
+  tinyint the comparisons against the string `'strong'` never fired —
+  peer lists and report-linked pages showed the names of users who had
+  chosen maximum privacy. Comparison centralized in
+  `UserPrivacy::isStrong()`.
+- **Anonymous comments revealed their author in the web UI** — full
+  username, class, PM/report links (the API already masked correctly).
+  A follow-up select-list gap found by the post-merge E2E harness meant
+  the first fix never engaged; both layers are now pinned by tests.
+- **Bonus history permission checked the wrong subject** — anyone could
+  read staff histories while staff got 403 on regular users'. The
+  viewer's permission is now evaluated.
+- **The `approval_status` search filter was open to every class** —
+  unreviewed torrents were listable by anybody. The filter is limited
+  to approvers (or configurations where pending torrents are visible
+  anyway); everyone else is forced to approved results.
+- **Other users' friend and block lists were visible.** Block lists are
+  owner-only; friend lists follow the target's privacy setting.
+- **Torrent ajax endpoints missed the view policy** — files/peers/
+  snatches/comments of banned or unreviewed torrents were reachable
+  directly. `TorrentPolicy::view` now mirrors the download policy and
+  is enforced on all of them.
 
 ## Security hardening
 
-- **Audit round-2 fixes:** transaction gaps, phantom upsert, Meilisearch
-  error handling, log noise.
-- Auth: passkey registration repaired (int user id TypeError + aaguid
-  column case), old-passkey lookup cache invalidated on reset,
-  mutation-found registration and captcha gaps closed.
-- Bonus: zero-priced shop items hidden (fail-safe on malformed config),
-  shop item indexes stable when entries filter out, userUpdates applied
-  even when the charged amount is zero.
-- `users.email` enforced unique — the migration refuses loudly on
-  existing duplicates.
-- Mid-request user deletion tolerated in partition sync; hit-and-run
-  API validation aligned with the model.
+- **Password-change lockout (N01).** Users flagged
+  `must_change_password` could not reach the password-change form
+  itself — the middleware exempted `usercp*` but the form posts
+  elsewhere — effectively locking accounts out (the argon2id migration
+  flag made this hit real users). The exemption now covers the security
+  section and logout precisely.
+- **SMTP passwords leaked into the staff log** when testing mail
+  settings. The credential is redacted; operators should rotate the
+  SMTP password if the log was ever exposed.
+- **Captcha bypass oracle:** `imagehash` was the unsalted xxh128 of the
+  6-character answer — the answer was recoverable from the identifier
+  itself. Captcha identifiers are now random.
+- **Search highlight DoS** — double-wrapping in the highlight pipeline
+  amplified response sizes superlinearly.
+- **Password reset now revokes sessions and tokens** that were issued
+  before the reset.
+- Deep-audit round: partition-sync upsert deltas no longer bypass the
+  mirror, the logger redacts credentials in compound keys, scan
+  pagination is deterministic.
+- ADR 0046 records the deliberate decision on the challenge endpoint
+  (`/api/challenge` discloses `users.secret` by design — the real fix
+  is the argon2id migration, not the endpoint).
+
+## Correctness & data integrity
+
+- **Forum writes are transactional** — topic/post creation, counters
+  and pagination invariants no longer drift apart; API topic creation
+  goes through the same service as the web form.
+- **Cache invalidation unified** across all write channels, backed by
+  `cache-keys.json` — a scanner-generated registry of every cache
+  write/clear call site with a ratchet that fails CI on drift
+  (ADR 0038).
+- **Bonus accounting conserves value** — distribution rounding,
+  atomic state transitions, ledger-backed adjustments, sub-tenth price
+  rejection.
+- **Validation length limits aligned** with actual column capacities —
+  forms no longer accept input the database would truncate.
+- **Mailbox data-loss fixes** — bulk deletion removes exactly the
+  selected messages; folder rename/delete no longer strands or silently
+  drops mail.
+- Notification feed uses k-way merge cursors (property-tested,
+  ADR 0035); hit-and-run pagination, attendance window edge, monotone
+  `last_access`, encoding double-escapes in comments/polls.
+- Invite quota debits happen in the correct order; username-change
+  cards lock the row; vote bonus accrues inside the vote transaction;
+  keyset pagination on message recipients; `mysqldump` option escaping.
+- **Offer skip threshold semantics unified (N42):** a threshold of 0
+  means "no threshold — direct upload open to all" in the gates, the
+  rules display and the setting hint alike. Previously the upload gates
+  and the offers list disagreed about the meaning of zero.
+
+## UX
+
+- **Validation errors reach the user** — confirm/abort pages no longer
+  swallow form errors, and input survives a failed submission.
+- Uploading over an already-filled offer asks for confirmation first.
+- Toasts are `aria-live` and pause auto-hiding while hovered.
+- Bulk-action forms no longer live inside table bodies (browsers tore
+  them out, breaking mass operations); avatars stopped
+  double-escaping; pagers no longer 500 on out-of-range pages.
+- Empty states on bonus log/autocomplete, label/id pairs, Livewire
+  loading and `wire:offline` indicators.
 
 ## Supply chain
 
-- **Blanket `apk upgrade` in all image builds** — ends per-package CVE
-  whack-a-mole (busybox/ssl_client CVE-2026-140044, four openssl CVEs
-  fixed this way in php + openresty images).
-- Base images refreshed: php alpine 3.24 → 3.25, openresty latest.
-- **Filament 5.8.4 → 5.12.3** — closes 7 composer-audit advisories;
-  Livewire assets republished, repositories resolved lazily in
-  EditSetting.
-- nesbot/carbon 3.15.1 → 3.15.2 — quadratic-time CVE fixes.
-
-## UI & accessibility
-
-- Dark-mode contrast fixes: `a.nx-btn` contrast on hover, light-mode
-  `--classic-*` promotion text darkened to WCAG AA, calendar filler-day
-  contrast, the shoutbox more/less toggle no longer relies on opacity
-  dimming (axe color-contrast).
-- Grid download icon carries an aria-label (role=img without a name).
-- Shoutbox avatars/class badges restored after row CSS unscoped from
-  `td`; grouped rows reserve padding for floating actions; editing a
-  row releases that padding.
-- Asset loading: sprites.css skipped on auth pages, nx-layer.js moved
-  to the footer, asset mtime cached.
+- **eloquent-power-joins 4.3.6 → 4.4.1** — SQL injection through
+  operator/aggregation/sort arguments (GHSA-x2qr-f49m-x39g).
+- league/commonmark 2.11.1 (GHSA-3jp3-hwvj-8g9p), phpseclib 3.0.60
+  (13 advisories), guzzlehttp/guzzle 8.8.1 (proxy header advisory).
+- openspout advisory consciously ignored: fixed only in 5.x while
+  Filament requires ^4.23 — no compatible fix exists; the vulnerable
+  path is reading crafted spreadsheets, which this tracker never does
+  (exports only).
 
 ## Architecture & testing
 
-- **SafeHtml provenance typing** — three batches: bbcode pipeline
-  internals retyped, staff/tooltip trust provenance reclassified,
-  cached renders use `fromRenderedContent`, bonus/hit-and-run/torrent
-  structure/tag/forum-moderators chains provenance-typed. The VERSION
-  constant is markup-bearing by design and stays `fromTrustedHtml`.
-- View-model array shapes pinned (pager element 6, details flags,
-  forum tooltips); repository contracts synced per ADR 0006.
-- **Pre-release e2e harness formalized** — functional flows + 4-theme
-  screenshot matrix + supplementary probes with a self-contained HTML
-  report; stale specs fixed to real URLs, selectors and evaluation
-  order (messages send was a false negative, shoutboxlog is read-only,
-  GET /logout intentionally does not log out).
-- Mutation gate raised 60/60 → 65/65 for services+auth; browser
-  fixture users seeded with argon2id hashes; legacy route inventory and
-  mixed-props ratchets added.
-- JavaScript hygiene: global `$()`, IE8 `attachEvent`, Opera Presto
-  sniffing and implicit globals removed from site.js.
-
-## Platform & operations
-
-- Dev docker: compiled views chowned to www-data after the entrypoint
-  `view:cache` warmup (root-owned cache previously broke recompilation
-  with `touch(): Utime failed` 500s on edited templates).
-- Horizon memory limit raised 64 → 128 MB.
-- Demo: composer install ordering fixed, dev dependencies kept,
-  heartbeat never hard-fails; laravel/tinker moved to require.
+- ADR 0036/0037 — single decimal path for bonus arithmetic and
+  centralized forum-counter invalidation, both ratcheted.
+- ADR 0043/0044/0045 — no Alpine on legacy-chrome pages, escaping only
+  in the output layer, no forms as direct table children.
+- **Post-merge E2E harness** — the full wave was re-verified in a
+  browser against a live stack before tagging; it caught the anonymous
+  comment select gap that unit tests structurally could not.
+- Mutation-testing coverage extended across the new authorization
+  matrices (TorrentPolicy boolean chains, comment access paths).
 
 ## Upgrade Notes
 
 1. Run `php artisan app:upgrade` (or `php artisan migrate --force`) —
-   one new migration applies: `users.email` becomes unique. **The
-   migration refuses loudly if duplicate emails exist** — if it fails,
-   deduplicate the affected rows and re-run.
-2. **Retired pages:** `mysql_stats`, `mailtest`, `testip`, `usersearch`,
-   `adduser`, `unco`, `increment-bulk` and `clearcache` are gone —
-   update any staff bookmarks/links; user search and creation live in
-   the Filament panel.
-3. **Classic theme:** `classic/theme.css` is merged into `modern.css` —
-   if you maintained per-pack overrides, re-check them against the
-   unified cascade.
+   two new migrations apply:
+   - `offers.name` gains a unique index. **The migration fails loudly
+     if duplicate offer names exist** — deduplicate and re-run.
+   - HTML entities stored in `users.avatar` are decoded in place
+     (values with a bare `&` are left untouched — they were stored raw).
+2. **Behavior changes to be aware of:**
+   - Members can no longer enumerate unreviewed torrents through the
+     search filter — if your site runs with approval icons on, this is
+     the intended tightening, not a regression.
+   - Block lists are now owner-only; friend lists respect the target's
+     privacy setting.
+   - Users flagged for password change can now actually reach the
+     password form — expect a wave of overdue password rotations.
+3. **SMTP credentials:** if the staff log was ever broadly visible,
+   rotate the SMTP password — earlier versions logged it on mail-config
+   tests.
 
 ### Pending security deprecation — legacy `md5` password hashes
 
 Per ADR 0015 the md5 verification branch is scheduled for removal with
-the amended deadline **2027-04-17** (the original 2026-10-17 deadline
-passed without the production measurement; the maintainer extended it
-by six months — see the ADR 0015 amendment in `AGENTS.md`). The
-measurement step is independent of the deadline and should happen early:
+the amended deadline **2027-04-17** (see the ADR 0015 amendment in
+`AGENTS.md`). The measurement step is independent of the deadline and
+should happen early:
 
 1. Run `php artisan users:legacy-hash-report` on production and record
    the md5 count here: **TODO (operator)**.
@@ -286,19 +284,19 @@ measurement step is independent of the deadline and should happen early:
 
 ### Post-release checklist for the maintainer
 
-- [x] Regenerate the previous-release fixture **at the v2.4.0 tag** per
+- [ ] Regenerate the previous-release fixture **at the v2.5.0 tag** per
   the release process above and update `PREVIOUS_RELEASE` in
-  `.github/workflows/ci.yml`. Done in #1634.
+  `.github/workflows/ci.yml`.
 - [ ] Run `php artisan users:legacy-hash-report` on production and
   record the md5 count in the deprecation section above.
 
 ## Full Changelog
 
-111 pull requests (#1519–#1632) — too long to enumerate here. Generate
+36 pull requests (#1634–#1673) — too long to enumerate here. Generate
 the per-PR list with:
 
 ```bash
-git log --merges --format='%s' v2.3.0..HEAD | grep 'Merge pull request'
+git log --merges --format='%s' v2.4.0..HEAD | grep 'Merge pull request'
 ```
 
 The thematic digest above covers all user-facing and operator-facing

@@ -37,7 +37,10 @@ class TechnicalInformation
             if (empty($value)) {
                 continue;
             }
-            $rowKeyValue = explode(':', $value);
+            // Audit5 N32: values legitimately contain colons (16:9 aspect,
+            // 1:30:00 duration) — split on the first colon only or the row
+            // shatters into 3+ parts and is silently dropped.
+            $rowKeyValue = explode(':', $value, 2);
             $rowKeyValue = array_filter(array_map([$this, 'trim'], $rowKeyValue));
             if (count($rowKeyValue) == 1) {
                 $parentKey = $rowKeyValue[0];

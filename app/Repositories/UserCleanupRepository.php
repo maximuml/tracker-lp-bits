@@ -48,11 +48,14 @@ final class UserCleanupRepository extends BaseRepository
 
     public function deleteStaleUnconfirmedAccounts(int $deadlineTs): int
     {
+        // Audit5 N25: NULL comparison never matches — accounts that never
+        // logged in (the common case for stale pending) escaped cleanup.
+        // Fall back to the registration date for NULL activity columns.
         return User::query()
             ->where('status', UserStatus::PENDING->value)
             ->whereRaw('added < FROM_UNIXTIME(?)', [$deadlineTs])
-            ->whereRaw('last_login < FROM_UNIXTIME(?)', [$deadlineTs])
-            ->whereRaw('last_access < FROM_UNIXTIME(?)', [$deadlineTs])
+            ->whereRaw('COALESCE(last_login, added) < FROM_UNIXTIME(?)', [$deadlineTs])
+            ->whereRaw('COALESCE(last_access, added) < FROM_UNIXTIME(?)', [$deadlineTs])
             ->delete();
     }
 
@@ -95,11 +98,20 @@ final class UserCleanupRepository extends BaseRepository
             throw new InvalidArgumentException("unsupported inactive-user date column: {$dateColumn}");
         }
 
+        // Audit5 N25: same NULL trap as the unconfirmed cleanup — never
+        // active accounts (NULL last_login/last_access) are the most
+        // inactive of all, yet never matched the comparison.
+        if (in_array($dateColumn, ['last_login', 'last_access'], true)) {
+            $dateCondition = fn ($query) => $query->whereRaw("COALESCE({$dateColumn}, added) < ?", [$before]);
+        } else {
+            $dateCondition = fn ($query) => $query->where($dateColumn, '<', $before);
+        }
+
         return User::query()
             ->where('parked', $parked ? 1 : 0)
             ->where('status', UserStatus::CONFIRMED->value)
             ->where('class', '<', $maxClass)
-            ->where($dateColumn, '<', $before)
+            ->where($dateCondition)
             ->where('enabled', true)
             ->when($iniUpload !== null, function ($query) use ($iniUpload): void {
                 $query->where('downloaded', 0)
@@ -120,7 +132,9 @@ final class UserCleanupRepository extends BaseRepository
             ->where('last_access', '<', $before)
             ->select(['id', 'username', 'lang'])
             ->orderBy('id', 'asc')
-            ->chunk($chunkSize, $callback);
+            // Audit5 N26: offset-based chunk() skips rows when the callback
+            // deletes them — chunkById pages by key and is deletion-safe.
+            ->chunkById($chunkSize, $callback);
     }
 
     /**

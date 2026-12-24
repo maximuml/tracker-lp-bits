@@ -403,7 +403,9 @@ class MessagePageService
 
         $message = $messageModel->toArray();
 
-        $subject = 'Fwd: '.htmlspecialchars((string) ($message['subject'] ?? ''));
+        // Audit5 N33: pre-encoding here double-encodes in the form input
+        // (Blade escapes on output) and corrupts the stored subject on save.
+        $subject = 'Fwd: '.(string) ($message['subject'] ?? '');
         $from = (int) ($message['receiver'] ?? 0);
         $orig = (int) ($message['sender'] ?? 0);
 

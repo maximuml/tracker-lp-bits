@@ -119,9 +119,10 @@ final class OfferEditBuilderTest extends TestCase
         $r = $this->editBuilder()->build($this->actor(['id' => 7]), 7, $this->request(), 1);
 
         $this->assertSame(5, $r['id']);
-        $this->assertSame('&lt;b&gt;Offer&lt;/b&gt;', $r['title']);
+        // Audit5 N33: raw values now — escaping happens at output.
+        $this->assertSame('<b>Offer</b>', $r['title']);
         $this->assertSame(3, $r['catId']);
-        $this->assertSame('descr &amp; &lt;i&gt;stuff&lt;/i&gt;', $r['bodyContent']);
+        $this->assertSame('descr & <i>stuff</i>', $r['bodyContent']);
         $this->assertNotEmpty($r['catOptions']);
         $this->assertContains('ZZ Category', array_map(static fn ($o) => $o->name, $r['catOptions']));
     }

@@ -75,7 +75,8 @@ final class OfferVoteListBuilderTest extends TestCase
 
         $this->assertSame(5, $r['offerId']);
         $this->assertTrue($r['hasVotes']);
-        $this->assertSame('Cool &amp; &lt;offer&gt;', $r['offerName']);
+        // Audit5 N33: raw value — escaped at output.
+        $this->assertSame('Cool & <offer>', $r['offerName']);
         $this->assertSame('yeah', $r['rows'][0]['vote']);
         $this->assertSame('against', $r['rows'][1]['vote']);
         $this->assertSame('unknown', $r['rows'][2]['vote']);

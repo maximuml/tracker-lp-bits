@@ -94,6 +94,9 @@ final class TorrentPromotionCleanupTask implements CleanupTask
             TorrentPromotion::FREE_TWO_TIMES_UP->value,
             TorrentPromotion::HALF_DOWN->value,
             TorrentPromotion::HALF_DOWN_TWO_TIMES_UP->value,
+            // Audit5 N27: ONE_THIRD_DOWN was missing here — a transition to
+            // 30% silently degraded the torrent to NORMAL.
+            TorrentPromotion::ONE_THIRD_DOWN->value,
         ];
         $targetState = in_array($toState, $validStates, true) ? $toState : TorrentPromotion::NORMAL->value;
 
@@ -104,6 +107,7 @@ final class TorrentPromotionCleanupTask implements CleanupTask
             TorrentPromotion::FREE_TWO_TIMES_UP->value => '2X Free',
             TorrentPromotion::HALF_DOWN->value => '50%',
             TorrentPromotion::HALF_DOWN_TWO_TIMES_UP->value => '2X 50%',
+            TorrentPromotion::ONE_THIRD_DOWN->value => '30%',
         ];
         $become = $becomeMap[$targetState];
 

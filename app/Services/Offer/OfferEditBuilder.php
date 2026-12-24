@@ -36,7 +36,9 @@ final class OfferEditBuilder
             PageResponses::abort(__('offers.std_error'), __('offers.std_cannot_edit_others_offer'));
         }
 
-        $body = htmlspecialchars((string) ($offer->descr ?? ''));
+        // Audit5 N33: no pre-encoding — the editor escapes on output,
+        // otherwise saving bakes entities into the data.
+        $body = (string) ($offer->descr ?? '');
         $id2 = (int) ($offer->category ?? 0);
 
         $catOptions = [];
@@ -47,7 +49,7 @@ final class OfferEditBuilder
 
         return [
             'id' => $id,
-            'title' => htmlspecialchars(trim((string) ($offer->name ?? ''))),
+            'title' => trim((string) ($offer->name ?? '')),
             'catId' => $id2,
             'catOptions' => $catOptions,
             'bodyContent' => $body,

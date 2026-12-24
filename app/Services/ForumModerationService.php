@@ -120,12 +120,35 @@ final class ForumModerationService implements ForumModerationServiceInterface
             PageResponses::abort(__('forums.std_delete_topic'), (__('forums.std_delete_topic_note')).view('components.forums.confirm-form', ['action' => 'deletetopic', 'name' => 'topicid', 'value' => $topicid, 'text' => __('forums.std_here')])->render().__('forums.std_if_sure'), false);
         }
 
+        if (! $this->deleteTopicById($topicid)) {
+            return $this->redirectTo('/forums');
+        }
+
+        return $this->redirectTo('?action=viewforum&forumid='.$forumid);
+    }
+
+    /**
+     * Shared topic deletion for both web and API channels (audit5 N21):
+     * repository delete + counter invalidation + start-topic bonus reversal.
+     * Authorization stays with the caller — the channels check it
+     * differently. Returns false when the topic was already gone, so the
+     * bonus is never charged twice (audit F7).
+     */
+    public function deleteTopicById(int $topicid): bool
+    {
+        $topic = $this->data->topics->getTopic($topicid);
+        if ($topic === null) {
+            return false;
+        }
+        $forumid = (int) $topic->forumid;
+        $targetUserid = (int) $topic->userid;
+
         // Audit F7: the bonus reversal is tied to winning the delete —
         // a repeat request finds the topic gone and must not charge the
         // author a second time.
         $deleted = $this->topicModerationRepository->deleteTopic($topicid);
         if (! $deleted) {
-            return $this->redirectTo('/forums');
+            return false;
         }
 
         // ADR 0037/audit2-3: the daily and per-entity counters are written
@@ -137,7 +160,7 @@ final class ForumModerationService implements ForumModerationServiceInterface
         $starttopicBonus = SiteConfig::current()->bonus->startTopic();
         $this->data->ledger->revoke((int) $targetUserid, (float) $starttopicBonus, BusinessType::BONUS_REVERSAL, 'Start topic bonus revoked');
 
-        return $this->redirectTo('?action=viewforum&forumid='.$forumid);
+        return true;
     }
 
     public function deletePost(Request $request): RedirectResponse

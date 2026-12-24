@@ -215,6 +215,7 @@ final class TopicControllerTest extends TestCase
         /** @var TopicRepository&Mockery\MockInterface $topicRepo */
         $topicRepo = Mockery::mock(TopicRepository::class);
         $topicRepo->shouldReceive('isModeratorOfTopic')->once()->andReturn(true);
+        $topicRepo->shouldReceive('getTopic')->andReturn($topic);
         app()->instance(TopicRepository::class, $topicRepo);
 
         /** @var TopicModerationRepository&Mockery\MockInterface $topicModRepo */

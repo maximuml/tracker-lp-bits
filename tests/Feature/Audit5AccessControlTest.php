@@ -173,4 +173,139 @@ final class Audit5AccessControlTest extends TestCase
 
         $this->assertSame(0, $vm->rows[0]->userId);
     }
+
+    public function test_comment_table_factory_masks_self_edit_attribution_for_anonymous(): void
+    {
+        $author = $this->createUser();
+        $viewer = $this->createUser();
+        /** @var Comment $comment */
+        $comment = Comment::factory()->create([
+            'user' => $author->id,
+            'anonymous' => 1,
+            'editedby' => $author->id,
+            'editdate' => now(),
+        ]);
+
+        $this->actingAs($viewer, 'nexus-web');
+
+        $factory = app(CommentTableFactory::class);
+        $vm = $factory->build([$comment->toArray()], 'torrent', (int) $comment->torrent);
+
+        $this->assertStringNotContainsString((string) $author->username, (string) $vm->rows[0]->editedBy);
+    }
+
+    public function test_comment_table_factory_shows_staff_edit_attribution(): void
+    {
+        $author = $this->createUser();
+        $staff = $this->createUser();
+        $viewer = $this->createUser();
+        /** @var Comment $comment */
+        $comment = Comment::factory()->create([
+            'user' => $author->id,
+            'anonymous' => 1,
+            'editedby' => $staff->id,
+            'editdate' => now(),
+        ]);
+
+        $this->actingAs($viewer, 'nexus-web');
+
+        $factory = app(CommentTableFactory::class);
+        $vm = $factory->build([$comment->toArray()], 'torrent', (int) $comment->torrent);
+
+        // editor is a different user — attribution is not the anonymous author's identity
+        $this->assertNotNull($vm->rows[0]->editedBy);
+    }
+
+    private function setAuthoritySetting(string $name, string $value): void
+    {
+        DB::table('settings')->updateOrInsert(
+            ['name' => $name],
+            ['value' => $value, 'autoload' => 1, 'updated_at' => now()]
+        );
+        Settings::resetCache();
+    }
+
+    private function pendingTorrent(int $ownerId, int $approvalStatus = 0): Torrent
+    {
+        /** @var Torrent $torrent */
+        $torrent = Torrent::factory()->create([
+            'owner' => $ownerId,
+            'approval_status' => $approvalStatus,
+            'banned' => 0,
+        ]);
+
+        return $torrent;
+    }
+
+    public function test_policy_approver_without_seebanned_can_view_pending(): void
+    {
+        // approval permission class threshold below seebanned — user has approval only
+        $this->setAuthoritySetting('authority.torrent-approval', '2');
+        $this->setAuthoritySetting('authority.seebanned', '12');
+        $this->setAuthoritySetting('torrent.approval_status_none_visible', 'no');
+
+        $owner = $this->createUser();
+        $approver = $this->createUser(UserClassEnum::ELITE_USER->value); // class 3: >= 2 approval, < 12 seebanned
+        $torrent = $this->pendingTorrent((int) $owner->id);
+
+        $policy = new TorrentPolicy;
+        $this->assertTrue($policy->view($approver, $torrent));
+    }
+
+    public function test_policy_seebanned_without_approval_can_view_pending(): void
+    {
+        // default-ish thresholds: seebanned 12, approval 14 — class 12/13 has seebanned only
+        $this->setAuthoritySetting('authority.torrent-approval', '14');
+        $this->setAuthoritySetting('authority.seebanned', '12');
+        $this->setAuthoritySetting('torrent.approval_status_none_visible', 'no');
+
+        $owner = $this->createUser();
+        $viewer = $this->createUser(UserClassEnum::UPLOADER->value); // class 12
+        $torrent = $this->pendingTorrent((int) $owner->id);
+
+        $policy = new TorrentPolicy;
+        $this->assertTrue($policy->view($viewer, $torrent));
+    }
+
+    public function test_policy_regular_user_can_view_approved_torrent(): void
+    {
+        $this->setAuthoritySetting('torrent.approval_status_none_visible', 'no');
+
+        $owner = $this->createUser();
+        $viewer = $this->createUser(UserClassEnum::USER->value);
+        $torrent = $this->pendingTorrent((int) $owner->id, TorrentApprovalStatus::ALLOW->value);
+
+        $policy = new TorrentPolicy;
+        $this->assertTrue($policy->view($viewer, $torrent));
+    }
+
+    public function test_policy_regular_user_can_view_pending_when_none_visible(): void
+    {
+        $this->setAuthoritySetting('torrent.approval_status_none_visible', 'yes');
+
+        $owner = $this->createUser();
+        $viewer = $this->createUser(UserClassEnum::USER->value);
+        $torrent = $this->pendingTorrent((int) $owner->id);
+
+        $policy = new TorrentPolicy;
+        $this->assertTrue($policy->view($viewer, $torrent));
+    }
+
+    public function test_policy_regular_user_denied_banned_torrent(): void
+    {
+        $owner = $this->createUser();
+        $viewer = $this->createUser(UserClassEnum::USER->value);
+        /** @var Torrent $torrent */
+        $torrent = Torrent::factory()->create([
+            'owner' => (int) $owner->id,
+            'approval_status' => TorrentApprovalStatus::ALLOW->value,
+            'banned' => 1,
+        ]);
+
+        $policy = new TorrentPolicy;
+        $this->assertFalse($policy->view($viewer, $torrent));
+        /** @var User $ownerModel */
+        $ownerModel = User::find($owner->id);
+        $this->assertTrue($policy->view($ownerModel, $torrent));
+    }
 }

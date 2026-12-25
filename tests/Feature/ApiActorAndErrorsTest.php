@@ -75,6 +75,7 @@ final class ApiActorAndErrorsTest extends TestCase
 
         $this->asTokenOwner($user)->getJson('/api/v1/comments?type[]=torrent&parent_id=1')->assertUnprocessable();
         $this->getJson('/api/v1/agent-allows/999999999')->assertNotFound();
+        $this->deleteJson('/api/v1/agent-allows/1abc')->assertNotFound();
     }
 
     /** @return array<string, array{\Throwable, int, bool}> */

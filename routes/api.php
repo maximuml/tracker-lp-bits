@@ -185,10 +185,10 @@ Route::group(['middleware' => ['auth:sanctum', 'actor.refresh']], function () {
     });
 
     Route::group(['middleware' => ['checkUserStatus']], function () {
-        Route::apiResource('agent-allows', AgentAllowController::class)->only(['index', 'show'])->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_LIST));
-        Route::apiResource('agent-allows', AgentAllowController::class)->only(['store', 'destroy'])->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_MANAGE));
-        Route::put('agent-allows/{agent_allow}', [AgentAllowController::class, 'update'])->name('agent-allows.update')->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_MANAGE));
-        Route::patch('agent-allows/{agent_allow}', [AgentAllowController::class, 'update'])->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_MANAGE));
+        Route::apiResource('agent-allows', AgentAllowController::class)->only(['index', 'show'])->whereNumber('agent_allow')->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_LIST));
+        Route::apiResource('agent-allows', AgentAllowController::class)->only(['store', 'destroy'])->whereNumber('agent_allow')->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_MANAGE));
+        Route::put('agent-allows/{agent_allow}', [AgentAllowController::class, 'update'])->name('agent-allows.update')->whereNumber('agent_allow')->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_MANAGE));
+        Route::patch('agent-allows/{agent_allow}', [AgentAllowController::class, 'update'])->whereNumber('agent_allow')->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_MANAGE));
         Route::get('all-agent-allows', [AgentAllowController::class, 'all'])
             ->middleware(Permissions::abilityLabel(RoutePermissionEnum::AGENT_ALLOW_ALL));
         Route::post('agent-check', [AgentAllowController::class, 'check'])

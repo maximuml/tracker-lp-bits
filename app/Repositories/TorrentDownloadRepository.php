@@ -194,7 +194,7 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
         $secret = Cache::remember("torrent_secret_{$uid}_{$id}", 3600, function () use ($id, $uid) {
             return TorrentSecret::query()
                 ->where('uid', $uid)
-                ->whereIn('torrent_id', [0, $id])
+                ->where(fn ($query) => $query->whereNull('torrent_id')->orWhere('torrent_id', $id))
                 ->orderBy('torrent_id', 'desc')
                 ->orderBy('id', 'desc')
                 ->first() ?? false;
@@ -206,7 +206,7 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
         if ($initializeIfNotExists) {
             $insert = [
                 'uid' => $uid,
-                'torrent_id' => 0,
+                'torrent_id' => null,
                 'secret' => Str::random(),
             ];
             Logger::writeWithContext((string) ('[INSERT_TORRENT_SECRET] uid='.$uid.' torrent_id='.$id), (string) 'info', (bool) false);
@@ -226,7 +226,7 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
         $insert = [
             'uid' => $uid,
             'secret' => Str::random(),
-            'torrent_id' => $torrentId,
+            'torrent_id' => $torrentId > 0 ? $torrentId : null,
         ];
         if ($torrentId > 0) {
             TorrentSecret::query()->insert($insert);

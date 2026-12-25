@@ -69,6 +69,9 @@ final class UsercpSecurityCommand
                 // Builder updates bypass the partition observer.
                 UserPartitionSync::sync($userId, $data);
             }
+            if ($revokeSessions) {
+                User::query()->findOrFail($userId)->tokens()->delete();
+            }
             if ($resetAuthKey) {
                 $this->torrentDownloadRepository->resetTrackerReportAuthKeySecret($userId);
             }

@@ -254,7 +254,7 @@
         },
         {
             "file": "app/Repositories/CommentRepository.php",
-            "line": 192,
+            "line": 193,
             "op": "invalidate",
             "family": "{\u2026}__last_comment_content"
         },
@@ -560,7 +560,7 @@
         },
         {
             "file": "app/Repositories/UsercpSecurityCommand.php",
-            "line": 343,
+            "line": 346,
             "op": "invalidate",
             "family": "key:Token::challengeKey"
         },

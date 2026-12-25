@@ -57,12 +57,22 @@ class TopicModerationRepository extends BaseRepository
      */
     public function deleteTopic(int $topicid): bool
     {
-        return DB::transaction(function () use ($topicid) {
+        // Lock ordering: posting paths take the forum row first (counter
+        // increment) and only then touch topic/post rows. Deletion must
+        // acquire the same forum-first order — locking the topic first
+        // and the forum last deadlocks against concurrent replies.
+        $forumid = (int) (Topic::query()->where('id', $topicid)->value('forumid') ?? 0);
+        if ($forumid === 0) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($topicid, $forumid) {
+            Forum::query()->where('id', $forumid)->lockForUpdate()->first(['id']);
+
             $topic = Topic::query()->where('id', $topicid)->lockForUpdate()->first(['id', 'forumid']);
             if ($topic === null) {
                 return false;
             }
-            $forumid = (int) $topic->forumid;
             $postCount = (int) Post::query()->where('topicid', $topicid)->count();
 
             Topic::query()->where('id', $topicid)->delete();
@@ -75,7 +85,7 @@ class TopicModerationRepository extends BaseRepository
             );
 
             return true;
-        });
+        }, 3);
     }
 
     public function updateTopicLocked(int $topicid, bool $locked): bool

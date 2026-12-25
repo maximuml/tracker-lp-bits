@@ -18,6 +18,7 @@ use App\Services\BonusPurchaseService;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Tests\Attributes\TestCategory;
 use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
@@ -86,9 +87,9 @@ final class BonusPurchaseServiceTest extends TestCase
 
         try {
             $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
-            $this->fail('Expected LogicException when H&R is disabled');
-        } catch (\LogicException $e) {
-            $this->assertStringContainsString('not enabled', $e->getMessage());
+            $this->fail('Expected ValidationException when H&R is disabled');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('not enabled', json_encode($e->errors()));
             $this->assertSame(10000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
         }
     }
@@ -108,8 +109,7 @@ final class BonusPurchaseServiceTest extends TestCase
         $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
         $bonusAfterFirst = (float) DB::table('users')->where('id', $user->id)->value('seedbonus');
 
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('already pardoned');
+        $this->expectException(ValidationException::class);
         try {
             $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
         } finally {
@@ -120,13 +120,76 @@ final class BonusPurchaseServiceTest extends TestCase
         }
     }
 
+    /**
+     * Production bug: cancelling a completed (REACHED) H&R charged the user
+     * for nothing, and every domain failure surfaced as a 500 because
+     * LogicException is not user-facing. Only INSPECTING/UNREACHED — the
+     * same set staff pardon accepts — may be cancelled, and rejections
+     * must be ValidationException (422), never LogicException.
+     */
+    public function test_consume_to_cancel_hit_and_run_rejects_reached_without_charge(): void
+    {
+        $user = User::factory()->create(['seedbonus' => 10000.0]);
+        $hitAndRun = HitAndRun::factory()->create([
+            'uid' => $user->id,
+            'status' => HitAndRunStatus::REACHED->value,
+        ]);
+
+        try {
+            $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
+            $this->fail('Expected ValidationException for completed H&R');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('can not be cancelled', json_encode($e->errors()));
+        }
+        $this->assertSame(10000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        $this->assertSame(
+            HitAndRunStatus::REACHED->value,
+            HitAndRun::query()->where('id', $hitAndRun->id)->value('status')
+        );
+    }
+
+    public function test_consume_to_cancel_hit_and_run_allows_unreached(): void
+    {
+        $user = User::factory()->create(['seedbonus' => 10000.0]);
+        $hitAndRun = HitAndRun::factory()->create([
+            'uid' => $user->id,
+            'status' => HitAndRunStatus::UNREACHED->value,
+        ]);
+
+        $this->assertTrue($this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id));
+        $this->assertSame(
+            HitAndRunStatus::PARDONED->value,
+            HitAndRun::query()->where('id', $hitAndRun->id)->value('status')
+        );
+    }
+
+    public function test_consume_to_cancel_hit_and_run_insufficient_bonus_is_user_facing(): void
+    {
+        $user = User::factory()->create(['seedbonus' => 0.0]);
+        $hitAndRun = HitAndRun::factory()->create([
+            'uid' => $user->id,
+            'status' => HitAndRunStatus::INSPECTING->value,
+        ]);
+
+        try {
+            $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
+            $this->fail('Expected ValidationException for insufficient bonus');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('not enough', json_encode($e->errors()));
+        }
+        $this->assertSame(
+            HitAndRunStatus::INSPECTING->value,
+            HitAndRun::query()->where('id', $hitAndRun->id)->value('status')
+        );
+    }
+
     public function test_consume_to_cancel_hit_and_run_rejects_other_users_row(): void
     {
         $user = User::factory()->create(['seedbonus' => 10000.0]);
         $other = User::factory()->create();
         $hitAndRun = HitAndRun::factory()->create(['uid' => $other->id]);
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(ValidationException::class);
         $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
     }
 

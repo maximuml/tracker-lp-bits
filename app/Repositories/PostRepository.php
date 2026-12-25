@@ -160,14 +160,21 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
 
     public function deletePost(int $postid, int $topicid, int $forumid): bool
     {
-        $deleted = Post::query()->where('id', $postid)->where('topicid', $topicid)->delete();
-        if ($deleted === 0) {
-            return false;
-        }
+        // Same forum-first lock ordering as posting and topic deletion:
+        // the counter update and the row delete commit together, and no
+        // transaction holds a post row while waiting for the forum row.
+        return DB::transaction(function () use ($postid, $topicid, $forumid) {
+            Forum::query()->where('id', $forumid)->lockForUpdate()->first(['id']);
 
-        Forum::query()->where('id', $forumid)->update(['postcount' => DB::raw('GREATEST(CAST(postcount AS SIGNED) - 1, 0)')]);
+            $deleted = Post::query()->where('id', $postid)->where('topicid', $topicid)->delete();
+            if ($deleted === 0) {
+                return false;
+            }
 
-        return true;
+            Forum::query()->where('id', $forumid)->update(['postcount' => DB::raw('GREATEST(CAST(postcount AS SIGNED) - 1, 0)')]);
+
+            return true;
+        }, 3);
     }
 
     public function countForumSearchPosts(string $keywords, int $minClass): int

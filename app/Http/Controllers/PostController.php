@@ -105,17 +105,22 @@ class PostController extends Controller
         // (ForumService::handlePost), and destroy() revokes it.
         $makepostBonus = SiteConfig::current()->bonus->makePost();
         $date = now()->toDateTimeString();
+        // Lock ordering: the forum row is taken first, exactly as in the
+        // web posting path (ForumPostingService) and topic deletion — a
+        // transaction that grabs topic/user rows first and the forum row
+        // last deadlocks against topic moderation holding the inverse order.
         $postId = DB::transaction(function () use ($topic, $forum, $user, $dto, $date, $makepostBonus): int {
+            $this->forumRepository->incrementForumPostCount((int) $forum->id);
+
             $postId = $this->postRepository->createPost((int) $topic->id, (int) $user->id, $dto->body, $date);
 
             $this->bonusLedger->award((int) $user->id, $makepostBonus, BusinessType::FORUM_POST_BONUS, 'Make post');
 
             $this->topicRepository->setTopicLastPost((int) $topic->id, $postId);
-            $this->forumRepository->incrementForumPostCount((int) $forum->id);
             $this->postRepository->updateUserLastPost((int) $user->id, $date);
 
             return $postId;
-        });
+        }, 3);
 
         $post = $this->postLookupRepository->getPostOrFail($postId);
         $post->load('user');

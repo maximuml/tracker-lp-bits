@@ -33,7 +33,7 @@ final class CommentService
         private readonly BonusLedgerServiceInterface $ledger,
     ) {}
 
-    public function post(User $user, string $type, int $parentId, string $body): int
+    public function post(User $user, string $type, int $parentId, string $body, bool $anonymous = false): int
     {
         $this->authorizeComment($user, $type, $parentId);
         $this->assertNotFlood($user);
@@ -43,7 +43,7 @@ final class CommentService
             abort(404, __('comment.std_no_torrent_id'));
         }
 
-        $newId = $this->commentRepository->create($parentId, $type, $body, (int) $user->id);
+        $newId = $this->commentRepository->create($parentId, $type, $body, (int) $user->id, $anonymous);
         $this->deleteCache($type, $parentId);
         $this->sendCommentPm($type, $parentId, (int) $parent['owner'], (string) $parent['name'], (int) $user->id);
         $this->applyBonus('+', (int) $user->id);

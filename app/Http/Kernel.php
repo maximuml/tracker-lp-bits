@@ -22,6 +22,7 @@ use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RecordHttpMetrics;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedisDegradedMode;
+use App\Http\Middleware\RefreshActorContext;
 use App\Http\Middleware\RejectGetMutations;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResponseTimeHeader;
@@ -136,6 +137,7 @@ class Kernel extends HttpKernel
         'legacy.shim.count' => CountLegacyShim::class,
         'metrics.access' => MetricsAccess::class,
         'passkey.v2' => PasskeyV2Enabled::class,
+        'actor.refresh' => RefreshActorContext::class,
     ];
 
     /** @var array<string, string> */

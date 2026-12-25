@@ -44,7 +44,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+Route::group(['middleware' => ['auth:sanctum', 'actor.refresh']], function () {
 
     Route::group(['middleware' => ['checkUserStatus']], function () {
 

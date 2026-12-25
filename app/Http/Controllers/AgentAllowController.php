@@ -72,7 +72,7 @@ class AgentAllowController extends Controller
      */
     public function show($id): array
     {
-        $result = $this->repository->getDetail($id);
+        $result = $this->repository->getDetail((int) $id);
         $resource = new AgentAllowResource($result);
 
         return $this->success($resource);
@@ -87,7 +87,7 @@ class AgentAllowController extends Controller
     public function update(AgentAllowRequest $request, $id): array
     {
         $data = $this->normalizeBooleanFields($request->validated());
-        $result = $this->repository->update($data, $id);
+        $result = $this->repository->update($data, (int) $id);
         $resource = new AgentAllowResource($result);
 
         return $this->success($resource);
@@ -101,7 +101,7 @@ class AgentAllowController extends Controller
      */
     public function destroy($id): array
     {
-        $result = $this->repository->delete($id);
+        $result = $this->repository->delete((int) $id);
 
         return $this->success($result);
     }

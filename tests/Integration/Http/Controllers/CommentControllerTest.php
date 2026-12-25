@@ -10,6 +10,7 @@ use App\Models\Comment;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\CommentRepository;
+use App\Services\CommentService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ final class CommentControllerTest extends TestCase
         Comment::factory()->create(['torrent' => $torrent->id, 'user' => $user->id]);
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = Request::create('/api/comments', 'GET', [
             'type' => 'torrent',
             'parent_id' => $torrent->id,
@@ -59,7 +60,7 @@ final class CommentControllerTest extends TestCase
         $torrent = Torrent::factory()->create();
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = PrepareCommentRequest::create('/api/comments', 'POST', [
             'type' => 'torrent',
             'torrent_id' => $torrent->id,
@@ -86,7 +87,7 @@ final class CommentControllerTest extends TestCase
         $torrent = Torrent::factory()->create();
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = PrepareCommentRequest::create('/api/comments', 'POST', [
             'type' => 'torrent',
             'torrent_id' => $torrent->id,
@@ -115,7 +116,7 @@ final class CommentControllerTest extends TestCase
         Auth::login($user);
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = PrepareCommentRequest::create('/api/comments', 'POST', [
             'text' => 'Missing type',
         ]);
@@ -135,7 +136,7 @@ final class CommentControllerTest extends TestCase
         $torrent = Torrent::factory()->create();
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = PrepareCommentRequest::create('/api/comments', 'POST', [
             'type' => 'torrent',
             'torrent_id' => $torrent->id,
@@ -155,7 +156,7 @@ final class CommentControllerTest extends TestCase
         Auth::login($user);
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = PrepareCommentRequest::create('/api/comments', 'POST', [
             'type' => 'invalid_type',
             'torrent_id' => 1,
@@ -163,9 +164,9 @@ final class CommentControllerTest extends TestCase
         ]);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
+        $request->validateResolved();
 
         $controller->store($request);
-        $request->validateResolved();
     }
 
     public function test_store_fails_when_torrent_id_missing_for_torrent_type(): void
@@ -176,7 +177,7 @@ final class CommentControllerTest extends TestCase
         Auth::login($user);
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = PrepareCommentRequest::create('/api/comments', 'POST', [
             'type' => 'torrent',
             'text' => 'Missing torrent_id',
@@ -195,7 +196,7 @@ final class CommentControllerTest extends TestCase
         $torrent = Torrent::factory()->create(['comments' => 0]);
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = PrepareCommentRequest::create('/api/comments', 'POST', [
             'type' => 'torrent',
             'torrent_id' => $torrent->id,
@@ -221,7 +222,7 @@ final class CommentControllerTest extends TestCase
         Auth::login($viewer);
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         $request = Request::create('/api/comments', 'GET', [
             'type' => 'torrent',
             'parent_id' => (int) $bannedTorrent->getKey(),
@@ -243,7 +244,7 @@ final class CommentControllerTest extends TestCase
         Auth::login($viewer);
 
         $repository = new CommentRepository;
-        $controller = new CommentController($repository);
+        $controller = new CommentController($repository, app(CommentService::class));
         // no type param — the parent_id branch must still authorize
         $request = Request::create('/api/comments', 'GET', [
             'parent_id' => (int) $bannedTorrent->getKey(),

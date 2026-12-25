@@ -8,6 +8,7 @@ use App\Http\Responses\ProblemDetails;
 use App\Support\Api;
 use App\Support\Logger;
 use App\Support\PageResponses;
+use App\Support\SafeExceptionMessage;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
@@ -192,14 +193,16 @@ class Handler extends ExceptionHandler
     protected function prepareJsonResponse($request, Throwable $e)
     {
         $httpStatusCode = $this->getHttpStatusCode($e);
-        $msg = $e->getMessage() ?: class_basename($e);
+        $msg = $httpStatusCode >= 500 && ! $e instanceof HttpExceptionInterface
+            ? 'Internal error'
+            : (SafeExceptionMessage::message($e) ?: class_basename($e));
         $trace = $e->getTraceAsString();
         $data = [];
         if (config('app.debug')) {
             $data['trace'] = $trace;
         }
         if ($e instanceof \Error || $e instanceof \ErrorException) {
-            Logger::writeWithContext((string) sprintf($e::class.': %s, trace: %s', $msg, $e->getTraceAsString()), (string) 'error', (bool) false);
+            Logger::writeWithContext((string) sprintf($e::class.': %s, trace: %s', $e->getMessage(), $e->getTraceAsString()), (string) 'error', (bool) false);
         }
 
         if ($this->isApiRoute($request)) {
@@ -235,6 +238,10 @@ class Handler extends ExceptionHandler
 
         if ($e instanceof SettingsValidationException) {
             return $e->getStatusCode();
+        }
+
+        if ($e instanceof \PDOException || $e instanceof \RedisException) {
+            return 500;
         }
 
         if (

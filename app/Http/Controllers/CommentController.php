@@ -8,20 +8,20 @@ use App\Http\Requests\PrepareCommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Torrent;
+use App\Models\User;
 use App\Repositories\CommentRepository;
+use App\Services\CommentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class CommentController extends Controller
 {
     /** @var mixed */
     private $repository;
 
-    /**
-     * @return mixed
-     */
-    public function __construct(CommentRepository $repository)
+    public function __construct(CommentRepository $repository, private readonly CommentService $commentService)
     {
         $this->repository = $repository;
     }
@@ -33,6 +33,10 @@ class CommentController extends Controller
      */
     public function index(Request $request): array
     {
+        $request->validate([
+            'type' => ['nullable', Rule::in(array_keys(Comment::TYPE_MAPS))],
+            'parent_id' => 'nullable|integer',
+        ]);
         // Audit5 N13: torrent comments follow the torrent view policy.
         // getList keys on parent_id, not torrent_id — authorize the actual parent.
         if ($request->type === 'torrent' || (! $request->filled('type') && $request->filled('parent_id'))) {
@@ -85,8 +89,13 @@ class CommentController extends Controller
     public function store(PrepareCommentRequest $request): array
     {
         $user = Auth::user();
-        $comment = $this->repository->store($this->prepareData($request), $user);
-        $resource = new CommentResource($comment);
+        if (! $user instanceof User) {
+            throw new \RuntimeException('unauthenticated');
+        }
+        $data = $this->prepareData($request);
+        $type = (string) $data['type'];
+        $id = $this->commentService->post($user, $type, (int) $data[$type], (string) $data['text'], (bool) $data['anonymous']);
+        $resource = new CommentResource(Comment::query()->findOrFail($id));
 
         return $this->success($resource);
     }

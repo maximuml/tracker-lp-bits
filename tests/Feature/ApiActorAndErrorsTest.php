@@ -30,7 +30,7 @@ final class ApiActorAndErrorsTest extends TestCase
 
     public function test_attendance_uses_the_token_owner(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
 
         $this->asTokenOwner($user)->postJson('/api/v1/attend')
             ->assertOk()->assertJsonPath('ret', 0)->assertJsonPath('data.uid', $user->id);
@@ -38,7 +38,7 @@ final class ApiActorAndErrorsTest extends TestCase
 
     public function test_poll_vote_is_stored_for_the_token_owner(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
         $pollId = (int) DB::table('polls')->insertGetId(['added' => now(), 'question' => 'q', 'option0' => 'a', 'option1' => 'b']);
 
         $this->asTokenOwner($user)->postJson('/api/v1/polls-vote', ['poll_id' => $pollId, 'choice' => 1])
@@ -49,8 +49,8 @@ final class ApiActorAndErrorsTest extends TestCase
 
     public function test_parked_user_cannot_comment_through_the_api(): void
     {
-        $user = User::factory()->create(['parked' => 1]);
-        $torrent = $this->torrent();
+        $user = $this->makeUser(['parked' => 1]);
+        $torrent = $this->makeTorrent(null, ['approval_status' => TorrentApprovalStatus::ALLOW->value]);
 
         $this->asTokenOwner($user)->postJson('/api/v1/comments', ['type' => 'torrent', 'torrent_id' => $torrent->id, 'text' => 'x'])
             ->assertForbidden();
@@ -59,8 +59,8 @@ final class ApiActorAndErrorsTest extends TestCase
 
     public function test_api_comment_uses_the_flood_limit_and_keeps_anonymity(): void
     {
-        $user = User::factory()->create(['class' => UserClass::USER->value]);
-        $torrent = $this->torrent();
+        $user = $this->makeUser(['class' => UserClass::USER->value]);
+        $torrent = $this->makeTorrent(null, ['approval_status' => TorrentApprovalStatus::ALLOW->value]);
         $body = ['type' => 'torrent', 'torrent_id' => $torrent->id, 'text' => 'x', 'anonymous' => true];
 
         $this->asTokenOwner($user)->postJson('/api/v1/comments', $body)->assertOk();
@@ -71,7 +71,7 @@ final class ApiActorAndErrorsTest extends TestCase
 
     public function test_malformed_api_parameters_are_not_server_errors(): void
     {
-        $user = User::factory()->create(['class' => UserClass::STAFFLEADER->value]);
+        $user = $this->makeUser(['class' => UserClass::STAFFLEADER->value]);
 
         $this->asTokenOwner($user)->getJson('/api/v1/comments?type[]=torrent&parent_id=1')->assertUnprocessable();
         $this->getJson('/api/v1/agent-allows/999999999')->assertNotFound();
@@ -97,8 +97,21 @@ final class ApiActorAndErrorsTest extends TestCase
         $this->assertSame(! $hidden, str_contains((string) $response->getContent(), $e->getMessage()));
     }
 
-    private function torrent(): Torrent
+    /** @param array<string, mixed> $attributes */
+    private function makeUser(array $attributes = []): User
     {
-        return Torrent::factory()->owner(User::factory()->create())->create(['approval_status' => TorrentApprovalStatus::ALLOW->value]);
+        $user = User::factory()->create($attributes);
+        $this->assertInstanceOf(User::class, $user);
+
+        return $user;
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function makeTorrent(?User $owner = null, array $attributes = []): Torrent
+    {
+        $torrent = Torrent::factory()->owner($owner ?? $this->makeUser())->create($attributes);
+        $this->assertInstanceOf(Torrent::class, $torrent);
+
+        return $torrent;
     }
 }

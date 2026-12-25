@@ -149,4 +149,19 @@ final class CommentServiceTest extends TestCase
 
         $this->assertTrue(true);
     }
+
+    public function test_post_stores_the_requested_anonymity(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        /** @var Torrent $torrent */
+        $torrent = Torrent::factory()->create();
+
+        $named = $this->comments->post($user, 'torrent', (int) $torrent->id, 'named');
+        User::query()->whereKey($user->id)->update(['last_comment' => null]);
+        $hidden = $this->comments->post($user->refresh(), 'torrent', (int) $torrent->id, 'hidden', true);
+
+        $this->assertDatabaseHas('comments', ['id' => $named, 'anonymous' => 0]);
+        $this->assertDatabaseHas('comments', ['id' => $hidden, 'anonymous' => 1]);
+    }
 }

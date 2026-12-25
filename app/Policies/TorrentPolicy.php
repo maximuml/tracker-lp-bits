@@ -63,7 +63,7 @@ class TorrentPolicy extends BasePolicy
 
     public function comment(User $user, Torrent $torrent): bool
     {
-        return ! $user->parked;
+        return ! $user->parked && $this->view($user, $torrent);
     }
 
     public function download(User $user, Torrent $torrent): bool

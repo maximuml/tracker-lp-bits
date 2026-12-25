@@ -20,6 +20,7 @@ use App\Services\PasswordRecoveryService;
 use App\Support\PasswordHasher;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Laravel\Sanctum\Sanctum;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -94,6 +95,20 @@ final class PrivacyAccessRegressionTest extends TestCase
         $this->assertSame(1, (int) ($repository->getQuote((int) $comment->id, 'torrent', (int) $torrent->id)['anonymous'] ?? 0));
     }
 
+    public function test_web_quote_masks_anonymous_author(): void
+    {
+        $author = User::factory()->create();
+        $torrent = Torrent::factory()->owner($author)->create(['approval_status' => TorrentApprovalStatus::ALLOW->value]);
+        $comment = new Comment;
+        $comment->forceFill(['user' => $author->id, 'torrent' => $torrent->id, 'added' => now(), 'text' => 'quoted-body', 'ori_text' => 'quoted-body', 'anonymous' => 1])->save();
+        $this->actingAs(User::factory()->create(['class' => UserClass::USER->value]), 'nexus-web');
+
+        $this->get('/comment/add?type=torrent&pid='.$torrent->id.'&sub=quote&cid='.$comment->id)
+            ->assertOk()
+            ->assertSee('quoted-body')
+            ->assertDontSee('[quote='.$author->username.']', false);
+    }
+
     public function test_unapproved_torrent_actions_are_forbidden(): void
     {
         Setting::query()->updateOrCreate(['name' => 'torrent.approval_status_none_visible'], ['value' => 'no']);
@@ -106,5 +121,6 @@ final class PrivacyAccessRegressionTest extends TestCase
         $this->postJson('/api/v1/thanks', ['torrent_id' => $torrent->id])->assertForbidden();
         $this->postJson('/api/v1/bookmarks', ['torrent_id' => $torrent->id])->assertForbidden();
         $this->getJson('/api/v1/rewards?torrent_id='.$torrent->id)->assertForbidden();
+        $this->assertFalse(Gate::forUser(User::factory()->create(['class' => UserClass::USER->value]))->allows('comment', $torrent));
     }
 }

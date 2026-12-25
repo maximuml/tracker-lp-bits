@@ -149,7 +149,7 @@ class BonusConsumptionRepository extends BaseRepository
     }
 
     /**
-     * Increment seedbonus for a fixed set of receiver ids. Audit B2: the
+     * Credit and log a fixed set of receiver ids. Audit B2: the
      * charity debit and the distribution must agree on the receiver set —
      * re-evaluating the ratio predicate inside the distribution UPDATE lets
      * the set drift between the count and the write.
@@ -157,14 +157,36 @@ class BonusConsumptionRepository extends BaseRepository
      * @param  list<int>  $ids
      * @return int number of affected rows
      */
-    public function incrementSeedbonusForUsers(array $ids, float $amount): int
+    public function creditUsers(array $ids, float $amount, BusinessType $type, string $comment): int
     {
-        if ($ids === [] || $amount == 0.0) {
+        if ($ids === [] || $amount <= 0) {
             return 0;
         }
 
-        return User::query()
-            ->whereIn('id', $ids)
-            ->increment('seedbonus', $amount);
+        return DB::transaction(function () use ($ids, $amount, $type, $comment): int {
+            $affected = 0;
+            foreach (array_chunk($ids, 500) as $chunk) {
+                $users = DB::table('users')->whereIn('id', $chunk)->orderBy('id')->lockForUpdate()->get(['id', 'seedbonus', 'passkey']);
+                $affected += DB::table('users')->whereIn('id', $chunk)->increment('seedbonus', $amount);
+                $now = now()->toDateTimeString();
+                BonusLogs::query()->insert($users->map(fn (object $user): array => [
+                    'business_type' => $type->value,
+                    'uid' => $user->id,
+                    'old_total_value' => $user->seedbonus,
+                    'value' => $amount,
+                    'new_total_value' => Decimal::add(Decimal::of((float) $user->seedbonus), Decimal::of($amount)),
+                    'comment' => sprintf('[%s] %s', $type->label(), $comment),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->all());
+                DB::afterCommit(function () use ($users): void {
+                    foreach ($users as $user) {
+                        Cache::clearUser((int) $user->id, (string) $user->passkey);
+                    }
+                });
+            }
+
+            return $affected;
+        });
     }
 }

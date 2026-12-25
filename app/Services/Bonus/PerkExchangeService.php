@@ -17,6 +17,7 @@ use App\Support\UserDisplay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Bonus-for-perk exchanges: VIP status, invites, custom title — purchases
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class PerkExchangeService
 {
+    private const MAX_TITLE_LENGTH = 30;
+
     public function __construct(
         private readonly BonusLedgerServiceInterface $ledger,
         private readonly BonusPurchaseService $purchase,
@@ -70,6 +73,9 @@ final class PerkExchangeService
         $title = (string) $request->post('title', '');
         $words = ['fuck', 'shit', 'pussy', 'cunt', 'nigger', 'Staff Leader', 'SysOp', 'Administrator', 'Moderator', 'Uploader', 'Retiree', 'VIP', 'Nexus Master', 'Ultimate User', 'Extreme User', 'Veteran User', 'Insane User', 'Crazy User', 'Elite User', 'Power User', 'User', 'Peasant', 'Champion'];
         $title = str_replace($words, __('mybonus.text_wasted_karma'), $title);
+        if (mb_strlen($title) > self::MAX_TITLE_LENGTH) {
+            throw ValidationException::withMessages(['title' => __('validation.max.string', ['attribute' => 'title', 'max' => self::MAX_TITLE_LENGTH])]);
+        }
         $this->ledger->debit($actor->id, $points, BusinessType::CUSTOM_TITLE, $points.' Points for custom title. Old title is '.htmlspecialchars(trim((string) $actor->value('title', '')))." and new title is {$title}.", ['title' => $title]);
 
         return MybonusRedirect::to($baseUrl, 'title');

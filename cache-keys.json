@@ -488,19 +488,19 @@
         },
         {
             "file": "app/Repositories/TorrentDetailRepository.php",
-            "line": 146,
+            "line": 148,
             "op": "invalidate",
             "family": "helper:magicCacheKey"
         },
         {
             "file": "app/Repositories/TorrentDetailRepository.php",
-            "line": 172,
+            "line": 174,
             "op": "write",
             "family": "helper:thanksCacheKey"
         },
         {
             "file": "app/Repositories/TorrentDetailRepository.php",
-            "line": 309,
+            "line": 311,
             "op": "invalidate",
             "family": "helper:thanksCacheKey"
         },
@@ -746,19 +746,19 @@
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 54,
+            "line": 55,
             "op": "invalidate",
             "family": "var:ForumPostingService.php:$key"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 184,
+            "line": 185,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 189,
+            "line": 190,
             "op": "invalidate",
             "family": "post_{\u2026}_content"
         },
@@ -896,13 +896,13 @@
         },
         {
             "file": "app/Services/ThankService.php",
-            "line": 51,
+            "line": 53,
             "op": "invalidate",
             "family": "td_thanks_{\u2026}"
         },
         {
             "file": "app/Services/TorrentBookmarkService.php",
-            "line": 64,
+            "line": 65,
             "op": "invalidate",
             "family": "user_{\u2026}_bookmark_array"
         },

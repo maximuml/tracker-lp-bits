@@ -13,6 +13,7 @@ use App\Repositories\TorrentDetailRepository;
 use App\Repositories\UserAccountRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
+use App\Support\RowLocks;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -47,6 +48,7 @@ final class ThankService
         }
 
         return DB::transaction(function () use ($user, $torrentOwner, $torrent) {
+            RowLocks::acquire(['users' => [(int) $user->id, (int) $torrentOwner->id]]);
             $thank = $user->thank_torrent_logs()->create(['torrentid' => $torrent->id]);
             NexusCache::instance()?->forget(TorrentDetailRepository::THANKS_CACHE_KEY_PREFIX.(int) $torrent->id);
 
@@ -67,6 +69,6 @@ final class ThankService
             );
 
             return $thank;
-        });
+        }, RowLocks::ATTEMPTS);
     }
 }

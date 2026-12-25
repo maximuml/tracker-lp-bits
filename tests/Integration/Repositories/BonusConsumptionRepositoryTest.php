@@ -195,13 +195,13 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $affected);
     }
 
-    public function test_increment_seedbonus_for_users_touches_only_listed_ids(): void
+    public function test_credit_users_touches_only_listed_ids(): void
     {
         // Audit B2 regression: distribution targets a fixed id set.
         $in = User::factory()->create(['seedbonus' => 0]);
         $out = User::factory()->create(['seedbonus' => 0]);
 
-        $this->repository->incrementSeedbonusForUsers([(int) $in->getKey()], 100.5);
+        $this->repository->creditUsers([(int) $in->getKey()], 100.5, BusinessType::RECEIVE_GIFT, 'Charity');
 
         $this->assertSame(100.5, (float) User::query()->where('id', $in->getKey())->value('seedbonus'));
         $this->assertSame(0.0, (float) User::query()->where('id', $out->getKey())->value('seedbonus'));
@@ -222,8 +222,8 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $totalTenths = (int) round($points * 10);
         $baseTenths = intdiv($totalTenths, $count);
         $remainder = $totalTenths % $count;
-        $this->repository->incrementSeedbonusForUsers(array_slice($ids, 0, $remainder), ($baseTenths + 1) / 10);
-        $this->repository->incrementSeedbonusForUsers(array_slice($ids, $remainder), $baseTenths / 10);
+        $this->repository->creditUsers(array_slice($ids, 0, $remainder), ($baseTenths + 1) / 10, BusinessType::RECEIVE_GIFT, 'Charity');
+        $this->repository->creditUsers(array_slice($ids, $remainder), $baseTenths / 10, BusinessType::RECEIVE_GIFT, 'Charity');
 
         $sum = (float) User::query()->whereIn('id', $ids)->sum('seedbonus');
         $this->assertEqualsWithDelta($points, $sum, 0.0001);

@@ -76,6 +76,9 @@ final class BonusPurchaseService
             if ($hitAndRun->status == HitAndRunStatus::PARDONED->value) {
                 throw new \LogicException("H&R: $hitAndRunId already pardoned.");
             }
+            if (! in_array((int) $hitAndRun->status, [HitAndRunStatus::INSPECTING->value, HitAndRunStatus::UNREACHED->value], true)) {
+                throw new \LogicException("H&R: $hitAndRunId does not need a pardon.");
+            }
             $comment = Locale::trans('hr.bonus_cancel_comment', ['bonus' => $requireBonus], $user->locale);
             Logger::writeWithContext((string) "comment: {$comment}", (string) 'info', (bool) false);
 

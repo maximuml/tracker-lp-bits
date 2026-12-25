@@ -256,4 +256,21 @@ final class BonusPurchaseServiceTest extends TestCase
         $this->assertStringContainsString("\n", $comment);
         $this->assertTrue(str_ends_with($comment, 'previous note'));
     }
+
+    public function test_consume_to_cancel_hit_and_run_charges_only_open_statuses(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100000.0]);
+        $reached = HitAndRun::factory()->create(['uid' => $user->id, 'status' => HitAndRunStatus::REACHED->value]);
+        $unreached = HitAndRun::factory()->create(['uid' => $user->id, 'status' => HitAndRunStatus::UNREACHED->value]);
+
+        try {
+            $this->repository->consumeToCancelHitAndRun($user->id, $reached->getKey());
+            $this->fail('Expected LogicException');
+        } catch (\LogicException) {
+            $this->assertSame(100000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        }
+
+        $this->assertTrue($this->repository->consumeToCancelHitAndRun($user->id, $unreached->getKey()));
+    }
 }

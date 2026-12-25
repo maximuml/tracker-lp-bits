@@ -8,6 +8,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Models\User;
 use App\Services\Bonus\GiftExchangeService;
+use App\Services\Bonus\PerkExchangeService;
 use App\Services\Bonus\TrafficExchangeService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -255,5 +256,45 @@ final class BonusExchangeServicesTest extends TestCase
         $this->assertSame(333.3, $this->bonusOf($receiverIds[2]));
         $sum = array_sum(array_map(fn (int $rid) => $this->bonusOf($rid), $receiverIds));
         $this->assertEqualsWithDelta(1000.0, $sum, 0.0001);
+    }
+
+    public function test_charity_skips_the_sender_and_logs_every_receiver(): void
+    {
+        $poor = ['uploaded' => 2000000000, 'downloaded' => 11811160064, 'enabled' => 1];
+        /** @var User $sender */
+        $sender = User::factory()->create(['seedbonus' => 100000.0] + $poor);
+        /** @var User $receiver */
+        $receiver = User::factory()->create(['seedbonus' => 5.0] + $poor);
+        $request = Request::create('/', 'POST', ['bonuscharity' => '1000', 'ratiocharity' => '0.5']);
+
+        app(GiftExchangeService::class)->sendCharity($request, $this->actor($sender), 1000.0, '/');
+
+        $this->assertSame(99000.0, $this->bonusOf($sender->id));
+        $this->assertSame(1005.0, $this->bonusOf($receiver->id));
+        $this->assertDatabaseHas('bonus_logs', [
+            'uid' => $receiver->id,
+            'business_type' => BusinessType::RECEIVE_GIFT->value,
+            'old_total_value' => 5,
+            'value' => 1000,
+            'new_total_value' => 1005,
+        ]);
+    }
+
+    public function test_custom_title_longer_than_the_column_is_rejected_before_payment(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 1000.0]);
+        $service = app(PerkExchangeService::class);
+
+        try {
+            $service->buyCustomTitle(Request::create('/', 'POST', ['title' => str_repeat('я', 31)]), $this->actor($user), 100.0, '/');
+            $this->fail('Expected ValidationException');
+        } catch (ValidationException) {
+            $this->assertSame(1000.0, $this->bonusOf($user->id));
+        }
+
+        $title = str_repeat('я', 30);
+        $service->buyCustomTitle(Request::create('/', 'POST', ['title' => $title]), $this->actor($user), 100.0, '/');
+        $this->assertSame($title, DB::table('users')->where('id', $user->id)->value('title'));
     }
 }

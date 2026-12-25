@@ -14,12 +14,13 @@ use Illuminate\Support\Facades\DB;
 
 class BonusCalculationRepository extends BaseRepository
 {
-    public function getCharityReceiverCount(float $ratioCharity): int
+    public function getCharityReceiverCount(float $ratioCharity, int $senderId): int
     {
         return (int) User::query()
             ->where('enabled', true)
             ->where('downloaded', '>', 10737418240)
             ->whereRaw('? > uploaded/downloaded', [$ratioCharity])
+            ->where('id', '!=', $senderId)
             ->count();
     }
 
@@ -29,13 +30,14 @@ class BonusCalculationRepository extends BaseRepository
      *
      * @return list<int>
      */
-    public function getCharityReceiverIds(float $ratioCharity): array
+    public function getCharityReceiverIds(float $ratioCharity, int $senderId): array
     {
         /** @var list<int> */
         return User::query()
             ->where('enabled', true)
             ->where('downloaded', '>', 10737418240)
             ->whereRaw('? > uploaded/downloaded', [$ratioCharity])
+            ->where('id', '!=', $senderId)
             ->orderBy('id')
             ->pluck('id')
             ->all();

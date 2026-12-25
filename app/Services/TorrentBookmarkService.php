@@ -11,6 +11,7 @@ use App\Repositories\BookmarkRepository;
 use App\Repositories\TorrentDetailRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
+use App\Support\RowLocks;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -93,6 +94,7 @@ final class TorrentBookmarkService
         // the retry hit the duplicate-thanks guard. Same rule as the
         // API path (ThankService): award() everywhere, one transaction.
         DB::transaction(function () use ($torrentId, $userId, $torrentOwner) {
+            RowLocks::acquire(['users' => [$userId, $torrentOwner]]);
             if (! $this->torrentDetailRepository->insertThanks($torrentId, $userId)) {
                 throw new \RuntimeException('You already said thanks!');
             }
@@ -100,7 +102,7 @@ final class TorrentBookmarkService
             $bonusConfig = SiteConfig::current()->bonus;
             $this->ledger->award($userId, (float) $bonusConfig->sayThanks(), BusinessType::SAY_THANKS, 'Say thanks');
             $this->ledger->award($torrentOwner, (float) $bonusConfig->receiveThanks(), BusinessType::RECEIVE_THANKS, 'Receive thanks');
-        });
+        }, RowLocks::ATTEMPTS);
 
         return ['torrentid' => $torrentId, 'owner' => $torrentOwner];
     }

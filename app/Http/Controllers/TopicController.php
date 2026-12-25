@@ -22,6 +22,7 @@ use App\Services\ForumAccessService;
 use App\Services\ForumModerationService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
+use App\Support\RowLocks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +82,7 @@ class TopicController extends Controller
         // them stepwise and never awarded the bonus. Same shape here.
         $date = now()->toDateTimeString();
         [$topicId, $postId] = DB::transaction(function () use ($user, $forum, $dto, $date) {
+            RowLocks::acquire(['users' => (int) $user->id, 'forums' => (int) $forum->id]);
             $topicId = $this->topicRepository->createTopic((int) $user->id, (int) $forum->id, $dto->subject);
             $postId = $this->postRepository->createPost($topicId, (int) $user->id, $dto->body, $date);
 
@@ -93,7 +95,7 @@ class TopicController extends Controller
             $this->ledger->award((int) $user->id, (float) $starttopicBonus, BusinessType::FORUM_TOPIC_BONUS, 'Start topic');
 
             return [$topicId, $postId];
-        });
+        }, RowLocks::ATTEMPTS);
 
         $topic = $this->topicRepository->getTopicById($topicId);
 

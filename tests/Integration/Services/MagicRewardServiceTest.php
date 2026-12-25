@@ -102,4 +102,30 @@ final class MagicRewardServiceTest extends TestCase
             $this->assertSame(0, DB::table('magic')->where('torrentid', $torrent->id)->count());
         }
     }
+
+    public function test_daily_limit_counts_gives_in_the_application_timezone(): void
+    {
+        $timezone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Shanghai');
+        try {
+            $this->travelTo(now()->setTime(1, 0));
+            Settings::saveBatch('torrent', ['reward_times_limit' => 1]);
+            Settings::resetCache();
+            /** @var User $giver */
+            $giver = User::factory()->create(['seedbonus' => 1000]);
+            /** @var User $owner */
+            $owner = User::factory()->create();
+            /** @var Torrent $first */
+            $first = Torrent::factory()->create(['owner' => $owner->id]);
+            /** @var Torrent $second */
+            $second = Torrent::factory()->create(['owner' => $owner->id]);
+
+            $this->service->give($giver, (int) $first->id, 100);
+
+            $this->expectExceptionMessage('You already reach times limit!');
+            $this->service->give($giver, (int) $second->id, 100);
+        } finally {
+            date_default_timezone_set($timezone);
+        }
+    }
 }

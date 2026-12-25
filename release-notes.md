@@ -5,6 +5,19 @@
 - **Cadence:** releases are tagged `v*` (e.g. `v2.0.1`). A tag is cut when a
   wave of work is merged and green on `php8`; there is no fixed calendar —
   each tag must leave `php8` in a deployable state.
+- **GitHub Release entry:** pushing the tag is not enough — the Releases
+  page is fed by a separate object. After tagging, create it with the
+  thematic digest as the body:
+
+  ```bash
+  gh api repos/maximuml/tracker-lp-bits/releases -X POST \
+    -f tag_name=vX.Y.Z -f name=vX.Y.Z -f target_commitish=php8 \
+    -F body=@release-body.md
+  ```
+
+  Body format follows the past releases: `## What's Changed (N PRs since
+  vPrev)`, the highlights paragraph, a bold pointer to the Upgrade Notes,
+  thematic sections, and the compare link as `**Full Changelog**`.
 - **Previous-release fixture:** CI job `migrations` upgrades a database
   snapshot of the previous tag to HEAD. After tagging a release `vX.Y.Z`,
   regenerate the fixture from a database fully migrated **at that tag**:

@@ -284,9 +284,9 @@ should happen early:
 
 ### Post-release checklist for the maintainer
 
-- [ ] Regenerate the previous-release fixture **at the v2.5.0 tag** per
+- [x] Regenerate the previous-release fixture **at the v2.5.0 tag** per
   the release process above and update `PREVIOUS_RELEASE` in
-  `.github/workflows/ci.yml`.
+  `.github/workflows/ci.yml`. Done in this PR.
 - [ ] Run `php artisan users:legacy-hash-report` on production and
   record the md5 count in the deprecation section above.
 

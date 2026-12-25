@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\DTOs\Auth\ActorContext;
-use App\Support\CurrentUser;
 use Closure;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,10 +19,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RefreshActorContext
 {
+    public function __construct(private readonly Container $container) {}
+
     public function handle(Request $request, Closure $next): Response
     {
-        CurrentUser::instance()->reset();
-        app()->forgetInstance(ActorContext::class);
+        $this->container->forgetInstance(ActorContext::class);
         $request->route()?->flushController();
 
         return $next($request);

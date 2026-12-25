@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Services\ForumCounters;
 use App\Auth\Permission;
 use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
@@ -38,6 +39,7 @@ class TopicController extends Controller
         private readonly ForumAccessService $forumAccess,
         private readonly BonusLedgerServiceInterface $ledger,
         private readonly ForumModerationService $forumModerationService,
+        private readonly ForumCounters $forumCounters,
     ) {}
 
     /**
@@ -96,6 +98,8 @@ class TopicController extends Controller
 
             return [$topicId, $postId];
         }, RowLocks::ATTEMPTS);
+
+        $this->forumCounters->invalidate((int) $forum->id, $topicId, (int) $user->id);
 
         $topic = $this->topicRepository->getTopicById($topicId);
 

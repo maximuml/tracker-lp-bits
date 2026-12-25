@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
 use App\Auth\AccessGate;
 use App\Auth\AuthContext;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
@@ -169,51 +170,55 @@ class SystemBulkController extends BasePageController
                 reportMail: $reportMail,
             )])->render());
 
-            $sendResult = Mail::sentLegacy(
-                $email,
-                $siteName,
-                SiteConfig::current()->main->siteEmail(),
-                $title,
-                $message,
-                'invitesignup',
-                false,
-                false,
-                '',
-                'UTF-8'
-            );
+            $update = [
+                'invitee' => $email,
+                'time_invited' => now(),
+                'valid' => 1,
+            ];
+            if ($isPreRegisterEmailAndUsername) {
+                $update['pre_register_email'] = $email;
+                $update['pre_register_username'] = $preRegisterUsername;
+            }
 
-            if ($sendResult === true) {
-                $update = [
-                    'invitee' => $email,
-                    'time_invited' => now(),
-                    'valid' => 1,
-                ];
-                if ($isPreRegisterEmailAndUsername) {
-                    $update['pre_register_email'] = $email;
-                    $update['pre_register_username'] = $preRegisterUsername;
-                }
-
+            // Audit5 N36: the quota and the invite row come first — a mail
+            // must never carry a link that does not exist. A failed send
+            // rolls both back.
+            DB::beginTransaction();
+            try {
                 if ($hashRecord instanceof Invite) {
                     $hashRecord->update($update);
+                } elseif ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
+                    DB::rollBack();
+
+                    return $this->abortResponse(
+                        __('takeinvite.head_invitation_failed'),
+                        __('takeinvite.std_no_invites_left')
+                    );
                 } else {
-                    // Audit5 N36: the permanent-invite path never verified
-                    // the permanent quota — debit first and stop when the
-                    // guarded decrement hits zero rows.
-                    if ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
-                        return $this->abortResponse(
-                            __('takeinvite.head_invitation_failed'),
-                            __('takeinvite.std_no_invites_left')
-                        );
-                    }
-                    $insert = [
+                    $this->inviteRepository->insertInvites([[
                         'inviter' => $currentUserId,
-                        'invitee' => $email,
                         'hash' => $hash,
-                        'time_invited' => now()->toDateTimeString(),
-                    ] + $update;
-                    unset($insert['valid']); // already included
-                    $this->inviteRepository->insertInvites([$insert]);
+                    ] + array_merge($update, ['time_invited' => now()->toDateTimeString()])]);
                 }
+
+                $sendResult = Mail::sentLegacy(
+                    $email,
+                    $siteName,
+                    SiteConfig::current()->main->siteEmail(),
+                    $title,
+                    $message,
+                    'invitesignup',
+                    false,
+                    false,
+                    '',
+                    'UTF-8'
+                );
+
+                $sendResult === true ? DB::commit() : DB::rollBack();
+            } catch (\Throwable $exception) {
+                DB::rollBack();
+
+                throw $exception;
             }
         } finally {
             $lock->release();

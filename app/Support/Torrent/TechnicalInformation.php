@@ -41,7 +41,11 @@ class TechnicalInformation
             // 1:30:00 duration) — split on the first colon only or the row
             // shatters into 3+ parts and is silently dropped.
             $rowKeyValue = explode(':', $value, 2);
-            $rowKeyValue = array_filter(array_map([$this, 'trim'], $rowKeyValue));
+            $rowKeyValue = array_map([$this, 'trim'], $rowKeyValue);
+            if ($rowKeyValue[0] === '') {
+                continue;
+            }
+            $rowKeyValue = array_filter($rowKeyValue);
             if (count($rowKeyValue) == 1) {
                 $parentKey = $rowKeyValue[0];
             } elseif (count($rowKeyValue) == 2) {

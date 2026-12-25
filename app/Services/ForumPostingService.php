@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\ForumFlood;
 use App\Auth\Permission;
 use App\Contracts\ForumPostingServiceInterface;
 use App\DTOs\Auth\ActorContext;
@@ -225,6 +226,10 @@ final class ForumPostingService implements ForumPostingServiceInterface
         // invalidation run after the commit.
         [$topicid, $newPostId] = DB::transaction(function () use ($type, $topicid, $userid, $forumid, $subject, $body, $date) {
             RowLocks::acquire(['users' => $userid, 'forums' => $forumid, 'topics' => $topicid]);
+            $wait = Permission::can(PermissionEnum::POST_MANAGE) ? 0 : ForumFlood::secondsLeft($userid);
+            if ($wait > 0) {
+                throw ValidationException::withMessages(['body' => __('forums.std_post_flooding').$wait.__('forums.std_seconds_before_making')]);
+            }
             if ($type === 'new') {
                 $topicid = $this->data->topics->createTopic($userid, $forumid, $subject);
                 if ($topicid <= 0) {

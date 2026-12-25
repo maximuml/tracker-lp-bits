@@ -143,6 +143,9 @@ class UploadFileService
 
                 $totallen += $ll;
                 $ffa = [];
+                if (! is_array($ff)) {
+                    throw new NexusException(Locale::trans('upload.filename_errors', [], null));
+                }
                 foreach ($ff as $ffe) {
                     if (! is_string($ffe)) {
                         throw new NexusException(Locale::trans('upload.filename_errors', [], null));

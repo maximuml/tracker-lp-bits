@@ -29,12 +29,12 @@ final class BookmarkControllerTest extends TestCase
 
     public function test_store_returns_success(): void
     {
-        $user = User::factory()->create();
-        $torrentId = (int) Torrent::factory()->create()->id;
+        $user = $this->makeUser();
+        $torrentId = max(0, (int) $this->makeTorrent()->id);
         $bookmark = new Bookmark;
         $bookmark->id = 1;
         $bookmark->torrentid = $torrentId;
-        $bookmark->userid = $user->id;
+        $bookmark->userid = max(0, $user->id);
 
         /** @var BookmarkRepository&Mockery\MockInterface $repository */
         $repository = Mockery::mock(BookmarkRepository::class);
@@ -107,5 +107,23 @@ final class BookmarkControllerTest extends TestCase
         $request = BookmarkRequest::create('/api/v1/bookmarks/10', 'DELETE', ['torrent_id' => 10]);
 
         $controller->destroy($request);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function makeUser(array $attributes = []): User
+    {
+        $user = User::factory()->create($attributes);
+        $this->assertInstanceOf(User::class, $user);
+
+        return $user;
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function makeTorrent(?User $owner = null, array $attributes = []): Torrent
+    {
+        $torrent = Torrent::factory()->owner($owner ?? $this->makeUser())->create($attributes);
+        $this->assertInstanceOf(Torrent::class, $torrent);
+
+        return $torrent;
     }
 }

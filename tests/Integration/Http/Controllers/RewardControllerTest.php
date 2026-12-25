@@ -42,8 +42,8 @@ final class RewardControllerTest extends TestCase
 
     public function test_index_returns_list_of_rewards(): void
     {
-        $torrentId = (int) Torrent::factory()->create()->id;
-        $this->actingAs(User::factory()->create());
+        $torrentId = max(0, (int) $this->makeTorrent()->id);
+        $this->actingAs($this->makeUser());
         $reward = new Reward;
         $reward->id = 1;
         $reward->torrentid = $torrentId;
@@ -91,9 +91,9 @@ final class RewardControllerTest extends TestCase
     public function test_store_creates_reward_for_authenticated_user(): void
     {
         /** @var User $user */
-        $user = User::factory()->create(['seedbonus' => 500]);
+        $user = $this->makeUser(['seedbonus' => 500]);
         /** @var User $owner */
-        $owner = User::factory()->create(['seedbonus' => 0]);
+        $owner = $this->makeUser(['seedbonus' => 0]);
         /** @var Torrent $torrent */
         $torrent = Torrent::factory()->create(['owner' => $owner->id]);
 
@@ -141,5 +141,23 @@ final class RewardControllerTest extends TestCase
         $request->validateResolved();
 
         $controller->store($request);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function makeUser(array $attributes = []): User
+    {
+        $user = User::factory()->create($attributes);
+        $this->assertInstanceOf(User::class, $user);
+
+        return $user;
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function makeTorrent(?User $owner = null, array $attributes = []): Torrent
+    {
+        $torrent = Torrent::factory()->owner($owner ?? $this->makeUser())->create($attributes);
+        $this->assertInstanceOf(Torrent::class, $torrent);
+
+        return $torrent;
     }
 }

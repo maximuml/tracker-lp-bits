@@ -32,8 +32,8 @@ final class PrivacyAccessRegressionTest extends TestCase
 
     public function test_strong_privacy_user_is_reduced_to_identity_for_other_viewers(): void
     {
-        $owner = User::factory()->create(['privacy' => UserPrivacy::STRONG->value]);
-        $viewer = User::factory()->create(['class' => UserClass::USER->value]);
+        $owner = $this->makeUser(['privacy' => UserPrivacy::STRONG->value]);
+        $viewer = $this->makeUser(['class' => UserClass::USER->value]);
 
         $this->actingAs($viewer);
         $data = (new UserResource($owner->fresh()))->resolve();
@@ -45,10 +45,10 @@ final class PrivacyAccessRegressionTest extends TestCase
 
     public function test_nested_user_in_thanks_api_hides_strong_privacy_stats(): void
     {
-        $owner = User::factory()->create(['privacy' => UserPrivacy::STRONG->value]);
-        $torrent = Torrent::factory()->owner($owner)->create(['approval_status' => TorrentApprovalStatus::ALLOW->value]);
+        $owner = $this->makeUser(['privacy' => UserPrivacy::STRONG->value]);
+        $torrent = $this->makeTorrent($owner, ['approval_status' => TorrentApprovalStatus::ALLOW->value]);
         DB::table('thanks')->insert(['torrentid' => $torrent->id, 'userid' => $owner->id]);
-        Sanctum::actingAs(User::factory()->create(['class' => UserClass::USER->value]), ['*']);
+        Sanctum::actingAs($this->makeUser(['class' => UserClass::USER->value]), ['*']);
 
         $user = $this->getJson('/api/v1/thanks?torrent_id='.$torrent->id)->assertOk()->json('data.data.0.user');
 
@@ -59,7 +59,7 @@ final class PrivacyAccessRegressionTest extends TestCase
 
     public function test_password_recovery_revokes_api_tokens(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
         $user->createToken('client');
         $token = bin2hex(random_bytes(32));
         app(SecureTokenServiceInterface::class)->store('password_recovery_tokens', $token, ['user_id' => $user->id]);
@@ -71,7 +71,7 @@ final class PrivacyAccessRegressionTest extends TestCase
 
     public function test_password_change_revokes_api_tokens_and_resets_tracker_secret(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
         $user->createToken('client');
         $hash = PasswordHasher::hash('new-password-123');
 
@@ -84,9 +84,9 @@ final class PrivacyAccessRegressionTest extends TestCase
 
     public function test_quote_requires_the_matching_parent(): void
     {
-        $author = User::factory()->create();
-        $torrent = Torrent::factory()->owner($author)->create();
-        $other = Torrent::factory()->owner($author)->create();
+        $author = $this->makeUser();
+        $torrent = $this->makeTorrent($author);
+        $other = $this->makeTorrent($author);
         $comment = new Comment;
         $comment->forceFill(['user' => $author->id, 'torrent' => $torrent->id, 'added' => now(), 'text' => 'x', 'ori_text' => 'x', 'anonymous' => 1])->save();
         $repository = app(CommentRepository::class);
@@ -97,11 +97,11 @@ final class PrivacyAccessRegressionTest extends TestCase
 
     public function test_web_quote_masks_anonymous_author(): void
     {
-        $author = User::factory()->create();
-        $torrent = Torrent::factory()->owner($author)->create(['approval_status' => TorrentApprovalStatus::ALLOW->value]);
+        $author = $this->makeUser();
+        $torrent = $this->makeTorrent($author, ['approval_status' => TorrentApprovalStatus::ALLOW->value]);
         $comment = new Comment;
         $comment->forceFill(['user' => $author->id, 'torrent' => $torrent->id, 'added' => now(), 'text' => 'quoted-body', 'ori_text' => 'quoted-body', 'anonymous' => 1])->save();
-        $this->actingAs(User::factory()->create(['class' => UserClass::USER->value]), 'nexus-web');
+        $this->actingAs($this->makeUser(['class' => UserClass::USER->value]), 'nexus-web');
 
         $this->get('/comment/add?type=torrent&pid='.$torrent->id.'&sub=quote&cid='.$comment->id)
             ->assertOk()
@@ -113,14 +113,31 @@ final class PrivacyAccessRegressionTest extends TestCase
     {
         Setting::query()->updateOrCreate(['name' => 'torrent.approval_status_none_visible'], ['value' => 'no']);
         $this->app->forgetScopedInstances();
-        $torrent = Torrent::factory()->owner(User::factory()->create())
-            ->create(['approval_status' => TorrentApprovalStatus::NONE->value]);
-        Sanctum::actingAs(User::factory()->create(['class' => UserClass::USER->value]), ['*']);
+        $torrent = $this->makeTorrent($this->makeUser(), ['approval_status' => TorrentApprovalStatus::NONE->value]);
+        Sanctum::actingAs($this->makeUser(['class' => UserClass::USER->value]), ['*']);
 
         $this->getJson('/api/v1/thanks?torrent_id='.$torrent->id)->assertForbidden();
         $this->postJson('/api/v1/thanks', ['torrent_id' => $torrent->id])->assertForbidden();
         $this->postJson('/api/v1/bookmarks', ['torrent_id' => $torrent->id])->assertForbidden();
         $this->getJson('/api/v1/rewards?torrent_id='.$torrent->id)->assertForbidden();
-        $this->assertFalse(Gate::forUser(User::factory()->create(['class' => UserClass::USER->value]))->allows('comment', $torrent));
+        $this->assertFalse(Gate::forUser($this->makeUser(['class' => UserClass::USER->value]))->allows('comment', $torrent));
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function makeUser(array $attributes = []): User
+    {
+        $user = User::factory()->create($attributes);
+        $this->assertInstanceOf(User::class, $user);
+
+        return $user;
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function makeTorrent(?User $owner = null, array $attributes = []): Torrent
+    {
+        $torrent = Torrent::factory()->owner($owner ?? $this->makeUser())->create($attributes);
+        $this->assertInstanceOf(Torrent::class, $torrent);
+
+        return $torrent;
     }
 }

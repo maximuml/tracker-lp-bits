@@ -253,12 +253,6 @@
             "family": "cleanup_batch_job_ids:"
         },
         {
-            "file": "app/Repositories/CommentRepository.php",
-            "line": 193,
-            "op": "invalidate",
-            "family": "{\u2026}__last_comment_content"
-        },
-        {
             "file": "app/Repositories/ForumRepository.php",
             "line": 40,
             "op": "invalidate",

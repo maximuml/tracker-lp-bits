@@ -9,7 +9,6 @@ use App\Models\Comment;
 use App\Models\Offer;
 use App\Models\Torrent;
 use App\Models\User;
-use App\Support\Cache;
 use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -146,57 +145,6 @@ class CommentRepository
     }
 
     /**
-     * Store a comment from the API CommentController.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    public function store(array $data, ?User $user): Comment
-    {
-        $userId = max(0, (int) ($user->id ?? 0));
-        $type = (string) ($data['type'] ?? '');
-        $text = (string) ($data['text'] ?? '');
-
-        $typeMap = Comment::TYPE_MAPS[$type] ?? null;
-        $parentId = 0;
-        if ($typeMap !== null) {
-            $parentId = max(0, (int) ($data[$typeMap['foreign_key']] ?? 0));
-        }
-
-        $comment = new Comment;
-        $comment->user = $userId;
-        $comment->added = Carbon::now();
-        $comment->text = $text;
-        $comment->ori_text = (string) ($data['ori_text'] ?? $text);
-        $comment->anonymous = (bool) ($data['anonymous'] ?? false);
-
-        if ($typeMap !== null) {
-            $comment->{$typeMap['foreign_key']} = $parentId;
-        }
-
-        DB::transaction(function () use ($comment, $type, $parentId, $userId) {
-            $comment->save();
-
-            if ($type === 'torrent' && $parentId > 0) {
-                Torrent::query()->where('id', $parentId)->increment('comments');
-            } elseif ($type === 'offer' && $parentId > 0) {
-                Offer::query()->where('id', $parentId)->increment('comments');
-            }
-
-            User::query()->where('id', $userId)->update(['last_comment' => Carbon::now()]);
-            UserPartitionSync::sync($userId, ['last_comment' => Carbon::now()]);
-        });
-
-        if ($typeMap !== null && $parentId > 0) {
-            // Invalidate from the single write path — the API channel used
-            // to skip this, so cards served the previous comment for the
-            // key's full TTL.
-            Cache::forgetWithLocales($type.'_'.$parentId.'_last_comment_content');
-        }
-
-        return $comment;
-    }
-
-    /**
      * Fetch a paginated list of comments for the given parent and type.
      *
      * @return LengthAwarePaginator<int, Comment>
@@ -224,9 +172,9 @@ class CommentRepository
         return $query->orderBy('id', 'desc')->paginate((int) $request->input('per_page', 20));
     }
 
-    public function create(int $parentId, string $type, string $text, int $userId): int
+    public function create(int $parentId, string $type, string $text, int $userId, bool $anonymous = false): int
     {
-        return DB::transaction(function () use ($parentId, $type, $text, $userId) {
+        return DB::transaction(function () use ($parentId, $type, $text, $userId, $anonymous) {
             $now = Carbon::now();
 
             if ($type == 'torrent') {
@@ -236,6 +184,7 @@ class CommentRepository
                     'added' => $now,
                     'text' => $text,
                     'ori_text' => $text,
+                    'anonymous' => $anonymous,
                 ]);
                 Torrent::query()->where('id', $parentId)->increment('comments');
             } elseif ($type == 'offer') {
@@ -245,6 +194,7 @@ class CommentRepository
                     'added' => $now,
                     'text' => $text,
                     'ori_text' => $text,
+                    'anonymous' => $anonymous,
                 ]);
                 Offer::query()->where('id', $parentId)->increment('comments');
             } else {
@@ -254,6 +204,7 @@ class CommentRepository
                     'added' => $now->toDateTimeString(),
                     'text' => $text,
                     'ori_text' => $text,
+                    'anonymous' => $anonymous,
                 ]);
                 DB::table('requests')->where('id', $parentId)->increment('comments');
                 $comment = (object) ['id' => $id];

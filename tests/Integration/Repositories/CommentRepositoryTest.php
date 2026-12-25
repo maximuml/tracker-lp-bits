@@ -8,6 +8,7 @@ use App\Enums\CommentType;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\CommentRepository;
+use App\Services\CommentService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -377,7 +378,7 @@ final class CommentRepositoryTest extends TestCase
         return (int) DB::table('comments')->insertGetId($data);
     }
 
-    public function test_store_clears_parent_last_comment_cache(): void
+    public function test_post_clears_parent_last_comment_cache(): void
     {
         // Audit K6 regression: every write channel must drop the parent's
         // last-comment key — the API path used to leave the previous text
@@ -387,11 +388,7 @@ final class CommentRepositoryTest extends TestCase
         $torrent = Torrent::factory()->create(['owner' => $user->getKey()]);
         Cache::put('torrent_'.$torrent->getKey().'_last_comment_content', 'old', 3600);
 
-        $this->repository->store([
-            'type' => 'torrent',
-            'text' => 'new',
-            'torrent' => $torrent->getKey(),
-        ], $user);
+        app(CommentService::class)->post($user, 'torrent', (int) $torrent->getKey(), 'new');
 
         $this->assertNull(Cache::get('torrent_'.$torrent->getKey().'_last_comment_content'));
     }

@@ -13,6 +13,7 @@ use App\Repositories\MessageRepository;
 use App\Services\Bonus\Exchanges\MybonusRedirect;
 use App\Support\Locale;
 use App\Support\PageResponses;
+use App\Support\RowLocks;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,11 +46,11 @@ final class GiftExchangeService
         if ($actor->seedbonus() < $points) {
             return null;
         }
-        $charityReceiverCount = $this->bonusCalculationRepository->getCharityReceiverCount($ratiocharity);
+        $senderId = $actor->id;
+        $charityReceiverCount = $this->bonusCalculationRepository->getCharityReceiverCount($ratiocharity, $senderId);
         if (! $charityReceiverCount) {
             PageResponses::abort(__('mybonus.std_sorry'), __('mybonus.std_no_users_need_charity'), false);
         }
-        $senderId = $actor->id;
         DB::transaction(function () use ($senderId, $points, $ratiocharity) {
             // Audit B1/B2: the receiver set is fixed inside the transaction
             // before any division, and the distribution happens in whole
@@ -57,10 +58,11 @@ final class GiftExchangeService
             // used to strand part of the debit; now the deterministic
             // remainder (first ids by id order get one extra tenth) makes
             // the credit sum exactly equal the debit.
-            $receiverIds = $this->bonusCalculationRepository->getCharityReceiverIds($ratiocharity);
+            $receiverIds = $this->bonusCalculationRepository->getCharityReceiverIds($ratiocharity, $senderId);
             if ($receiverIds === []) {
                 return;
             }
+            RowLocks::acquire(['users' => [$senderId, ...$receiverIds]]);
             $this->ledger->debit($senderId, (float) $points, BusinessType::GIFT_TO_LOW_SHARE_RATIO, $points.' Points as charity to users with ratio below '.htmlspecialchars(trim((string) $ratiocharity)).'.', [
                 'charity' => DB::raw(DB::getQueryGrammar()->wrap('charity').' + '.(float) $points), // @phpstan-ignore argument.type
             ]);
@@ -70,9 +72,9 @@ final class GiftExchangeService
             $remainder = $totalTenths % $count;
             $bonusIds = array_slice($receiverIds, 0, $remainder);
             $restIds = array_slice($receiverIds, $remainder);
-            $this->consumptionRepository->incrementSeedbonusForUsers($bonusIds, ($baseTenths + 1) / 10);
-            $this->consumptionRepository->incrementSeedbonusForUsers($restIds, $baseTenths / 10);
-        });
+            $this->consumptionRepository->creditUsers($bonusIds, ($baseTenths + 1) / 10, BusinessType::RECEIVE_GIFT, 'Charity');
+            $this->consumptionRepository->creditUsers($restIds, $baseTenths / 10, BusinessType::RECEIVE_GIFT, 'Charity');
+        }, RowLocks::ATTEMPTS);
 
         return MybonusRedirect::to($baseUrl, 'charity');
     }

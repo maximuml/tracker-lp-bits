@@ -142,6 +142,8 @@ class TorrentDetailRepository
             'torrentid' => $torrentId,
             'userid' => $userId,
             'value' => $value,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         NexusCache::instance()?->forget(self::magicCacheKey($torrentId));
 

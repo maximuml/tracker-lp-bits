@@ -9,6 +9,7 @@ use App\Models\Comment;
 use App\Models\Offer;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\RowLocks;
 use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -175,6 +176,12 @@ class CommentRepository
     public function create(int $parentId, string $type, string $text, int $userId, bool $anonymous = false): int
     {
         return DB::transaction(function () use ($parentId, $type, $text, $userId, $anonymous) {
+            $parentTable = match ($type) {
+                'torrent' => 'torrents',
+                'offer' => 'offers',
+                default => 'requests',
+            };
+            RowLocks::acquire(['users' => $userId, $parentTable => $parentId]);
             $now = Carbon::now();
 
             if ($type == 'torrent') {
@@ -215,7 +222,7 @@ class CommentRepository
             UserPartitionSync::sync($userId, ['last_comment' => $now]);
 
             return (int) $comment->id;
-        });
+        }, RowLocks::ATTEMPTS);
     }
 
     public function update(int $commentId, string $text, int $editedBy): void

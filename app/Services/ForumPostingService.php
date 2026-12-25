@@ -18,6 +18,7 @@ use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\Locale;
 use App\Support\PageResponses;
+use App\Support\RowLocks;
 use App\Support\UserDisplay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -223,6 +224,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
         // topics or a bonus without a post. Notifications and cache
         // invalidation run after the commit.
         [$topicid, $newPostId] = DB::transaction(function () use ($type, $topicid, $userid, $forumid, $subject, $body, $date) {
+            RowLocks::acquire(['users' => $userid, 'forums' => $forumid, 'topics' => $topicid]);
             if ($type === 'new') {
                 $topicid = $this->data->topics->createTopic($userid, $forumid, $subject);
                 if ($topicid <= 0) {
@@ -258,7 +260,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
             $this->data->posts->updateUserLastPost($userid, $date);
 
             return [$topicid, $newPostId];
-        });
+        }, RowLocks::ATTEMPTS);
         if ($newPostId <= 0) {
             return $this->redirectTo('/forums');
         }

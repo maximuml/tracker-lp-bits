@@ -23,6 +23,7 @@ use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
+use App\Support\RowLocks;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -106,6 +107,7 @@ class PostController extends Controller
         $makepostBonus = SiteConfig::current()->bonus->makePost();
         $date = now()->toDateTimeString();
         $postId = DB::transaction(function () use ($topic, $forum, $user, $dto, $date, $makepostBonus): int {
+            RowLocks::acquire(['users' => (int) $user->id, 'forums' => (int) $forum->id, 'topics' => (int) $topic->id]);
             $postId = $this->postRepository->createPost((int) $topic->id, (int) $user->id, $dto->body, $date);
 
             $this->bonusLedger->award((int) $user->id, $makepostBonus, BusinessType::FORUM_POST_BONUS, 'Make post');
@@ -115,7 +117,7 @@ class PostController extends Controller
             $this->postRepository->updateUserLastPost((int) $user->id, $date);
 
             return $postId;
-        });
+        }, RowLocks::ATTEMPTS);
 
         $post = $this->postLookupRepository->getPostOrFail($postId);
         $post->load('user');

@@ -13,6 +13,7 @@ use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\RewardRepository;
 use App\Repositories\TorrentDetailRepository;
+use App\Support\RowLocks;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -64,6 +65,9 @@ final class MagicRewardService
         }
 
         return DB::transaction(function () use ($userId, $torrentId, $value, $torrentOwner) {
+            // Lock both balance rows before the duplicate and daily-limit
+            // checks — serializes concurrent gives from the same user.
+            RowLocks::acquire(['users' => [$userId, (int) $torrentOwner]]);
             if ($this->torrentDetailRepository->hasMagicRecord($torrentId, $userId)) {
                 throw new \LogicException('You already gave the magic value!');
             }
@@ -74,9 +78,6 @@ final class MagicRewardService
                 throw new \LogicException('You already reach times limit!');
             }
 
-            // Lock both balance rows in canonical id order — serializes
-            // concurrent gives from the same user and avoids ABBA
-            // deadlocks when two users reward each other's torrents.
             $this->ledger->transfer(
                 $userId,
                 (int) $torrentOwner,
@@ -88,6 +89,6 @@ final class MagicRewardService
             $magicId = $this->torrentDetailRepository->insertMagic($torrentId, $userId, $value);
 
             return Reward::query()->findOrFail($magicId);
-        });
+        }, RowLocks::ATTEMPTS);
     }
 }

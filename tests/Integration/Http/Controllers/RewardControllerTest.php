@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Repositories\RewardRepository;
 use App\Services\MagicRewardService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -25,6 +26,8 @@ use Tests\TestCase;
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
 final class RewardControllerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,9 +42,11 @@ final class RewardControllerTest extends TestCase
 
     public function test_index_returns_list_of_rewards(): void
     {
+        $torrentId = (int) Torrent::factory()->create()->id;
+        $this->actingAs(User::factory()->create());
         $reward = new Reward;
         $reward->id = 1;
-        $reward->torrentid = 10;
+        $reward->torrentid = $torrentId;
         $reward->userid = 5;
         $reward->value = 100;
 
@@ -51,11 +56,11 @@ final class RewardControllerTest extends TestCase
         $repository = Mockery::mock(RewardRepository::class);
         $repository->shouldReceive('getList')
             ->once()
-            ->with(['torrent_id' => 10])
+            ->with(['torrent_id' => $torrentId])
             ->andReturn($collection);
 
         $controller = new RewardController($repository, app(MagicRewardService::class));
-        $request = RewardIndexRequest::create('/api/v1/rewards', 'GET', ['torrent_id' => 10]);
+        $request = RewardIndexRequest::create('/api/v1/rewards', 'GET', ['torrent_id' => $torrentId]);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
         $request->validateResolved();

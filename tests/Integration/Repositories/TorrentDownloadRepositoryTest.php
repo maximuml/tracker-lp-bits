@@ -156,7 +156,7 @@ final class TorrentDownloadRepositoryTest extends TestCase
         $secret = $this->repository->resetTrackerReportAuthKeySecret($user->id, 0);
 
         $this->assertNotEmpty($secret);
-        $count = TorrentSecret::query()->where('uid', $user->id)->where('torrent_id', 0)->count();
+        $count = TorrentSecret::query()->where('uid', $user->id)->whereNull('torrent_id')->count();
         $this->assertSame(1, $count);
     }
 
@@ -180,7 +180,7 @@ final class TorrentDownloadRepositoryTest extends TestCase
         $this->repository->resetTrackerReportAuthKeySecret($user->id, 0);
         $newSecret = $this->repository->resetTrackerReportAuthKeySecret($user->id, 0);
 
-        $count = TorrentSecret::query()->where('uid', $user->id)->where('torrent_id', 0)->count();
+        $count = TorrentSecret::query()->where('uid', $user->id)->whereNull('torrent_id')->count();
         $this->assertSame(1, $count);
         $this->assertNotEmpty($newSecret);
     }

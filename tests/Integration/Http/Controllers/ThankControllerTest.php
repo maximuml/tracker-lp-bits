@@ -43,6 +43,7 @@ final class ThankControllerTest extends TestCase
             'torrentid' => $torrent->id,
         ]);
 
+        $this->actingAs($user);
         $controller = app(ThankController::class);
         $request = Request::create('/api/thanks', 'GET', ['torrent_id' => $torrent->id]);
         app()->instance('request', $request);
@@ -55,8 +56,10 @@ final class ThankControllerTest extends TestCase
 
     public function test_index_returns_empty_for_torrent_without_thanks(): void
     {
+        $this->actingAs(User::factory()->create());
+        $torrent = Torrent::factory()->create();
         $controller = app(ThankController::class);
-        $request = Request::create('/api/thanks', 'GET', ['torrent_id' => 99999]);
+        $request = Request::create('/api/thanks', 'GET', ['torrent_id' => $torrent->id]);
         app()->instance('request', $request);
 
         $result = $controller->index($request);

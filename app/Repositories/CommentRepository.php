@@ -63,12 +63,13 @@ class CommentRepository
     /**
      * @return ?array<int|string, mixed>
      */
-    public function getQuote(int $commentId): ?array
+    public function getQuote(int $commentId, string $type, int $parentId): ?array
     {
         $row = DB::table('comments')
             ->leftJoin('users', 'comments.user', '=', 'users.id')
             ->where('comments.id', $commentId)
-            ->select('comments.text', 'users.username')
+            ->where('comments.'.Comment::TYPE_MAPS[$type]['foreign_key'], $parentId)
+            ->select('comments.text', 'comments.user', 'comments.anonymous', 'users.username')
             ->first();
 
         return $row === null ? null : (array) $row;

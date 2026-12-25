@@ -7,8 +7,10 @@ namespace Tests\Integration\Http\Controllers;
 use App\Http\Controllers\BookmarkController;
 use App\Http\Requests\BookmarkRequest;
 use App\Models\Bookmark;
+use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\BookmarkRepository;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
 use Mockery;
 use Tests\Attributes\TestCategory;
@@ -17,6 +19,8 @@ use Tests\TestCase;
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
 final class BookmarkControllerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected function tearDown(): void
     {
         Mockery::close();
@@ -25,24 +29,24 @@ final class BookmarkControllerTest extends TestCase
 
     public function test_store_returns_success(): void
     {
+        $user = User::factory()->create();
+        $torrentId = (int) Torrent::factory()->create()->id;
         $bookmark = new Bookmark;
         $bookmark->id = 1;
-        $bookmark->torrentid = 10;
-        $bookmark->userid = 5;
+        $bookmark->torrentid = $torrentId;
+        $bookmark->userid = $user->id;
 
         /** @var BookmarkRepository&Mockery\MockInterface $repository */
         $repository = Mockery::mock(BookmarkRepository::class);
         $repository->shouldReceive('add')
             ->once()
-            ->with(Mockery::on(fn ($u) => $u instanceof User && $u->id === 5), 10)
+            ->with(Mockery::on(fn ($u) => $u instanceof User && $u->id === $user->id), $torrentId)
             ->andReturn($bookmark);
 
-        $user = new User;
-        $user->id = 5;
         Auth::shouldReceive('user')->once()->andReturn($user);
 
         $controller = new BookmarkController($repository);
-        $request = BookmarkRequest::create('/api/v1/bookmarks', 'POST', ['torrent_id' => 10]);
+        $request = BookmarkRequest::create('/api/v1/bookmarks', 'POST', ['torrent_id' => $torrentId]);
 
         $result = $controller->store($request);
 

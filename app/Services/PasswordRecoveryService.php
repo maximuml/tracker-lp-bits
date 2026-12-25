@@ -140,6 +140,7 @@ class PasswordRecoveryService
             }
 
             $this->revokeActiveTokens($id);
+            $user->tokens()->delete();
             $this->outboxService->recordPasswordReset(
                 userId: $id,
                 resetData: ['username' => $user->username],

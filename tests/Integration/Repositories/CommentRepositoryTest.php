@@ -136,14 +136,14 @@ final class CommentRepositoryTest extends TestCase
 
     public function test_get_quote_returns_null_when_not_found(): void
     {
-        $this->assertNull($this->repository->getQuote(99999));
+        $this->assertNull($this->repository->getQuote(99999, 'torrent', $this->torrentId));
     }
 
     public function test_get_quote_returns_text_and_username(): void
     {
         $commentId = $this->createComment($this->user->id, $this->torrentId, 'torrent', 'Quote me');
 
-        $result = $this->repository->getQuote($commentId);
+        $result = $this->repository->getQuote($commentId, 'torrent', $this->torrentId);
 
         $this->assertNotNull($result);
         $this->assertSame('Quote me', $result['text']);

@@ -7,11 +7,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RewardIndexRequest;
 use App\Http\Requests\RewardRequest;
 use App\Http\Resources\RewardResource;
+use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\RewardRepository;
 use App\Services\MagicRewardService;
 use App\Support\Locale;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class RewardController extends Controller
 {
@@ -33,6 +35,7 @@ class RewardController extends Controller
      */
     public function index(RewardIndexRequest $request): array
     {
+        Gate::authorize('view', Torrent::query()->findOrFail((int) $request->torrent_id));
         $result = $this->repository->getList($request->validated());
         $resource = RewardResource::collection($result);
         $resource->additional([
@@ -53,6 +56,7 @@ class RewardController extends Controller
         if (! $user instanceof User) {
             throw new \RuntimeException('unauthenticated');
         }
+        Gate::forUser($user)->authorize('view', Torrent::query()->findOrFail((int) $request->torrent_id));
         $reward = $this->magicRewardService->give($user, (int) $request->torrent_id, (int) $request->value);
         $resource = new RewardResource($reward);
 

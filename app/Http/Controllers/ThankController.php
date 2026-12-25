@@ -7,12 +7,12 @@ namespace App\Http\Controllers;
 use App\Contracts\Repositories\TorrentRepositoryInterface;
 use App\Http\Requests\ThankRequest;
 use App\Http\Resources\ThankResource;
-use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\TorrentDetailRepository;
 use App\Services\ThankService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ThankController extends Controller
 {
@@ -28,6 +28,7 @@ class ThankController extends Controller
     public function index(Request $request): array
     {
         $torrentId = (int) $request->torrent_id;
+        Gate::authorize('view', $this->torrentRepository->findOrFailById($torrentId));
         $thanks = $this->torrentDetailRepository->paginateThanks($torrentId);
         $resource = ThankResource::collection($thanks);
 
@@ -46,7 +47,8 @@ class ThankController extends Controller
             throw new \RuntimeException('unauthenticated');
         }
         $torrentId = (int) $request->torrent_id;
-        $torrent = $this->torrentRepository->findOrFailById($torrentId, Torrent::$commentFields);
+        $torrent = $this->torrentRepository->findOrFailById($torrentId);
+        Gate::forUser($user)->authorize('view', $torrent);
         $torrent->checkIsNormal();
 
         $result = $this->thankService->thankTorrent($user, $torrent);

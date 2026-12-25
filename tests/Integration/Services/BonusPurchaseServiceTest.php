@@ -89,7 +89,7 @@ final class BonusPurchaseServiceTest extends TestCase
             $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
             $this->fail('Expected ValidationException when H&R is disabled');
         } catch (ValidationException $e) {
-            $this->assertStringContainsString('not enabled', json_encode($e->errors()));
+            $this->assertStringContainsString('not enabled', (string) json_encode($e->errors()));
             $this->assertSame(10000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
         }
     }
@@ -129,6 +129,7 @@ final class BonusPurchaseServiceTest extends TestCase
      */
     public function test_consume_to_cancel_hit_and_run_rejects_reached_without_charge(): void
     {
+        /** @var User $user */
         $user = User::factory()->create(['seedbonus' => 10000.0]);
         $hitAndRun = HitAndRun::factory()->create([
             'uid' => $user->id,
@@ -139,7 +140,7 @@ final class BonusPurchaseServiceTest extends TestCase
             $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
             $this->fail('Expected ValidationException for completed H&R');
         } catch (ValidationException $e) {
-            $this->assertStringContainsString('can not be cancelled', json_encode($e->errors()));
+            $this->assertStringContainsString('can not be cancelled', (string) json_encode($e->errors()));
         }
         $this->assertSame(10000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
         $this->assertSame(
@@ -150,6 +151,7 @@ final class BonusPurchaseServiceTest extends TestCase
 
     public function test_consume_to_cancel_hit_and_run_allows_unreached(): void
     {
+        /** @var User $user */
         $user = User::factory()->create(['seedbonus' => 10000.0]);
         $hitAndRun = HitAndRun::factory()->create([
             'uid' => $user->id,
@@ -165,6 +167,7 @@ final class BonusPurchaseServiceTest extends TestCase
 
     public function test_consume_to_cancel_hit_and_run_insufficient_bonus_is_user_facing(): void
     {
+        /** @var User $user */
         $user = User::factory()->create(['seedbonus' => 0.0]);
         $hitAndRun = HitAndRun::factory()->create([
             'uid' => $user->id,
@@ -175,7 +178,7 @@ final class BonusPurchaseServiceTest extends TestCase
             $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
             $this->fail('Expected ValidationException for insufficient bonus');
         } catch (ValidationException $e) {
-            $this->assertStringContainsString('not enough', json_encode($e->errors()));
+            $this->assertStringContainsString('not enough', (string) json_encode($e->errors()));
         }
         $this->assertSame(
             HitAndRunStatus::INSPECTING->value,

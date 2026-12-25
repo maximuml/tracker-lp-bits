@@ -109,7 +109,7 @@ final class MagicRewardServiceTest extends TestCase
         date_default_timezone_set('Asia/Shanghai');
         try {
             $this->travelTo(now()->setTime(1, 0));
-            Settings::saveBatch('bonus', ['reward_times_limit' => 1]);
+            Settings::saveBatch('torrent', ['reward_times_limit' => 1]);
             Settings::resetCache();
             /** @var User $giver */
             $giver = User::factory()->create(['seedbonus' => 1000]);

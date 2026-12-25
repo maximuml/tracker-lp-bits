@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\TorrentApprovalStatus;
 use App\Enums\UserClass;
 use App\Enums\UserPrivacy;
@@ -16,7 +15,6 @@ use App\Models\TorrentSecret;
 use App\Models\User;
 use App\Repositories\CommentRepository;
 use App\Repositories\UsercpSecurityCommand;
-use App\Services\PasswordRecoveryService;
 use App\Support\PasswordHasher;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -55,18 +53,6 @@ final class PrivacyAccessRegressionTest extends TestCase
         $this->assertSame($owner->id, $user['id']);
         $this->assertArrayNotHasKey('bonus', $user);
         $this->assertArrayNotHasKey('last_access', $user);
-    }
-
-    public function test_password_recovery_revokes_api_tokens(): void
-    {
-        $user = $this->makeUser();
-        $user->createToken('client');
-        $token = bin2hex(random_bytes(32));
-        app(SecureTokenServiceInterface::class)->store('password_recovery_tokens', $token, ['user_id' => $user->id]);
-
-        app(PasswordRecoveryService::class)->resetPassword((int) $user->id, $token, 'New-Password-123', 'New-Password-123');
-
-        $this->assertSame(0, $user->tokens()->count());
     }
 
     public function test_password_change_revokes_api_tokens_and_resets_tracker_secret(): void

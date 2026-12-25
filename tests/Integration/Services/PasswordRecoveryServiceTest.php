@@ -617,4 +617,19 @@ final class PasswordRecoveryServiceTest extends TestCase
         $this->assertNotNull($event);
         $this->assertStringContainsString($username, (string) $event->payload);
     }
+
+    public function test_reset_password_revokes_api_tokens_of_that_user_only(): void
+    {
+        $user = User::query()->findOrFail($this->createUser());
+        $other = User::query()->findOrFail($this->createUser(['username' => 'other', 'email' => 'other@example.com']));
+        $user->createToken('client');
+        $other->createToken('client');
+        $token = bin2hex(random_bytes(32));
+        app(SecureTokenServiceInterface::class)->store('password_recovery_tokens', $token, ['user_id' => (int) $user->id]);
+
+        $this->service->resetPassword((int) $user->id, $token, 'NewPass123', 'NewPass123');
+
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertSame(1, $other->tokens()->count());
+    }
 }

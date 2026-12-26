@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\DB;
-use App\Support\RowLocks;
 use App\Contracts\ForumModerationServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
@@ -18,9 +16,11 @@ use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\PageResponses;
 use App\Support\Palette;
+use App\Support\RowLocks;
 use App\Support\UserDisplay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Forum moderation mutation actions (move, delete, lock, sticky,

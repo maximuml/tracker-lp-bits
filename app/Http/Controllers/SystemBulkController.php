@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
 use App\Auth\AccessGate;
 use App\Auth\AuthContext;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
@@ -34,6 +33,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class SystemBulkController extends BasePageController
 {
@@ -180,27 +180,35 @@ class SystemBulkController extends BasePageController
                 $update['pre_register_username'] = $preRegisterUsername;
             }
 
-            // Audit5 N36: the quota and the invite row come first — a mail
-            // must never carry a link that does not exist. A failed send
-            // rolls both back.
-            DB::beginTransaction();
-            try {
+            // Audit5 N36: the quota and the invite row are committed before the
+            // mail — it must never carry a link that does not exist — and
+            // given back when the send fails. No row lock is held while SMTP
+            // is talking.
+            $previous = $hashRecord instanceof Invite
+                ? array_intersect_key($hashRecord->getAttributes(), $update)
+                : [];
+            $reserved = DB::transaction(function () use ($hashRecord, $update, $currentUserId, $hash): bool {
                 if ($hashRecord instanceof Invite) {
-                    $hashRecord->update($update);
-                } elseif ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
-                    DB::rollBack();
-
-                    return $this->abortResponse(
-                        __('takeinvite.head_invitation_failed'),
-                        __('takeinvite.std_no_invites_left')
-                    );
-                } else {
-                    $this->inviteRepository->insertInvites([[
-                        'inviter' => $currentUserId,
-                        'hash' => $hash,
-                    ] + array_merge($update, ['time_invited' => now()->toDateTimeString()])]);
+                    return $hashRecord->update($update);
+                }
+                if ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
+                    return false;
                 }
 
+                return $this->inviteRepository->insertInvites([[
+                    'inviter' => $currentUserId,
+                    'hash' => $hash,
+                ] + array_merge($update, ['time_invited' => now()->toDateTimeString()])]);
+            });
+            if (! $reserved) {
+                return $this->abortResponse(
+                    __('takeinvite.head_invitation_failed'),
+                    __('takeinvite.std_no_invites_left')
+                );
+            }
+
+            $sendResult = false;
+            try {
                 $sendResult = Mail::sentLegacy(
                     $email,
                     $siteName,
@@ -213,12 +221,10 @@ class SystemBulkController extends BasePageController
                     '',
                     'UTF-8'
                 );
-
-                $sendResult === true ? DB::commit() : DB::rollBack();
-            } catch (\Throwable $exception) {
-                DB::rollBack();
-
-                throw $exception;
+            } finally {
+                if ($sendResult !== true) {
+                    $this->inviteRepository->releaseReservation($currentUserId, $hash, $previous);
+                }
             }
         } finally {
             $lock->release();

@@ -155,6 +155,27 @@ class InviteRepository
         return Invite::query()->insert($rows);
     }
 
+    /**
+     * Undo a reservation whose mail never left: a temporary invite gets its
+     * previous values back, a permanent one returns to the quota.
+     *
+     * @param  array<string, mixed>  $previous
+     */
+    public function releaseReservation(int $inviterId, string $hash, array $previous): void
+    {
+        DB::transaction(function () use ($inviterId, $hash, $previous): void {
+            $invite = Invite::query()
+                ->where('inviter', $inviterId)
+                ->where('hash', $hash)
+                ->whereNull('invitee_register_uid');
+            if ($previous !== []) {
+                $invite->update($previous);
+            } elseif ($invite->delete() === 1) {
+                User::query()->where('id', $inviterId)->increment('invites');
+            }
+        });
+    }
+
     public function decrementInvites(int $inviterId): int
     {
         return User::query()->where('id', $inviterId)->where('invites', '>', 0)->decrement('invites');

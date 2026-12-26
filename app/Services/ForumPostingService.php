@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Support\ForumFlood;
 use App\Auth\Permission;
 use App\Contracts\ForumPostingServiceInterface;
 use App\DTOs\Auth\ActorContext;
@@ -16,6 +15,7 @@ use App\Policies\TopicPolicy;
 use App\Repositories\MessageRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
+use App\Support\ForumFlood;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\Locale;
 use App\Support\PageResponses;

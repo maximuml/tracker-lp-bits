@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\Topic;
+use App\Support\RowLocks;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -24,7 +25,10 @@ class TopicModerationRepository extends BaseRepository
      */
     public function moveTopic(int $topicid, int $newForumid): bool
     {
-        return DB::transaction(function () use ($topicid, $newForumid) {
+        $sourceForumid = (int) (Topic::query()->where('id', $topicid)->value('forumid') ?? 0);
+
+        return DB::transaction(function () use ($topicid, $newForumid, $sourceForumid) {
+            RowLocks::acquire(['forums' => [$sourceForumid, $newForumid], 'topics' => $topicid]);
             $topic = Topic::query()->where('id', $topicid)->lockForUpdate()->first(['id', 'forumid']);
             if ($topic === null) {
                 return false;
@@ -46,7 +50,7 @@ class TopicModerationRepository extends BaseRepository
             Forum::query()->where('id', $newForumid)->increment('postcount', $postCount);
 
             return true;
-        });
+        }, RowLocks::ATTEMPTS);
     }
 
     /**

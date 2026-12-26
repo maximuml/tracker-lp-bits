@@ -75,4 +75,18 @@ class StringsRenderTest extends TestCase
             (string) Strings::highlight('a.b', 'before a.b after'),
         );
     }
+
+    public function test_highlight_never_marks_inside_an_entity(): void
+    {
+        $this->assertSame('R&amp;D &#039;x&#039;', (string) Strings::highlight('amp', 'R&amp;D &#039;x&#039;'));
+        $this->assertSame('R&amp;D &#039;x&#039;', (string) Strings::highlight('39', 'R&amp;D &#039;x&#039;'));
+    }
+
+    public function test_highlight_matches_escaped_special_characters(): void
+    {
+        $this->assertSame('[R&amp;D]', (string) Strings::highlight('R&D', 'R&amp;D', '[', ']'));
+        $this->assertSame('[R&amp;D]', (string) Strings::highlight('R&amp;D', 'R&amp;D', '[', ']'));
+        $this->assertSame('[it&#039;s] a/b', (string) Strings::highlight("it's", 'it&#039;s a/b', '[', ']'));
+        $this->assertSame('it&#039;s [a/b]', (string) Strings::highlight('a/b', 'it&#039;s a/b', '[', ']'));
+    }
 }

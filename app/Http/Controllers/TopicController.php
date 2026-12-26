@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Services\ForumCounters;
 use App\Auth\Permission;
 use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
@@ -20,6 +19,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
+use App\Services\ForumCounters;
 use App\Services\ForumModerationService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;

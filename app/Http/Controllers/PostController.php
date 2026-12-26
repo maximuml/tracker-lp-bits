@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Support\ForumFlood;
 use App\Auth\Permission;
 use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
@@ -24,6 +23,7 @@ use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
+use App\Support\ForumFlood;
 use App\Support\RowLocks;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;

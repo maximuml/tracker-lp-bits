@@ -26,6 +26,7 @@ final class ThrottleRequestsFallbackTest extends TestCase
         parent::tearDown();
     }
 
+    /** @return array<int, int> */
     private function runMiddleware(int $times, string $ip): array
     {
         config(['nexus.rate_limiting' => true]);

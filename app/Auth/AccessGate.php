@@ -102,7 +102,7 @@ final class AccessGate
 
         if ($maxuserscheck) {
             $userCount = $this->authRepository->countUsers();
-            if ($userCount >= $settings['maxusers']) {
+            if ((int) $settings['maxusers'] > 0 && $userCount >= $settings['maxusers']) {
                 PageResponses::abort(
                     __('functions.std_sorry'),
                     __('functions.std_account_limit_reached'),

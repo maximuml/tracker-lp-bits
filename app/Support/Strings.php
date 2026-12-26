@@ -126,8 +126,7 @@ final class Strings
     ): SafeHtml {
         $open ??= trim(view('components.support.hl-open')->render());
         $close ??= trim(view('components.support.hl-close')->render());
-        $needleLength = strlen($needle);
-        if ($needleLength === 0) {
+        if ($needle === '') {
             return SafeHtml::fromTrustedHtml($haystack);
         }
         // Audit5 N08: the old loop re-applied str_replace to the whole
@@ -139,19 +138,27 @@ final class Strings
         if ($segments === false) {
             return SafeHtml::fromTrustedHtml($haystack);
         }
+        // The haystack is escaped HTML: match the escaped needle and step
+        // over whole entities so a mark never lands inside one.
+        $quoted = preg_quote(htmlspecialchars($needle, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '/');
+        $quoted = str_replace(['"', "'"], ['(?:"|&quot;)', "(?:'|&#0?39;|&apos;)"], $quoted);
+        $pattern = '/'.$quoted.'|&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);(*SKIP)(*F)/i';
         $result = '';
         $replacements = 0;
         foreach ($segments as $i => $segment) {
-            if ($i % 2 === 1 || $segment === '') {
+            if ($i % 2 === 1 || $segment === '' || $replacements >= 1000) {
                 $result .= $segment;
 
                 continue;
             }
-            while (($pos = stripos($segment, $needle)) !== false && $replacements < 1000) {
-                $result .= substr($segment, 0, $pos).$open.substr($segment, $pos, $needleLength).$close;
-                $segment = substr($segment, $pos + $needleLength);
-                $replacements++;
-            }
+            $segment = preg_replace_callback(
+                $pattern,
+                fn (array $match): string => $open.$match[0].$close,
+                $segment,
+                1000 - $replacements,
+                $count,
+            ) ?? $segment;
+            $replacements += $count;
             $result .= $segment;
         }
 

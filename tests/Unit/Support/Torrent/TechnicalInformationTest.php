@@ -21,4 +21,11 @@ final class TechnicalInformationTest extends TestCase
         $this->assertSame('16:9', $arr['Video']['Format'] ?? null);
         $this->assertSame('1:30:00', $arr['Video']['Duration'] ?? null);
     }
+
+    public function test_row_without_a_key_is_skipped(): void
+    {
+        $info = "Video\n: orphan\nFormat : AVC\n";
+
+        $this->assertSame(['Video' => ['Format' => 'AVC']], (new TechnicalInformation($info))->getMediaInfoArr($info));
+    }
 }

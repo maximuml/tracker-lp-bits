@@ -16,9 +16,11 @@ use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\PageResponses;
 use App\Support\Palette;
+use App\Support\RowLocks;
 use App\Support\UserDisplay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Forum moderation mutation actions (move, delete, lock, sticky,
@@ -146,7 +148,16 @@ final class ForumModerationService implements ForumModerationServiceInterface
         // Audit F7: the bonus reversal is tied to winning the delete —
         // a repeat request finds the topic gone and must not charge the
         // author a second time.
-        $deleted = $this->topicModerationRepository->deleteTopic($topicid);
+        $starttopicBonus = SiteConfig::current()->bonus->startTopic();
+        $deleted = DB::transaction(function () use ($topicid, $forumid, $targetUserid, $starttopicBonus): bool {
+            RowLocks::acquire(['users' => $targetUserid, 'forums' => $forumid]);
+            if (! $this->topicModerationRepository->deleteTopic($topicid)) {
+                return false;
+            }
+            $this->data->ledger->revoke($targetUserid, (float) $starttopicBonus, BusinessType::BONUS_REVERSAL, 'Start topic bonus revoked');
+
+            return true;
+        }, RowLocks::ATTEMPTS);
         if (! $deleted) {
             return false;
         }
@@ -156,9 +167,6 @@ final class ForumModerationService implements ForumModerationServiceInterface
         // otherwise the forum index shows inflated numbers for up to 30
         // minutes. Centralised so no key can be forgotten again.
         $this->forumCounters->invalidate($forumid, $topicid, $targetUserid);
-
-        $starttopicBonus = SiteConfig::current()->bonus->startTopic();
-        $this->data->ledger->revoke((int) $targetUserid, (float) $starttopicBonus, BusinessType::BONUS_REVERSAL, 'Start topic bonus revoked');
 
         return true;
     }
@@ -199,17 +207,23 @@ final class ForumModerationService implements ForumModerationServiceInterface
 
         // Audit F7: same guard as deleteTopic — the reversal must follow
         // the delete actually winning, not the attempt.
-        $deleted = $this->data->posts->deletePost($postid, $topicid, $forumid);
+        $makepostBonus = SiteConfig::current()->bonus->makePost();
+        $deleted = DB::transaction(function () use ($postid, $topicid, $forumid, $targetUserid, $makepostBonus): bool {
+            RowLocks::acquire(['users' => $targetUserid, 'forums' => $forumid, 'topics' => $topicid]);
+            if (! $this->data->posts->deletePost($postid, $topicid, $forumid)) {
+                return false;
+            }
+            $this->data->topics->updateTopicLastPost($topicid);
+            $this->data->ledger->revoke($targetUserid, (float) $makepostBonus, BusinessType::BONUS_REVERSAL, 'Make post bonus revoked');
+
+            return true;
+        }, RowLocks::ATTEMPTS);
         if (! $deleted) {
             return $this->redirectTo('?action=viewtopic&topicid='.$topicid);
         }
         // ADR 0037/audit2-3: same counter family as deleteTopic — post
         // creation clears them all, so post deletion must too.
         $this->forumCounters->invalidate($forumid, $topicid, $targetUserid);
-        $this->data->topics->updateTopicLastPost($topicid);
-
-        $makepostBonus = SiteConfig::current()->bonus->makePost();
-        $this->data->ledger->revoke((int) $targetUserid, (float) $makepostBonus, BusinessType::BONUS_REVERSAL, 'Make post bonus revoked');
 
         return $this->redirectTo('?action=viewtopic&topicid='.$topicid.$redirtopost);
     }

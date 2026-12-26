@@ -33,6 +33,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class SystemBulkController extends BasePageController
 {
@@ -169,50 +170,60 @@ class SystemBulkController extends BasePageController
                 reportMail: $reportMail,
             )])->render());
 
-            $sendResult = Mail::sentLegacy(
-                $email,
-                $siteName,
-                SiteConfig::current()->main->siteEmail(),
-                $title,
-                $message,
-                'invitesignup',
-                false,
-                false,
-                '',
-                'UTF-8'
-            );
+            $update = [
+                'invitee' => $email,
+                'time_invited' => now(),
+                'valid' => 1,
+            ];
+            if ($isPreRegisterEmailAndUsername) {
+                $update['pre_register_email'] = $email;
+                $update['pre_register_username'] = $preRegisterUsername;
+            }
 
-            if ($sendResult === true) {
-                $update = [
-                    'invitee' => $email,
-                    'time_invited' => now(),
-                    'valid' => 1,
-                ];
-                if ($isPreRegisterEmailAndUsername) {
-                    $update['pre_register_email'] = $email;
-                    $update['pre_register_username'] = $preRegisterUsername;
+            // Audit5 N36: the quota and the invite row are committed before the
+            // mail — it must never carry a link that does not exist — and
+            // given back when the send fails. No row lock is held while SMTP
+            // is talking.
+            $previous = $hashRecord instanceof Invite
+                ? array_intersect_key($hashRecord->getAttributes(), $update)
+                : [];
+            $reserved = DB::transaction(function () use ($hashRecord, $update, $currentUserId, $hash): bool {
+                if ($hashRecord instanceof Invite) {
+                    return $hashRecord->update($update);
+                }
+                if ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
+                    return false;
                 }
 
-                if ($hashRecord instanceof Invite) {
-                    $hashRecord->update($update);
-                } else {
-                    // Audit5 N36: the permanent-invite path never verified
-                    // the permanent quota — debit first and stop when the
-                    // guarded decrement hits zero rows.
-                    if ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
-                        return $this->abortResponse(
-                            __('takeinvite.head_invitation_failed'),
-                            __('takeinvite.std_no_invites_left')
-                        );
-                    }
-                    $insert = [
-                        'inviter' => $currentUserId,
-                        'invitee' => $email,
-                        'hash' => $hash,
-                        'time_invited' => now()->toDateTimeString(),
-                    ] + $update;
-                    unset($insert['valid']); // already included
-                    $this->inviteRepository->insertInvites([$insert]);
+                return $this->inviteRepository->insertInvites([[
+                    'inviter' => $currentUserId,
+                    'hash' => $hash,
+                ] + array_merge($update, ['time_invited' => now()->toDateTimeString()])]);
+            });
+            if (! $reserved) {
+                return $this->abortResponse(
+                    __('takeinvite.head_invitation_failed'),
+                    __('takeinvite.std_no_invites_left')
+                );
+            }
+
+            $sendResult = false;
+            try {
+                $sendResult = Mail::sentLegacy(
+                    $email,
+                    $siteName,
+                    SiteConfig::current()->main->siteEmail(),
+                    $title,
+                    $message,
+                    'invitesignup',
+                    false,
+                    false,
+                    '',
+                    'UTF-8'
+                );
+            } finally {
+                if ($sendResult !== true) {
+                    $this->inviteRepository->releaseReservation($currentUserId, $hash, $previous);
                 }
             }
         } finally {

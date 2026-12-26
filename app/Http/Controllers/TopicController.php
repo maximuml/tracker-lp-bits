@@ -19,6 +19,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
+use App\Services\ForumCounters;
 use App\Services\ForumModerationService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
@@ -38,6 +39,7 @@ class TopicController extends Controller
         private readonly ForumAccessService $forumAccess,
         private readonly BonusLedgerServiceInterface $ledger,
         private readonly ForumModerationService $forumModerationService,
+        private readonly ForumCounters $forumCounters,
     ) {}
 
     /**
@@ -96,6 +98,8 @@ class TopicController extends Controller
 
             return [$topicId, $postId];
         }, RowLocks::ATTEMPTS);
+
+        $this->forumCounters->invalidate((int) $forum->id, $topicId, (int) $user->id);
 
         $topic = $this->topicRepository->getTopicById($topicId);
 

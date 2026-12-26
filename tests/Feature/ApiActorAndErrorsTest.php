@@ -8,8 +8,10 @@ use App\Enums\TorrentApprovalStatus;
 use App\Enums\UserClass;
 use App\Exceptions\Handler;
 use App\Exceptions\NexusException;
+use App\Models\Forum;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\Cache\NexusCache;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
@@ -114,5 +116,16 @@ final class ApiActorAndErrorsTest extends TestCase
         $this->assertInstanceOf(Torrent::class, $torrent);
 
         return $torrent;
+    }
+
+    public function test_api_topic_refreshes_the_cached_forum_counters(): void
+    {
+        $user = $this->makeUser(['class' => UserClass::STAFFLEADER->value]);
+        $forum = Forum::factory()->create(['minclassread' => 0, 'minclasscreate' => 0, 'minclasswrite' => 0]);
+        app(NexusCache::class)->put('total_topics_count', 'stale', 600);
+
+        $this->asTokenOwner($user)->postJson('/api/v1/topics', ['forumid' => $forum->getKey(), 'subject' => 's', 'body' => 'b'])->assertOk();
+
+        $this->assertFalse(app(NexusCache::class)->get('total_topics_count'));
     }
 }

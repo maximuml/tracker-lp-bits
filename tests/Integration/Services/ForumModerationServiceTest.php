@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserClass;
 use App\Models\Topic;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
 use Tests\TestCase;
@@ -132,5 +134,21 @@ final class ForumModerationServiceTest extends TestCase
         $this->service->setLocked($request);
 
         $this->assertSame(1, (int) DB::table('topics')->where('id', $topic->id)->value('locked'));
+    }
+
+    public function test_topic_stays_when_the_bonus_reversal_fails(): void
+    {
+        /** @var Topic $topic */
+        $topic = Topic::factory()->create();
+        $ledger = Mockery::mock(BonusLedgerServiceInterface::class);
+        $ledger->shouldReceive('revoke')->andThrow(new \RuntimeException('ledger down'));
+        $this->app->instance(BonusLedgerServiceInterface::class, $ledger);
+
+        try {
+            app(ForumModerationService::class)->deleteTopicById((int) $topic->id);
+            $this->fail('Expected the ledger failure to surface');
+        } catch (\RuntimeException) {
+            $this->assertDatabaseHas('topics', ['id' => $topic->id]);
+        }
     }
 }

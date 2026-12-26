@@ -104,19 +104,19 @@
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 257,
+            "line": 268,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 260,
+            "line": 271,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 261,
+            "line": 272,
             "op": "invalidate",
             "family": "staff_report_count"
         },
@@ -734,31 +734,31 @@
         },
         {
             "file": "app/Services/ForumModerationService.php",
-            "line": 41,
+            "line": 43,
             "op": "invalidate",
             "family": "var:ForumModerationService.php:$key"
         },
         {
             "file": "app/Services/ForumModerationService.php",
-            "line": 262,
+            "line": 276,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 55,
+            "line": 56,
             "op": "invalidate",
             "family": "var:ForumPostingService.php:$key"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 185,
+            "line": 186,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 190,
+            "line": 191,
             "op": "invalidate",
             "family": "post_{\u2026}_content"
         },

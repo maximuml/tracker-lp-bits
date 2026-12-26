@@ -318,4 +318,11 @@ final class AccessGateTest extends TestCase
         );
         $this->assertSame('/web/self-enable', $target);
     }
+
+    public function test_zero_max_users_means_no_limit(): void
+    {
+        $this->authRepository->shouldReceive('countUsers')->andReturn(150);
+
+        $this->assertTrue($this->gate->registrationCheck('normal', true, false, $this->context(['maxusers' => 0])));
+    }
 }

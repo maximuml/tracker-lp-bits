@@ -23,6 +23,7 @@ use App\Repositories\TopicRepository;
 use App\Services\ForumAccessService;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
+use App\Support\ForumFlood;
 use App\Support\RowLocks;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
@@ -108,6 +109,10 @@ class PostController extends Controller
         $date = now()->toDateTimeString();
         $postId = DB::transaction(function () use ($topic, $forum, $user, $dto, $date, $makepostBonus): int {
             RowLocks::acquire(['users' => (int) $user->id, 'forums' => (int) $forum->id, 'topics' => (int) $topic->id]);
+            $wait = Permission::can(PermissionEnum::POST_MANAGE, $user) ? 0 : ForumFlood::secondsLeft((int) $user->id);
+            if ($wait > 0) {
+                throw ValidationException::withMessages(['post' => [__('forums.std_post_flooding').$wait.__('forums.std_seconds_before_making')]]);
+            }
             $postId = $this->postRepository->createPost((int) $topic->id, (int) $user->id, $dto->body, $date);
 
             $this->bonusLedger->award((int) $user->id, $makepostBonus, BusinessType::FORUM_POST_BONUS, 'Make post');

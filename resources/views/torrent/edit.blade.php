@@ -21,7 +21,7 @@
         <h2 class="nx-setcard__title" id="edit-sec-torrent">{{ $vm->torrentRow['name'] }}</h2>
         <div class="nx-setrow">
             <label class="nx-setrow__label" for="name">{{ __('edit.row_torrent_name') }}<span class="text-nxm-danger">*</span></label>
-            <div class="nx-setrow__control"><input type="text" id="name" name="name" value="{{ $vm->torrentRow['name'] }}" /></div>
+            <div class="nx-setrow__control"><input type="text" id="name" name="name" value="{{ old('name', $vm->torrentRow['name']) }}" /></div>
         </div>
         <div class="nx-setrow">
             <label class="nx-setrow__label" for="file">{{ __('edit.row_replace_torrent_file') }}</label>
@@ -32,7 +32,7 @@
         @endif
         <div class="nx-setrow">
             <span class="nx-setrow__label" id="edit-descr-label">{{ __('edit.row_description') }}<span class="text-nxm-danger">*</span></span>
-            <div class="nx-setrow__control" aria-labelledby="edit-descr-label"><livewire:bbcode-editor form="edittorrent" text="descr" :content="$vm->descrContent ?? ''" :required="true" /></div>
+            <div class="nx-setrow__control" aria-labelledby="edit-descr-label"><livewire:bbcode-editor form="edittorrent" text="descr" :content="old('descr', $vm->descrContent ?? '')" :required="true" /></div>
         </div>
         @if ($vm->technicalInfoEnabled)
         <x-settings-row layout="setrow" :label="__('functions.text_technical_info')" for="technical_info"><textarea id="technical_info" name="technical_info" rows="8">{{ $vm->torrentRow['technical_info'] ?? '' }}</textarea><br/><b>&middot;</b> {{ __('functions.text_technical_info_help_text') }} <b><a href="https://mediaarea.net/en/MediaInfo" target='_blank' rel="noopener">{{ __('functions.text_technical_info_help_link_mediainfo') }}</a></b>{{ __('functions.text_technical_info_help_text_one_end') }}<br /><b>&middot;</b> {{ __('functions.text_technical_info_help_text_two') }} <b><a href="https://github.com/UniqProject/BDInfo" target='_blank' rel="noopener">{{ __('functions.text_technical_info_help_link_bdinfo') }}</a></b>{{ __('functions.text_technical_info_help_text_two_end') }}</x-settings-row>

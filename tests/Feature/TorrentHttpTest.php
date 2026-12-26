@@ -201,6 +201,12 @@ final class TorrentHttpTest extends TestCase
             ->assertRedirect('/edit?id='.$torrent->id)
             ->assertSessionHasErrors('file');
 
+        $this->withNexusCookie($user)
+            ->get('/edit?id='.$torrent->id)
+            ->assertOk()
+            ->assertSee('value="Updated name"', false)
+            ->assertSee('Updated description', false);
+
         @unlink($path);
     }
 

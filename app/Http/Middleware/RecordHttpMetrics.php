@@ -44,19 +44,21 @@ final class RecordHttpMetrics
         $elapsed = (hrtime(true) - $startTime) / 1_000_000_000;
 
         RedisGuard::attempt(static function () use ($status, $elapsed) {
-            $redis = Redis::connection();
-            $redis->incr("metrics:http_requests:{$status}");
-            $redis->sadd('metrics:http_statuses', $status);
-
-            // Record latency in histogram buckets
+            // One multi/exec round trip instead of ~15 sequential
+            // commands — this middleware runs on every HTTP request.
+            $client = Redis::connection()->client();
+            $client->multi();
+            $client->incr("metrics:http_requests:{$status}");
+            $client->sadd('metrics:http_statuses', $status);
             foreach (self::LATENCY_BUCKETS as $bucket) {
                 if ($elapsed <= $bucket) {
-                    $redis->incr("metrics:http_latency_bucket:{$bucket}");
+                    $client->incr("metrics:http_latency_bucket:{$bucket}");
                 }
             }
-            $redis->incr('metrics:http_latency_bucket:+Inf');
-            $redis->incrByFloat('metrics:http_latency_sum', $elapsed);
-            $redis->incr('metrics:http_latency_count');
+            $client->incr('metrics:http_latency_bucket:+Inf');
+            $client->incrByFloat('metrics:http_latency_sum', $elapsed);
+            $client->incr('metrics:http_latency_count');
+            $client->exec();
 
             return null;
         });

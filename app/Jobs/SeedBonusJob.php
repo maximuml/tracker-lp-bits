@@ -108,9 +108,19 @@ class SeedBonusJob implements ShouldQueue
 
             return;
         }
+        if ($autoclean_interval_one <= 0) {
+            // A zero interval makes the per-hour scaling below a division
+            // by zero; the setting is operator input, so fail loudly.
+            Logger::writeWithContext("$logPrefix, autoclean_interval_one: $autoclean_interval_one <= 0, invalid, abort", 'error');
+
+            return;
+        }
         $logFile = Logger::filePath('seed-bonus-points');
         Logger::writeWithContext("$logPrefix, [GET_UID_REAL], count: ".count($results).", logFile: $logFile");
-        $fd = fopen($logFile, 'a');
+        $logFileWriteable = is_writable(dirname($logFile)) || is_writable($logFile);
+        if (! $logFileWriteable) {
+            Logger::writeWithContext((string) "logFile: {$logFile} is not writeable!", (string) 'error', (bool) false);
+        }
         $rows = [];
         $nowStr = now()->toDateTimeString();
         $logStr = '';
@@ -158,24 +168,32 @@ class SeedBonusJob implements ShouldQueue
             // through the upsert's absolute values: an updatePoints/credit
             // landing after listStatRowsByIds read them must not be lost.
             $userStatRepository->addSeedAccumulators($uid, (float) $seed_points, (float) $all_bonus);
-            if ($fd) {
-                $log = sprintf(
+            if ($logFileWriteable) {
+                $logStr .= sprintf(
                     '%s|%s|%s|%s|%s|%s|%s|%s',
                     date('Y-m-d H:i:s'), $uid,
                     $userInfo['seed_points'], number_format($seed_points, 1, '.', ''), number_format($userInfo['seed_points'] + $seed_points, 1, '.', ''),
                     $userInfo['seedbonus'], number_format($all_bonus, 1, '.', ''), number_format($userInfo['seedbonus'] + $all_bonus, 1, '.', '')
-                );
-                $logStr .= $log.PHP_EOL;
-            } else {
-                Logger::writeWithContext((string) "logFile: {$logFile} is not writeable!", (string) 'error', (bool) false);
+                ).PHP_EOL;
             }
         }
         $result = $userStatRepository->upsertSeedBonus($rows);
         if ($delIdRedisKey) {
             AppCache::forgetWithLocales($this->idRedisKey);
         }
-        if ($fd) {
-            fwrite($fd, $logStr);
+        // addSeedAccumulators credits users.seedbonus directly, bypassing
+        // the ledger — deliberately: a bonus_logs row per seeding user per
+        // interval would dwarf every other journal entry combined. The
+        // user content cache still has to go, or the displayed balance
+        // lags the accrual by the cache TTL.
+        foreach ($rows as $row) {
+            AppCache::clearUser((int) $row['id']);
+        }
+        // One append instead of a long-held descriptor: the job scans
+        // thousands of users and a leaked fd per run exhausted long-lived
+        // workers.
+        if ($logFileWriteable && $logStr !== '') {
+            file_put_contents($logFile, $logStr, FILE_APPEND | LOCK_EX);
         }
         $costTime = time() - $beginTimestamp;
         Logger::writeWithContext((string) sprintf("{$logPrefix}, [DONE], update user count: %s, result: %s, cost time: %s seconds", count($rows), var_export($result, true), $costTime), (string) 'info', (bool) false);

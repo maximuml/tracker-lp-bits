@@ -1286,6 +1286,7 @@
         "var:TorrentRssController.php:$normalCacheKey": "ttl: RSS user cache variant \u2014 passkey lookup invalidation covers the user record",
         "var:TorrentRssController.php:$prependCacheKey": "ttl: RSS user cache variant \u2014 passkey lookup invalidation covers the user record",
         "passkey_login_used:{\u2026}": "ttl: replay marker \u2014 the TTL is the signature validity window itself, self-expiring by design",
-        "passkey_login_v2:nonce:": "ttl: replay nonce \u2014 the TTL is the nonce validity window itself, self-expiring by design"
+        "passkey_login_v2:nonce:": "ttl: replay nonce \u2014 the TTL is the nonce validity window itself, self-expiring by design",
+        "tfa_used:{\u2026}": "ttl: TOTP replay marker \u2014 the TTL (120s) covers the code validity window, self-expiring by design"
     }
 }

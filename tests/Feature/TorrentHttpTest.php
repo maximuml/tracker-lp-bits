@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\TorrentApprovalStatus;
+use App\Enums\UserClass;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\SearchBox;
 use App\Models\Torrent;
@@ -135,9 +137,13 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_replaces_torrent_file_for_owner(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['class' => UserClass::POWER_USER->value]);
         $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
-        $torrent = Torrent::factory()->create(['owner' => $user->id, 'category' => $categoryId]);
+        $torrent = Torrent::factory()->create([
+            'owner' => $user->id,
+            'category' => $categoryId,
+            'approval_status' => TorrentApprovalStatus::ALLOW->value,
+        ]);
 
         $data = [
             'announce' => 'http://example.test/announce.php',
@@ -167,6 +173,7 @@ final class TorrentHttpTest extends TestCase
         $this->assertSame(100, (int) $torrent->size);
         $this->assertSame(1, (int) $torrent->numfiles);
         $this->assertSame('replacement.torrent', $torrent->filename);
+        $this->assertSame(TorrentApprovalStatus::NONE->value, (int) $torrent->approval_status);
         $this->assertSame(100, (int) DB::table('files')->where('torrent', $torrent->id)->value('size'));
 
         $storedPath = base_path('torrents/'.$torrent->id.'.torrent');
@@ -181,7 +188,7 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_invalid_replacement_returns_file_validation_error(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['class' => UserClass::POWER_USER->value]);
         $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
         $torrent = Torrent::factory()->create(['owner' => $user->id, 'category' => $categoryId]);
 
@@ -207,6 +214,48 @@ final class TorrentHttpTest extends TestCase
             ->assertSee('value="Updated name"', false)
             ->assertSee('Updated description', false);
 
+        @unlink($path);
+    }
+
+    public function test_takeedit_replacement_requires_upload_permission(): void
+    {
+        $user = User::factory()->create([
+            'class' => UserClass::POWER_USER->value,
+            'uploadpos' => false,
+        ]);
+        $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
+        $torrent = Torrent::factory()->create(['owner' => $user->id, 'category' => $categoryId]);
+        $originalPath = base_path('torrents/'.$torrent->id.'.torrent');
+        file_put_contents($originalPath, 'original-torrent-file');
+
+        $data = [
+            'announce' => 'http://example.test/announce.php',
+            'info' => [
+                'name' => 'replacement-root',
+                'piece length' => 1048576,
+                'pieces' => str_repeat('B', 20),
+                'length' => 100,
+            ],
+        ];
+        $path = tempnam(sys_get_temp_dir(), 'replacement_torrent_');
+        file_put_contents($path, Bencode::encode($data));
+        $replacement = new UploadedFile($path, 'replacement.torrent', 'application/x-bittorrent', null, true);
+
+        $this->withNexusCookie($user)
+            ->from('/edit?id='.$torrent->id)
+            ->post('/takeedit', [
+                'id' => $torrent->id,
+                'name' => 'Updated name',
+                'descr' => 'Updated description',
+                'type' => $categoryId,
+                'file' => $replacement,
+            ])
+            ->assertRedirect('/edit?id='.$torrent->id)
+            ->assertSessionHasErrors('file');
+
+        $this->assertSame('original-torrent-file', file_get_contents($originalPath));
+
+        @unlink($originalPath);
         @unlink($path);
     }
 

@@ -469,6 +469,7 @@ final class TorrentEditRepositoryTest extends TestCase
         $uploadMock->shouldReceive('getHitAndRun')->andReturn(0);
         $uploadMock->shouldReceive('getPrice')->andReturn(0);
         $uploadMock->shouldReceive('getCover')->andReturn('');
+        $uploadMock->shouldReceive('getApprovalStatus')->andReturn(0);
 
         $replacementService = new TorrentReplacementService(
             new UploadFileService,

@@ -105,7 +105,7 @@ class TorrentEditRepository extends BaseRepository
         $updateset['url'] = null;
         $updateset['category'] = $categoryId;
 
-        $subCategoriesAndTags = $this->uploadRepository->getSubCategoriesAndTags($request, $category, false);
+        $subCategoriesAndTags = $this->uploadRepository->getSubCategoriesAndTags($request, $category, $request->hasFile('file'));
         $subCategories = $subCategoriesAndTags['subCategories'];
         $tagIdArr = $subCategoriesAndTags['tags'];
 
@@ -182,6 +182,7 @@ class TorrentEditRepository extends BaseRepository
             if ($replacementHashChanged) {
                 $updateset['seeders'] = 0;
                 $updateset['leechers'] = 0;
+                $updateset['approval_status'] = $this->uploadRepository->getApprovalStatus($request);
             }
         }
 

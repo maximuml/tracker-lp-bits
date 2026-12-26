@@ -9,6 +9,9 @@
 <p>{{ __('edit.text_cannot_edit_torrent_note') }} <a href="/login?returnto={{ $vm->requestUri }}&nowarn=1">{{ __('edit.text_logged_in') }}</a> {{ __('edit.text_cannot_edit_torrent_note_end') }}</p>
 @else
 <form method="post" id="compose" name="edittorrent" action="/takeedit" enctype="multipart/form-data">@csrf
+@if ($errors->any())
+<x-alert type="error" :title="__('edit.error_summary')"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></x-alert>
+@endif
 <input type="hidden" name="id" value="{{ $vm->torrentId }}" />
 @if ($vm->returnto !== '')
 <input type="hidden" name="returnto" value="{{ $vm->returnto }}" />
@@ -19,6 +22,10 @@
         <div class="nx-setrow">
             <label class="nx-setrow__label" for="name">{{ __('edit.row_torrent_name') }}<span class="text-nxm-danger">*</span></label>
             <div class="nx-setrow__control"><input type="text" id="name" name="name" value="{{ $vm->torrentRow['name'] }}" /></div>
+        </div>
+        <div class="nx-setrow">
+            <label class="nx-setrow__label" for="file">{{ __('edit.row_replace_torrent_file') }}</label>
+            <div class="nx-setrow__control"><input type="file" id="file" name="file" accept=".torrent,application/x-bittorrent" /><p class="nx-field__help">{{ __('edit.text_replace_torrent_file_note') }}</p></div>
         </div>
         @if ($vm->priceRow !== null)
         <x-settings-row layout="setrow" :label="\App\Support\Locale::trans('label.torrent.price', [], null)"><input type="number" min="0" name="price" value="{{ $vm->priceRow['value'] }}" placeholder="{{ $vm->priceRow['placeholder'] }}" />&nbsp;&nbsp;{{ $vm->priceRow['help'] }}</x-settings-row>

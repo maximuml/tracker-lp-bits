@@ -9,6 +9,8 @@ use App\Contracts\Repositories\TagRepositoryInterface;
 use App\Contracts\Repositories\TorrentRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
+use App\Exceptions\NexusException;
+use App\Exceptions\UploadValidationException;
 use App\Http\Requests\TorrentEditRequest;
 use App\Models\Torrent;
 use App\Models\User;
@@ -30,6 +32,7 @@ use App\ViewModels\Torrent\TorrentEditPickViewModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TorrentEditController extends Controller
@@ -159,7 +162,17 @@ class TorrentEditController extends Controller
 
     public function legacyUpdate(TorrentEditRequest $request, TorrentEditRepository $repository): RedirectResponse
     {
-        $torrent = $repository->update($request);
+        try {
+            $torrent = $repository->update($request);
+        } catch (UploadValidationException $e) {
+            throw ValidationException::withMessages([
+                $e->field() ?? 'file' => $e->getMessage(),
+            ]);
+        } catch (NexusException $e) {
+            throw ValidationException::withMessages([
+                'edit' => $e->getMessage(),
+            ]);
+        }
 
         $id = $torrent->id;
         $defaultUrl = "/web/details/$id?edited=1";

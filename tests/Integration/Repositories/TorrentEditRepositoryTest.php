@@ -5,20 +5,27 @@ declare(strict_types=1);
 namespace Tests\Integration\Repositories;
 
 use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
+use App\Contracts\Repositories\TorrentDownloadRepositoryInterface;
+use App\Contracts\Repositories\TorrentRepositoryInterface;
 use App\Enums\UserClass;
 use App\Exceptions\NexusException;
+use App\Exceptions\UploadValidationException;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Policies\TorrentPolicy;
 use App\Repositories\TorrentEditRepository;
 use App\Repositories\TorrentOperationLogRepository;
 use App\Repositories\UploadRepository;
+use App\Services\TorrentReplacementService;
+use App\Services\UploadFileService;
 use App\Support\Permissions;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Mockery;
+use Rhilip\Bencode\Bencode;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -68,7 +75,7 @@ final class TorrentEditRepositoryTest extends TestCase
         $uploadMock->shouldReceive('getPrice')->andReturn(0);
         $uploadMock->shouldReceive('getCover')->andReturn('');
 
-        $this->repository = new TorrentEditRepository($uploadMock, new TorrentPolicy, Mockery::mock(MeiliSearchRepositoryInterface::class), new TorrentOperationLogRepository); // @phpstan-ignore argument.type
+        $this->repository = new TorrentEditRepository($uploadMock, new TorrentPolicy, Mockery::mock(MeiliSearchRepositoryInterface::class), new TorrentOperationLogRepository, Mockery::mock(TorrentReplacementService::class)); // @phpstan-ignore argument.type
     }
 
     protected function tearDown(): void
@@ -247,6 +254,229 @@ final class TorrentEditRepositoryTest extends TestCase
         $row = DB::table('torrents')->where('id', $torrentId)->first();
         $this->assertNotNull($row);
         $this->assertNull($row->url);
+    }
+
+    public function test_update_replaces_torrent_file_and_metadata(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->class(UserClass::USER->value)->create();
+        Auth::login($user);
+
+        $torrentId = $this->createTorrent($user->id);
+        DB::table('torrents')->where('id', $torrentId)->update([
+            'seeders' => 3,
+            'leechers' => 2,
+            'pieces_hash' => str_repeat('a', 40),
+        ]);
+        DB::table('peers')->insert([
+            'torrent' => $torrentId,
+            'peer_id' => random_bytes(20),
+            'ip' => '127.0.0.1',
+            'port' => 6889,
+            'seeder' => 1,
+            'userid' => $user->id,
+            'passkey' => str_repeat('b', 32),
+        ]);
+
+        $originalPath = base_path('torrents/'.$torrentId.'.torrent');
+        file_put_contents($originalPath, 'original-torrent-file');
+
+        $replacement = $this->replacementTorrentUpload();
+        $request = Request::create('/takeedit.php', 'POST', [
+            'id' => $torrentId,
+            'name' => 'Updated Torrent Name',
+            'descr' => 'Updated description text',
+            'type' => $this->categoryId,
+        ], [], ['file' => $replacement]);
+
+        $repository = $this->makeRepositoryWithRealReplacementService();
+        $torrent = $repository->update($request);
+
+        $this->assertSame($torrentId, $torrent->id);
+        $this->assertSame('replacement-root', $torrent->save_as);
+        $this->assertSame(300, (int) $torrent->size);
+        $this->assertSame(2, (int) $torrent->numfiles);
+        $this->assertSame(1, $torrent->type->value);
+        $this->assertSame(0, (int) $torrent->seeders);
+        $this->assertSame(0, (int) $torrent->leechers);
+        $this->assertSame(0, DB::table('peers')->where('torrent', $torrentId)->count());
+
+        $files = DB::table('files')->where('torrent', $torrentId)->orderBy('filename')->pluck('size', 'filename')->all();
+        $this->assertSame([
+            'dir/file-two.txt' => 200,
+            'file-one.txt' => 100,
+        ], $files);
+
+        $this->assertFileExists($originalPath);
+        $dict = Bencode::load($originalPath);
+        $this->assertSame(1, $dict['info']['private']);
+        $this->assertSame(sha1(Bencode::encode($dict['info'])), bin2hex((string) $torrent->info_hash));
+        $this->assertSame(sha1(str_repeat('B', 40)), $torrent->pieces_hash);
+
+        @unlink($originalPath);
+    }
+
+    public function test_replacement_with_same_info_hash_preserves_peers(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->class(UserClass::USER->value)->create();
+        Auth::login($user);
+
+        $torrentId = $this->createTorrent($user->id);
+        $targetPath = base_path('torrents/'.$torrentId.'.torrent');
+        file_put_contents($targetPath, 'original-torrent-file');
+        $repository = $this->makeRepositoryWithRealReplacementService();
+
+        $repository->update(Request::create('/takeedit.php', 'POST', [
+            'id' => $torrentId,
+            'name' => 'Updated Torrent Name',
+            'descr' => 'Updated description text',
+            'type' => $this->categoryId,
+        ], [], ['file' => $this->replacementTorrentUpload()]));
+
+        DB::table('torrents')->where('id', $torrentId)->update(['seeders' => 2, 'leechers' => 1]);
+        DB::table('peers')->insert([
+            'torrent' => $torrentId,
+            'peer_id' => random_bytes(20),
+            'ip' => '127.0.0.1',
+            'port' => 6889,
+            'seeder' => 1,
+            'userid' => $user->id,
+            'passkey' => str_repeat('c', 32),
+        ]);
+
+        $torrent = $repository->update(Request::create('/takeedit.php', 'POST', [
+            'id' => $torrentId,
+            'name' => 'Updated Torrent Name',
+            'descr' => 'Updated description text',
+            'type' => $this->categoryId,
+        ], [], ['file' => $this->replacementTorrentUpload(['comment' => 'root metadata changed'])]));
+
+        $this->assertSame(2, (int) $torrent->seeders);
+        $this->assertSame(1, (int) $torrent->leechers);
+        $this->assertSame(1, DB::table('peers')->where('torrent', $torrentId)->count());
+
+        @unlink($targetPath);
+    }
+
+    public function test_replacement_rejects_info_hash_already_used_by_another_torrent(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->class(UserClass::USER->value)->create();
+        Auth::login($user);
+
+        $firstId = $this->createTorrent($user->id);
+        $secondId = $this->createTorrent($user->id);
+        $firstPath = base_path('torrents/'.$firstId.'.torrent');
+        $secondPath = base_path('torrents/'.$secondId.'.torrent');
+        file_put_contents($firstPath, 'first-original');
+        file_put_contents($secondPath, 'second-original');
+
+        $repository = $this->makeRepositoryWithRealReplacementService();
+        $repository->update(Request::create('/takeedit.php', 'POST', [
+            'id' => $firstId,
+            'name' => 'First Torrent',
+            'descr' => 'description',
+            'type' => $this->categoryId,
+        ], [], ['file' => $this->replacementTorrentUpload()]));
+
+        try {
+            $repository->update(Request::create('/takeedit.php', 'POST', [
+                'id' => $secondId,
+                'name' => 'Second Torrent',
+                'descr' => 'description',
+                'type' => $this->categoryId,
+            ], [], ['file' => $this->replacementTorrentUpload()]));
+            $this->fail('Duplicate replacement info hash must be rejected');
+        } catch (UploadValidationException $e) {
+            $this->assertStringContainsString('already exists', $e->getMessage());
+        }
+
+        $this->assertSame('second-original', file_get_contents($secondPath));
+        $this->assertSame('Original Torrent', DB::table('torrents')->where('id', $secondId)->value('name'));
+
+        @unlink($firstPath);
+        @unlink($secondPath);
+    }
+
+    public function test_invalid_replacement_does_not_touch_existing_torrent_file(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->class(UserClass::USER->value)->create();
+        Auth::login($user);
+
+        $torrentId = $this->createTorrent($user->id);
+        $originalHash = (string) DB::table('torrents')->where('id', $torrentId)->value('info_hash');
+        $originalPath = base_path('torrents/'.$torrentId.'.torrent');
+        file_put_contents($originalPath, 'original-torrent-file');
+
+        $badPath = tempnam(sys_get_temp_dir(), 'bad_torrent_');
+        file_put_contents($badPath, 'not bencoded');
+        $badUpload = new UploadedFile($badPath, 'bad.torrent', 'application/x-bittorrent', null, true);
+
+        try {
+            $this->makeRepositoryWithRealReplacementService()->update(Request::create('/takeedit.php', 'POST', [
+                'id' => $torrentId,
+                'name' => 'Updated Torrent Name',
+                'descr' => 'description',
+                'type' => $this->categoryId,
+            ], [], ['file' => $badUpload]));
+            $this->fail('Invalid bencode must be rejected');
+        } catch (UploadValidationException $e) {
+            $this->assertSame('file', $e->field());
+        }
+
+        $this->assertSame('original-torrent-file', file_get_contents($originalPath));
+        $this->assertSame($originalHash, (string) DB::table('torrents')->where('id', $torrentId)->value('info_hash'));
+
+        @unlink($originalPath);
+        @unlink($badPath);
+    }
+
+    private function makeRepositoryWithRealReplacementService(): TorrentEditRepository
+    {
+        $uploadMock = Mockery::mock(UploadRepository::class);
+        $uploadMock->shouldReceive('getSubCategoriesAndTags')
+            ->andReturn(['subCategories' => [], 'tags' => []]);
+        $uploadMock->shouldReceive('saveCustomFields');
+        $uploadMock->shouldReceive('getHitAndRun')->andReturn(0);
+        $uploadMock->shouldReceive('getPrice')->andReturn(0);
+        $uploadMock->shouldReceive('getCover')->andReturn('');
+
+        $replacementService = new TorrentReplacementService(
+            new UploadFileService,
+            app(TorrentRepositoryInterface::class),
+            app(TorrentDownloadRepositoryInterface::class),
+        );
+
+        return new TorrentEditRepository(
+            $uploadMock,
+            new TorrentPolicy,
+            Mockery::mock(MeiliSearchRepositoryInterface::class),
+            new TorrentOperationLogRepository,
+            $replacementService,
+        ); // @phpstan-ignore argument.type
+    }
+
+    private function replacementTorrentUpload(array $extraFields = []): UploadedFile
+    {
+        $data = [
+            'announce' => 'http://example.test/announce.php',
+            'info' => [
+                'name' => 'replacement-root',
+                'piece length' => 1048576,
+                'pieces' => str_repeat('B', 40),
+                'files' => [
+                    ['length' => 100, 'path' => ['file-one.txt']],
+                    ['length' => 200, 'path' => ['dir', 'file-two.txt']],
+                ],
+            ],
+        ] + $extraFields;
+
+        $path = tempnam(sys_get_temp_dir(), 'replacement_torrent_');
+        file_put_contents($path, Bencode::encode($data));
+
+        return new UploadedFile($path, 'replacement.torrent', 'application/x-bittorrent', null, true);
     }
 
     private function createTorrent(int $ownerId): int

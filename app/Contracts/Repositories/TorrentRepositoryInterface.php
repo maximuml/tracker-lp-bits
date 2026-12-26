@@ -76,6 +76,8 @@ interface TorrentRepositoryInterface
 
     public function existsById(int $id): bool;
 
+    public function findIdByInfoHash(string $infoHash): ?int;
+
     /**
      * Per-peer seeding/leeching rows for bonus calculation.
      *

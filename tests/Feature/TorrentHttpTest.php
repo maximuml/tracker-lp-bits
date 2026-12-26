@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\SearchBox;
 use App\Models\Torrent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Rhilip\Bencode\Bencode;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -129,6 +133,77 @@ final class TorrentHttpTest extends TestCase
         $this->assertSame('Original', Torrent::query()->where('id', $torrentId)->value('name'));
     }
 
+    public function test_takeedit_replaces_torrent_file_for_owner(): void
+    {
+        $user = User::factory()->create();
+        $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
+        $torrent = Torrent::factory()->create(['owner' => $user->id, 'category' => $categoryId]);
+
+        $data = [
+            'announce' => 'http://example.test/announce.php',
+            'info' => [
+                'name' => 'replacement-root',
+                'piece length' => 1048576,
+                'pieces' => str_repeat('B', 20),
+                'length' => 100,
+            ],
+        ];
+        $path = tempnam(sys_get_temp_dir(), 'replacement_torrent_');
+        file_put_contents($path, Bencode::encode($data));
+        $replacement = new UploadedFile($path, 'replacement.torrent', 'application/x-bittorrent', null, true);
+
+        $this->withNexusCookie($user)
+            ->post('/takeedit', [
+                'id' => $torrent->id,
+                'name' => 'Updated name',
+                'descr' => 'Updated description',
+                'type' => $categoryId,
+                'file' => $replacement,
+            ])
+            ->assertRedirect('/web/details/'.$torrent->id.'?edited=1');
+
+        $torrent->refresh();
+        $this->assertSame('replacement-root', $torrent->save_as);
+        $this->assertSame(100, (int) $torrent->size);
+        $this->assertSame(1, (int) $torrent->numfiles);
+        $this->assertSame('replacement.torrent', $torrent->filename);
+        $this->assertSame(100, (int) DB::table('files')->where('torrent', $torrent->id)->value('size'));
+
+        $storedPath = base_path('torrents/'.$torrent->id.'.torrent');
+        $this->assertFileExists($storedPath);
+        $stored = Bencode::load($storedPath);
+        $this->assertSame('replacement-root', $stored['info']['name']);
+        $this->assertSame(1, $stored['info']['private']);
+
+        @unlink($storedPath);
+        @unlink($path);
+    }
+
+    public function test_takeedit_invalid_replacement_returns_file_validation_error(): void
+    {
+        $user = User::factory()->create();
+        $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
+        $torrent = Torrent::factory()->create(['owner' => $user->id, 'category' => $categoryId]);
+
+        $path = tempnam(sys_get_temp_dir(), 'bad_torrent_');
+        file_put_contents($path, 'not bencoded');
+        $replacement = new UploadedFile($path, 'bad.torrent', 'application/x-bittorrent', null, true);
+
+        $this->withNexusCookie($user)
+            ->from('/edit?id='.$torrent->id)
+            ->post('/takeedit', [
+                'id' => $torrent->id,
+                'name' => 'Updated name',
+                'descr' => 'Updated description',
+                'type' => $categoryId,
+                'file' => $replacement,
+            ])
+            ->assertRedirect('/edit?id='.$torrent->id)
+            ->assertSessionHasErrors('file');
+
+        @unlink($path);
+    }
+
     // ─── HTTP method boundaries ─────────────────────────────────────
 
     public function test_edit_page_renders_for_authenticated_user(): void
@@ -139,6 +214,8 @@ final class TorrentHttpTest extends TestCase
         $this->withNexusCookie($user)
             ->get('/edit?id='.$torrent->id)
             ->assertStatus(200)
-            ->assertSee('data-submit-once', false);
+            ->assertSee('data-submit-once', false)
+            ->assertSee('name="file"', false)
+            ->assertSee('Replace torrent file', false);
     }
 }

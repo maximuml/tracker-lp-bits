@@ -15,6 +15,8 @@ use App\Support\Path;
 use App\Support\Validators;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Rhilip\Bencode\Bencode;
+use Rhilip\Bencode\ParseException;
 
 class UploadFileService
 {
@@ -108,8 +110,50 @@ class UploadFileService
     }
 
     /**
+     * @return array{dict: array<int|string, mixed>, info: array<int|string, mixed>, name: string, pieces: string}
+     */
+    public function parseTorrentForTracker(string $filepath): array
+    {
+        try {
+            /** @var array<int|string, mixed> $dict */
+            $dict = Bencode::load($filepath);
+        } catch (ParseException $e) {
+            Logger::writeWithContext((string) ('Bencode load error:'.$e->getMessage()), (string) 'error', (bool) false);
+            throw new UploadValidationException(Locale::trans('upload.not_bencoded_file', [], null), 'file');
+        }
+
+        /** @var array<int|string, mixed> $info */
+        $info = $this->checkTorrentDict($dict, 'info');
+        if (isset($dict['piece layers']) || isset($info['files tree']) || (isset($info['meta version']) && $info['meta version'] == 2)) {
+            throw new UploadValidationException('Torrent files created with Bittorrent Protocol v2, or hybrid torrents are not supported.', 'file');
+        }
+        $this->checkTorrentDict($info, 'piece length', 'integer');  // Only Check without use
+        /** @var string $name */
+        $name = $this->checkTorrentDict($info, 'name', 'string');
+        /** @var string $pieces */
+        $pieces = $this->checkTorrentDict($info, 'pieces', 'string');
+        if (strlen($pieces) % 20 != 0) {
+            throw new UploadValidationException(Locale::trans('upload.invalid_pieces', [], null), 'file');
+        }
+
+        $info['private'] = 1;
+        $siteConfig = SiteConfig::current();
+        $info['source'] = sprintf('[%s] %s', $siteConfig->basic->baseUrl(), $siteConfig->basic->siteName());
+        $dict['info'] = $info;
+        unset($dict['announce-list']); // remove multi-tracker capability
+        unset($dict['nodes']); // remove cached peers (Bitcomet & Azareus)
+
+        return [
+            'dict' => $dict,
+            'info' => $info,
+            'name' => $name,
+            'pieces' => $pieces,
+        ];
+    }
+
+    /**
      * @param  array<int|string, mixed>  $info
-     * @return array<int|string, mixed>
+     * @return array{type: string, totalLength: int, fileList: list<array{0: string, 1: int}>}
      *
      * @throws NexusException
      */
@@ -118,7 +162,7 @@ class UploadFileService
         $filelist = [];
         $totallen = 0;
         if (isset($info['length'])) {
-            $totallen = $info['length'];
+            $totallen = $this->checkTorrentDict($info, 'length', 'integer');
             $filelist[] = [$dname, $totallen];
             $type = TorrentType::SINGLE->stringValue();
         } else {

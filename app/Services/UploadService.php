@@ -26,7 +26,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Rhilip\Bencode\Bencode;
-use Rhilip\Bencode\ParseException;
 
 class UploadService
 {
@@ -62,23 +61,10 @@ class UploadService
             throw new UploadValidationException(Locale::trans('upload.invalid_category', [], null), 'type');
         }
         $torrentFile = $this->fileService->getTorrentFile($request);
-        $filepath = $torrentFile->getRealPath();
-        try {
-            $dict = Bencode::load($filepath);
-        } catch (ParseException $e) {
-            Logger::writeWithContext((string) ('Bencode load error:'.$e->getMessage()), (string) 'error', (bool) false);
-            throw new UploadValidationException('upload.not_bencoded_file', 'file');
-        }
-        $info = $this->fileService->checkTorrentDict($dict, 'info');
-        if (isset($dict['piece layers']) || isset($info['files tree']) || (isset($info['meta version']) && $info['meta version'] == 2)) {
-            throw new UploadValidationException('Torrent files created with Bittorrent Protocol v2, or hybrid torrents are not supported.', 'file');
-        }
-        $this->fileService->checkTorrentDict($info, 'piece length', 'integer');  // Only Check without use
-        $dname = $this->fileService->checkTorrentDict($info, 'name', 'string');
-        $pieces = $this->fileService->checkTorrentDict($info, 'pieces', 'string');
-        if (strlen($pieces) % 20 != 0) {
-            throw new UploadValidationException(Locale::trans('upload.invalid_pieces', [], null), 'file');
-        }
+        $parsedTorrent = $this->fileService->parseTorrentForTracker((string) $torrentFile->getRealPath());
+        $dict = $parsedTorrent['dict'];
+        $info = $parsedTorrent['info'];
+        $dname = $parsedTorrent['name'];
         // The upload form documents the name as optional ("Taken from
         // filename if not specified") — fall back to the torrent's own
         // info.name so an empty field no longer fails the whole upload.
@@ -89,12 +75,6 @@ class UploadService
         if ($name === '') {
             throw new UploadValidationException(Locale::trans('upload.require_name', [], null), 'name');
         }
-        $dict['info']['private'] = 1;
-        $siteConfig = SiteConfig::current();
-        $dict['info']['source'] = sprintf('[%s] %s', $siteConfig->basic->baseUrl(), $siteConfig->basic->siteName());
-        unset($dict['announce-list']); // remove multi-tracker capability
-        unset($dict['nodes']); // remove cached peers (Bitcomet & Azareus)
-
         $infoHash = pack('H*', sha1(Bencode::encode($dict['info'])));
         $existingId = $this->repositories->torrent->findIdByInfoHash($infoHash);
         if ($existingId !== null) {

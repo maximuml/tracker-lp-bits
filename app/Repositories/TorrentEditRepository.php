@@ -6,16 +6,19 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
+use App\DTOs\Torrent\TorrentReplacementPayload;
 use App\Enums\TorrentOperationAction;
 use App\Enums\TorrentPosState;
 use App\Enums\TorrentPromotion;
 use App\Events\TorrentUpdated;
 use App\Exceptions\NexusException;
 use App\Models\Category;
+use App\Models\File;
 use App\Models\SearchBox;
 use App\Models\StaffMessage;
 use App\Models\Torrent;
 use App\Policies\TorrentPolicy;
+use App\Services\TorrentReplacementService;
 use App\Support\Cache;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
@@ -34,6 +37,7 @@ class TorrentEditRepository extends BaseRepository
         private TorrentPolicy $policy,
         private readonly MeiliSearchRepositoryInterface $meiliSearchRepository,
         private readonly TorrentOperationLogRepository $operationLogRepository,
+        private readonly TorrentReplacementService $replacementService,
     ) {}
 
     /**
@@ -169,19 +173,74 @@ class TorrentEditRepository extends BaseRepository
 
         $updateset['cover'] = $this->uploadRepository->getCover($request);
 
-        $torrentNew = DB::transaction(function () use ($id, $updateset, $extraUpdate, $request, $category, $tagIdArr) {
-            /** @var array<string, mixed> $updateset */
-            Torrent::query()->where('id', $id)->update($updateset);
-            $torrentNew = Torrent::query()->findOrFail($id);
-            $torrentNew->extra()->updateOrCreate(['torrent_id' => $id], $extraUpdate);
+        $replacementPayload = null;
+        $replacementHashChanged = false;
+        if ($request->hasFile('file')) {
+            $replacementPayload = $this->replacementService->prepare($request, $torrentOld);
+            $replacementHashChanged = ! hash_equals((string) ($torrentOld->info_hash ?? ''), $replacementPayload->infoHash);
+            $updateset = array_merge($updateset, $replacementPayload->updates);
+            if ($replacementHashChanged) {
+                $updateset['seeders'] = 0;
+                $updateset['leechers'] = 0;
+            }
+        }
 
-            $this->uploadRepository->saveCustomFields($request, $category, $id);
-            TorrentTags::insert($id, $tagIdArr, (bool) true);
+        $replacementFileInstalled = false;
+        $originalTorrentContents = null;
+        try {
+            $torrentNew = DB::transaction(function () use ($id, $updateset, $extraUpdate, $request, $category, $tagIdArr, $replacementPayload, $replacementHashChanged, &$replacementFileInstalled, &$originalTorrentContents) {
+                /** @var array<string, mixed> $updateset */
+                Torrent::query()->where('id', $id)->update($updateset);
+                if ($replacementPayload instanceof TorrentReplacementPayload) {
+                    File::query()->where('torrent', $id)->delete();
+                    $fileRows = [];
+                    foreach ($replacementPayload->fileList as $fileItem) {
+                        $fileRows[] = [
+                            'torrent' => $id,
+                            'filename' => $fileItem[0],
+                            'size' => $fileItem[1],
+                        ];
+                    }
+                    if ($fileRows !== []) {
+                        File::query()->insert($fileRows);
+                    }
+                    if ($replacementHashChanged) {
+                        DB::table('peers')->where('torrent', $id)->delete();
+                    }
+                }
 
-            return $torrentNew;
-        });
+                $torrentNew = Torrent::query()->findOrFail($id);
+                $torrentNew->extra()->updateOrCreate(['torrent_id' => $id], $extraUpdate);
 
-        $this->writeEditLog($torrentOld, $torrentNew, $user);
+                $this->uploadRepository->saveCustomFields($request, $category, $id);
+                TorrentTags::insert($id, $tagIdArr, (bool) true);
+
+                if ($replacementPayload instanceof TorrentReplacementPayload) {
+                    if (is_file($replacementPayload->targetPath)) {
+                        $contents = file_get_contents($replacementPayload->targetPath);
+                        $originalTorrentContents = $contents === false ? null : $contents;
+                    }
+                    $this->replacementService->write($replacementPayload);
+                    $replacementFileInstalled = true;
+                }
+
+                return $torrentNew;
+            });
+        } catch (\Throwable $e) {
+            if ($replacementFileInstalled && $replacementPayload instanceof TorrentReplacementPayload) {
+                $this->replacementService->restoreOriginal($replacementPayload->targetPath, $originalTorrentContents);
+            }
+
+            throw $e;
+        }
+
+        if ($replacementPayload instanceof TorrentReplacementPayload) {
+            $this->replacementService->syncPiecesHashCache($id, $replacementPayload->piecesHash, (string) ($torrentOld->pieces_hash ?? ''));
+            Cache::clearTorrent((string) ($torrentOld->info_hash ?? ''));
+            Cache::clearTorrent($replacementPayload->infoHash);
+        }
+
+        $this->writeEditLog($torrentOld, $torrentNew, $user, $replacementPayload instanceof TorrentReplacementPayload);
 
         $torrentUrl = sprintf('/web/details/%s', $torrentOld->id);
         if ($torrentOld->banned == 1 && $torrentOld->owner == $user->id) {
@@ -200,7 +259,7 @@ class TorrentEditRepository extends BaseRepository
                 'torrent_id' => $torrentOld->id,
                 'uid' => $user->id,
                 'action_type' => TorrentOperationAction::EDIT->value,
-                'comment' => '',
+                'comment' => $replacementPayload instanceof TorrentReplacementPayload ? 'Torrent file replaced' : '',
             ], true);
         }
 
@@ -219,19 +278,20 @@ class TorrentEditRepository extends BaseRepository
     /**
      * @param  mixed  $user
      */
-    private function writeEditLog(Torrent $torrentOld, Torrent $torrentNew, $user): void
+    private function writeEditLog(Torrent $torrentOld, Torrent $torrentNew, $user, bool $fileReplaced = false): void
     {
         $name = $torrentNew->name;
         $id = $torrentOld->id;
+        $action = $fileReplaced ? 'edited and torrent file replaced' : 'edited';
 
         if ($user->id == $torrentOld->owner) {
             if ($torrentOld->anonymous == 1) {
-                Log::writeWithContext("Torrent $id ($name) was edited by Anonymous");
+                Log::writeWithContext("Torrent $id ($name) was {$action} by Anonymous");
             } else {
-                Log::writeWithContext("Torrent $id ($name) was edited by {$user->username}");
+                Log::writeWithContext("Torrent $id ($name) was {$action} by {$user->username}");
             }
         } else {
-            Log::writeWithContext("Torrent $id ($name) was edited by {$user->username}, Mod Edit");
+            Log::writeWithContext("Torrent $id ($name) was {$action} by {$user->username}, Mod Edit");
         }
     }
 }

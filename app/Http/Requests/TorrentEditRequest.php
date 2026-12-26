@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Enums\TorrentPosState;
+use App\Support\Config\SiteConfig;
+use App\Support\Locale;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,6 +39,25 @@ class TorrentEditRequest extends FormRequest
             'cover' => 'sometimes|nullable|string|max:500',
             'technical_info' => 'sometimes|nullable|string|max:30000',
             'returnto' => 'sometimes|nullable|string|max:500',
+            'file' => 'sometimes|nullable|file|mimetypes:application/x-bittorrent,application/octet-stream,application/x-torrent|max:'.$this->maxTorrentKb(),
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'file.file' => Locale::trans('upload.missing_torrent_file', [], null),
+            'file.uploaded' => Locale::trans('upload.missing_torrent_file', [], null),
+            'file.mimetypes' => Locale::trans('upload.not_bencoded_file', [], null),
+            'file.max' => Locale::trans('upload.torrent_file_too_big', [], null)
+                .number_format(SiteConfig::current()->main->maxTorrentSize())
+                .Locale::trans('upload.remake_torrent_note', [], null),
+        ];
+    }
+
+    private function maxTorrentKb(): int
+    {
+        return max(1, intdiv(SiteConfig::current()->main->maxTorrentSize(), 1024));
     }
 }

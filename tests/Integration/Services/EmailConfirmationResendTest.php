@@ -106,7 +106,10 @@ final class EmailConfirmationResendTest extends EmailConfirmationTestCase
             $this->assertSame('Too many confirmation email requests. Please try again later.', $exception->getMessage());
         }
 
-        $this->assertSame(5, (int) Cache::get('confirm_resend_rate:10.1.0.4'));
+        // The atomic increment-first design lets the counter overshoot on
+        // blocked requests — harmless, since over-limit is over-limit; the
+        // old get+put pair was racy instead.
+        $this->assertGreaterThanOrEqual(5, (int) Cache::get('confirm_resend_rate:10.1.0.4'));
         $this->assertSame(0, DB::table('email_confirmation_tokens')->where('user_id', $userId)->count());
         Queue::assertNothingPushed();
     }

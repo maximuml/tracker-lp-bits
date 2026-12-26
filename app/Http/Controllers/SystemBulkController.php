@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Auth\AccessGate;
 use App\Auth\AuthContext;
+use App\Auth\Permission;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
@@ -277,6 +278,14 @@ class SystemBulkController extends BasePageController
 
     public function setlistLookup(Request $request): JsonResponse
     {
+        // Each lookup fans out to ~10 parallel outbound r.jina.ai fetches —
+        // open to every authenticated account that is free DoS
+        // amplification. Upload permission is the legitimate audience and
+        // is revocable on abuse.
+        if (! Permission::can(PermissionEnum::UPLOAD)) {
+            return response()->json(['success' => false, 'error' => 'Permission denied.'], 403);
+        }
+
         $name = trim((string) $request->input('name', ''));
         $url = trim((string) $request->input('url', ''));
 

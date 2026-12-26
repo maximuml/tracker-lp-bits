@@ -186,14 +186,16 @@ class EmailConfirmation
      */
     private function assertResendRateLimit(string $ip): void
     {
+        // add() seeds atomically; increment() is atomic too — the old
+        // get+put pair let concurrent resends slip past the limit.
         $cacheKey = "confirm_resend_rate:{$ip}";
-        $count = (int) (CacheFacade::get($cacheKey, 0));
-
-        if ($count >= self::RESEND_RATE_LIMIT) {
+        if (CacheFacade::add($cacheKey, 1, self::RESEND_RATE_LIMIT_TTL)) {
+            return;
+        }
+        $count = (int) CacheFacade::increment($cacheKey);
+        if ($count > self::RESEND_RATE_LIMIT) {
             throw new AuthenticationException(('Too many confirmation email requests. Please try again later.'));
         }
-
-        CacheFacade::put($cacheKey, $count + 1, self::RESEND_RATE_LIMIT_TTL);
     }
 
     public function sendConfirmationEmail(

@@ -104,19 +104,19 @@
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 268,
-            "op": "invalidate",
-            "family": "staff_new_report_count"
-        },
-        {
-            "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 271,
+            "line": 269,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
             "line": 272,
+            "op": "invalidate",
+            "family": "staff_new_report_count"
+        },
+        {
+            "file": "app/Http/Controllers/SystemBulkController.php",
+            "line": 273,
             "op": "invalidate",
             "family": "staff_report_count"
         },
@@ -623,12 +623,6 @@
             "line": 120,
             "op": "invalidate",
             "family": "COMPLAINTS_COUNT_CACHE"
-        },
-        {
-            "file": "app/Services/EmailConfirmation.php",
-            "line": 196,
-            "op": "write",
-            "family": "var:EmailConfirmation.php:$cacheKey"
         },
         {
             "file": "app/Services/ForumCounters.php",

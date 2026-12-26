@@ -7,6 +7,7 @@ namespace Tests\Integration\Repositories;
 use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
 use App\Enums\UserClass;
 use App\Exceptions\NexusException;
+use App\Exceptions\UploadValidationException;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Policies\TorrentPolicy;
@@ -74,6 +75,7 @@ final class TorrentEditRepositoryTest extends TestCase
         $uploadMock->shouldReceive('getHitAndRun')->andReturn(0);
         $uploadMock->shouldReceive('getPrice')->andReturn(0);
         $uploadMock->shouldReceive('getCover')->andReturn('');
+        $uploadMock->shouldReceive('getApprovalStatus')->andReturn(0);
 
         $this->repository = new TorrentEditRepository(
             $uploadMock, // @phpstan-ignore argument.type
@@ -273,7 +275,7 @@ final class TorrentEditRepositoryTest extends TestCase
         Auth::login($staff);
 
         $torrentId = $this->createTorrent($owner->id);
-        DB::table('torrents')->where('id', $torrentId)->update(['size' => 1024, 'numfiles' => 1]);
+        DB::table('torrents')->where('id', $torrentId)->update(['size' => 1024, 'numfiles' => 1, 'seeders' => 8, 'leechers' => 3]);
         DB::table('files')->insert(['torrent' => $torrentId, 'filename' => 'old-file.mkv', 'size' => 1024]);
         DB::table('peers')->insert([
             'torrent' => $torrentId,
@@ -319,6 +321,11 @@ final class TorrentEditRepositoryTest extends TestCase
         $files = DB::table('files')->where('torrent', $torrentId)->orderBy('filename')->pluck('filename')->all();
         $this->assertSame(['new-file-a.mkv', 'sub/new-file-b.mkv'], $files);
         $this->assertSame(0, DB::table('peers')->where('torrent', $torrentId)->count());
+        // Devin Review: the denormalized counters must reset with the
+        // swarm — they are incremented per peer join, so stale values
+        // would inflate every future count.
+        $this->assertSame(0, (int) $row->seeders);
+        $this->assertSame(0, (int) $row->leechers);
 
         // The written .torrent must exist on disk and decode to the new info.
         $written = $torrentDir.'/'.$torrentId.'.torrent';
@@ -384,6 +391,92 @@ final class TorrentEditRepositoryTest extends TestCase
         $request->files->set('file', $uploadedFile);
 
         $this->expectException(NexusException::class);
+        $this->repository->update($request);
+    }
+
+    public function test_identical_reupload_preserves_swarm_state(): void
+    {
+        /** @var User $staff */
+        $staff = User::factory()->class(15)->create();
+        Auth::login($staff);
+
+        $torrentDir = sys_get_temp_dir().'/replace-test-'.bin2hex(random_bytes(4));
+        mkdir($torrentDir, 0o777, true);
+        Settings::saveBatch('main', ['torrent_dir' => $torrentDir]);
+        Settings::resetCache();
+
+        $torrentId = $this->createTorrent($staff->id);
+        [$content] = $this->buildTorrentPayload('same-release', [['f.mkv', 100]]);
+        // Align the row hash with what the normalized upload will produce —
+        // an identical re-upload must be a no-op for the swarm.
+        $dict = Bencode::decode($content);
+        $cfg = SiteConfig::current();
+        $dict['info']['private'] = 1;
+        $dict['info']['source'] = sprintf('[%s] %s', $cfg->basic->baseUrl(), $cfg->basic->siteName());
+        DB::table('torrents')->where('id', $torrentId)->update([
+            'info_hash' => pack('H*', sha1(Bencode::encode($dict['info']))),
+            'seeders' => 5,
+            'leechers' => 2,
+        ]);
+        DB::table('files')->insert(['torrent' => $torrentId, 'filename' => 'f.mkv', 'size' => 100]);
+        DB::table('peers')->insert([
+            'torrent' => $torrentId,
+            'peer_id' => random_bytes(20),
+            'userid' => $staff->id,
+            'ip' => '127.0.0.1',
+            'port' => 6881,
+        ]);
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'up').'.torrent';
+        file_put_contents($tmpFile, $content);
+        $uploadedFile = new UploadedFile($tmpFile, 'same.torrent', 'application/x-bittorrent', null, true);
+
+        $request = Request::create('/takeedit.php', 'POST', [
+            'id' => $torrentId,
+            'name' => 'Name',
+            'descr' => 'description',
+            'type' => $this->categoryId,
+        ]);
+        $request->files->set('file', $uploadedFile);
+
+        $this->repository->update($request);
+
+        // Devin Review: an identical re-upload must not wipe peer rows —
+        // traffic accounting needs their baselines — nor the counters.
+        $this->assertSame(1, DB::table('peers')->where('torrent', $torrentId)->count());
+        $row = DB::table('torrents')->where('id', $torrentId)->first();
+        $this->assertNotNull($row);
+        $this->assertSame(5, (int) $row->seeders);
+        $this->assertSame(2, (int) $row->leechers);
+    }
+
+    public function test_replacement_rejects_wrong_piece_count(): void
+    {
+        /** @var User $staff */
+        $staff = User::factory()->class(15)->create();
+        Auth::login($staff);
+
+        $torrentId = $this->createTorrent($staff->id);
+        // Two pieces of hashes for content that fits in one — corrupt.
+        $info = [
+            'name' => 'broken',
+            'piece length' => 262144,
+            'pieces' => random_bytes(40),
+            'length' => 100,
+        ];
+        $tmpFile = tempnam(sys_get_temp_dir(), 'up').'.torrent';
+        file_put_contents($tmpFile, Bencode::encode(['info' => $info]));
+        $uploadedFile = new UploadedFile($tmpFile, 'broken.torrent', 'application/x-bittorrent', null, true);
+
+        $request = Request::create('/takeedit.php', 'POST', [
+            'id' => $torrentId,
+            'name' => 'Name',
+            'descr' => 'description',
+            'type' => $this->categoryId,
+        ]);
+        $request->files->set('file', $uploadedFile);
+
+        $this->expectException(UploadValidationException::class);
         $this->repository->update($request);
     }
 

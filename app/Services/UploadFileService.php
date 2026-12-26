@@ -80,10 +80,21 @@ class UploadFileService
         if (isset($dict['piece layers']) || isset($info['files tree']) || (isset($info['meta version']) && $info['meta version'] == 2)) {
             throw new UploadValidationException('Torrent files created with Bittorrent Protocol v2, or hybrid torrents are not supported.', 'file');
         }
-        $this->checkTorrentDict($info, 'piece length', 'integer');
+        /** @var int $pieceLength */
+        $pieceLength = $this->checkTorrentDict($info, 'piece length', 'integer');
+        if ($pieceLength <= 0) {
+            throw new UploadValidationException(Locale::trans('upload.invalid_entry_in_dictionary', [], null), 'file');
+        }
         $dname = $this->checkTorrentDict($info, 'name', 'string');
         $pieces = $this->checkTorrentDict($info, 'pieces', 'string');
         if (strlen($pieces) % 20 != 0) {
+            throw new UploadValidationException(Locale::trans('upload.invalid_pieces', [], null), 'file');
+        }
+        // The piece hashes must cover exactly the content length — a
+        // mismatch is a corrupt torrent no client can verify.
+        $totalLength = $this->getFileListInfo($info, $dname)['totalLength'];
+        $expectedPieces = intdiv((int) $totalLength + $pieceLength - 1, $pieceLength) * 20;
+        if (strlen($pieces) !== $expectedPieces) {
             throw new UploadValidationException(Locale::trans('upload.invalid_pieces', [], null), 'file');
         }
         $dict['info']['private'] = 1;

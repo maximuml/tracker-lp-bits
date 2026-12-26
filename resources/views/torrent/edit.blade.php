@@ -18,7 +18,7 @@
         <h2 class="nx-setcard__title" id="edit-sec-torrent">{{ $vm->torrentRow['name'] }}</h2>
         <div class="nx-setrow">
             <label class="nx-setrow__label" for="name">{{ __('edit.row_torrent_name') }}<span class="text-nxm-danger">*</span></label>
-            <div class="nx-setrow__control"><input type="text" id="name" name="name" value="{{ $vm->torrentRow['name'] }}" /></div>
+            <div class="nx-setrow__control"><input type="text" id="name" name="name" value="{{ old('name', $vm->torrentRow['name']) }}" /></div>
         </div>
         @if ($vm->priceRow !== null)
         <x-settings-row layout="setrow" :label="\App\Support\Locale::trans('label.torrent.price', [], null)"><input type="number" min="0" name="price" value="{{ $vm->priceRow['value'] }}" placeholder="{{ $vm->priceRow['placeholder'] }}" />&nbsp;&nbsp;{{ $vm->priceRow['help'] }}</x-settings-row>

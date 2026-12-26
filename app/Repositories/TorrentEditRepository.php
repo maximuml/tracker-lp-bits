@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
+use App\Enums\TorrentApprovalStatus;
 use App\Enums\TorrentOperationAction;
 use App\Enums\TorrentPosState;
 use App\Enums\TorrentPromotion;
@@ -108,7 +109,10 @@ class TorrentEditRepository extends BaseRepository
         $updateset['url'] = null;
         $updateset['category'] = $categoryId;
 
-        $subCategoriesAndTags = $this->uploadRepository->getSubCategoriesAndTags($request, $category, false);
+        // Editing metadata is not an upload and skips the section upload
+        // permission — but replacing the .torrent IS an upload in every
+        // sense that matters, so the check applies when a file is present.
+        $subCategoriesAndTags = $this->uploadRepository->getSubCategoriesAndTags($request, $category, $request->hasFile('file'));
         $subCategories = $subCategoriesAndTags['subCategories'];
         $tagIdArr = $subCategoriesAndTags['tags'];
 
@@ -211,32 +215,64 @@ class TorrentEditRepository extends BaseRepository
             TorrentTags::insert($id, $tagIdArr, (bool) true);
 
             if ($replacement !== null) {
-                // Rows of the old swarm are meaningless the moment the
-                // infohash changes — clients still on it cannot reannounce
-                // against the new hash. Download history (snatched) stays:
-                // it is per-release accounting, not swarm state.
-                DB::table('files')->where('torrent', $id)->delete();
-                File::query()->insert($replacement['fileRows']);
-                DB::table('peers')->where('torrent', $id)->delete();
-                $this->torrentDownloadRepository->delPiecesHashCache((string) $torrentOld->pieces_hash);
-                $this->torrentDownloadRepository->addPiecesHashCache($id, $replacement['piecesHash']);
+                // A byte-identical re-upload produces the same normalized
+                // infohash — nothing about the swarm changed, so touching
+                // swarm state here would only destroy the peer baselines
+                // traffic accounting depends on. Compare the hash before
+                // resetting anything.
+                $hashChanged = $replacement['infoHash'] !== (string) $torrentOld->info_hash;
 
-                // Write beside the target and rename after commit: a plain
-                // overwrite inside the transaction would destroy the old
-                // file if a later statement rolls back.
-                $tmpPath = $replacement['finalPath'].'.tmp-'.bin2hex(random_bytes(6));
-                if (Bencode::dump($tmpPath, $replacement['dict']) === false) {
-                    throw new NexusException(Locale::trans('upload.save_torrent_file_failed', [], null));
-                }
-                $finalPath = $replacement['finalPath'];
-                DB::afterCommit(function () use ($tmpPath, $finalPath): void {
-                    rename($tmpPath, $finalPath);
-                });
-                register_shutdown_function(static function () use ($tmpPath): void {
-                    if (is_file($tmpPath)) {
-                        @unlink($tmpPath);
+                if ($hashChanged) {
+                    // The content is no longer what staff approved — the
+                    // approval state is recomputed like a fresh upload.
+                    // A denied verdict survives: it is a deliberate staff
+                    // decision about the release, not about its bytes.
+                    if ((int) $torrentOld->approval_status !== TorrentApprovalStatus::DENY->value) {
+                        Torrent::query()->where('id', $id)->update(['approval_status' => $this->uploadRepository->getApprovalStatus($request)]);
                     }
-                });
+                    DB::table('files')->where('torrent', $id)->delete();
+                    File::query()->insert($replacement['fileRows']);
+
+                    // Rows of the old swarm are meaningless the moment the
+                    // infohash changes — clients still on it cannot
+                    // reannounce against the new hash. The denormalized
+                    // counters are zeroed with them: they are incrementally
+                    // maintained from peer rows, so keeping them would
+                    // inflate every future join. Download history
+                    // (snatched) stays: it is per-release accounting, not
+                    // swarm state.
+                    DB::table('peers')->where('torrent', $id)->delete();
+                    Torrent::query()->where('id', $id)->update(['seeders' => 0, 'leechers' => 0]);
+                    $this->torrentDownloadRepository->delPiecesHashCache((string) $torrentOld->pieces_hash);
+                    $this->torrentDownloadRepository->addPiecesHashCache($id, $replacement['piecesHash']);
+
+                    // Write beside the target and rename after commit: a
+                    // plain overwrite inside the transaction would destroy
+                    // the old file if a later statement rolls back.
+                    $tmpPath = $replacement['finalPath'].'.tmp-'.bin2hex(random_bytes(6));
+                    if (Bencode::dump($tmpPath, $replacement['dict']) === false) {
+                        throw new NexusException(Locale::trans('upload.save_torrent_file_failed', [], null));
+                    }
+                    $finalPath = $replacement['finalPath'];
+                    $oldHashBinary = (string) $torrentOld->info_hash;
+                    $newHashBinary = $replacement['infoHash'];
+                    DB::afterCommit(function () use ($tmpPath, $finalPath, $oldHashBinary, $newHashBinary): void {
+                        rename($tmpPath, $finalPath);
+                        // Announce-side caches: the positive lookup of the
+                        // old hash would keep resolving to this release for
+                        // up to 350 s and re-admit the retired swarm under
+                        // the new identity; the negative marker on the new
+                        // hash (set by any earlier announce miss) would
+                        // reject the replacement for up to 24 h.
+                        Cache::clearTorrent($oldHashBinary);
+                        Cache::clearTorrent($newHashBinary);
+                    });
+                    register_shutdown_function(static function () use ($tmpPath): void {
+                        if (is_file($tmpPath)) {
+                            @unlink($tmpPath);
+                        }
+                    });
+                }
             }
 
             return $torrentNew;

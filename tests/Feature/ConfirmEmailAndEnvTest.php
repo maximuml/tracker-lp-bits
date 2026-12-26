@@ -119,8 +119,11 @@ final class ConfirmEmailAndEnvTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_confirmemail_accepts_legacy_md5_link_during_compat_window(): void
+    public function test_confirmemail_rejects_legacy_md5_link_after_compat_window(): void
     {
+        // The compatibility window for md5(editsecret.email.editsecret)
+        // links expired on 2026-10-17 — even a formula-correct legacy
+        // token must now be refused.
         $user = User::factory()->create([
             'editsecret' => 'deadbeefcafe1234567890abcdef1234567890ab',
         ]);
@@ -128,13 +131,13 @@ final class ConfirmEmailAndEnvTest extends TestCase
         $sec = str_pad((string) $user->editsecret, 20);
         $legacyEmail = 'legacy-new@example.com';
         $md5 = md5($sec.$legacyEmail.$sec);
+        $originalEmail = (string) $user->email;
 
         $response = $this->get("/web/confirmemail/{$user->id}/{$md5}/".urlencode($legacyEmail));
 
-        $response->assertRedirect('/usercp?action=security&type=saved');
+        $response->assertNotFound();
         $user->refresh();
-        $this->assertSame($legacyEmail, $user->email);
-        $this->assertSame('', (string) $user->editsecret);
+        $this->assertSame($originalEmail, (string) $user->email);
     }
 
     public function test_confirmemail_rejects_legacy_md5_link_with_tampered_email(): void

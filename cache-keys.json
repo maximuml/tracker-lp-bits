@@ -638,7 +638,7 @@
         },
         {
             "file": "app/Services/EmailConfirmation.php",
-            "line": 195,
+            "line": 193,
             "op": "write",
             "family": "var:EmailConfirmation.php:$cacheKey"
         },

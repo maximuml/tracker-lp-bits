@@ -65,28 +65,17 @@ final class SecureTokenServiceTest extends TestCase
         $this->assertFalse($this->service->verifyEmailChangeToken('', 'new@example.com', $token));
     }
 
-    public function test_verify_email_change_accepts_legacy_md5(): void
+    public function test_verify_email_change_rejects_legacy_md5(): void
     {
+        // The compatibility window for md5(editsecret.email.editsecret)
+        // links expired on 2026-10-17 — a 32-char token must now fail
+        // even when it matches the legacy formula.
         $storedSecret = 'deadbeefcafe1234567890abcdef1234567890ab';
         $sec = str_pad($storedSecret, 20);
         $email = 'new@example.com';
         $token = md5($sec.$email.$sec);
 
-        $this->assertTrue($this->service->verifyEmailChangeToken($storedSecret, $email, $token));
-    }
-
-    public function test_verify_email_change_rejects_legacy_md5_wrong_email(): void
-    {
-        $storedSecret = 'deadbeefcafe1234567890abcdef1234567890ab';
-        $sec = str_pad($storedSecret, 20);
-        $token = md5($sec.'new@example.com'.$sec);
-
-        $this->assertFalse($this->service->verifyEmailChangeToken($storedSecret, 'other@example.com', $token));
-    }
-
-    public function test_verify_email_change_rejects_blank_legacy_secret(): void
-    {
-        $this->assertFalse($this->service->verifyEmailChangeToken('   ', 'a@example.com', str_repeat('a', 32)));
+        $this->assertFalse($this->service->verifyEmailChangeToken($storedSecret, $email, $token));
     }
 
     public function test_verify_email_change_rejects_wrong_length(): void

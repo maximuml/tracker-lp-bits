@@ -55,7 +55,11 @@ final class RateLimiter
         // are deduplicated.
         $lockParams = ['info_hash' => $infoHashBinary, 'passkey' => $passkey, 'event' => (string) $dto->event];
         $reAnnounceKey = 'isReAnnounce:'.hash('xxh128', http_build_query($lockParams));
-        $isReAnnounce = ! RedisGuard::attempt(static fn () => $redis->set($reAnnounceKey, TIMENOW, ['nx', 'ex' => self::RE_ANNOUNCE_INTERVAL]));
+        // RedisGuard::attempt returns null when Redis is down — treating
+        // that as a re-announce would skip peer registration and traffic
+        // accounting for every first announce during the outage.
+        $reAnnounceSet = RedisGuard::attempt(static fn () => $redis->set($reAnnounceKey, TIMENOW, ['nx', 'ex' => self::RE_ANNOUNCE_INTERVAL]));
+        $isReAnnounce = $reAnnounceSet !== null && ! $reAnnounceSet;
 
         // A stopped/completed announce ends the session: clear the sibling
         // dedup keys so a subsequent started (client restart within the 5 s

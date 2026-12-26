@@ -66,6 +66,25 @@ final class Decimal
     }
 
     /**
+     * Round half away from zero to $scale decimals — matches how MySQL
+     * rounds decimal(20,1) columns on write, so values computed here land
+     * identically in storage. Implemented as truncate-after-half-unit in
+     * the sign's direction.
+     *
+     * @param  numeric-string  $value
+     * @return numeric-string
+     */
+    public static function roundHalfAwayFromZero(string $value, int $scale): string
+    {
+        $sign = bccomp($value, '0', self::SCALE) < 0 ? '-' : '';
+        $halfUnit = $sign.'0.'.str_repeat('0', $scale).'5';
+
+        // '0.' + digits + optional sign is numeric by construction, but
+        // the concatenation type does not carry that. // @phpstan-ignore argument.type
+        return self::normalize(bcadd($value, $halfUnit, $scale));
+    }
+
+    /**
      * bc* with an explicit scale right-pads the fraction ('100.2000000000');
      * callers compare and interpolate the result as a string, so the
      * padding is observable. Stripping it keeps the value numerically

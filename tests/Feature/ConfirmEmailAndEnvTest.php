@@ -124,6 +124,7 @@ final class ConfirmEmailAndEnvTest extends TestCase
         // The compatibility window for md5(editsecret.email.editsecret)
         // links expired on 2026-10-17 — even a formula-correct legacy
         // token must now be refused.
+        /** @var \App\Models\User $user */
         $user = User::factory()->create([
             'editsecret' => 'deadbeefcafe1234567890abcdef1234567890ab',
         ]);

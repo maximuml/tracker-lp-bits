@@ -586,19 +586,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$editsecret\.$#'
 			identifier: property.notFound
-			count: 7
+			count: 5
 			path: tests/Feature/ConfirmEmailAndEnvTest.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: tests/Feature/ConfirmEmailAndEnvTest.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 10
+			count: 9
 			path: tests/Feature/ConfirmEmailAndEnvTest.php
 
 		-

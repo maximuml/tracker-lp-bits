@@ -47,6 +47,11 @@ class UploadRepository extends BaseRepository
         return $this->metadataService->getHitAndRun($request, $category);
     }
 
+    public function getApprovalStatus(Request $request): int
+    {
+        return $this->metadataService->getApprovalStatus($request);
+    }
+
     /**
      * @return array<int|string, mixed>
      *

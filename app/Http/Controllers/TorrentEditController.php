@@ -153,6 +153,7 @@ class TorrentEditController extends Controller
                 descrContent: (string) ($row['descr'] ?? ''),
                 technicalInfoEnabled: SiteConfig::current()->main->enableTechnicalInfo(),
                 modeClass: 'mode_'.$sectionmode,
+                showReplaceFile: Permission::can(PermissionEnum::TORRENT_MANAGE),
             ),
         ]);
     }

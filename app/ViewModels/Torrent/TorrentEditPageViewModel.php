@@ -47,6 +47,7 @@ final class TorrentEditPageViewModel extends ViewModel
         public readonly string $descrContent,
         public readonly bool $technicalInfoEnabled,
         public readonly string $modeClass,
+        public readonly bool $showReplaceFile = false,
     ) {}
 
     /**

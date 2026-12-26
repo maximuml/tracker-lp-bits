@@ -25,6 +25,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Mockery;
+use Mockery\MockInterface;
 use Rhilip\Bencode\Bencode;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -67,6 +68,7 @@ final class TorrentEditRepositoryTest extends TestCase
             'class_name' => 'movies',
         ]);
 
+        /** @var UploadRepository&MockInterface $uploadMock */
         $uploadMock = Mockery::mock(UploadRepository::class);
         $uploadMock->shouldReceive('getSubCategoriesAndTags')
             ->andReturn(['subCategories' => [], 'tags' => []]);
@@ -74,8 +76,12 @@ final class TorrentEditRepositoryTest extends TestCase
         $uploadMock->shouldReceive('getHitAndRun')->andReturn(0);
         $uploadMock->shouldReceive('getPrice')->andReturn(0);
         $uploadMock->shouldReceive('getCover')->andReturn('');
+        /** @var MeiliSearchRepositoryInterface&MockInterface $meiliSearchMock */
+        $meiliSearchMock = Mockery::mock(MeiliSearchRepositoryInterface::class);
+        /** @var TorrentReplacementService&MockInterface $replacementMock */
+        $replacementMock = Mockery::mock(TorrentReplacementService::class);
 
-        $this->repository = new TorrentEditRepository($uploadMock, new TorrentPolicy, Mockery::mock(MeiliSearchRepositoryInterface::class), new TorrentOperationLogRepository, Mockery::mock(TorrentReplacementService::class)); // @phpstan-ignore argument.type
+        $this->repository = new TorrentEditRepository($uploadMock, new TorrentPolicy, $meiliSearchMock, new TorrentOperationLogRepository, $replacementMock);
     }
 
     protected function tearDown(): void
@@ -462,6 +468,7 @@ final class TorrentEditRepositoryTest extends TestCase
 
     private function makeRepositoryWithRealReplacementService(): TorrentEditRepository
     {
+        /** @var UploadRepository&MockInterface $uploadMock */
         $uploadMock = Mockery::mock(UploadRepository::class);
         $uploadMock->shouldReceive('getSubCategoriesAndTags')
             ->andReturn(['subCategories' => [], 'tags' => []]);
@@ -477,13 +484,16 @@ final class TorrentEditRepositoryTest extends TestCase
             app(TorrentDownloadRepositoryInterface::class),
         );
 
+        /** @var MeiliSearchRepositoryInterface&MockInterface $meiliSearchMock */
+        $meiliSearchMock = Mockery::mock(MeiliSearchRepositoryInterface::class);
+
         return new TorrentEditRepository(
             $uploadMock,
             new TorrentPolicy,
-            Mockery::mock(MeiliSearchRepositoryInterface::class),
+            $meiliSearchMock,
             new TorrentOperationLogRepository,
             $replacementService,
-        ); // @phpstan-ignore argument.type
+        );
     }
 
     /**

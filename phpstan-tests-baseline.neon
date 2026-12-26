@@ -1330,18 +1330,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 5
-			path: tests/Feature/TorrentHttpTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Tests\\TestCase\:\:withNexusCookie\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 6
-			path: tests/Feature/TorrentHttpTest.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
 			count: 1
 			path: tests/Feature/TorrentUploadFormTest.php
 
@@ -2796,12 +2784,6 @@ parameters:
 			identifier: property.nonObject
 			count: 3
 			path: tests/Integration/Repositories/TorrentDetailRepositoryTest.php
-
-		-
-			message: '#^Parameter \#3 \$meiliSearchRepository of class App\\Repositories\\TorrentEditRepository constructor expects App\\Contracts\\Repositories\\MeiliSearchRepositoryInterface, Mockery\\MockInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Repositories/TorrentEditRepositoryTest.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'

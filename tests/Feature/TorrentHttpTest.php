@@ -60,6 +60,7 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_validates_required_id(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
 
         $this->withNexusCookie($user)
@@ -74,6 +75,7 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_validates_required_name(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
 
         $this->withNexusCookie($user)
@@ -88,6 +90,7 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_validates_required_descr(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
 
         $this->withNexusCookie($user)
@@ -102,6 +105,7 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_validates_required_type(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
 
         $this->withNexusCookie($user)
@@ -118,8 +122,11 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_permission_denied_for_non_owner(): void
     {
+        /** @var User $owner */
         $owner = User::factory()->create();
+        /** @var User $other */
         $other = User::factory()->create(['class' => 1]);
+        /** @var Torrent $torrent */
         $torrent = Torrent::factory()->create(['owner' => $owner->id, 'name' => 'Original']);
         $torrentId = $torrent->id;
 
@@ -137,8 +144,10 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_replaces_torrent_file_for_owner(): void
     {
+        /** @var User $user */
         $user = User::factory()->create(['class' => UserClass::POWER_USER->value]);
         $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
+        /** @var Torrent $torrent */
         $torrent = Torrent::factory()->create([
             'owner' => $user->id,
             'category' => $categoryId,
@@ -188,8 +197,10 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_invalid_replacement_returns_file_validation_error(): void
     {
+        /** @var User $user */
         $user = User::factory()->create(['class' => UserClass::POWER_USER->value]);
         $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
+        /** @var Torrent $torrent */
         $torrent = Torrent::factory()->create(['owner' => $user->id, 'category' => $categoryId]);
 
         $path = tempnam(sys_get_temp_dir(), 'bad_torrent_');
@@ -219,11 +230,13 @@ final class TorrentHttpTest extends TestCase
 
     public function test_takeedit_replacement_requires_upload_permission(): void
     {
+        /** @var User $user */
         $user = User::factory()->create([
             'class' => UserClass::POWER_USER->value,
             'uploadpos' => false,
         ]);
         $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
+        /** @var Torrent $torrent */
         $torrent = Torrent::factory()->create(['owner' => $user->id, 'category' => $categoryId]);
         $originalPath = base_path('torrents/'.$torrent->id.'.torrent');
         file_put_contents($originalPath, 'original-torrent-file');
@@ -263,7 +276,9 @@ final class TorrentHttpTest extends TestCase
 
     public function test_edit_page_renders_for_authenticated_user(): void
     {
+        /** @var User $user */
         $user = User::factory()->create();
+        /** @var Torrent $torrent */
         $torrent = Torrent::factory()->create(['owner' => $user->id]);
 
         $this->withNexusCookie($user)

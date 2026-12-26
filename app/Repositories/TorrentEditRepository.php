@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\DTOs\Torrent\TorrentReplacementPayload;
+use App\Enums\TorrentApprovalStatus;
 use App\Enums\TorrentOperationAction;
 use App\Enums\TorrentPosState;
 use App\Enums\TorrentPromotion;
@@ -182,7 +183,9 @@ class TorrentEditRepository extends BaseRepository
             if ($replacementHashChanged) {
                 $updateset['seeders'] = 0;
                 $updateset['leechers'] = 0;
-                $updateset['approval_status'] = $this->uploadRepository->getApprovalStatus($request);
+                if ((int) $torrentOld->approval_status !== TorrentApprovalStatus::DENY->value) {
+                    $updateset['approval_status'] = $this->uploadRepository->getApprovalStatus($request);
+                }
             }
         }
 

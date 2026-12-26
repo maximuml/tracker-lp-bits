@@ -195,6 +195,52 @@ final class TorrentHttpTest extends TestCase
         @unlink($path);
     }
 
+    public function test_takeedit_replacement_preserves_denied_approval_state(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['class' => UserClass::POWER_USER->value]);
+        $categoryId = (int) DB::table('categories')->where('mode', SearchBox::getBrowseMode())->value('id');
+        /** @var Torrent $torrent */
+        $torrent = Torrent::factory()->create([
+            'owner' => $user->id,
+            'category' => $categoryId,
+            'approval_status' => TorrentApprovalStatus::DENY->value,
+            'banned' => true,
+            'visible' => false,
+        ]);
+
+        $data = [
+            'announce' => 'http://example.test/announce.php',
+            'info' => [
+                'name' => 'replacement-root',
+                'piece length' => 1048576,
+                'pieces' => str_repeat('B', 20),
+                'length' => 100,
+            ],
+        ];
+        $path = tempnam(sys_get_temp_dir(), 'replacement_torrent_');
+        file_put_contents($path, Bencode::encode($data));
+        $replacement = new UploadedFile($path, 'replacement.torrent', 'application/x-bittorrent', null, true);
+
+        $this->withNexusCookie($user)
+            ->post('/takeedit', [
+                'id' => $torrent->id,
+                'name' => 'Updated name',
+                'descr' => 'Updated description',
+                'type' => $categoryId,
+                'file' => $replacement,
+            ])
+            ->assertRedirect('/web/details/'.$torrent->id.'?edited=1');
+
+        $torrent->refresh();
+        $this->assertSame(TorrentApprovalStatus::DENY->value, (int) $torrent->approval_status);
+        $this->assertTrue((bool) $torrent->banned);
+        $this->assertFalse((bool) $torrent->visible);
+
+        @unlink(base_path('torrents/'.$torrent->id.'.torrent'));
+        @unlink($path);
+    }
+
     public function test_takeedit_invalid_replacement_returns_file_validation_error(): void
     {
         /** @var User $user */

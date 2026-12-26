@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Support\Config\SiteConfig;
-use App\Support\Logger;
 use App\Support\RequestContext;
 use App\Support\RequestValues;
 use App\Support\RuntimeContext;
@@ -32,13 +31,9 @@ class Locale
     public function handle(Request $request, Closure $next): mixed
     {
         $user = $request->user();
-        if ($user) {
-            $locale = $user->locale;
-            Logger::writeWithContext((string) "locale from user: {$user->id}, set locale: {$locale}", (string) 'info', (bool) false);
-        } else {
-            $locale = self::getLocaleFromCookie();
-            Logger::writeWithContext((string) "locale from cookie, set locale: {$locale}", (string) 'info', (bool) false);
-        }
+        // No per-request logging here: locale resolution runs on every
+        // HTTP request and the lines carried no diagnostic value.
+        $locale = $user ? $user->locale : self::getLocaleFromCookie();
         App::setLocale($locale);
         Carbon::setLocale($locale);
 
@@ -56,12 +51,9 @@ class Locale
         $runtime = RuntimeContext::instance();
         if ($runtime->isLegacy()) {
             $lang = $runtime->isTracker() ? null : \App\Support\Locale::folderFromCookie(RequestValues::cookieValue('c_lang_folder', ''), (bool) false);
-            $log = "legacy runtime, get_langfolder_cookie() or tracker use null: $lang";
         } else {
             $lang = Cookie::get('c_lang_folder');
-            $log = "Cookie::get(): $lang";
         }
-        Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
         $lang = $lang ?: 'en';
 
         return self::$languageMaps[$lang] ?? 'en';

@@ -164,7 +164,7 @@ class SupportController extends BasePageController
             return $this->abortResponse(__('functions.std_error'), 'Complain not found.');
         }
 
-        return redirect()->to($request->headers->get('referer') ?: '/web/complains');
+        return redirect()->to($this->sameHostReferer($request));
     }
 
     private function complainToggle(Request $request, bool $isAdmin, string $action): RedirectResponse|Response
@@ -180,7 +180,29 @@ class SupportController extends BasePageController
 
         $this->complainService->toggleAnswered($id, $action === 'answered');
 
-        return redirect()->to($request->headers->get('referer') ?: '/web/complains');
+        return redirect()->to($this->sameHostReferer($request));
+    }
+
+    /**
+     * The referer round-trip is only followed when it stays on this
+     * host — an attacker-controlled Referer must not turn these POST
+     * endpoints into open redirects.
+     */
+    private function sameHostReferer(Request $request): string
+    {
+        $referer = (string) $request->headers->get('referer', '');
+        // Root-relative targets are always safe; protocol-relative ones
+        // (//evil.example) parse with a host and fall through to the
+        // same-host comparison below.
+        if (str_starts_with($referer, '/') && ! str_starts_with($referer, '//')) {
+            return $referer;
+        }
+        $host = parse_url($referer, PHP_URL_HOST);
+        if ($host !== null && strcasecmp((string) $host, (string) $request->getHost()) === 0) {
+            return $referer;
+        }
+
+        return '/web/complains';
     }
 
     private function complainList(Request $request, bool $isAdmin): View|RedirectResponse|Response

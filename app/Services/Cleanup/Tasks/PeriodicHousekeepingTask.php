@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Cleanup\Tasks;
 
 use App\Contracts\Repositories\ShoutboxRepositoryInterface;
+use App\Models\RefererHit;
 use App\Repositories\ModerationRepository;
 use App\Repositories\TopicReadStateRepository;
 use App\Services\Cleanup\Contracts\CleanupTask;
@@ -35,6 +36,7 @@ final class PeriodicHousekeepingTask implements CleanupTask
         $this->deleteOldSiteLog();
         $this->lockOldTopics();
         $this->deleteOldReports();
+        $this->deleteOldRefererHits();
 
         return 'cleanup class 5';
     }
@@ -72,6 +74,16 @@ final class PeriodicHousekeepingTask implements CleanupTask
             $this->repos->userCleanup->updateLastCatchupBelow($postId);
             $this->topicReadState->deleteWithLastPostReadBefore($postId);
         }
+    }
+
+    private function deleteOldRefererHits(): void
+    {
+        // The host column is attacker-controlled (spoofed Referer), so
+        // the table grows without retention — keep the same 180-day
+        // window as the rest of this class.
+        RefererHit::query()
+            ->where('date', '<', now()->subDays(180)->toDateString())
+            ->delete();
     }
 
     private function deleteOldCheaters(): void

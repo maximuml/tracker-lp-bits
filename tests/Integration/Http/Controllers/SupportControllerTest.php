@@ -139,6 +139,50 @@ final class SupportControllerTest extends TestCase
         $this->assertStringContainsString('/complains.php', $response->getTargetUrl());
     }
 
+    public function test_guest_reply_external_referer_redirects_to_fallback(): void
+    {
+        // D-11 regression: an attacker-controlled Referer must not turn
+        // the reply endpoint into an open redirect.
+        $uuid = 'real-uuid-0000-0000-0000-00000000abd';
+        $complainId = $this->insertComplain(uuid: $uuid);
+        $this->mockCurrentUser(null);
+
+        $controller = app(SupportController::class);
+        $request = ComplainReplyRequest::create('/web/complains/reply', 'POST', [
+            'id' => $complainId,
+            'uuid' => $uuid,
+            'body' => 'Guest reply',
+        ]);
+        $request->headers->set('referer', 'https://evil.example/phish');
+        app()->instance('request', $request);
+
+        $response = $controller->complainReplyPost($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame('http://localhost/web/complains', $response->getTargetUrl());
+    }
+
+    public function test_guest_reply_protocol_relative_referer_redirects_to_fallback(): void
+    {
+        $uuid = 'real-uuid-0000-0000-0000-00000000abe';
+        $complainId = $this->insertComplain(uuid: $uuid);
+        $this->mockCurrentUser(null);
+
+        $controller = app(SupportController::class);
+        $request = ComplainReplyRequest::create('/web/complains/reply', 'POST', [
+            'id' => $complainId,
+            'uuid' => $uuid,
+            'body' => 'Guest reply',
+        ]);
+        $request->headers->set('referer', '//evil.example/phish');
+        app()->instance('request', $request);
+
+        $response = $controller->complainReplyPost($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame('http://localhost/web/complains', $response->getTargetUrl());
+    }
+
     public function test_complains_denies_access_for_guest_on_post_reply_with_missing_data(): void
     {
         $this->mockCurrentUser(null);

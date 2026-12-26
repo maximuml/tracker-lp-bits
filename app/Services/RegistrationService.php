@@ -174,6 +174,22 @@ class RegistrationService
 
         $confirmToken = '';
         $user = DB::transaction(function () use ($userData, $isInvite, $invite, $email, $username, $ip, &$confirmToken) {
+            // The pre-transaction uniqueness/cap checks are advisory —
+            // concurrent signups race past them. Re-checking inside the
+            // transaction does not close the TOCTOU on its own (reads are
+            // not locking), but combined with the unique indexes it turns
+            // the race outcome into a controlled error instead of a raw
+            // SQL exception.
+            if ($this->repositories->userAccount->existsByUsername($username)) {
+                throw new AuthenticationException(__('takesignup.std_username_exists'));
+            }
+            if ($this->repositories->userAccount->existsByEmail($email)) {
+                throw new AuthenticationException(
+                    __('takesignup.std_email_address')
+                    .$email
+                    .__('takesignup.std_in_use')
+                );
+            }
             $user = $this->repositories->userAccount->createUser($userData);
             $user->makeVisible(['secret']);
 

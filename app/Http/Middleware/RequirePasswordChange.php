@@ -38,8 +38,8 @@ final class RequirePasswordChange
         'health*', 'metrics', 'nexus',       // ops
         // Filament panel (nexusphp/*) and its livewire/* calls are NOT
         // exempt: a flagged staff account must change the password before
-        // it can operate the admin UI. horizon* is staff-only too.
-        'horizon*',
+        // it can operate the admin UI. horizon* is staff-only too — it is
+        // deliberately absent from this list.
         'build/*', 'storage/*', 'vendor/*', 'assets/*', 'images/*', 'pic/*',
         'js/*', 'css/*', 'fonts/*', 'favicon.ico', 'robots.txt',
     ];

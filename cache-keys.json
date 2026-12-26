@@ -20,6 +20,12 @@
         },
         {
             "file": "app/Http/Controllers/AuthenticateController.php",
+            "line": 139,
+            "op": "write",
+            "family": "passkey_login_used:{\u2026}"
+        },
+        {
+            "file": "app/Http/Controllers/AuthenticateController.php",
             "line": 267,
             "op": "write",
             "family": "key:Token::challengeKey"
@@ -104,19 +110,19 @@
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 268,
-            "op": "invalidate",
-            "family": "staff_new_report_count"
-        },
-        {
-            "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 271,
+            "line": 269,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
             "line": 272,
+            "op": "invalidate",
+            "family": "staff_new_report_count"
+        },
+        {
+            "file": "app/Http/Controllers/SystemBulkController.php",
+            "line": 273,
             "op": "invalidate",
             "family": "staff_report_count"
         },
@@ -626,7 +632,13 @@
         },
         {
             "file": "app/Services/EmailConfirmation.php",
-            "line": 196,
+            "line": 192,
+            "op": "write",
+            "family": "var:EmailConfirmation.php:$cacheKey"
+        },
+        {
+            "file": "app/Services/EmailConfirmation.php",
+            "line": 195,
             "op": "write",
             "family": "var:EmailConfirmation.php:$cacheKey"
         },
@@ -869,6 +881,12 @@
             "line": 212,
             "op": "write",
             "family": "fmt_tt_{\u2026}"
+        },
+        {
+            "file": "app/Services/PasskeyLoginService.php",
+            "line": 142,
+            "op": "write",
+            "family": "passkey_login_v2:nonce:"
         },
         {
             "file": "app/Services/PasskeyUserLookup.php",
@@ -1141,6 +1159,12 @@
             "family": "user_{\u2026}"
         },
         {
+            "file": "app/Support/TwoFactorAuthHelper.php",
+            "line": 30,
+            "op": "write",
+            "family": "tfa_used:{\u2026}"
+        },
+        {
             "file": "app/Support/UserDisplay.php",
             "line": 54,
             "op": "invalidate",
@@ -1260,6 +1284,9 @@
         "var:TorrentGate.php:$torrentCacheKey": "ttl: announce torrent snapshot, 350s TTL; announce consistency enforced by row locks",
         "var:TorrentRssController.php:$cacheKey": "ttl: RSS feed cache variant, TTL-bounded",
         "var:TorrentRssController.php:$normalCacheKey": "ttl: RSS user cache variant \u2014 passkey lookup invalidation covers the user record",
-        "var:TorrentRssController.php:$prependCacheKey": "ttl: RSS user cache variant \u2014 passkey lookup invalidation covers the user record"
+        "var:TorrentRssController.php:$prependCacheKey": "ttl: RSS user cache variant \u2014 passkey lookup invalidation covers the user record",
+        "passkey_login_used:{\u2026}": "ttl: replay marker \u2014 the TTL is the signature validity window itself, self-expiring by design",
+        "passkey_login_v2:nonce:": "ttl: replay nonce \u2014 the TTL is the nonce validity window itself, self-expiring by design",
+        "tfa_used:{\u2026}": "ttl: TOTP replay marker \u2014 the TTL (120s) covers the code validity window, self-expiring by design"
     }
 }

@@ -39,6 +39,24 @@ final class SystemBulkControllerTest extends TestCase
         $this->assertStringContainsString('required', $data['error']);
     }
 
+    public function test_setlist_lookup_requires_upload_permission(): void
+    {
+        // F-08 regression: without upload permission even valid input is
+        // refused before any outbound fanout — the endpoint is a DoS
+        // amplifier otherwise. No actor in context means no permission.
+        /** @var UserRepository&Mockery\MockInterface $userRepository */
+        $userRepository = Mockery::mock(UserRepository::class);
+
+        $this->app->instance(UserRepository::class, $userRepository);
+        $controller = app(SystemBulkController::class);
+        $request = Request::create('/api/setlist-lookup', 'GET', ['name' => 'Some Torrent']);
+        app()->instance('request', $request);
+
+        $response = $controller->setlistLookup($request);
+
+        $this->assertSame(403, $response->getStatusCode());
+    }
+
     public function test_setlist_lookup_returns_error_for_non_setlist_fm_url(): void
     {
         /** @var UserRepository&Mockery\MockInterface $userRepository */

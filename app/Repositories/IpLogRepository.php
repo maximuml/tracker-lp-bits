@@ -47,7 +47,10 @@ class IpLogRepository extends BaseRepository
         }
         $key = sprintf('%s:%s', self::CACHE_KEY_PREFIX, date('Y-m-d-H'));
         foreach ($ipArr as $ip) {
-            $field = sprintf('%s|%s|%s', $userId, $ip, $uri);
+            // The raw URI carries arbitrary query strings — an unbounded
+            // field namespace in a 72 h hash. Hashing it bounds the
+            // cardinality to distinct paths actually hit per user+ip.
+            $field = sprintf('%s|%s|%s', $userId, $ip, hash('xxh128', (string) $uri));
             $result = RedisGuard::attempt(static fn () => $redis->hincrby($key, $field, 1));
             Logger::writeWithContext((string) "success hincrby {$key} {$field}, result: {$result}", (string) 'debug', (bool) false);
             if ($result === 1) {

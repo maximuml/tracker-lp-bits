@@ -4,15 +4,29 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Http\Controllers;
 
+use App\Contracts\Repositories\ToolRepositoryInterface;
 use App\Http\Controllers\SystemBulkController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
 final class SystemBulkSetlistLookupTest extends SystemBulkControllerTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The endpoint is gated on the individual upload permission — the
+        // class ladder does not grant it by itself — so the lookup tests
+        // need it in the permission set the base class mocks to empty.
+        /** @var ToolRepositoryInterface&MockInterface $repo */
+        $repo = \Mockery::mock(ToolRepositoryInterface::class);
+        $repo->shouldReceive('listUserAllPermissions')->andReturn(['upload' => 1]);
+        app()->instance(ToolRepositoryInterface::class, $repo);
+    }
+
     // ─── setlistLookup ────────────────────────────────────────────────
 
     public function test_setlist_lookup_requires_input(): void

@@ -152,7 +152,11 @@ class HitAndRunCronjobService
                 }
 
                 // check share ratio
-                $targetShareRatio = bcdiv((string) $row->snatch->uploaded, (string) $row->torrent->size, 4);
+                // A zero-size torrent would make this a DivisionByZeroError;
+                // treat it as fully shared rather than crashing the scan.
+                $targetShareRatio = (int) $row->torrent->size > 0
+                    ? bcdiv((string) $row->snatch->uploaded, (string) $row->torrent->size, 4)
+                    : '0.0000';
                 $requireShareRatio = $setting['ignore_when_ratio_reach'];
                 Logger::writeWithContext((string) "{$currentLog}, targetShareRatio: {$targetShareRatio}, requireShareRatio: {$requireShareRatio}", (string) 'info', (bool) false);
                 if ($targetShareRatio >= $requireShareRatio) {

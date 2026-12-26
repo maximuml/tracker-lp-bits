@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Auth\AccessGate;
 use App\Auth\AuthContext;
+use App\Auth\Permission;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
@@ -284,12 +285,24 @@ class SystemBulkController extends BasePageController
             return response()->json(['success' => false, 'error' => 'Torrent name or setlist URL is required.']);
         }
 
+        if ($url !== '') {
+            $host = parse_url($url, PHP_URL_HOST) ?: '';
+            if (! in_array(strtolower($host), ['www.setlist.fm', 'setlist.fm'], true)) {
+                return response()->json(['success' => false, 'error' => 'Only setlist.fm URLs are allowed.']);
+            }
+        }
+
+        // Each lookup fans out to ~10 parallel outbound r.jina.ai fetches —
+        // open to every authenticated account that is free DoS
+        // amplification. Upload permission is the legitimate audience and
+        // is revocable on abuse. The gate sits after input validation but
+        // before any outbound request.
+        if (! Permission::can(PermissionEnum::UPLOAD)) {
+            return response()->json(['success' => false, 'error' => 'Permission denied.'], 403);
+        }
+
         try {
             if ($url !== '') {
-                $host = parse_url($url, PHP_URL_HOST) ?: '';
-                if (! in_array(strtolower($host), ['www.setlist.fm', 'setlist.fm'], true)) {
-                    return response()->json(['success' => false, 'error' => 'Only setlist.fm URLs are allowed.']);
-                }
                 $result = SetlistLookup::fromUrl($url);
             } else {
                 $result = SetlistLookup::fromTorrentName($name);

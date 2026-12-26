@@ -38,7 +38,9 @@ final class CspReportController extends Controller
             }
         }
 
-        foreach ($reports as $report) {
+        // The endpoint is unauthenticated — cap the accepted report count
+        // or one POST can turn an arbitrary-size array into log spam.
+        foreach (array_slice($reports, 0, 20) as $report) {
             Log::warning('CSP violation', [
                 'document-uri' => $report['document-uri'] ?? null,
                 'violated-directive' => $report['violated-directive'] ?? $report['effectiveDirective'] ?? null,

@@ -25,6 +25,7 @@ final class CacheKeyScanner
         // through the NexusCache::instance() chain, cache() helper, cache-ish
         // variables and ->cache accessors, self/static inside the Cache class
         ['op' => 'write', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->)put\s*\(/'],
+        ['op' => 'write', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->)(?:add|increment)\s*\(/'],
         ['op' => 'write', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->|RedisGuard::)remember\s*\(/'],
         ['op' => 'invalidate', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::|cache\(\)->|\$[\w]*[cC]ache\??->|->cache\??->)forget\s*\(/'],
         ['op' => 'invalidate', 'pattern' => '/(?:(?:[A-Z][\w]*Cache|Cache|CacheFacade|AppCache)::(?:instance\(\)\??->)?|self::|static::)forgetWithLocales\s*\(/'],
@@ -144,7 +145,7 @@ final class CacheKeyScanner
      */
     private function extractFamily(string $line, array $lines, int $index, string $path, string $appDir): array
     {
-        if (! preg_match('/(?:put|remember|forget|forgetWithLocales|cacheDelete)\s*\(\s*(.*)$/', $line, $m)) {
+        if (! preg_match('/(?:put|remember|forget|forgetWithLocales|cacheDelete|add|increment)\s*\(\s*(.*)$/', $line, $m)) {
             return [null, false];
         }
         $expr = trim($m[1]);

@@ -76,6 +76,21 @@ final class TwoFactorAuthHelperTest extends TestCase
         $this->assertTrue(TwoFactorAuthHelper::verifyCode($secret, $code));
     }
 
+    public function test_verify_code_rejects_replay_of_same_code(): void
+    {
+        // D-09 regression: a valid code is burned on first use — the
+        // ±1-period acceptance window must not allow replaying it.
+        $secret = TwoFactorAuthHelper::createSecret();
+        $tfa = new TwoFactorAuth(
+            new LocalQrCodeProvider,
+            'Test'
+        );
+        $code = $tfa->getCode($secret);
+
+        $this->assertTrue(TwoFactorAuthHelper::verifyCode($secret, $code));
+        $this->assertFalse(TwoFactorAuthHelper::verifyCode($secret, $code));
+    }
+
     public function test_qr_code_url_returns_local_png_data_uri(): void
     {
         $secret = TwoFactorAuthHelper::createSecret();

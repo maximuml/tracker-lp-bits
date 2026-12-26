@@ -181,7 +181,15 @@ final class BonusLedgerService implements BonusLedgerServiceInterface
             // truncated to integer, produced a no-op UPDATE and tripped
             // the affected-rows check below. The decimal(20,1) target
             // columns round the result identically on write.
-            $newUserBonus = Decimal::add(Decimal::of($oldUserBonus), $delta);
+            // Round to the storage precision before writing anything: the
+            // decimal(20,1) column would round on write anyway, and the
+            // journal must record the same value the balance ends at —
+            // otherwise bonus_logs.new_total_value drifts from seedbonus.
+            // Round to the storage precision before writing anything —
+            // half away from zero at scale 1 matches how MySQL rounds
+            // decimal(20,1) on write, and revocations can take the
+            // balance negative, so the rounding is sign-aware.
+            $newUserBonus = Decimal::roundHalfAwayFromZero(Decimal::add(Decimal::of($oldUserBonus), $delta), 1);
             $affectedRows = DB::table('users')
                 ->where('id', $userId)
                 ->where('seedbonus', $oldUserBonus)

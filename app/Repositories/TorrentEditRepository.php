@@ -178,6 +178,14 @@ class TorrentEditRepository extends BaseRepository
             $updateset['price'] = $this->uploadRepository->getPrice($request);
         }
 
+        // The replacement permission check runs before the cover write:
+        // getCover() writes an uploaded file to disk, and a rejected
+        // editor must not cause any writes at all.
+        $hasReplacementFile = $request->hasFile('file');
+        if ($hasReplacementFile && ! $this->policy->manage($user)) {
+            throw new NexusException(Locale::trans('takeedit.not_owner', [], null));
+        }
+
         $updateset['cover'] = $this->uploadRepository->getCover($request);
 
         // Staff-only .torrent replacement: a full re-upload in place —
@@ -187,11 +195,7 @@ class TorrentEditRepository extends BaseRepository
         // already sits in $updateset and must win over the size-based
         // default — hence the array_key_exists guard.
         $replacement = null;
-        $replacement = null;
-        if ($request->hasFile('file')) {
-            if (! $this->policy->manage($user)) {
-                throw new NexusException(Locale::trans('takeedit.not_owner', [], null));
-            }
+        if ($hasReplacementFile) {
             $replacement = $this->prepareReplacement($request, $id);
             $updateset['info_hash'] = $replacement['infoHash'];
             $updateset['pieces_hash'] = $replacement['piecesHash'];
@@ -257,7 +261,14 @@ class TorrentEditRepository extends BaseRepository
                     $oldHashBinary = (string) $torrentOld->info_hash;
                     $newHashBinary = $replacement['infoHash'];
                     DB::afterCommit(function () use ($tmpPath, $finalPath, $oldHashBinary, $newHashBinary): void {
-                        rename($tmpPath, $finalPath);
+                        // A failed rename leaves the DB on the new hashes
+                        // while the file on disk is still the old torrent —
+                        // downloads would serve bytes inconsistent with the
+                        // recorded infohash. Cannot throw past the commit;
+                        // log at error level for ops to repair.
+                        if (! rename($tmpPath, $finalPath)) {
+                            Logger::writeWithContext("torrent replacement rename failed: $tmpPath -> $finalPath", 'error', false);
+                        }
                         // Announce-side caches: the positive lookup of the
                         // old hash would keep resolving to this release for
                         // up to 350 s and re-admit the retired swarm under

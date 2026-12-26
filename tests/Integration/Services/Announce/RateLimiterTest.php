@@ -77,6 +77,18 @@ final class RateLimiterTest extends TestCase
         $this->assertFalse($result->isReAnnounce);
     }
 
+    public function test_redis_outage_first_announce_is_not_reannounce(): void
+    {
+        // F-03 regression: RedisGuard::attempt returns null when Redis is
+        // unreachable — a null must not be read as "key already existed",
+        // or every first announce during an outage loses peer registration
+        // and traffic accounting.
+        $this->hashByte = "\xA8";
+        RedisGuard::markDown();
+
+        $this->assertFalse($this->limiter->check($this->dto(bin2hex(random_bytes(16))))->isReAnnounce);
+    }
+
     public function test_second_announce_within_window_is_reannounce(): void
     {
         $this->hashByte = "\xA1";

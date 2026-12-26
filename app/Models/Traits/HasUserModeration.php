@@ -6,6 +6,7 @@ namespace App\Models\Traits;
 
 use App\Enums\UserStatus;
 use App\Exceptions\NexusException;
+use App\Support\Cache;
 use App\Support\Locale;
 use Illuminate\Support\Facades\DB;
 
@@ -57,10 +58,19 @@ trait HasUserModeration
             throw new \RuntimeException("unsupported commentField: $commentField !");
         }
 
-        return DB::transaction(function () use ($update, $comment) {
+        $result = DB::transaction(function () use ($update, $comment) {
             $this->modifyLogs()->create(['content' => $comment]);
 
             return $this->update($update);
         });
+        if ($result && array_key_exists('enabled', $update)) {
+            // Same invalidation as UserAccountRepository::updateById —
+            // staff disables and H&R/cleanup autobans flow through this
+            // trait and must not leave a cached enabled=true in the
+            // passkey lookup.
+            Cache::clearUser((int) $this->id);
+        }
+
+        return $result;
     }
 }

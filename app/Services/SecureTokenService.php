@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Contracts\SecureTokenServiceInterface;
 use App\Repositories\SecureTokenRepository;
-use App\Support\Strings;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -183,27 +182,7 @@ final class SecureTokenService implements SecureTokenServiceInterface
      */
     public function verifyEmailChangeToken(string $storedSecret, string $email, string $token): bool
     {
-        return match (strlen($token)) {
-            64 => $storedSecret !== '' && hash_equals($storedSecret, $this->emailChangeDigest($token, $email)),
-            32 => $this->verifyLegacyEmailChange($storedSecret, $email, $token),
-            default => false,
-        };
-    }
-
-    /**
-     * Verify a legacy email-change link: md5(editsecret.email.editsecret).
-     *
-     * COMPAT: remove after 2026-10-17 — the 30-day window covers links
-     * mailed before the SecureTokenService migration.
-     */
-    private function verifyLegacyEmailChange(string $storedSecret, string $email, string $token): bool
-    {
-        $sec = Strings::padHash($storedSecret);
-        if (preg_match('/^ *$/', $sec)) {
-            return false;
-        }
-
-        return hash_equals($token, md5($sec.$email.$sec));
+        return strlen($token) === 64 && $storedSecret !== '' && hash_equals($storedSecret, $this->emailChangeDigest($token, $email));
     }
 
     /**

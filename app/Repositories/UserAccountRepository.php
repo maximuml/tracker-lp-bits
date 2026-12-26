@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Support\Cache;
 use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
@@ -106,6 +107,12 @@ final class UserAccountRepository extends BaseRepository
     {
         $result = User::query()->where('id', $id)->update($fields);
         UserPartitionSync::sync($id, $fields);
+        if ($result > 0 && array_key_exists('enabled', $fields)) {
+            // The passkey lookup caches the user row (enabled flag
+            // included) for an hour — an automatic ban must reject
+            // announces immediately, not after the TTL.
+            Cache::clearUser($id);
+        }
 
         return $result;
     }
@@ -124,6 +131,9 @@ final class UserAccountRepository extends BaseRepository
         // same-value rewrite for the columns that did not change.
         if ($result > 0) {
             UserPartitionSync::sync($id, $fields);
+            if (array_key_exists('enabled', $fields)) {
+                Cache::clearUser($id);
+            }
         }
 
         return $result;

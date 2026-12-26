@@ -48,6 +48,22 @@ final class BonusLedgerServiceTest extends TestCase
         ]);
     }
 
+    public function test_fractional_credit_journal_matches_rounded_balance(): void
+    {
+        // D-04 regression: the journal must record the same value the
+        // decimal(20,1) balance column ends at — a fractional credit that
+        // does not land on a 0.1 boundary used to drift the two apart.
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100.0]);
+
+        $this->ledger->credit($user->id, 0.55, BusinessType::EXCHANGE_UPLOAD, 'fractional');
+
+        $balance = (float) DB::table('users')->where('id', $user->id)->value('seedbonus');
+        $logged = (float) DB::table('bonus_logs')->where('uid', $user->id)->value('new_total_value');
+        $this->assertSame($balance, $logged);
+        $this->assertSame(100.6, $balance);
+    }
+
     public function test_debit_throws_and_rolls_back_when_balance_insufficient(): void
     {
         /** @var User $user */

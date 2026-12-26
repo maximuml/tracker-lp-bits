@@ -12,8 +12,10 @@ use App\Repositories\PostLookupRepository;
 use App\Repositories\TopicRepository;
 use App\Support\Config\SiteConfig;
 use App\Support\PageResponses;
+use App\Support\UserDisplay;
 use App\ViewModels\Forum\ForumComposeViewModel;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Builds the compose-frame view model (new topic, reply, quote, edit)
@@ -58,7 +60,7 @@ final class ForumComposeService
             case 'quote':
                 $post = $this->postRepository->getPostForQuote((int) $id);
                 if (! $post) {
-                    PageResponses::abort(__('forums.std_error'), __('forums.std_no_post_id'));
+                    throw ValidationException::withMessages(['postid' => __('forums.std_no_post_id')]);
                 }
                 $topicid = $post['topicid'];
                 $topicname = $post['topic_subject'] ?? '';
@@ -129,7 +131,7 @@ final class ForumComposeService
 
         $post = $this->postRepository->getPostWithTopic((int) $postid);
         if (! $post) {
-            PageResponses::abort(__('forums.std_error'), __('forums.std_no_post_id'));
+            throw ValidationException::withMessages(['postid' => __('forums.std_no_post_id')]);
         }
 
         $locked = (bool) $post['locked'];
@@ -146,15 +148,22 @@ final class ForumComposeService
         PageResponses::assertId($id, true);
         switch ($place) {
             case 'forum':
-                if (! $this->forumRepository->forumExists((int) $id)) {
-                    PageResponses::abort(__('forums.std_error'), __('forums.std_no_forum_id'));
+                $row = $this->forumRepository->getForumRow((int) $id);
+                if ($row === null) {
+                    throw ValidationException::withMessages(['id' => __('forums.std_no_forum_id')]);
+                }
+                // Audit5 N02: compose builders (quote/reply/newtopic/edit) all
+                // resolve through here — enforce the same read rule as
+                // viewtopic so hidden-forum posts cannot be quoted or answered.
+                if ((int) UserDisplay::currentClass() < (int) ($row['minclassread'] ?? 0)) {
+                    PageResponses::abort((string) __('forums.std_error'), (string) __('forums.std_unpermitted_viewing_topic'));
                 }
                 break;
 
             case 'topic':
                 $forumid = $this->topicRepository->topicExists((int) $id);
                 if (! $forumid) {
-                    PageResponses::abort(__('forums.std_error'), __('forums.std_bad_topic_id'));
+                    throw ValidationException::withMessages(['topicid' => __('forums.std_bad_topic_id')]);
                 }
                 $this->checkWhetherExist((int) $forumid, 'forum');
                 break;
@@ -162,7 +171,7 @@ final class ForumComposeService
             case 'post':
                 $topicid = $this->postRepository->postExists((int) $id);
                 if (! $topicid) {
-                    PageResponses::abort(__('forums.std_error'), __('forums.std_no_post_id'));
+                    throw ValidationException::withMessages(['topicid' => __('forums.std_no_post_id')]);
                 }
                 $this->checkWhetherExist((int) $topicid, 'topic');
                 break;

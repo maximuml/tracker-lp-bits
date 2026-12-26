@@ -8,6 +8,7 @@ use App\Contracts\Repositories\PostRepositoryInterface;
 use App\Models\Forum;
 use App\Models\Post;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -28,7 +29,7 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
 
     public function getTodayPostsCount(string $todayDate): int
     {
-        return (int) Post::query()->where('added', '>', date('Y-m-d'))->count();
+        return (int) Post::query()->where('added', '>', $todayDate)->count();
     }
 
     public function getLastPostId(): ?int
@@ -40,7 +41,12 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
 
     public function updateLastCatchup(int $userId, int $lastPostId): bool
     {
-        return (bool) User::query()->where('id', $userId)->update(['last_catchup' => $lastPostId]);
+        $updated = (bool) User::query()->where('id', $userId)->update(['last_catchup' => $lastPostId]);
+        // Audit U1: builder updates fire no model events, so the
+        // user_activity mirror must be written explicitly.
+        UserPartitionSync::sync($userId, ['last_catchup' => $lastPostId]);
+
+        return $updated;
     }
 
     public function updatePostBody(int $postid, string $body, string $date, int $editedBy): bool
@@ -146,19 +152,29 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
 
     public function updateUserLastPost(int $userId, string $date): bool
     {
-        return (bool) User::query()->where('id', $userId)->update(['last_post' => $date]);
+        $updated = (bool) User::query()->where('id', $userId)->update(['last_post' => $date]);
+        UserPartitionSync::sync($userId, ['last_post' => $date]);
+
+        return $updated;
     }
 
     public function deletePost(int $postid, int $topicid, int $forumid): bool
     {
-        $deleted = Post::query()->where('id', $postid)->where('topicid', $topicid)->delete();
-        if ($deleted === 0) {
-            return false;
-        }
+        // Same forum-first lock ordering as posting and topic deletion;
+        // the row delete and the counter decrement commit together instead
+        // of as separate auto-commit statements.
+        return DB::transaction(function () use ($postid, $topicid, $forumid) {
+            Forum::query()->where('id', $forumid)->lockForUpdate()->first(['id']);
 
-        Forum::query()->where('id', $forumid)->update(['postcount' => DB::raw('GREATEST(CAST(postcount AS SIGNED) - 1, 0)')]);
+            $deleted = Post::query()->where('id', $postid)->where('topicid', $topicid)->delete();
+            if ($deleted === 0) {
+                return false;
+            }
 
-        return true;
+            Forum::query()->where('id', $forumid)->update(['postcount' => DB::raw('GREATEST(CAST(postcount AS SIGNED) - 1, 0)')]);
+
+            return true;
+        }, 3);
     }
 
     public function countForumSearchPosts(string $keywords, int $minClass): int

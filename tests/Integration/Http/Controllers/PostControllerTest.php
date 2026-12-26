@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Http\Controllers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Http\Controllers\PostController;
 use App\Models\Forum;
@@ -21,6 +22,7 @@ use Illuminate\Validation\ValidationException;
 use Mockery;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
@@ -37,6 +39,7 @@ final class PostControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         DB::statement('SET FOREIGN_KEY_CHECKS = 0');
         DB::table('posts')->delete();
         DB::table('topics')->delete();

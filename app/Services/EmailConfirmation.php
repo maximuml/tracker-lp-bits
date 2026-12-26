@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\UserStatus;
 use App\Events\UserUpdated;
 use App\Exceptions\AuthenticationException;
@@ -31,7 +32,7 @@ class EmailConfirmation
 
     public function __construct(
         private readonly WebAuthService $authService,
-        private readonly SecureTokenService $tokenService,
+        private readonly SecureTokenServiceInterface $tokenService,
         private readonly UserAccountRepository $userAccountRepository,
     ) {}
 
@@ -55,9 +56,7 @@ class EmailConfirmation
         }
 
         // W1-05: Verify token via SecureTokenService (atomic consumption)
-        $tokenRow = $this->tokenService->consume(self::CONFIRMATION_TOKEN_TABLE, $confirmToken, [
-            'consumed_at' => now()->toDateTimeString(),
-        ]);
+        $tokenRow = $this->tokenService->consume(self::CONFIRMATION_TOKEN_TABLE, $confirmToken);
 
         if ($tokenRow === null || (int) $tokenRow['user_id'] !== $id) {
             abort(404);

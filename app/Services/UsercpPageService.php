@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\UsercpForumBuilderInterface;
+use App\Contracts\UsercpHomeBuilderInterface;
+use App\Contracts\UsercpPersonalBuilderInterface;
+use App\Contracts\UsercpSecurityBuilderInterface;
+use App\Contracts\UsercpTrackerBuilderInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Models\Setting;
 use App\Models\User;
-use App\Services\Usercp\UsercpForumBuilder;
-use App\Services\Usercp\UsercpHomeBuilder;
-use App\Services\Usercp\UsercpPersonalBuilder;
-use App\Services\Usercp\UsercpSecurityBuilder;
-use App\Services\Usercp\UsercpTrackerBuilder;
 use App\ViewModels\UsercpPageViewModel;
 
 /**
@@ -32,11 +32,11 @@ final class UsercpPageService
 {
     public function __construct(
         private readonly ActorContext $actor,
-        private readonly UsercpHomeBuilder $homeBuilder,
-        private readonly UsercpPersonalBuilder $personalBuilder,
-        private readonly UsercpTrackerBuilder $trackerBuilder,
-        private readonly UsercpForumBuilder $forumBuilder,
-        private readonly UsercpSecurityBuilder $securityBuilder
+        private readonly UsercpHomeBuilderInterface $homeBuilder,
+        private readonly UsercpPersonalBuilderInterface $personalBuilder,
+        private readonly UsercpTrackerBuilderInterface $trackerBuilder,
+        private readonly UsercpForumBuilderInterface $forumBuilder,
+        private readonly UsercpSecurityBuilderInterface $securityBuilder
     ) {}
 
     /**

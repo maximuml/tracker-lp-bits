@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Usercp;
 
+use App\Contracts\UsercpTrackerBuilderInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserAppendPromotion;
 use App\Enums\UserFontsize;
@@ -22,7 +23,7 @@ use App\ViewModels\Usercp\UsercpTrackerSection;
 /**
  * Builds the usercp "tracker" browse/settings section.
  */
-final class UsercpTrackerBuilder
+final class UsercpTrackerBuilder implements UsercpTrackerBuilderInterface
 {
     public function __construct(
         private readonly SearchCategoryTableFactory $searchCategoryTableFactory

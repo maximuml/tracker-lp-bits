@@ -46,6 +46,36 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $this->assertSame(150.0, (float) $log->new_total_value);
     }
 
+    public function test_consume_user_bonus_rejects_sub_tenth_price(): void
+    {
+        // The ledger column is decimal(20,1): a 0.05 price can never be
+        // charged exactly — it must fail explicitly, not in a cryptic
+        // optimistic-concurrency rollback.
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100.5]);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('precision');
+
+        $this->repository->consumeUserBonus($user, 0.05, BusinessType::BUY_ATTENDANCE_CARD->value, 'sub-tenth');
+    }
+
+    public function test_consume_user_bonus_preserves_fractional_remainder(): void
+    {
+        // Audit2-2 regression: bcsub without scale truncated 100.5 - 0.3
+        // to 100 instead of 100.2 — every fractional purchase undercharged.
+        $user = User::factory()->create(['seedbonus' => 100.5]);
+
+        $this->repository->consumeUserBonus(
+            $user->getKey(),
+            0.3,
+            BusinessType::EXCHANGE_UPLOAD->value,
+            'fractional consume'
+        );
+
+        $this->assertSame(100.2, round((float) User::query()->where('id', $user->getKey())->value('seedbonus'), 1));
+    }
+
     public function test_consume_user_bonus_throws_when_insufficient(): void
     {
         $user = User::factory()->create(['seedbonus' => 10.0]);
@@ -67,6 +97,23 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $this->repository->consumeUserBonus($user->id, 0.0, BusinessType::EXCHANGE_UPLOAD->value);
 
         $this->assertSame(42.0, (float) User::query()->where('id', $user->id)->value('seedbonus'));
+        $this->assertFalse(BonusLogs::query()->where('uid', $user->id)->exists());
+    }
+
+    public function test_consume_user_bonus_zero_amount_still_applies_user_updates(): void
+    {
+        $user = User::factory()->create(['seedbonus' => 42.0, 'invites' => 0]);
+
+        $this->repository->consumeUserBonus(
+            $user->id,
+            0.0,
+            BusinessType::EXCHANGE_INVITE->value,
+            'free invite promo',
+            ['invites' => 1]
+        );
+
+        $this->assertSame(42.0, (float) User::query()->where('id', $user->id)->value('seedbonus'));
+        $this->assertSame(1, (int) User::query()->where('id', $user->id)->value('invites'));
         $this->assertFalse(BonusLogs::query()->where('uid', $user->id)->exists());
     }
 
@@ -146,5 +193,39 @@ final class BonusConsumptionRepositoryTest extends TestCase
         $this->assertSame(10.0, (float) User::query()->where('id', $highRatio->id)->value('seedbonus'));
         $this->assertSame(10.0, (float) User::query()->where('id', $disabled->id)->value('seedbonus'));
         $this->assertGreaterThanOrEqual(1, $affected);
+    }
+
+    public function test_credit_users_touches_only_listed_ids(): void
+    {
+        // Audit B2 regression: distribution targets a fixed id set.
+        $in = User::factory()->create(['seedbonus' => 0]);
+        $out = User::factory()->create(['seedbonus' => 0]);
+
+        $this->repository->creditUsers([(int) $in->getKey()], 100.5, BusinessType::RECEIVE_GIFT, 'Charity');
+
+        $this->assertSame(100.5, (float) User::query()->where('id', $in->getKey())->value('seedbonus'));
+        $this->assertSame(0.0, (float) User::query()->where('id', $out->getKey())->value('seedbonus'));
+    }
+
+    public function test_charity_distribution_in_whole_tenths_matches_debit(): void
+    {
+        // Audit B1 regression: 1000 points over 3 receivers — the credit
+        // sum must equal the debit exactly; independent rounding used to
+        // strand 0.1.
+        $ids = [];
+        for ($i = 0; $i < 3; $i++) {
+            $ids[] = (int) User::factory()->create(['seedbonus' => 0])->getKey();
+        }
+        sort($ids);
+        $points = 1000.0;
+        $count = 3;
+        $totalTenths = (int) round($points * 10);
+        $baseTenths = intdiv($totalTenths, $count);
+        $remainder = $totalTenths % $count;
+        $this->repository->creditUsers(array_slice($ids, 0, $remainder), ($baseTenths + 1) / 10, BusinessType::RECEIVE_GIFT, 'Charity');
+        $this->repository->creditUsers(array_slice($ids, $remainder), $baseTenths / 10, BusinessType::RECEIVE_GIFT, 'Charity');
+
+        $sum = (float) User::query()->whereIn('id', $ids)->sum('seedbonus');
+        $this->assertEqualsWithDelta($points, $sum, 0.0001);
     }
 }

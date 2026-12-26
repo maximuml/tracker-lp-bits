@@ -14,9 +14,7 @@
     "/topten.php": [],
     "/messages.php": [],
     "/web/friends": [],
-    "/web/attendance": [
-      "aria-required-children"
-    ],
+    "/web/attendance": [],
     "/web/mybonus": [],
     "/web/myhr": [],
     "/web/offers": [],

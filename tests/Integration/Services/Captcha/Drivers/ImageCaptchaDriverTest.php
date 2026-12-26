@@ -7,6 +7,7 @@ namespace Tests\Integration\Services\Captcha\Drivers;
 use App\Models\RegImage;
 use App\Repositories\RegImageRepository;
 use App\Services\Captcha\Drivers\ImageCaptchaDriver;
+use App\Services\Captcha\Exceptions\CaptchaValidationException;
 use App\Support\HeaderBag;
 use Illuminate\Support\Facades\DB;
 use ReflectionMethod;
@@ -52,6 +53,48 @@ final class ImageCaptchaDriverTest extends TestCase
 
         $this->assertNotSame('', $imagehash);
         $this->assertDatabaseHas('regimages', ['imagehash' => $imagehash]);
+    }
+
+    public function test_verify_consumes_valid_captcha_once(): void
+    {
+        RegImage::query()->create([
+            'imagehash' => 'single-use-hash',
+            'imagestring' => 'ABC234',
+            'dateline' => time(),
+        ]);
+
+        $this->assertTrue($this->driver->verify([
+            'imagehash' => 'single-use-hash',
+            'imagestring' => 'ABC234',
+        ]));
+        $this->assertDatabaseMissing('regimages', ['imagehash' => 'single-use-hash']);
+
+        $this->expectException(CaptchaValidationException::class);
+        $this->driver->verify([
+            'imagehash' => 'single-use-hash',
+            'imagestring' => 'ABC234',
+        ]);
+    }
+
+    public function test_verify_wrong_answer_burns_captcha_hash(): void
+    {
+        RegImage::query()->create([
+            'imagehash' => 'wrong-answer-hash',
+            'imagestring' => 'ABC234',
+            'dateline' => time(),
+        ]);
+
+        try {
+            $this->driver->verify([
+                'imagehash' => 'wrong-answer-hash',
+                'imagestring' => 'ZZZ999',
+            ]);
+            $this->fail('Expected CaptchaValidationException');
+        } catch (CaptchaValidationException) {
+            // expected
+        }
+
+        $this->assertDatabaseMissing('regimages', ['imagehash' => 'wrong-answer-hash']);
     }
 
     public function test_output_image_writes_png_content_type_header(): void

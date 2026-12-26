@@ -56,8 +56,7 @@ final class ResponsiveCssTest extends TestCase
 
     public function test_classic_header_table_is_capped_not_fixed(): void
     {
-        $css = file_get_contents(public_path('styles/Classic/theme.css'));
-        $this->assertNotFalse($css);
+        $css = $this->modernCss();
         $this->assertMatchesRegularExpression(
             '/table\.head,\s*\.nx-head\s*\{[^}]*max-width:\s*920px[^}]*\}/',
             $css,

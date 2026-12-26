@@ -51,14 +51,6 @@ class StaffDirectoryRepository extends BaseRepository
     /**
      * @return Collection<int, User>
      */
-    public function listPendingOrdered(): Collection
-    {
-        return User::query()
-            ->where('status', UserStatus::PENDING->value)
-            ->orderBy('username')
-            ->get();
-    }
-
     /**
      * Forum moderators joined with display columns, one row per user.
      *

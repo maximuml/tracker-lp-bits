@@ -96,12 +96,14 @@ final class NotificationFeedTest extends TestCase
         ]);
     }
 
-    private function createComment(int $torrentId, int $userId): int
+    private function createComment(int $torrentId, int $userId, ?int $addedTs = null): int
     {
         return (int) DB::table('comments')->insertGetId([
             'user' => $userId,
             'torrent' => $torrentId,
-            'added' => now()->toDateTimeString(),
+            'added' => $addedTs !== null
+                ? date('Y-m-d H:i:s', $addedTs)
+                : now()->toDateTimeString(),
             'text' => 'comment body',
             'ori_text' => 'comment body',
             'offer' => 0,
@@ -214,6 +216,105 @@ final class NotificationFeedTest extends TestCase
         $this->assertCount(5, $data2['notifications']);
         $this->assertSame($ids[24], $data2['cursors']['pm']);
         $this->assertFalse($data2['has_more']);
+    }
+
+    public function test_since_cross_channel_congestion_delivers_everything_exactly_once(): void
+    {
+        // Audit2-1 regression: 25 PMs and 25 comments with strictly
+        // interleaving timestamps. The newest-first page composition used
+        // to deliver a per-channel suffix — the cursor advance broke on
+        // the first element, froze at 0, the oldest comments never
+        // surfaced and the newest repeated on every poll.
+        $owner = $this->createUser('cng_owner');
+        $sender = $this->createUser('cng_sender');
+        $torrentId = $this->createTorrent($owner);
+        $baseTs = time() - 7200;
+
+        $pmIds = [];
+        $commentIds = [];
+        for ($i = 0; $i < 25; $i++) {
+            $pmIds[] = $this->createPm($owner, $sender, $baseTs + $i * 2);
+            $commentIds[] = (int) DB::table('comments')->insertGetId([
+                'user' => $sender,
+                'torrent' => $torrentId,
+                'added' => date('Y-m-d H:i:s', $baseTs + $i * 2 + 1),
+                'text' => 'c', 'ori_text' => 'c', 'offer' => 0, 'request' => 0, 'anonymous' => 0,
+            ]);
+        }
+
+        [$delivered, $cursors] = $this->drainSince($owner);
+
+        $expected = array_merge(
+            array_map(static fn (int $id): string => 'pm_'.$id, $pmIds),
+            array_map(static fn (int $id): string => 'comment_'.$id, $commentIds),
+        );
+        sort($expected);
+        $actual = $delivered;
+        sort($actual);
+
+        // Every item arrives exactly once — no skips, no redelivery loop.
+        $this->assertSame($expected, $actual);
+        $this->assertSame(max($pmIds), $cursors['pm']);
+        $this->assertSame(max($commentIds), $cursors['comment']);
+    }
+
+    public function test_since_oldest_backlog_arrives_before_newer_items(): void
+    {
+        // The delivery order is catch-up order: the oldest undelivered
+        // items head the first page so nothing can starve behind a busy
+        // channel.
+        $owner = $this->createUser('old_owner');
+        $sender = $this->createUser('old_sender');
+
+        $ids = [];
+        for ($i = 0; $i < 25; $i++) {
+            $ids[] = $this->createPm($owner, $sender);
+        }
+
+        $data = $this->feed->since($owner, $this->zeroCursors());
+        $firstPageIds = array_map(static fn (array $n): string => (string) $n['id'], $data['notifications']);
+
+        $this->assertSame('pm_'.$ids[0], $firstPageIds[0]);
+        $this->assertContains('pm_'.$ids[19], $firstPageIds);
+        $this->assertNotContains('pm_'.$ids[20], $firstPageIds);
+    }
+
+    public function test_since_clock_rollback_cannot_stall_cursor(): void
+    {
+        // Timestamps non-monotonic within a channel (clock rollback): pm1
+        // carries a later timestamp than the newer pm2. A global timestamp
+        // sort would page pm2 ahead of pm1 — the cursor could never advance
+        // over pm1 and pm2 would repeat every poll. The head-merge must
+        // deliver the channel in seq order regardless.
+        $owner = $this->createUser('rb_owner');
+        $sender = $this->createUser('rb_sender');
+        $torrentId = $this->createTorrent($owner);
+        $base = time() - 3600;
+
+        $pm1 = $this->createPm($owner, $sender, $base + 300);
+        $pm2 = $this->createPm($owner, $sender, $base + 100);
+        $commentIds = [];
+        for ($i = 0; $i < 19; $i++) {
+            $commentIds[] = $this->createComment($torrentId, $sender, $base + 110 + $i * 5);
+        }
+
+        $data = $this->feed->since($owner, $this->zeroCursors());
+        $firstPageIds = array_map(static fn (array $n): string => (string) $n['id'], $data['notifications']);
+
+        // pm1 must be in the first page (seq order wins over timestamps);
+        // pm2 must not overtake it.
+        $this->assertContains('pm_'.$pm1, $firstPageIds);
+        $this->assertNotContains('pm_'.$pm2, $firstPageIds);
+        $this->assertSame($pm1, $data['cursors']['pm']);
+
+        // Second poll delivers pm2 exactly once, and the cursor completes.
+        $second = $this->feed->since($owner, $data['cursors']);
+        $secondIds = array_map(static fn (array $n): string => (string) $n['id'], $second['notifications']);
+        $this->assertContains('pm_'.$pm2, $secondIds);
+        $this->assertSame($pm2, $second['cursors']['pm']);
+
+        $third = $this->feed->since($owner, $second['cursors']);
+        $this->assertSame([], $third['notifications']);
     }
 
     public function test_since_mixed_channels_stable_order(): void
@@ -550,5 +651,94 @@ final class NotificationFeedTest extends TestCase
         // negatives lose events).
         $this->createShout($other, 'unrelated text');
         $this->assertTrue($this->feed->hasNewerThan($user, $cursors));
+    }
+
+    /**
+     * ADR 0035 property test (deterministic seed): randomised backlogs
+     * across three channels with interleaving timestamps must drain with
+     * every item delivered exactly once, cursors never regressing and
+     * landing on each channel's max id.
+     */
+    public function test_since_randomised_backlogs_hold_delivery_invariants(): void
+    {
+        mt_srand(42035);
+
+        for ($scenario = 0; $scenario < 6; $scenario++) {
+            DB::table('messages')->delete();
+            DB::table('shoutbox')->delete();
+            DB::table('comments')->delete();
+
+            $owner = $this->createUser('rnd_owner_'.$scenario);
+            $sender = $this->createUser('rnd_sender_'.$scenario);
+            $torrentId = $this->createTorrent($owner);
+            $baseTs = time() - 7200;
+
+            $expected = [];
+            $maxIds = ['pm' => 0, 'shout' => 0, 'comment' => 0];
+            $clock = 0;
+            $pmCount = mt_rand(0, 55);
+            $shoutCount = mt_rand(0, 25);
+            $commentCount = mt_rand(0, 35);
+            $pending = ['pm' => $pmCount, 'shout' => $shoutCount, 'comment' => $commentCount];
+
+            while (array_sum($pending) > 0) {
+                do {
+                    $channel = ['pm', 'shout', 'comment'][mt_rand(0, 2)];
+                } while ($pending[$channel] === 0);
+                $ts = $baseTs + $clock;
+                $clock += mt_rand(1, 5);
+                if ($channel === 'pm') {
+                    $id = $this->createPm($owner, $sender, $ts);
+                    $expected[] = 'pm_'.$id;
+                    $maxIds['pm'] = max($maxIds['pm'], $id);
+                } elseif ($channel === 'shout') {
+                    // The shout channel carries @mentions only — a plain
+                    // shout is correctly invisible to the feed.
+                    $id = $this->createShout($sender, 'rnd '.$clock.' @rnd_owner_'.$scenario);
+                    $expected[] = 'shout_'.$id;
+                    $maxIds['shout'] = max($maxIds['shout'], $id);
+                } else {
+                    $id = (int) DB::table('comments')->insertGetId([
+                        'user' => $sender,
+                        'torrent' => $torrentId,
+                        'added' => date('Y-m-d H:i:s', $ts),
+                        'text' => 'c', 'ori_text' => 'c', 'offer' => 0, 'request' => 0, 'anonymous' => 0,
+                    ]);
+                    $expected[] = 'comment_'.$id;
+                    $maxIds['comment'] = max($maxIds['comment'], $id);
+                }
+                $pending[$channel]--;
+            }
+
+            // Drain manually so per-step invariants are observable: cursors
+            // must never regress, and no id may arrive twice across steps.
+            $cursors = $this->zeroCursors();
+            $seen = [];
+            for ($step = 0; $step < 20; $step++) {
+                $data = $this->feed->since($owner, $cursors);
+                foreach ($data['cursors'] as $channel => $position) {
+                    $this->assertGreaterThanOrEqual(
+                        $cursors[$channel],
+                        $position,
+                        "scenario {$scenario} step {$step}: {$channel} cursor regressed",
+                    );
+                }
+                foreach ($data['notifications'] as $n) {
+                    $key = (string) $n['id'];
+                    $this->assertArrayNotHasKey($key, $seen, "scenario {$scenario}: {$key} delivered twice");
+                    $seen[$key] = true;
+                }
+                if ($data['cursors'] === $cursors && $data['notifications'] === []) {
+                    break;
+                }
+                $cursors = $data['cursors'];
+            }
+
+            $missing = array_diff($expected, array_keys($seen));
+            $this->assertSame([], array_values($missing), "scenario {$scenario}: items never delivered");
+            foreach (['pm', 'shout', 'comment'] as $channel) {
+                $this->assertSame($maxIds[$channel], $cursors[$channel], "scenario {$scenario}: {$channel} cursor");
+            }
+        }
     }
 }

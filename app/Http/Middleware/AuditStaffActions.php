@@ -191,7 +191,11 @@ final class AuditStaffActions
         $params = [];
 
         foreach (array_keys($request->all()) as $key) {
-            if (\in_array(strtolower((string) $key), self::SENSITIVE_PARAMS, true)) {
+            $lowerKey = strtolower((string) $key);
+            // Audit5 N07: exact matches are not enough — setting names like
+            // `accountpassword` (SMTP) carry credentials too. Any key that
+            // even mentions a credential word stays out of the staff log.
+            if (\in_array($lowerKey, self::SENSITIVE_PARAMS, true) || self::keyMentionsCredential($lowerKey)) {
                 continue;
             }
             $value = $request->input($key);
@@ -208,5 +212,16 @@ final class AuditStaffActions
         }
 
         return implode(', ', $params);
+    }
+
+    private static function keyMentionsCredential(string $lowerKey): bool
+    {
+        foreach (['password', 'secret', 'token', 'passkey', 'authkey', 'auth_key', 'totp', 'pwd'] as $needle) {
+            if (str_contains($lowerKey, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

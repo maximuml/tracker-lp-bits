@@ -94,7 +94,6 @@ interface ToolRepositoryInterface
     /**
      * @param  array<int|string, mixed>  $subjectTransContext
      * @param  array<int|string, mixed>  $msgTransContext
-     * @return void
      */
-    public function sendAlarmEmail(string $subjectTransKey, array $subjectTransContext, string $msgTransKey, array $msgTransContext);
+    public function sendAlarmEmail(string $subjectTransKey, array $subjectTransContext, string $msgTransKey, array $msgTransContext): void;
 }

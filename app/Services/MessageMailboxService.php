@@ -12,6 +12,7 @@ use App\Support\Cache;
 use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Mailbox mutation handlers (moveordel bulk actions, editmailboxes2,
@@ -43,7 +44,7 @@ final class MessageMailboxService
                 $updated = $this->messageRepository->markAsRead($pmId, $userId);
             } else {
                 if ($pmMessages === []) {
-                    PageResponses::abort('Error', __('functions.select_at_least_one_record'));
+                    throw ValidationException::withMessages(['messages' => __('functions.select_at_least_one_record')]);
                 }
                 $updated = $this->messageRepository->markAsRead($pmMessages, $userId);
             }
@@ -75,7 +76,7 @@ final class MessageMailboxService
                 $deletedCount = $this->messageRepository->deleteSingleMessage($pmId, $userId) ? 1 : 0;
             } else {
                 if ($pmMessages === []) {
-                    PageResponses::abort(__('messages.std_error'), __('messages.std_no_message_selected'));
+                    throw ValidationException::withMessages(['messages' => __('messages.std_no_message_selected')]);
                 }
                 $deletedCount = $this->messageRepository->deleteMultipleMessages($pmMessages, $userId);
             }
@@ -87,7 +88,7 @@ final class MessageMailboxService
 
             return redirect('/web/messages?action=viewmailbox');
         }
-        PageResponses::abort(__('messages.std_error'), __('messages.std_no_action'));
+        throw ValidationException::withMessages(['action' => __('messages.std_no_action')]);
     }
 
     public function handleEditMailboxes(Request $request): RedirectResponse
@@ -111,23 +112,41 @@ final class MessageMailboxService
         }
 
         if ($action2 === 'edit') {
-            $pmBoxes = $this->mailboxRepository->getUserMailboxes($userId);
+            $pmBoxes = $this->mailboxRepository->getUserMailboxes($userId)->keyBy('id');
             if ($pmBoxes->isEmpty()) {
                 PageResponses::abort(__('messages.std_error'), __('messages.text_no_mailboxes_to_edit'));
             }
-            foreach ($pmBoxes as $pmBox) {
-                $newValue = (string) ($request->input('edit'.$pmBox->id) ?? '');
+            // Iterate the submitted edit{id} fields rather than the live
+            // mailbox list: a stale form must not touch folders created
+            // after it was rendered. An emptied field is the explicit
+            // delete action; keys absent from the submission are skipped.
+            $deletedAny = false;
+            foreach ($request->all() as $key => $value) {
+                if (! is_string($key) || ! preg_match('/^edit(\d+)$/', $key, $m) || ! is_scalar($value)) {
+                    continue;
+                }
+                $pmBox = $pmBoxes->get((int) $m[1]);
+                if ($pmBox === null) {
+                    continue;
+                }
+                $newValue = trim((string) $value);
                 if ($newValue !== '' && $newValue !== $pmBox->name) {
                     $this->mailboxRepository->updateMailbox($userId, (int) $pmBox->id, $newValue);
                 } elseif ($newValue === '') {
                     $this->mailboxRepository->deleteMailbox($userId, (int) $pmBox->id, (int) $pmBox->boxnumber);
+                    $deletedAny = true;
                 }
+            }
+            if ($deletedAny) {
+                // Deleting a box hides its receiver-side rows (location = 0),
+                // which the unread/inbox counters exclude — drop the cached counts.
+                Cache::clearInboxCount($userId);
             }
 
             return redirect('/web/messages?action=editmailboxes');
         }
 
-        PageResponses::abort(__('messages.std_error'), __('messages.std_no_action'));
+        throw ValidationException::withMessages(['action' => __('messages.std_no_action')]);
     }
 
     public function handleDeleteMessage(Request $request): RedirectResponse
@@ -141,7 +160,7 @@ final class MessageMailboxService
         $pmId = (int) $request->input('id', 0);
         $message = $this->messageRepository->deleteSingleMessage($pmId, $userId);
         if (! $message) {
-            PageResponses::abort(__('messages.std_error'), __('messages.std_no_message_id'));
+            throw ValidationException::withMessages(['id' => __('messages.std_no_message_id')]);
         }
         Cache::clearInboxCount($userId);
         Cache::forgetWithLocales('user_'.$userId.'_outbox_count');

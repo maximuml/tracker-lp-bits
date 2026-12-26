@@ -126,18 +126,43 @@ final class Strings
     ): SafeHtml {
         $open ??= trim(view('components.support.hl-open')->render());
         $close ??= trim(view('components.support.hl-close')->render());
-        $needleLength = strlen($needle);
-        if ($needleLength === 0) {
+        if ($needle === '') {
             return SafeHtml::fromTrustedHtml($haystack);
         }
-        $cursor = $haystack;
-        while (($cursor = stristr($cursor, $needle)) !== false) {
-            $match = substr($cursor, 0, $needleLength);
-            $cursor = substr($cursor, $needleLength);
-            $haystack = str_replace($match, $open.$match.$close, $haystack);
+        // Audit5 N08: the old loop re-applied str_replace to the whole
+        // mutated string, so matches landing inside the just-inserted
+        // markup wrapped again — exponential growth on adversarial input.
+        // Single pass over the original text, never re-scanning output,
+        // never touching tag interiors, hard cap on replacements.
+        $segments = preg_split('/(<[^>]*>)/', $haystack, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($segments === false) {
+            return SafeHtml::fromTrustedHtml($haystack);
+        }
+        // The haystack is escaped HTML: match the escaped needle and step
+        // over whole entities so a mark never lands inside one.
+        $quoted = preg_quote(htmlspecialchars($needle, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8', false), '/');
+        $quoted = str_replace(['"', "'"], ['(?:"|&quot;)', "(?:'|&#0?39;|&apos;)"], $quoted);
+        $pattern = '/'.$quoted.'|&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);(*SKIP)(*F)/i';
+        $result = '';
+        $replacements = 0;
+        foreach ($segments as $i => $segment) {
+            if ($i % 2 === 1 || $segment === '' || $replacements >= 1000) {
+                $result .= $segment;
+
+                continue;
+            }
+            $segment = preg_replace_callback(
+                $pattern,
+                fn (array $match): string => $open.$match[0].$close,
+                $segment,
+                1000 - $replacements,
+                $count,
+            ) ?? $segment;
+            $replacements += $count;
+            $result .= $segment;
         }
 
-        return SafeHtml::fromTrustedHtml($haystack);
+        return SafeHtml::fromTrustedHtml($result);
     }
 
     /**

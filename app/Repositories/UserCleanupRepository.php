@@ -8,8 +8,10 @@ use App\Enums\UserClass;
 use App\Enums\UserStatus;
 use App\Models\User;
 use App\Models\UserBanLog;
+use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -26,23 +28,34 @@ final class UserCleanupRepository extends BaseRepository
 
     public function resetSeedBonusCounters(string $cutoff): int
     {
-        return User::query()
+        $fields = [
+            'seed_points_per_hour' => 0,
+            'seed_bonus_per_hour' => 0,
+            'seeding_torrent_count' => 0,
+            'seeding_torrent_size' => 0,
+        ];
+        $result = User::query()
             ->where('seed_points_updated_at', '<', $cutoff)
-            ->update([
-                'seed_points_per_hour' => 0,
-                'seed_bonus_per_hour' => 0,
-                'seeding_torrent_count' => 0,
-                'seeding_torrent_size' => 0,
-            ]);
+            ->update($fields);
+        // The constraint column is itself mirrored in user_seed_stats,
+        // so the mass update can be replayed there as-is.
+        UserPartitionSync::syncMassUpdate($fields, function ($query) use ($cutoff): void {
+            $query->where('seed_points_updated_at', '<', $cutoff);
+        });
+
+        return $result;
     }
 
     public function deleteStaleUnconfirmedAccounts(int $deadlineTs): int
     {
+        // Audit5 N25: NULL comparison never matches — accounts that never
+        // logged in (the common case for stale pending) escaped cleanup.
+        // Fall back to the registration date for NULL activity columns.
         return User::query()
             ->where('status', UserStatus::PENDING->value)
             ->whereRaw('added < FROM_UNIXTIME(?)', [$deadlineTs])
-            ->whereRaw('last_login < FROM_UNIXTIME(?)', [$deadlineTs])
-            ->whereRaw('last_access < FROM_UNIXTIME(?)', [$deadlineTs])
+            ->whereRaw('COALESCE(last_login, added) < FROM_UNIXTIME(?)', [$deadlineTs])
+            ->whereRaw('COALESCE(last_access, added) < FROM_UNIXTIME(?)', [$deadlineTs])
             ->delete();
     }
 
@@ -53,7 +66,17 @@ final class UserCleanupRepository extends BaseRepository
 
     public function updateLastCatchupBelow(int $postId): int
     {
-        return User::query()->where('last_catchup', '<', $postId)->update(['last_catchup' => $postId]);
+        // Audit U1: the mirror table gets the same predicate update inside
+        // one transaction — model events never fire for mass writes, and
+        // a per-row sync would turn the daily sweep into thousands of
+        // extra statements.
+        return DB::transaction(function () use ($postId) {
+            DB::table('user_activity')
+                ->where('last_catchup', '<', $postId)
+                ->update(['last_catchup' => $postId]);
+
+            return User::query()->where('last_catchup', '<', $postId)->update(['last_catchup' => $postId]);
+        });
     }
 
     /**
@@ -75,11 +98,20 @@ final class UserCleanupRepository extends BaseRepository
             throw new InvalidArgumentException("unsupported inactive-user date column: {$dateColumn}");
         }
 
+        // Audit5 N25: same NULL trap as the unconfirmed cleanup — never
+        // active accounts (NULL last_login/last_access) are the most
+        // inactive of all, yet never matched the comparison.
+        if (in_array($dateColumn, ['last_login', 'last_access'], true)) {
+            $dateCondition = fn ($query) => $query->whereRaw("COALESCE({$dateColumn}, added) < ?", [$before]);
+        } else {
+            $dateCondition = fn ($query) => $query->where($dateColumn, '<', $before);
+        }
+
         return User::query()
             ->where('parked', $parked ? 1 : 0)
             ->where('status', UserStatus::CONFIRMED->value)
             ->where('class', '<', $maxClass)
-            ->where($dateColumn, '<', $before)
+            ->where($dateCondition)
             ->where('enabled', true)
             ->when($iniUpload !== null, function ($query) use ($iniUpload): void {
                 $query->where('downloaded', 0)
@@ -100,7 +132,9 @@ final class UserCleanupRepository extends BaseRepository
             ->where('last_access', '<', $before)
             ->select(['id', 'username', 'lang'])
             ->orderBy('id', 'asc')
-            ->chunk($chunkSize, $callback);
+            // Audit5 N26: offset-based chunk() skips rows when the callback
+            // deletes them — chunkById pages by key and is deletion-safe.
+            ->chunkById($chunkSize, $callback);
     }
 
     /**

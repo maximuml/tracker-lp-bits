@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Enums\UserPrivacy;
 use App\Models\User;
 use App\Support\Format;
 use App\Support\Ratio;
 use App\Support\Time;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -26,6 +28,16 @@ class UserResource extends JsonResource
      */
     public function toArray($request): array
     {
+        if ($this->privacy === UserPrivacy::STRONG && Auth::check() && ! Gate::allows('view', $this->resource)) {
+            return [
+                'id' => $this->id,
+                'username' => $this->username,
+                'class' => $this->class,
+                'class_text' => $this->class_text,
+                'avatar' => $this->avatar,
+            ];
+        }
+
         $out = [
             'id' => $this->id,
             'username' => $this->username,

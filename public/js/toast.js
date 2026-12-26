@@ -136,6 +136,11 @@
         if (!container) {
             container = document.createElement('div');
             container.id = CONTAINER_ID;
+            // UX-audit-3 №6: announce toast arrivals to screen readers —
+            // the connection badge already does this, the far more important
+            // notification channel did not.
+            container.setAttribute('aria-live', 'polite');
+            container.setAttribute('aria-atomic', 'false');
             document.body.appendChild(container);
         }
 
@@ -625,6 +630,9 @@
         var typeClass = 'nexus-toast-' + (n.type ? n.type.replace(/_/g, '-') : 'info');
         var el = document.createElement('div');
         el.className = 'nexus-toast ' + typeClass;
+        if (n.type === 'pm') {
+            el.setAttribute('role', 'alert');
+        }
 
         var title = document.createElement('div');
         title.className = 'nexus-toast-title';
@@ -655,19 +663,78 @@
 
         if (n.url) {
             el.style.cursor = 'pointer';
+            // UX-audit-3 №12: the toast is a clickable control — expose it to
+            // keyboard users (focus order, button role, Enter/Space activate).
+            el.setAttribute('tabindex', '0');
+            if (!el.hasAttribute('role')) {
+                el.setAttribute('role', 'button');
+            }
+            var activateToast = function () {
+                // Audit3-12: only relative paths and http(s) URLs — a future
+                // notification payload field must not become an open redirect
+                // or javascript: vector.
+                var u = String(n.url);
+                if (!/^\/(?!\/)/.test(u) && !/^https?:\/\//i.test(u)) {
+                    return;
+                }
+                window.location.href = u;
+            };
             el.addEventListener('click', function (e) {
                 if (e.target === close) {
                     return;
                 }
-                window.location.href = n.url;
+                activateToast();
+            });
+            el.addEventListener('keydown', function (e) {
+                if (e.target === close) {
+                    return;
+                }
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activateToast();
+                }
             });
         }
 
         container.appendChild(el);
 
-        setTimeout(function () {
-            removeToast(el);
-        }, 6000);
+        // UX-audit-3 №7 (WCAG 2.2.1): the toast carries a link the user must
+        // read and click — pause the auto-dismiss countdown while the pointer
+        // or keyboard focus is on it, so 6 s is a lower bound, not a deadline.
+        var dismissTimer = null;
+        var dismissStarted = Date.now();
+        var dismissRemaining = 6000;
+        var hovered = false;
+        var focused = false;
+        var startDismiss = function () {
+            dismissStarted = Date.now();
+            dismissTimer = setTimeout(function () {
+                removeToast(el);
+            }, dismissRemaining);
+        };
+        var pauseDismiss = function () {
+            if (dismissTimer === null) {
+                return;
+            }
+            clearTimeout(dismissTimer);
+            dismissTimer = null;
+            dismissRemaining = Math.max(500, dismissRemaining - (Date.now() - dismissStarted));
+        };
+        var syncDismiss = function () {
+            if (hovered || focused) {
+                pauseDismiss();
+            } else if (dismissTimer === null) {
+                startDismiss();
+            }
+        };
+        el.addEventListener('mouseenter', function () { hovered = true; syncDismiss(); });
+        el.addEventListener('mouseleave', function () { hovered = false; syncDismiss(); });
+        el.addEventListener('focusin', function () { focused = true; syncDismiss(); });
+        el.addEventListener('focusout', function () {
+            focused = el.contains(document.activeElement);
+            syncDismiss();
+        });
+        startDismiss();
     }
 
     function removeToast(el) {

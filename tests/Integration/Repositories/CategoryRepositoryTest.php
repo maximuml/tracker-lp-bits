@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Tests\Integration\Repositories;
 
 use App\Repositories\CategoryRepository;
+use App\Support\Cache\NexusCache;
+use App\Support\Category;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -58,9 +62,11 @@ final class CategoryRepositoryTest extends TestCase
         $this->assertSame('secondicons', $this->repository->tableNameForType('secondicon'));
     }
 
-    public function test_table_name_for_type_returns_input_for_unknown_type(): void
+    public function test_table_name_for_type_throws_for_unknown_type(): void
     {
-        $this->assertSame('unknown', $this->repository->tableNameForType('unknown'));
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->repository->tableNameForType('unknown');
     }
 
     public function test_get_record_returns_null_when_not_found(): void
@@ -216,5 +222,30 @@ final class CategoryRepositoryTest extends TestCase
         // Ordered by sort_index desc
         $this->assertSame('Cat C', $result[0]['name']);
         $this->assertSame('Cat A', $result[1]['name']);
+    }
+
+    public function test_second_icon_cache_key_includes_search_box_mode(): void
+    {
+        // Audit K1 regression: rows identical in the six icon parameters but
+        // belonging to different search sections must not share a cache key —
+        // before the fix one section's icon leaked into the other for 600 s.
+        $capturedKeys = [];
+        $cache = Mockery::mock(NexusCache::class);
+        $cache->shouldReceive('get')->andReturnUsing(function (string $key) use (&$capturedKeys) {
+            $capturedKeys[] = $key;
+
+            return ['name' => 'X', 'pic' => 'x.gif'];
+        });
+        app()->instance(NexusCache::class, $cache);
+
+        $row = [
+            'source' => 1, 'medium' => 2, 'codec' => 3, 'standard' => 4,
+            'processing' => 5, 'audiocodec' => 6,
+        ];
+        Category::secondIconData($row + ['search_box_id' => 1]);
+        Category::secondIconData($row + ['search_box_id' => 2]);
+
+        $this->assertCount(2, $capturedKeys);
+        $this->assertNotSame($capturedKeys[0], $capturedKeys[1]);
     }
 }

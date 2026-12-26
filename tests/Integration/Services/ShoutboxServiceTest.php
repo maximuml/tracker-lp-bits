@@ -112,9 +112,12 @@ final class ShoutboxServiceTest extends TestCase
         $username = $items[0]['username'];
         $this->assertInstanceOf(SafeHtml::class, $username);
         $html = (string) $username;
-        // Regression (db9d6eba3): the nick-reply preg_replace returned a plain
-        // string, fell into fromPlainText() and leaked raw markup as text.
-        $this->assertStringContainsString('shout-nick-reply', $html);
+        // Regression (db9d6eba3): the nick-reply markup must render as real
+        // HTML, not escaped text. The author link keeps its userdetails href
+        // and carries data-nick for the JS reply interception.
+        $this->assertStringContainsString('data-nick=', $html);
+        $this->assertStringContainsString('userdetails', $html);
+        $this->assertStringNotContainsString('href="#"', $html);
         $this->assertStringNotContainsString('&lt;', $html);
     }
 

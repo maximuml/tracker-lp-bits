@@ -17,7 +17,6 @@ use App\Support\Category;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
-use App\Support\PageResponses;
 use App\Support\Pagination;
 use App\Support\RequestValues;
 use App\Support\Time;
@@ -34,6 +33,7 @@ use App\ViewModels\Offer\OfferTooltip;
 use App\ViewModels\Offer\OfferVoteResults;
 use App\ViewModels\Torrent\CategoryIcon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Builds the offer listing (sort, pager, rules, table rows + tooltips).
@@ -59,7 +59,7 @@ final class OfferListBuilder
         if (in_array($sortParam, $allowedSorts, true)) {
             $sort = $sortParam;
         } elseif ($sortParam !== '') {
-            PageResponses::abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['sort' => __('offers.std_smell_rat')]);
         }
 
         $catOrderType = 'desc';
@@ -125,9 +125,7 @@ final class OfferListBuilder
         $rules = new OfferRulesViewModel(
             uploadClassName: UserClass::name((int) $globalData['uploadClass'], false, true, true),
             addofferClassName: UserClass::name((int) $globalData['addofferClass'], false, true, true),
-            skipApprovedCount: ($c = SiteConfig::current()->main->offerSkipApprovedCount()) > 0
-                ? $c
-                : null,
+            skipApprovedCount: SiteConfig::current()->main->offerSkipApprovedCount(),
             minVotes: (int) $globalData['minoffervotes'],
             showVoteTimeout: $globalData['offervotetimeoutMain'] > 0,
             voteTimeoutHours: (int) ($globalData['offervotetimeoutMain'] / 3600),

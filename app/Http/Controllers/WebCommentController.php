@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Auth\Permission;
 use App\Enums\Permission\PermissionEnum;
 use App\Http\Requests\StoreCommentRequest;
 use App\Http\Requests\UpdateCommentRequest;
@@ -45,7 +46,7 @@ class WebCommentController extends Controller
             if ($commentId <= 0) {
                 abort(404, __('comment.std_no_comment_id'));
             }
-            $quote = $this->commentRepository->getQuote($commentId);
+            $quote = $this->commentRepository->getQuote($commentId, $type, $parentId);
             if (! $quote) {
                 abort(404, __('comment.std_no_comment_id'));
             }
@@ -178,8 +179,8 @@ class WebCommentController extends Controller
 
         if ($this->commentRepository->delete($commentId, $type, $parentId)) {
             $this->commentService->deleteCache($type, $parentId);
+            $this->commentService->applyBonus('-', $userPostId);
         }
-        $this->commentService->applyBonus('-', $userPostId);
 
         $defaultUrl = $this->buildScript($type, $parentId);
         $returnto = (string) $request->input('returnto', '');
@@ -244,7 +245,13 @@ class WebCommentController extends Controller
     /** @param array<int|string, mixed> $quote */
     private function buildQuote(array $quote): string
     {
-        return '[quote='.(string) ($quote['username'] ?? '').']'.(string) ($quote['text'] ?? '').'[/quote]';
+        $viewer = $this->currentUser();
+        $hideAuthor = ! empty($quote['anonymous'])
+            && (int) $quote['user'] !== (int) $viewer->id
+            && ! Permission::canViewAnonymous($viewer);
+        $author = $hideAuthor ? (string) __('functions.text_anonymous') : (string) ($quote['username'] ?? '');
+
+        return '[quote='.$author.']'.(string) ($quote['text'] ?? '').'[/quote]';
     }
 
     private function buildScript(string $type, int $parentId): string

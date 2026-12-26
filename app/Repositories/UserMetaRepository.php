@@ -72,12 +72,25 @@ class UserMetaRepository extends BaseRepository
                     throw new \RuntimeException($msg);
                 }
             }
-            DB::transaction(function () use ($user, $meta, $params) {
+            // Audit5 N38: the card and the interval were read before the
+            // transaction — a parallel request could consume the same card.
+            // Lock the card row inside, re-verify, and delete atomically.
+            DB::transaction(function () use ($user, $params, $metaKey) {
+                $lockedMeta = UserMeta::query()
+                    ->where('uid', $user->id)
+                    ->where('meta_key', $metaKey)
+                    ->lockForUpdate()
+                    ->first();
+                if ($lockedMeta === null) {
+                    throw new \RuntimeException("User do not has this metaKey: $metaKey");
+                }
                 $this->changeUsername(
                     $user, UsernameChangeType::USER->value, $user, $params['username'],
                     SiteConfig::current()->system->changeUsernameCardAllowCharactersOutsideTheAlphabets()
                 );
-                $meta->delete();
+                if (! $lockedMeta->delete()) {
+                    throw new \RuntimeException('Username card already consumed');
+                }
                 Cache::clearUser($user->id, (string) $user->passkey);
             });
 
@@ -147,6 +160,9 @@ class UserMetaRepository extends BaseRepository
         }
         $locale = $user->locale;
         $metaKey = $metaData['meta_key'];
+        if (! isset(UserMeta::$metaKeys[$metaKey])) {
+            throw new \InvalidArgumentException("Unknown meta_key: {$metaKey}");
+        }
         $metaName = Locale::trans("label.user_meta.meta_keys.{$metaKey}", [], $locale);
         $allowMultiple = UserMeta::$metaKeys[$metaKey]['multiple'];
         $log = "user: {$user->id}, locale: $locale, metaKey: $metaKey, allowMultiple: $allowMultiple";
@@ -172,12 +188,20 @@ class UserMetaRepository extends BaseRepository
             $result = $user->metas()->create($metaData);
             $log .= ', allowMultiple, just insert';
         } else {
-            $metaExists = $user->metas()->where('meta_key', $metaKey)->first();
-            $log .= ', metaExists: '.($metaExists->id ?? '');
-            if (! $metaExists) {
-                $result = $user->metas()->create($metaData);
-                $log .= ', meta not exists, just create';
-            } else {
+            // Audit R3: the schema cannot unique-key (uid, meta_key) —
+            // multiple=true keys legitimately duplicate — so singleton
+            // issuance is serialized on the parent users row instead;
+            // a concurrent grant of the same key waits its turn and then
+            // sees the winner's row in the re-read below.
+            $result = DB::transaction(function () use ($user, $metaKey, $metaData, $keyExistsUpdates, &$log) {
+                DB::table('users')->where('id', $user->id)->lockForUpdate()->value('id');
+                $metaExists = $user->metas()->where('meta_key', $metaKey)->first();
+                $log .= ', metaExists: '.($metaExists->id ?? '');
+                if (! $metaExists) {
+                    $log .= ', meta not exists, just create';
+
+                    return $user->metas()->create($metaData);
+                }
                 $log .= ', meta exists';
                 $keyExistsUpdates['updated_at'] = now();
                 if (! empty($keyExistsUpdates['duration'])) {
@@ -197,8 +221,9 @@ class UserMetaRepository extends BaseRepository
                     $keyExistsUpdates['deadline'] = null;
                 }
                 $log .= ', update: '.json_encode($keyExistsUpdates);
-                $result = $metaExists->update($keyExistsUpdates);
-            }
+
+                return $metaExists->update($keyExistsUpdates);
+            });
         }
         if ($result) {
             $this->clearCache($user);

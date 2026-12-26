@@ -5,11 +5,6 @@
 
 @section('content')
 <h1 class="nx-sr-only">{{ $title ?? __('usercp.head_control_panel') }}</h1>
-@if ($errors->any())
-<x-alert type="error" :title="__('functions.std_error')">
-    @foreach ($errors->all() as $message)<div>{{ $message }}</div>@endforeach
-</x-alert>
-@endif
 @if (($vm->action ?? '') === 'personal')
 @include('usercp.sections.personal', ['personal' => $vm->personal, 'type' => $vm->type])
 @elseif (($vm->action ?? '') === 'tracker')

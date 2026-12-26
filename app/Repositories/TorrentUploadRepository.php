@@ -9,6 +9,7 @@ use App\Models\File;
 use App\Models\Torrent;
 use App\Models\TorrentExtra;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Illuminate\Support\Facades\DB;
 
 class TorrentUploadRepository
@@ -42,6 +43,8 @@ class TorrentUploadRepository
             DB::table('offervotes')->where('offerid', $offerId)->delete();
             DB::table('comments')->where('offer', $offerId)->delete();
             User::query()->where('id', $uploaderId)->increment('offer_allowed_count');
+            // Audit5 N23: builder increments bypass the partition observer.
+            UserPartitionSync::syncDelta($uploaderId, 'offer_allowed_count', 1);
         });
     }
 

@@ -16,7 +16,6 @@ use App\Repositories\TopicRepository;
 use App\Services\BonusLedgerService;
 use App\Services\ForumCollaborators;
 use App\Services\ForumIndexService;
-use App\Services\ForumLookupService;
 use App\Support\Cache\NexusCache;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -26,6 +25,7 @@ use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
+use Tests\Support\FakeForumLookupService;
 use Tests\TestCase;
 
 /**
@@ -102,7 +102,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $this->cache,
@@ -136,7 +136,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $this->cache,
@@ -265,7 +265,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $this->cache,
@@ -521,7 +521,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $cache,
@@ -612,7 +612,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $cache,
@@ -635,7 +635,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $cache,
@@ -652,7 +652,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $cache,
@@ -699,7 +699,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $cache,
@@ -745,7 +745,7 @@ final class ForumIndexServiceTest extends TestCase
                 $this->postRepo,
                 $this->app->make(PostLookupRepository::class),
                 $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
+                new FakeForumLookupService,
             ),
             new OverforumRepository,
             $cache,

@@ -85,16 +85,6 @@
             "reason": "INSERT ... SELECT with a literal NOW() column appended cannot be expressed by the query builder (insertUsing cannot append expressions)"
         },
         {
-            "file": "app/Repositories/MysqlStatsRepository.php",
-            "line": 30,
-            "method": "status",
-            "pattern": "DB::select",
-            "purpose": "Read MySQL server status variables (SHOW STATUS) for the admin stats page",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "SHOW STATUS is a server administration statement, not table DML; there is no query-builder equivalent"
-        },
-        {
             "file": "app/Services/Installer/UpgradeService.php",
             "line": 75,
             "method": "runLegacyFixups",
@@ -116,7 +106,7 @@
         },
         {
             "file": "app/Services/Installer/UpgradeService.php",
-            "line": 208,
+            "line": 205,
             "method": "runLegacyFixups",
             "pattern": "DB::statement",
             "purpose": "Upgrade fixup (since 1.8.x): append missing notification option markers to users.notifs via UPDATE concat/instr",
@@ -126,7 +116,7 @@
         },
         {
             "file": "app/Services/Installer/UpgradeService.php",
-            "line": 290,
+            "line": 287,
             "method": "runExtraMigrate",
             "pattern": "DB::statement",
             "purpose": "Drop legacy torrents.tags column after the tag-pivot migration",
@@ -153,6 +143,16 @@
             "bindings": true,
             "expected_index": "messages(receiver,id) for pm; PK-only maxima for shoutbox/comments/posts/staffmessages",
             "reason": "Called every poll interval per open notification stream; must stay a single indexed round trip — five separate max() queries would multiply idle-stream cost"
+        },
+        {
+            "file": "app/Support/UserPartitionSync.php",
+            "line": 142,
+            "method": "syncDelta",
+            "pattern": "DB::statement",
+            "purpose": "Mirror atomic delta writes (SET col = col + delta on users) into user partition tables as an upsert-delta — the insert branch seeds a missing mirror row with the delta itself",
+            "bindings": true,
+            "expected_index": "partition tables primary key on user_id",
+            "reason": "INSERT ... ON DUPLICATE KEY UPDATE with col = col + delta in the update branch has no query-builder equivalent: upsert() accepts only literal update values"
         }
     ]
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Enums\HitAndRunStatus;
 use App\Exceptions\NexusException;
@@ -21,8 +22,10 @@ use App\Repositories\UserRepository;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Logger;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Bonus purchase domain operations: invite/card/rainbow-id/torrent
@@ -42,7 +45,7 @@ final class BonusPurchaseService
         private readonly UserRepository $userRepository,
         private readonly BonusConsumptionRepository $consumptionRepository,
         private readonly MessageRepository $messageRepository,
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {}
 
     /**
@@ -52,12 +55,12 @@ final class BonusPurchaseService
     public function consumeToCancelHitAndRun($uid, $hitAndRunId): bool
     {
         if (! HitAndRun::getIsEnabled()) {
-            throw new \LogicException('H&R not enabled.');
+            throw ValidationException::withMessages(['hr' => 'H&R not enabled.']);
         }
         $user = User::query()->findOrFail((int) $uid);
         $hitAndRun = HitAndRun::query()->findOrFail((int) $hitAndRunId);
         if ($hitAndRun->uid != $uid) {
-            throw new \LogicException("H&R: $hitAndRunId not belongs to user: $uid.");
+            throw ValidationException::withMessages(['hr' => "H&R: $hitAndRunId not belongs to user: $uid."]);
         }
         $requireBonus = BonusLogs::getBonusForCancelHitAndRun();
         DB::transaction(function () use ($user, $hitAndRunId, $requireBonus, $uid) {
@@ -69,15 +72,26 @@ final class BonusPurchaseService
                 ->lockForUpdate()
                 ->firstOrFail();
             if ($hitAndRun->uid != $uid) {
-                throw new \LogicException("H&R: $hitAndRunId not belongs to user: $uid.");
+                throw ValidationException::withMessages(['hr' => "H&R: $hitAndRunId not belongs to user: $uid."]);
             }
+            // Production bug: every rejection here was a LogicException
+            // and surfaced as a 500 — the user cancelling an already
+            // pardoned or completed H&R got a server error instead of an
+            // answer. Domain rejections are validation failures (422).
             if ($hitAndRun->status == HitAndRunStatus::PARDONED->value) {
-                throw new \LogicException("H&R: $hitAndRunId already pardoned.");
+                throw ValidationException::withMessages(['hr' => "H&R: $hitAndRunId already pardoned."]);
+            }
+            if (! in_array((int) $hitAndRun->status, [HitAndRunStatus::INSPECTING->value, HitAndRunStatus::UNREACHED->value], true)) {
+                throw ValidationException::withMessages(['hr' => "H&R: $hitAndRunId does not need a pardon."]);
             }
             $comment = Locale::trans('hr.bonus_cancel_comment', ['bonus' => $requireBonus], $user->locale);
             Logger::writeWithContext((string) "comment: {$comment}", (string) 'info', (bool) false);
 
-            $this->consumptionRepository->consumeUserBonus($user, $requireBonus, BusinessType::CANCEL_HIT_AND_RUN->value, "$comment(H&R ID: {$hitAndRun->id})");
+            try {
+                $this->consumptionRepository->consumeUserBonus($user, $requireBonus, BusinessType::CANCEL_HIT_AND_RUN->value, "$comment(H&R ID: {$hitAndRun->id})");
+            } catch (\LogicException $e) {
+                throw ValidationException::withMessages(['bonus' => $e->getMessage()]);
+            }
 
             $existingComment = (string) $hitAndRun->comment;
             $newComment = $existingComment === '' ? $comment : $comment."\n".$existingComment;
@@ -101,6 +115,7 @@ final class BonusPurchaseService
             Logger::writeWithContext((string) "comment: {$comment}", (string) 'info', (bool) false);
             $this->consumptionRepository->consumeUserBonus($user, $requireBonus, BusinessType::BUY_ATTENDANCE_CARD->value, $comment);
             User::query()->where('id', $user->id)->increment('attendance_card');
+            UserPartitionSync::syncDelta((int) $user->id, 'attendance_card', 1);
         });
 
         return true;

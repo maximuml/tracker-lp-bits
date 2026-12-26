@@ -1,6 +1,6 @@
 # 👷‍♀️ 第一阶段：构建阶段，包含所有开发依赖
 # T-13: Digest-pinned for reproducible builds. Update via Renovate.
-FROM php:8.5-fpm-alpine@sha256:64535609509e0fd5c8529359e6b599a68ce42089defd565f7881efdae7687cea AS builder
+FROM php:8.5-fpm-alpine@sha256:cb7b14ce4f380d9c3785a6a5c88fb1624026bdf6c907c5620605809cc541adc5 AS builder
 
 RUN apk add --no-cache \
     $PHPIZE_DEPS \
@@ -43,7 +43,7 @@ RUN pecl channel-update pecl.php.net \
     && docker-php-ext-enable redis
 
 # 👨‍🍳 第二阶段：运行阶段，仅包含必要运行环境
-FROM php:8.5-fpm-alpine@sha256:64535609509e0fd5c8529359e6b599a68ce42089defd565f7881efdae7687cea
+FROM php:8.5-fpm-alpine@sha256:cb7b14ce4f380d9c3785a6a5c88fb1624026bdf6c907c5620605809cc541adc5
 
 # 复制已构建的扩展
 COPY --from=builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
@@ -62,17 +62,17 @@ RUN apk add --no-cache \
     libxml2 \
     gmp \
     oniguruma \
-    git~=2.54 \
+    git~=2.56 \
     mysql-client~=11.8 \
     mariadb-connector-c~=3.4
 
 # Upgrade past the pinned base image: curl/libcurl 8.21.0-r0 has
-# CVE-2026-82209/-80229/-80230/-80255/-13608/-18924/-19931,
-# nghttp2-libs 1.69.0-r0 has CVE-2026-58055 (fixed in 1.70.0-r0),
-# pcre2 10.48-r0 has CVE-2026-103111 (fixed in 10.49-r0),
-# zlib 1.3.1.x has CVE-2026-85091 (fixed in 1.3.2-r1+),
-# brotli-libs 1.2.0-r1 has CVE-2026-111497 (fixed in 1.2.1-r0).
-RUN apk upgrade --no-cache curl libcurl nghttp2-libs pcre2 zlib brotli-libs
+# Base-image CVE treadmill: the pinned alpine snapshot accumulates CVEs
+# faster than upstream rebuilds the official image. Upgrade all userland
+# packages from the alpine repo at build time instead of chasing
+# per-package pins — php itself is compiled from source in the official
+# image, so only the shared-library attack surface is affected.
+RUN apk upgrade --no-cache
 
 # 配置 www.conf
 RUN sed -i \

@@ -16,6 +16,7 @@ use App\Repositories\CleanupRepository;
 use App\Services\Announce\AnnounceRequestFactory;
 use App\Services\Announce\PeerLifecycle;
 use App\Services\Announce\PeerLifecycleResult;
+use App\Services\Announce\PeerLimitGuardFactory;
 use App\Services\Announce\ResponseBuilder;
 use App\Services\Announce\TorrentGate;
 use App\Services\Announce\TrafficResult;
@@ -45,6 +46,7 @@ class AnnounceService
         private readonly CurrentUser $currentUser,
         private readonly CleanupRepository $cleanupRepository,
         private readonly AnnounceRepositories $repos,
+        private readonly PeerLimitGuardFactory $peerLimitGuardFactory,
     ) {}
 
     /**
@@ -99,7 +101,7 @@ class AnnounceService
             return $repDict;
         }
 
-        $peerLifecycle = new PeerLifecycle($dto, $torrent, $ctx->user, $ctx->dt, $this->repos->torrentStats);
+        $peerLifecycle = new PeerLifecycle($dto, $torrent, $ctx->user, $ctx->dt, $this->repos->torrentStats, $this->peerLimitGuardFactory->create($dto, $torrent));
         $self = $peerLifecycle->findSelf();
         $ctx = $ctx->withSelf($self);
 
@@ -221,7 +223,7 @@ class AnnounceService
         $trackerUrl = is_array($trackerUrl) ? implode('', $trackerUrl) : $trackerUrl;
         $currentUrl = Url::schemeAndHost();
 
-        if (! str_contains($trackerUrl, $currentUrl)) {
+        if (! str_starts_with($trackerUrl, $currentUrl)) {
             Logger::writeWithContext((string) "announce check tracker url, trackerUrl: {$trackerUrl} does not contains: {$currentUrl}", (string) 'info', (bool) false);
             $ctx->responseBuilder->warn("you should announce to: {$trackerUrl}");
         }

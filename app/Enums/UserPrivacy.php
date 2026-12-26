@@ -33,6 +33,20 @@ enum UserPrivacy: int
         };
     }
 
+    /**
+     * Audit5 N04: users.privacy was converted from enum strings to tinyint
+     * (strong=0) — read sites comparing against the literal 'strong' never
+     * matched and leaked strong-privacy names. Single shared comparison.
+     */
+    public static function isStrong(int|string|null $value): bool
+    {
+        if (is_string($value) && ! is_numeric($value)) {
+            return $value === 'strong';
+        }
+
+        return (int) $value === self::STRONG->value;
+    }
+
     public static function fromStringSafe(?string $value): self
     {
         return match ($value) {

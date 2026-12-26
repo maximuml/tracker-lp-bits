@@ -135,7 +135,7 @@ class InfoController extends BasePageController
                 'topicname' => (string) ($arr['subject'] ?? ''),
                 'postid' => (int) ($arr['id'] ?? 0),
                 'isNew' => ((int) ($arr['lastpostread'] ?? 0) < (int) ($arr['lastpost'] ?? 0)) && $viewerId === $userid,
-                'bodyHtml' => SafeHtml::fromTrustedHtml($body),
+                'bodyHtml' => SafeHtml::fromRenderedContent($body),
             ];
         }
 
@@ -293,7 +293,7 @@ class InfoController extends BasePageController
             $items[] = [
                 'id' => $id,
                 'name' => $name,
-                'url' => str_replace(' ', '%20', htmlspecialchars("/bitbucket/$name")),
+                'url' => str_replace(' ', '%20', "/bitbucket/$name"), // Audit3-9: output layer escapes
                 'date' => substr($added, 0, (int) strpos($added, ' ')),
                 'time' => substr($added, (int) strpos($added, ' ') + 1),
                 'width' => $dim['width'],

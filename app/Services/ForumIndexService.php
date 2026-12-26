@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Auth\Permission;
+use App\Contracts\ForumIndexServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Repositories\OverforumRepository;
 use App\Repositories\TopicReadStateRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
-use App\Support\Html\SafeHtml;
 use App\Support\UserDisplay;
 use App\ViewModels\Forum\ForumIndexViewModel;
 use App\ViewModels\Forum\ForumRow;
@@ -23,7 +23,7 @@ use App\ViewModels\Forum\OverforumGroup;
  * Builds the default forums index (overforums + forums list + stats)
  * and provides shared helpers used by the other forum page services.
  */
-final class ForumIndexService
+final class ForumIndexService implements ForumIndexServiceInterface
 {
     /** @var array<int|string, mixed>|string|null Per-instance memo for getLastReadPostId(). */
     private array|string|null $lastReadPostList = null;
@@ -190,7 +190,7 @@ final class ForumIndexService
     {
         $forumid = (int) $forums_arr['id'];
 
-        $forummoderators = $this->data->lookup->moderators($forumid, false);
+        $forummoderatorsHtml = $this->data->lookup->moderatorsHtml($forumid);
 
         $arr = $repliedByForum[$forumid] ?? false;
 
@@ -230,7 +230,7 @@ final class ForumIndexService
             postsToday: (int) $posttodaycount,
             hasUnread: $hasUnread,
             lastPost: $lastPost,
-            moderators: $forummoderators !== '' ? SafeHtml::fromTrustedHtml($forummoderators) : null,
+            moderators: $forummoderatorsHtml,
         );
     }
 

@@ -54,17 +54,14 @@ class StringsRenderTest extends TestCase
         $this->assertSame('nothing here', (string) Strings::highlight('xyz', 'nothing here'));
     }
 
-    public function test_highlight_double_wraps_repeated_matches_legacy_quirk(): void
+    public function test_highlight_wraps_repeated_matches_once(): void
     {
-        // Legacy quirk: each `stristr` iteration runs `str_replace` on
-        // the current `$subject`, which already contains the wrapper
-        // from the previous iteration. Two matches → two passes → the
-        // first wrapper gets re-wrapped. A "safe" refactor would emit
-        // each match wrapped only once, but call sites have been
-        // rendering this nested HTML for years and we keep it.
+        // Audit5 N08 superseded the legacy "double-wrap" quirk this test
+        // used to pin: the re-wrapping was the exponential-growth DoS
+        // vector itself, not a rendering contract worth keeping. Matches
+        // are now wrapped exactly once in a single pass.
         $this->assertSame(
-            'a<b><span class="striking"><b><span class="striking">x</span></b></span></b>'
-                .'b<b><span class="striking"><b><span class="striking">x</span></b></span></b>c',
+            'a<b><span class="striking">x</span></b>b<b><span class="striking">x</span></b>c',
             (string) Strings::highlight('x', 'axbxc'),
         );
     }
@@ -77,5 +74,19 @@ class StringsRenderTest extends TestCase
             'before <b><span class="striking">a.b</span></b> after',
             (string) Strings::highlight('a.b', 'before a.b after'),
         );
+    }
+
+    public function test_highlight_never_marks_inside_an_entity(): void
+    {
+        $this->assertSame('R&amp;D &#039;x&#039;', (string) Strings::highlight('amp', 'R&amp;D &#039;x&#039;'));
+        $this->assertSame('R&amp;D &#039;x&#039;', (string) Strings::highlight('39', 'R&amp;D &#039;x&#039;'));
+    }
+
+    public function test_highlight_matches_escaped_special_characters(): void
+    {
+        $this->assertSame('[R&amp;D]', (string) Strings::highlight('R&D', 'R&amp;D', '[', ']'));
+        $this->assertSame('[R&amp;D]', (string) Strings::highlight('R&amp;D', 'R&amp;D', '[', ']'));
+        $this->assertSame('[it&#039;s] a/b', (string) Strings::highlight("it's", 'it&#039;s a/b', '[', ']'));
+        $this->assertSame('it&#039;s [a/b]', (string) Strings::highlight('a/b', 'it&#039;s a/b', '[', ']'));
     }
 }

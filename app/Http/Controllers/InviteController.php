@@ -11,6 +11,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\InviteValid;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserClass as UserClassEnum;
+use App\Enums\UserStatus;
 use App\Http\Requests\InviteActionRequest;
 use App\Models\Invite;
 use App\Models\Setting;
@@ -28,6 +29,7 @@ use App\ViewModels\InvitePageViewModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class InviteController extends BasePageController
@@ -41,6 +43,39 @@ class InviteController extends BasePageController
     public function inviteSubmit(InviteActionRequest $request): View|RedirectResponse|Response
     {
         return $this->invite($request);
+    }
+
+    /**
+     * Confirm selected pending invitees (legacy /takeconfirm).
+     *
+     * The inviter confirms their own invitees; staff can confirm anyone's.
+     * Only rows that are both invited_by the given owner and still pending
+     * are touched — the selection cannot cross account boundaries.
+     */
+    public function takeConfirm(Request $request): RedirectResponse
+    {
+        $id = (int) $request->input('id', $request->query('id', 0));
+        $currentUserId = (int) $this->actor->id;
+        // Matches the view-side canConfirm gate: the inviter confirms their own
+        // invitees, anyone else's requires sysop or above — same ceiling the
+        // Filament staff confirmation action applies.
+        $isStaff = $this->actor->class->value >= UserClassEnum::SYSOP->value;
+
+        if ($id > 0 && ($currentUserId === $id || $isStaff)) {
+            $ids = array_values(array_filter(array_map(
+                'intval',
+                (array) $request->input('conusr', [])
+            )));
+            if ($ids !== []) {
+                DB::table('users')
+                    ->whereIn('id', $ids)
+                    ->where('invited_by', $id)
+                    ->where('status', UserStatus::PENDING->value)
+                    ->update(['status' => UserStatus::CONFIRMED->value]);
+            }
+        }
+
+        return redirect('/web/invite?id='.$id.'&menu=invitee');
     }
 
     public function invite(Request $request): View|RedirectResponse|Response
@@ -216,18 +251,21 @@ class InviteController extends BasePageController
         $pendingCount = 0;
 
         if ($number > 0) {
-            [$pagertop, $pagerbottom, , $offset, , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=invitee&");
+            [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=invitee&");
             $inviteRows = $this->inviteRepository->getInvitees($id, $filters, (int) $offset, $pageSize);
         }
 
         $canConfirm = $currentUserId === $id || UserDisplay::currentClass() >= (int) UserClassEnum::SYSOP->value;
         if ($canConfirm) {
-            $pendingCount = $this->inviteRepository->countPendingInvitees($currentUserId);
+            $pendingCount = $this->inviteRepository->countPendingInvitees($id);
         }
 
         UserDisplay::preload(array_values(array_map(fn ($r) => (int) ($r['id'] ?? 0), $inviteRows)));
         foreach ($inviteRows as &$row) {
             $row['usernameHtml'] = UserDisplay::username((int) $row['id']);
+            // Audit3-review: the column is tinyint since the enum conversion,
+            // while the template compares against the legacy text values.
+            $row['status'] = UserStatus::tryFrom((int) ($row['status'] ?? 0))?->stringValue() ?? 'pending';
             if ((float) $row['downloaded'] > 0) {
                 $ratio = number_format($row['uploaded'] / $row['downloaded'], 3);
                 $row['ratioText'] = $ratio;
@@ -283,7 +321,7 @@ JS;
         $pager = [];
 
         if ($number > 0) {
-            [$pagertop, $pagerbottom, , $offset, , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=$menuSelected&");
+            [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($pageSize, $number, "?id=$id&menu=$menuSelected&");
             $inviteRows = $this->inviteRepository->getInvites($id, $menuSelected, (int) $offset, $pageSize);
         }
 

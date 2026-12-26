@@ -59,6 +59,28 @@ class AuthContextTest extends TestCase
         $this->assertFalse($context->isModerator());
     }
 
+    public function test_user_without_id_is_not_logged_in(): void
+    {
+        $context = new AuthContext(
+            user: ['id' => 0, 'class' => 4],
+            cache: null,
+            ip: '127.0.0.1',
+            requestUri: null,
+            requestBody: [],
+            queryParams: [],
+            request: [],
+            cookies: [],
+            maxLoginAttempts: 0,
+            captchaEnabled: false,
+            registration: [],
+            langFolder: null,
+            moderatorClass: 4,
+            script: 'login',
+        );
+
+        $this->assertFalse($context->isLoggedIn());
+    }
+
     public function test_moderator_check_uses_moderator_class(): void
     {
         $context = new AuthContext(

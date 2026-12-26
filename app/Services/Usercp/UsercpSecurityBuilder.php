@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Usercp;
 
+use App\Contracts\UsercpSecurityBuilderInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserPrivacy;
 use App\Repositories\UserPasskeyRepository;
@@ -18,7 +19,7 @@ use App\ViewModels\Usercp\UsercpSecuritySection;
 /**
  * Builds the usercp "security" settings section (with optional confirm step).
  */
-final class UsercpSecurityBuilder
+final class UsercpSecurityBuilder implements UsercpSecurityBuilderInterface
 {
     public function __construct(
         private readonly UserPasskeyRepository $passkeyRepository
@@ -34,7 +35,14 @@ final class UsercpSecurityBuilder
         $secret = '';
         $qrCodeUrl = '';
         if (! $hasSecret) {
-            $secret = TwoFactorAuthHelper::createSecret();
+            // After a failed confirmation the flashed input carries the
+            // secret the member already scanned — regenerating it here
+            // would silently invalidate their authenticator entry.
+            $req = request();
+            $secret = $req->hasSession() ? (string) $req->session()->getOldInput('two_step_secret', '') : '';
+            if ($secret === '') {
+                $secret = TwoFactorAuthHelper::createSecret();
+            }
             $siteConfig = SiteConfig::current();
             $label = sprintf('%s(%s)', $siteConfig->basic->siteName(), $actor->username);
             $qrCodeUrl = TwoFactorAuthHelper::qrCodeUrl($label, $secret);

@@ -1,10 +1,10 @@
-<div>
+<div><span wire:offline role="status">{{ __('functions.title_offline') }}</span>
     @if ($previewMode)
         <div class="nx-box">{{ \App\Support\Format::formatComment($body) }}<br /><br /></div>
     @endif
     @if ($compact)
         <div class="bbcode-editor__head">
-            <button type="button" class="nx-btn" aria-pressed="{{ $previewMode ? 'true' : 'false' }}" wire:click="{{ $previewMode ? 'unpreview' : 'preview' }}">{{ $previewMode ? __('functions.submit_edit') : __('functions.submit_preview') }}</button>
+            <button type="button" class="nx-btn" aria-pressed="{{ $previewMode ? 'true' : 'false' }}" wire:click="{{ $previewMode ? 'unpreview' : 'preview' }}" wire:loading.attr="disabled">{{ $previewMode ? __('functions.submit_edit') : __('functions.submit_preview') }}</button>
         </div>
     @endif
     <div @if ($previewMode) class="nx-hidden" @endif>

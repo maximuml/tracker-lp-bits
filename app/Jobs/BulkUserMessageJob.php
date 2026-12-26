@@ -76,13 +76,14 @@ class BulkUserMessageJob implements ShouldQueue
         $page = 1;
         $added = now()->toDateTimeString();
 
+        $lastId = 0;
         while (true) {
-            $offset = ($page - 1) * $size;
-            $rows = $userStatRepository->listActiveUserIdsByClasses($this->classIds, $offset, $size);
+            $rows = $userStatRepository->listActiveUserIdsByClasses($this->classIds, $lastId, $size);
 
             if ($rows->isEmpty()) {
                 break;
             }
+            $lastId = (int) $rows->max();
 
             if (! $this->dryRun) {
                 $msgRecords = [];

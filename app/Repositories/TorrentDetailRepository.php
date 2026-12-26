@@ -142,6 +142,8 @@ class TorrentDetailRepository
             'torrentid' => $torrentId,
             'userid' => $userId,
             'value' => $value,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         NexusCache::instance()?->forget(self::magicCacheKey($torrentId));
 
@@ -209,7 +211,7 @@ class TorrentDetailRepository
             ->orderBy('id')
             ->offset($offset)
             ->limit($limit)
-            ->get(['id', 'text', 'user', 'added', 'editedby', 'editdate']);
+            ->get(['id', 'text', 'user', 'added', 'editedby', 'editdate', 'anonymous']);
     }
 
     public function incrementViews(int $id): void

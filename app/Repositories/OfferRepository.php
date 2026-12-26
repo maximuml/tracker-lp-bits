@@ -44,9 +44,12 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
         return Offer::query()->where('id', $id)->first(['yeah', 'against', 'allowed', 'userid', 'name']);
     }
 
-    public function offerNameExists(string $name): bool
+    public function offerNameExists(string $name, int $excludeId = 0): bool
     {
-        return Offer::query()->where('name', $name)->exists();
+        return Offer::query()
+            ->where('name', $name)
+            ->where('id', '<>', $excludeId)
+            ->exists();
     }
 
     /**
@@ -71,12 +74,19 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
 
     public function allowOffer(int $offerId, string $allowedTime): bool
     {
-        return (bool) Offer::query()->where('id', $offerId)->update(['allowed' => OfferAllowed::ALLOWED->value, 'allowedtime' => $allowedTime]);
+        // Conditional transition — audit R1: two votes crossing the
+        // threshold together must not both notify. Only the request that
+        // actually flips the row gets true back.
+        return Offer::query()->where('id', $offerId)
+            ->where('allowed', '<>', OfferAllowed::ALLOWED->value)
+            ->update(['allowed' => OfferAllowed::ALLOWED->value, 'allowedtime' => $allowedTime]) === 1;
     }
 
     public function denyOffer(int $offerId): bool
     {
-        return (bool) Offer::query()->where('id', $offerId)->update(['allowed' => OfferAllowed::DENIED->value]);
+        return Offer::query()->where('id', $offerId)
+            ->where('allowed', '<>', OfferAllowed::DENIED->value)
+            ->update(['allowed' => OfferAllowed::DENIED->value]) === 1;
     }
 
     /**
@@ -127,7 +137,7 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
         }
 
         if ($search !== '') {
-            $query->where('offers.name', 'like', '%'.$search.'%');
+            $query->where('offers.name', 'like', '%'.addcslashes($search, '%_\\').'%');
         }
 
         $count = $knownCount ?? (int) $query->count('offers.id');
@@ -201,7 +211,7 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
         }
 
         if ($search !== '') {
-            $query->where('offers.name', 'like', '%'.$search.'%');
+            $query->where('offers.name', 'like', '%'.addcslashes($search, '%_\\').'%');
         }
 
         $count = (int) $query->count('offers.id');

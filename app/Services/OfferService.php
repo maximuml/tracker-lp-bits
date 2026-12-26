@@ -19,6 +19,7 @@ use App\Support\PageResponses;
 use App\Support\Validators;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 /**
@@ -99,29 +100,32 @@ final class OfferService
         $curuser = $this->curUser();
         $userId = (int) ($curuser['id'] ?? 0);
         if (! Validators::isId($userId)) {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['userid' => __('offers.std_smell_rat')]);
         }
 
+        // UX-audit-3 №3: input-validation failures redirect back with the
+        // error flashed and input preserved — a full-page abort destroyed
+        // everything the user typed into the offer form.
         $name = (string) $request->input('name');
         if ($name === '') {
-            $this->abort(__('offers.std_error'), __('offers.std_must_enter_name'));
+            throw ValidationException::withMessages(['name' => __('offers.std_must_enter_name')]);
         }
 
         $cat = (int) ($request->input('type') ?? $request->input('category'));
         if (! Validators::isId($cat)) {
-            $this->abort(__('offers.std_error'), __('offers.std_must_select_category'));
+            throw ValidationException::withMessages(['type' => __('offers.std_must_select_category')]);
         }
 
         $descrmain = (string) ($request->input('body') ?? $request->input('descr'));
         if (! $descrmain) {
-            $this->abort(__('offers.std_error'), __('offers.std_must_enter_description'));
+            throw ValidationException::withMessages(['body' => __('offers.std_must_enter_description')]);
         }
 
         $pic = '';
         $picture = (string) $request->input('picture');
         if ($picture !== '') {
             if (! preg_match('/^https?:\/\/[^\s\'"<>]+\.(jpg|gif|png)$/i', $picture)) {
-                $this->abort(__('offers.std_error'), __('offers.std_wrong_image_format'));
+                throw ValidationException::withMessages(['picture' => __('offers.std_wrong_image_format')]);
             }
             $pic = '[img]'.$picture."[/img]\n";
         }
@@ -159,7 +163,7 @@ final class OfferService
     {
         $offerId = (int) $request->input('id');
         if (! Validators::isId($offerId)) {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['offerid' => __('offers.std_smell_rat')]);
         }
 
         $offerRecord = $this->offerRepository->findOffer($offerId);
@@ -181,7 +185,7 @@ final class OfferService
 
         $sure = (int) $request->input('sure');
         if ($sure !== 0 && $sure !== 1) {
-            $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
+            throw ValidationException::withMessages(['sure' => __('offers.std_smell_rat')]);
         }
 
         if ($sure === 0) {
@@ -240,15 +244,21 @@ final class OfferService
 
         $descr = $pic.(string) $request->input('body');
         if ($name === '') {
-            $this->abort(__('offers.std_error'), __('offers.std_must_enter_name'));
+            throw ValidationException::withMessages(['name' => __('offers.std_must_enter_name')]);
         }
         if ($descr === '') {
-            $this->abort(__('offers.std_error'), __('offers.std_must_enter_description'));
+            throw ValidationException::withMessages(['body' => __('offers.std_must_enter_description')]);
         }
 
         $cat = (int) $request->input('category');
         if (! Validators::isId($cat)) {
-            $this->abort(__('offers.std_error'), __('offers.std_must_select_category'));
+            throw ValidationException::withMessages(['category' => __('offers.std_must_select_category')]);
+        }
+
+        // Audit2-4: same uniqueness guard as handleCreate — the edit path
+        // used to allow duplicate offer names since nothing enforces them.
+        if ($this->offerRepository->offerNameExists($name, $id)) {
+            $this->abort(__('offers.std_error'), __('offers.std_offer_exists'), false);
         }
 
         $this->offerRepository->updateOffer($id, [

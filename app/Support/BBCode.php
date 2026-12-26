@@ -89,7 +89,7 @@ final class BBCode
             'linkClass' => $linkClass,
             'url' => $safeUrl,
             'newWindow' => $newWindow,
-            'text' => SafeHtml::fromTrustedHtml($escapedText),
+            'text' => SafeHtml::fromRenderedContent($escapedText),
         ])->render());
     }
 
@@ -128,10 +128,15 @@ final class BBCode
             }
         }
 
-        // Also check for scheme-less but dangerous patterns like
-        // "//evil.com" (protocol-relative) — allow but they're fine.
-        // And "&#x6a;avascript:" that decoded to "javascript:" is
+        // Audit2-7: protocol-relative "//evil.com" (and the backslash
+        // variant, which browsers normalise to the same thing) inherits
+        // the page scheme but NOT the host — it is an external URL in
+        // disguise, so it is rejected like any other non-allowlisted
+        // reference. "&#x6a;avascript:" that decoded to "javascript:" is
         // already caught above.
+        if (str_starts_with($trimmed, '//') || str_starts_with($trimmed, '/\\') || str_starts_with($trimmed, '\\\\')) {
+            return null;
+        }
 
         return $trimmed;
     }
@@ -166,7 +171,7 @@ final class BBCode
     {
         return trim(view('components.support.code-block', [
             'label' => $label,
-            'text' => SafeHtml::fromTrustedHtml($text),
+            'text' => SafeHtml::fromRenderedContent($text),
         ])->render());
     }
 
@@ -268,8 +273,8 @@ final class BBCode
 
         return trim(view('components.support.spoiler-details', [
             'openAttr' => $defaultCollapsed ? '' : ' open',
-            'title' => SafeHtml::fromTrustedHtml($title),
-            'content' => SafeHtml::fromTrustedHtml($content),
+            'title' => SafeHtml::fromRenderedContent($title),
+            'content' => SafeHtml::fromRenderedContent($content),
         ])->render());
     }
 
@@ -284,7 +289,7 @@ final class BBCode
     {
         return trim(view('components.support.align-div', [
             'align' => $align,
-            'text' => SafeHtml::fromTrustedHtml($text),
+            'text' => SafeHtml::fromRenderedContent($text),
         ])->render());
     }
 
@@ -341,7 +346,7 @@ final class BBCode
     }
 
     /**
-     * Rewrite `[list]`/`[ul]`/`[ol]` blocks as real `<ul>`/`<ol>` lists.
+     * Rewrite `[list]`/`[list=1]`/`[ul]`/`[ol]` blocks as real `<ul>`/`<ol>` lists.
      * `[*]` markers inside a block become `<li>` items; `[*]` outside
      * lists is untouched (the caller's literal map renders it as a
      * bullet glyph). Blocks without a matching close tag are left
@@ -353,10 +358,10 @@ final class BBCode
     public static function lists(string $text): string
     {
         return (string) preg_replace_callback(
-            '/\[(list|ul|ol)\](.*?)\[\/\1\]/is',
+            '/\[(list|ul|ol)(=[^\]]*)?\](.*?)\[\/\1\]/is',
             static function (array $m): string {
-                $tag = strtolower($m[1]) === 'ol' ? 'ol' : 'ul';
-                $items = preg_split('/\[\*\]/i', $m[2]) ?: [];
+                $tag = strtolower($m[1]) === 'ol' || $m[2] !== '' ? 'ol' : 'ul';
+                $items = preg_split('/\[\*\]/i', $m[3]) ?: [];
                 $items = array_values(array_filter(
                     array_map('trim', $items),
                     static fn (string $item): bool => $item !== '',

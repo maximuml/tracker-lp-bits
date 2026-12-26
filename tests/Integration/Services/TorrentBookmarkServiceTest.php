@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Repositories\BookmarkRepository;
 use App\Repositories\PeerRepository;
@@ -11,13 +12,13 @@ use App\Repositories\SnatchRepository;
 use App\Repositories\TorrentDetailRepository;
 use App\Repositories\TorrentDownloadRepository;
 use App\Repositories\TorrentRepository;
-use App\Services\BonusLedgerService;
 use App\Services\TorrentBookmarkService;
 use App\Support\Settings;
 use App\Support\Torrent\TorrentStatus;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 /**
@@ -36,6 +37,7 @@ final class TorrentBookmarkServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         DB::statement('SET FOREIGN_KEY_CHECKS = 0');
         DB::table('bookmarks')->delete();
         DB::table('thanks')->delete();
@@ -43,7 +45,7 @@ final class TorrentBookmarkServiceTest extends TestCase
         DB::table('users')->delete();
         DB::statement('SET FOREIGN_KEY_CHECKS = 1');
 
-        $this->service = new TorrentBookmarkService(new BookmarkRepository, new TorrentRepository(new TorrentDownloadRepository, new TorrentStatus(new PeerRepository, new SnatchRepository)), new TorrentDetailRepository, $this->app->make(BonusLedgerService::class));
+        $this->service = new TorrentBookmarkService(new BookmarkRepository, new TorrentRepository(new TorrentDownloadRepository, new TorrentStatus(new PeerRepository, new SnatchRepository)), new TorrentDetailRepository, $this->app->make(BonusLedgerServiceInterface::class));
     }
 
     private function insertTorrent(int $id, int $owner = 10): void

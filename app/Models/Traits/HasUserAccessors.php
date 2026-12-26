@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models\Traits;
 
-use App\Enums\UserDonate;
 use App\Http\Middleware\Locale;
 use App\Support\Avatar;
 use App\Support\Format;
@@ -32,29 +31,16 @@ trait HasUserAccessors
         return false;
     }
 
-    public function getDonateStatusAttribute(): string
-    {
-        if ($this->isDonating()) {
-            return UserDonate::YES->value;
-        }
-
-        return UserDonate::NO->value;
-    }
-
     public function getLocaleAttribute(): string
     {
         $locale = null;
-        $log = 'user: '.$this->id;
         if (UserDisplay::currentId() == $this->id) {
             $locale = Locale::getLocaleFromCookie();
-            $log .= ", locale from cookie: $locale";
         }
         if (! $locale) {
             $lang = $this->language?->site_lang_folder ?: 'en';
             $locale = Locale::$languageMaps[$lang] ?? 'en';
-            $log .= ", [NO_DATA_FROM_COOKIE], lang from database: $lang, locale: $locale";
         }
-        Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
 
         return $locale;
     }

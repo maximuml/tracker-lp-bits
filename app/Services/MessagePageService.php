@@ -21,6 +21,7 @@ use App\ViewModels\Message\MessageBoxOption;
 use App\ViewModels\MessagePageViewModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Prepares section data for the messages page, replacing the legacy
@@ -131,10 +132,7 @@ class MessagePageService
         if ($mailbox !== self::PM_INBOX && $mailbox !== self::PM_SENT_BOX) {
             $pmBoxName = $this->mailboxRepository->getMailboxName($userId, $mailbox);
             if (! $pmBoxName) {
-                PageResponses::abort(
-                    __('messages.std_error'),
-                    __('messages.std_invalid_mailbox')
-                );
+                throw ValidationException::withMessages(['mailbox' => __('messages.std_invalid_mailbox')]);
             }
             $mailboxName = (string) $pmBoxName;
         } elseif ($mailbox === self::PM_INBOX) {
@@ -258,7 +256,7 @@ class MessagePageService
             $boxArr = (array) $box;
             $boxes[] = [
                 'id' => (int) $boxArr['id'],
-                'name' => htmlspecialchars((string) $boxArr['name']),
+                'name' => (string) $boxArr['name'],
             ];
         }
 
@@ -299,10 +297,7 @@ class MessagePageService
     {
         $pmId = (int) $request->input('id', 0);
         if ($pmId <= 0) {
-            PageResponses::abort(
-                __('messages.std_error'),
-                __('messages.std_no_permission')
-            );
+            throw ValidationException::withMessages(['id' => __('messages.std_no_permission')]);
         }
 
         $messageModel = $this->messageRepository->getMessageForUser($pmId, $userId);
@@ -408,7 +403,9 @@ class MessagePageService
 
         $message = $messageModel->toArray();
 
-        $subject = 'Fwd: '.htmlspecialchars((string) ($message['subject'] ?? ''));
+        // Audit5 N33: pre-encoding here double-encodes in the form input
+        // (Blade escapes on output) and corrupts the stored subject on save.
+        $subject = 'Fwd: '.(string) ($message['subject'] ?? '');
         $from = (int) ($message['receiver'] ?? 0);
         $orig = (int) ($message['sender'] ?? 0);
 
@@ -428,7 +425,7 @@ class MessagePageService
             'subject' => $subject,
             'fromName' => $fromName,
             'origName' => $origName,
-            'body' => SafeHtml::fromTrustedHtml($body),
+            'body' => SafeHtml::fromRenderedContent($body),
         ];
     }
 
@@ -437,7 +434,7 @@ class MessagePageService
         $key = 'fmt_pm_'.md5($text).($stripHtml ? '_s' : '');
         $cached = $this->cache?->get($key);
         if (is_string($cached)) {
-            return SafeHtml::fromTrustedHtml($cached);
+            return SafeHtml::fromRenderedContent($cached);
         }
         $html = Format::formatComment($text, $stripHtml);
         $this->cache?->put($key, (string) $html, 86400);

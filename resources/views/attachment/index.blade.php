@@ -4,8 +4,10 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ __('attachment.head_attachment') }}</title>
-<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc($vm->css_uri.'theme.css') }}" type="text/css">
 <link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc('css/modern.css') }}" type="text/css">
+@if (\App\Support\Style::packThemeCssPath($vm->css_uri) !== null)
+<link rel="stylesheet" href="{{ \App\Support\AssetAppender::versionedSrc(\App\Support\Style::packThemeCssPath($vm->css_uri)) }}" type="text/css">
+@endif
 </head>
 <body class="inframe">
 <div>

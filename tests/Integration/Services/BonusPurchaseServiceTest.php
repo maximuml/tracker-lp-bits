@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
+use App\Enums\BusinessType;
 use App\Enums\HitAndRunMode;
 use App\Enums\HitAndRunStatus;
 use App\Exceptions\NexusException;
+use App\Models\BonusLogs;
 use App\Models\HitAndRun;
 use App\Models\Torrent;
 use App\Models\TorrentBuyLog;
@@ -15,7 +18,9 @@ use App\Services\BonusPurchaseService;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 /**
@@ -35,6 +40,7 @@ final class BonusPurchaseServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->repository = app(BonusPurchaseService::class);
         Settings::saveBatch('hr', ['mode' => HitAndRunMode::GLOBAL->value]);
         Settings::resetCache();
@@ -55,6 +61,37 @@ final class BonusPurchaseServiceTest extends TestCase
             HitAndRunStatus::PARDONED->value,
             HitAndRun::query()->where('id', $hitAndRun->id)->value('status')
         );
+        // The pardon is a purchase: the cancel price must actually leave
+        // the user's balance and land in bonus_logs — a regression that
+        // drops the consumeUserBonus call hands out free pardons.
+        $price = BonusLogs::getBonusForCancelHitAndRun();
+        $this->assertSame(
+            round(10000.0 - $price, 1),
+            round((float) DB::table('users')->where('id', $user->id)->value('seedbonus'), 1)
+        );
+        $this->assertSame(1, DB::table('bonus_logs')
+            ->where('uid', $user->id)
+            ->where('business_type', BusinessType::CANCEL_HIT_AND_RUN->value)
+            ->count());
+    }
+
+    public function test_consume_to_cancel_hit_and_run_throws_when_hr_disabled(): void
+    {
+        Settings::saveBatch('hr', ['mode' => HitAndRunMode::DISABLED->value]);
+        Settings::resetCache();
+        $user = User::factory()->create(['seedbonus' => 10000.0]);
+        $hitAndRun = HitAndRun::factory()->create([
+            'uid' => $user->id,
+            'status' => HitAndRunStatus::INSPECTING->value,
+        ]);
+
+        try {
+            $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
+            $this->fail('Expected ValidationException when H&R is disabled');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('not enabled', (string) json_encode($e->errors()));
+            $this->assertSame(10000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        }
     }
 
     /**
@@ -72,8 +109,7 @@ final class BonusPurchaseServiceTest extends TestCase
         $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
         $bonusAfterFirst = (float) DB::table('users')->where('id', $user->id)->value('seedbonus');
 
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('already pardoned');
+        $this->expectException(ValidationException::class);
         try {
             $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
         } finally {
@@ -90,7 +126,7 @@ final class BonusPurchaseServiceTest extends TestCase
         $other = User::factory()->create();
         $hitAndRun = HitAndRun::factory()->create(['uid' => $other->id]);
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(ValidationException::class);
         $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
     }
 
@@ -159,6 +195,9 @@ final class BonusPurchaseServiceTest extends TestCase
         // price * (1 - 0.2) = 80 credited to the owner.
         $this->assertSame(80.0, (float) DB::table('users')->where('id', $owner->id)->value('seedbonus'));
         $this->assertSame(100, (int) $buyLog->price);
+        $this->assertSame((int) $buyer->id, (int) $buyLog->uid);
+        $this->assertSame((int) $torrent->id, (int) $buyLog->torrent_id);
+        $this->assertNotNull($buyLog->channel);
         $this->assertSame(1, DB::table('messages')->where('receiver', $buyer->id)->count());
         $this->assertSame(1, DB::table('outbox_events')
             ->where('aggregate_type', 'torrent')
@@ -216,5 +255,48 @@ final class BonusPurchaseServiceTest extends TestCase
         $this->assertStringContainsString('previous note', $comment);
         $this->assertStringContainsString("\n", $comment);
         $this->assertTrue(str_ends_with($comment, 'previous note'));
+    }
+
+    public function test_consume_to_cancel_hit_and_run_charges_only_open_statuses(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100000.0]);
+        $reached = HitAndRun::factory()->create(['uid' => $user->id, 'status' => HitAndRunStatus::REACHED->value]);
+        $unreached = HitAndRun::factory()->create(['uid' => $user->id, 'status' => HitAndRunStatus::UNREACHED->value]);
+
+        try {
+            $this->repository->consumeToCancelHitAndRun($user->id, $reached->getKey());
+            $this->fail('Expected ValidationException');
+        } catch (ValidationException) {
+            $this->assertSame(100000.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        }
+
+        $this->assertTrue($this->repository->consumeToCancelHitAndRun($user->id, $unreached->getKey()));
+    }
+
+    /**
+     * Production bug: insufficient bonus surfaced as a 500 (LogicException
+     * from the consumption repository). The user must see a validation
+     * error, and the H&R must stay untouched.
+     */
+    public function test_consume_to_cancel_hit_and_run_insufficient_bonus_is_user_facing(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 0.0]);
+        $hitAndRun = HitAndRun::factory()->create([
+            'uid' => $user->id,
+            'status' => HitAndRunStatus::INSPECTING->value,
+        ]);
+
+        try {
+            $this->repository->consumeToCancelHitAndRun($user->id, $hitAndRun->id);
+            $this->fail('Expected ValidationException for insufficient bonus');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('not enough', (string) json_encode($e->errors()));
+        }
+        $this->assertSame(
+            HitAndRunStatus::INSPECTING->value,
+            HitAndRun::query()->where('id', $hitAndRun->id)->value('status')
+        );
     }
 }

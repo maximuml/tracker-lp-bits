@@ -8,7 +8,6 @@ use App\Support\Html\SafeHtml;
 use App\View\Components\FormField;
 use App\View\Components\Pagination;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\MessageBag;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -438,6 +437,21 @@ final class ComponentLayerTest extends TestCase
         $this->assertStringNotContainsString('data-bbcode-action="edit"', $html);
     }
 
+    public function test_bbcode_editor_js_uses_modern_selection_and_dialog_prompts(): void
+    {
+        $editorJs = file_get_contents(public_path('js/bbcode-editor.js'));
+        $this->assertNotFalse($editorJs);
+        $this->assertStringNotContainsString('document.selection', $editorJs);
+        $this->assertStringNotContainsString('is_ie', $editorJs);
+        $this->assertDoesNotMatchRegularExpression('/(?<!\.)\b(alert|prompt)\s*\(/', $editorJs);
+        $this->assertStringContainsString('window.layer.prompt', $editorJs);
+        $this->assertStringContainsString('new WeakMap()', $editorJs);
+
+        $layerJs = file_get_contents(public_path('js/nx-layer.js'));
+        $this->assertNotFalse($layerJs);
+        $this->assertStringContainsString('prompt: function (opts, yes, cancel)', $layerJs);
+    }
+
     // --- x-datetime-input ------------------------------------------------
 
     public function test_datetime_input_renders_native_input(): void
@@ -478,33 +492,5 @@ final class ComponentLayerTest extends TestCase
         $this->assertStringContainsString('<label for="datetime-picker-pos_state_until">Deadline:&nbsp;</label>', $html);
         $this->assertStringContainsString('<input type="datetime-local"', $html);
         $this->assertStringContainsString('name="pos_state_until"', $html);
-    }
-
-    // --- x-error-summary -------------------------------------------------
-
-    public function test_error_summary_renders_alert_role_and_escapes_items(): void
-    {
-        $html = $this->render(
-            '<x-error-summary :errors="$errors" />',
-            ['errors' => ['Name is <b>required</b>', ['message' => 'Bad email', 'href' => '#email-field']]],
-        );
-
-        $this->assertStringContainsString('role="alert"', $html);
-        $this->assertStringContainsString('border-l-4', $html);
-        $this->assertStringContainsString('Name is &lt;b&gt;required&lt;/b&gt;', $html);
-        $this->assertStringContainsString('href="#email-field"', $html);
-    }
-
-    public function test_error_summary_renders_nothing_for_empty_errors(): void
-    {
-        $this->assertSame('', trim($this->render('<x-error-summary :errors="$e" />', ['e' => []])));
-    }
-
-    public function test_error_summary_accepts_message_bag(): void
-    {
-        $bag = new MessageBag(['field' => ['oops']]);
-        $html = $this->render('<x-error-summary :errors="$bag" />', ['bag' => $bag]);
-
-        $this->assertStringContainsString('oops', $html);
     }
 }

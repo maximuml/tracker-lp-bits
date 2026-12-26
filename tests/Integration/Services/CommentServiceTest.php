@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Services\CommentService;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Attributes\TestCategory;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 
 /**
@@ -33,6 +35,7 @@ final class CommentServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->comments = app(CommentService::class);
     }
 
@@ -145,5 +148,20 @@ final class CommentServiceTest extends TestCase
         $this->comments->authorizeComment($user, 'offer', $offerId);
 
         $this->assertTrue(true);
+    }
+
+    public function test_post_stores_the_requested_anonymity(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        /** @var Torrent $torrent */
+        $torrent = Torrent::factory()->create();
+
+        $named = $this->comments->post($user, 'torrent', (int) $torrent->id, 'named');
+        User::query()->whereKey($user->id)->update(['last_comment' => null]);
+        $hidden = $this->comments->post($user->refresh(), 'torrent', (int) $torrent->id, 'hidden', true);
+
+        $this->assertDatabaseHas('comments', ['id' => $named, 'anonymous' => 0]);
+        $this->assertDatabaseHas('comments', ['id' => $hidden, 'anonymous' => 1]);
     }
 }

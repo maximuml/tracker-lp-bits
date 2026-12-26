@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Auth\Permission;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
+use App\Enums\UserPrivacy;
 use App\Http\Requests\FriendAddRequest;
 use App\Http\Requests\FriendDeleteRequest;
 use App\Repositories\FriendsRepository;
@@ -56,8 +57,19 @@ class FriendsController extends BasePageController
             return $this->handleDelete($request, $userid);
         }
 
-        $friendRows = $this->friendsRepository->getFriends($userid);
-        $blockRows = $this->friendsRepository->getBlocks($userid);
+        // Audit5 N12: block lists are private to the owner; friend lists
+        // follow the target's privacy setting — strong privacy hides them
+        // from everyone except the owner and viewers with viewanonymous.
+        $isOwner = $userid === (int) $this->actor->id;
+        $targetPrivacy = UserDisplay::row($userid);
+        $targetPrivacyValue = is_array($targetPrivacy) ? ($targetPrivacy['privacy'] ?? null) : null;
+        $privacyKey = is_int($targetPrivacyValue) || is_string($targetPrivacyValue) ? $targetPrivacyValue : null;
+        $hiddenByPrivacy = UserPrivacy::isStrong($privacyKey)
+            && ! $isOwner
+            && ! Permission::can(PermissionEnum::VIEW_ANONYMOUS);
+
+        $friendRows = $hiddenByPrivacy ? [] : $this->friendsRepository->getFriends($userid);
+        $blockRows = $isOwner ? $this->friendsRepository->getBlocks($userid) : [];
 
         $userIds = array_merge(
             array_column($friendRows, 'id'),
@@ -81,7 +93,7 @@ class FriendsController extends BasePageController
                 : SafeHtml::fromPlainText($title);
             $avatar = '';
             if ($this->actor->yes('avatars')) {
-                $avatar = htmlspecialchars((string) ($friend['avatar'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $avatar = (string) ($friend['avatar'] ?? ''); // Audit3-7: no read-layer escaping — output layer escapes
             }
             $friend['avatarSrc'] = Avatar::forUser($friendId, $avatar);
             $friend['usernameHtml'] = $userDisplayMap[$friendId] ?? UserDisplay::username($friendId);

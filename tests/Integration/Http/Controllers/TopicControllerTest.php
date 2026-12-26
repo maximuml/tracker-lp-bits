@@ -43,6 +43,9 @@ final class TopicControllerTest extends TestCase
 
     public function test_index_returns_topics_ordered_by_sticky(): void
     {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $this->actingAs($user);
         $forum = Forum::factory()->create();
         Topic::factory()->create(['forumid' => $forum->id, 'subject' => 'Normal', 'sticky' => 0]);
         Topic::factory()->create(['forumid' => $forum->id, 'subject' => 'Sticky', 'sticky' => 1]);
@@ -60,6 +63,9 @@ final class TopicControllerTest extends TestCase
 
     public function test_index_filters_by_forum_id(): void
     {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $this->actingAs($user);
         $forum1 = Forum::factory()->create();
         $forum2 = Forum::factory()->create();
         Topic::factory()->create(['forumid' => $forum1->id, 'subject' => 'InForum1']);
@@ -78,6 +84,9 @@ final class TopicControllerTest extends TestCase
 
     public function test_show_returns_single_topic(): void
     {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $this->actingAs($user);
         $forum = Forum::factory()->create();
         $topic = Topic::factory()->create(['forumid' => $forum->id, 'subject' => 'Test Topic']);
 
@@ -206,17 +215,13 @@ final class TopicControllerTest extends TestCase
         /** @var TopicRepository&Mockery\MockInterface $topicRepo */
         $topicRepo = Mockery::mock(TopicRepository::class);
         $topicRepo->shouldReceive('isModeratorOfTopic')->once()->andReturn(true);
+        $topicRepo->shouldReceive('getTopic')->andReturn($topic);
         app()->instance(TopicRepository::class, $topicRepo);
 
         /** @var TopicModerationRepository&Mockery\MockInterface $topicModRepo */
         $topicModRepo = Mockery::mock(TopicModerationRepository::class);
         $topicModRepo->shouldReceive('deleteTopic')->once();
         app()->instance(TopicModerationRepository::class, $topicModRepo);
-
-        /** @var PostRepository&Mockery\MockInterface $postRepo */
-        $postRepo = Mockery::mock(PostRepository::class);
-        $postRepo->shouldReceive('countTopicPosts')->once()->andReturn(5);
-        app()->instance(PostRepository::class, $postRepo);
 
         $controller = app(TopicController::class);
         app()->instance('request', request());

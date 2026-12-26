@@ -67,7 +67,7 @@ class RegistrationService
         }
 
         $maxIp = (int) SiteConfig::current()->security->maxIp(0);
-        if ($maxIp > 0 && $this->repositories->userAccount->countByIp($ip) > $maxIp) {
+        if ($maxIp > 0 && $this->repositories->userAccount->countByIp($ip) >= $maxIp) {
             throw new AuthenticationException(
                 __('functions.std_the_ip')
                 .htmlspecialchars($ip)

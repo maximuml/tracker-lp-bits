@@ -128,14 +128,6 @@ enum UserClass: int
     }
 
     /**
-     * Whether this tier is a staff role (Moderator or above).
-     */
-    public function isStaff(): bool
-    {
-        return $this->value >= self::MODERATOR->value;
-    }
-
-    /**
      * Resolve a user class from an integer or numeric string, falling back to User.
      *
      * Handles values coming from the database (int), legacy string constants

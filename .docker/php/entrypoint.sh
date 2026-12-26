@@ -101,6 +101,15 @@ if [ "$SERVICE_NAME" = "php" ]; then
     php artisan view:cache
     php artisan icons:cache
     php artisan filament:cache-components
+    # The entrypoint runs as root while php-fpm workers serve as www-data.
+    # Root-owned compiled views break Laravel 13's freshness touch() —
+    # utime() with an explicit timestamp requires ownership — so any blade
+    # whose source mtime changes (branch switching in the mounted dev tree)
+    # fatal-errors at render time instead of recompiling. Hand the compiled
+    # artifacts to the runtime user.
+    if [ "$(id -u)" = "0" ]; then
+      chown -R www-data:www-data ${ROOT_PATH}/storage/framework/views
+    fi
     echo_success "Laravel bootstrap files cached."
 
     # 最后启动 PHP-FPM

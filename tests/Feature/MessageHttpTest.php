@@ -299,8 +299,10 @@ final class MessageHttpTest extends TestCase
                 'subject' => 'Test',
                 'body' => 'Second PM',
             ])
-            ->assertForbidden()
-            ->assertSee('Message Flooding Not Allowed');
+            // UX-audit-3 №2: flood rejection redirects back with the typed
+            // body intact instead of destroying it on a full-page abort.
+            ->assertRedirect()
+            ->assertSessionHasErrors('body');
     }
 
     public function test_takemessage_flood_check_allows_old_last_pm(): void

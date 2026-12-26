@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\System\SettingResource\Pages;
 
+use App\Contracts\Repositories\ToolRepositoryInterface;
 use App\Enums\UserClass as UserClassEnum;
 use App\Filament\OptionsTrait;
 use App\Filament\Resources\System\SettingResource;
@@ -42,6 +43,16 @@ class EditSetting extends Page implements HasForms
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
+    private TokenRepository $tokenRepository;
+
+    private ToolRepositoryInterface $toolRepository;
+
+    public function boot(TokenRepository $tokenRepository, ToolRepositoryInterface $toolRepository): void
+    {
+        $this->tokenRepository = $tokenRepository;
+        $this->toolRepository = $toolRepository;
+    }
+
     private function contentSchema(): Schema
     {
         $content = $this->getSchema('content');
@@ -50,18 +61,6 @@ class EditSetting extends Page implements HasForms
         }
 
         return $content;
-    }
-
-    private TokenRepository $tokenRepository;
-
-    private ToolRepository $toolRepository;
-
-    public function boot(
-        TokenRepository $tokenRepository,
-        ToolRepository $toolRepository,
-    ): void {
-        $this->tokenRepository = $tokenRepository;
-        $this->toolRepository = $toolRepository;
     }
 
     public function getTitle(): string
@@ -178,7 +177,7 @@ class EditSetting extends Page implements HasForms
                 Radio::make('backup.frequency')->options(['daily' => 'daily', 'hourly' => 'hourly'])->inline(true)->label(__('label.setting.backup.frequency'))->helperText(__('label.setting.backup.frequency_help')),
                 Select::make('backup.hour')->options(array_map(fn (int $hour): string => (string) $hour, range(0, 23)))->label(__('label.setting.backup.hour'))->helperText(__('label.setting.backup.hour_help')),
                 Select::make('backup.minute')->options(array_map(fn (int $minute): string => (string) $minute, range(0, 59)))->label(__('label.setting.backup.minute'))->helperText(__('label.setting.backup.minute_help')),
-                TextInput::make('backup.export_path')->label(__('label.setting.backup.export_path'))->helperText(new HtmlString(__('label.setting.backup.export_path_help', ['default_path' => $this->toolRepository->getBackupExportPathDefault()]))),
+                TextInput::make('backup.export_path')->label(__('label.setting.backup.export_path'))->helperText(fn (): HtmlString => new HtmlString(__('label.setting.backup.export_path_help', ['default_path' => $this->toolRepository->getBackupExportPathDefault()]))),
                 TextInput::make('backup.retention_count')->numeric()->label(__('label.setting.backup.retention_count'))->helperText(new HtmlString(__('label.setting.backup.retention_count_help', ['default_count' => ToolRepository::BACKUP_RETENTION_COUNT_DEFAULT]))),
                 Radio::make('backup.via_ftp')->options(self::$yesOrNo)->inline(true)->label(__('label.setting.backup.via_ftp'))->helperText(new HtmlString(e(__('label.setting.backup.via_ftp_help')).' <a href="https://laravel.com/docs/master/filesystem#ftp-driver-configuration">Laravel doc</a>')),
                 Radio::make('backup.via_sftp')->options(self::$yesOrNo)->inline(true)->label(__('label.setting.backup.via_sftp'))->helperText(new HtmlString(e(__('label.setting.backup.via_sftp_help')).' <a href="https://laravel.com/docs/master/filesystem#sftp-driver-configuration">Laravel doc</a>')),
@@ -345,7 +344,7 @@ class EditSetting extends Page implements HasForms
 
         $name = "$id.user_token_allowed";
         $schema[] = CheckboxList::make($name)
-            ->options($this->tokenRepository->listUserTokenPermissions())
+            ->options(fn (): array => $this->tokenRepository->listUserTokenPermissions())
             ->label(__("label.setting.{$name}"))
             ->helperText(__("label.setting.{$name}_help"))
             ->columns(2);

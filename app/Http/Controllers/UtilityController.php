@@ -7,11 +7,11 @@ namespace App\Http\Controllers;
 use App\Auth\AccessGate;
 use App\Auth\AuthContext;
 use App\Contracts\Repositories\UserRepositoryInterface;
+use App\Contracts\SecureTokenServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\PreviewRequest;
 use App\Models\Setting;
 use App\Repositories\UsercpSecurityCommand;
-use App\Services\SecureTokenService;
 use App\Support\AjaxRedirects;
 use App\Support\Api;
 use App\Support\Cache\NexusCache;
@@ -37,7 +37,7 @@ class UtilityController extends BasePageController
         private readonly ActorContext $actor,
         private readonly ?NexusCache $cache,
         private readonly HeaderBag $headerBag,
-        private readonly SecureTokenService $secureTokenService,
+        private readonly SecureTokenServiceInterface $secureTokenService,
         private readonly AccessGate $accessGate,
     ) {}
 

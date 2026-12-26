@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumModerationServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Models\User;
@@ -15,16 +16,18 @@ use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\PageResponses;
 use App\Support\Palette;
+use App\Support\RowLocks;
 use App\Support\UserDisplay;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Forum moderation mutation actions (move, delete, lock, sticky,
  * highlight). Extracted from ForumService to keep both classes under
  * the 400-line ratchet.
  */
-final class ForumModerationService
+final class ForumModerationService implements ForumModerationServiceInterface
 {
     public function __construct(
         private readonly ForumCollaborators $data,
@@ -32,6 +35,7 @@ final class ForumModerationService
         private readonly TopicPolicy $topicPolicy,
         private readonly PostPolicy $postPolicy,
         private readonly TopicModerationRepository $topicModerationRepository,
+        private readonly ForumCounters $forumCounters,
     ) {}
 
     private function cacheDelete(string $key): void
@@ -83,15 +87,13 @@ final class ForumModerationService
             PageResponses::abort(__('forums.std_error'), __('forums.std_topic_not_found'));
         }
 
-        $postCount = $this->data->posts->countTopicPosts($topicid);
-        $this->topicModerationRepository->moveTopic($topicid, $forumid, $postCount, (int) $oldForumid);
+        $this->topicModerationRepository->moveTopic($topicid, $forumid);
 
         if ($oldForumid !== $forumid) {
-            $todayDate = date('Y-m-d');
-            $this->cacheDelete('forum_'.$oldForumid.'_post_'.$todayDate.'_count');
-            $this->cacheDelete('forum_'.$oldForumid.'_last_replied_topic_content');
-            $this->cacheDelete('forum_'.$forumid.'_post_'.$todayDate.'_count');
-            $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');
+            // ADR 0037: central invalidation — both the source and the
+            // target forum lose their day counters and last-replied cache.
+            $this->forumCounters->invalidate($oldForumid);
+            $this->forumCounters->invalidate($forumid, $topicid);
         }
 
         return $this->redirectTo('?action=viewforum&forumid='.$forumid);
@@ -120,20 +122,53 @@ final class ForumModerationService
             PageResponses::abort(__('forums.std_delete_topic'), (__('forums.std_delete_topic_note')).view('components.forums.confirm-form', ['action' => 'deletetopic', 'name' => 'topicid', 'value' => $topicid, 'text' => __('forums.std_here')])->render().__('forums.std_if_sure'), false);
         }
 
-        $postCount = $this->data->posts->countTopicPosts($topicid);
-        $this->topicModerationRepository->deleteTopic($topicid, $forumid, $postCount);
-
-        $todayDate = date('Y-m-d');
-        $this->cacheDelete('forum_'.$forumid.'_post_'.$todayDate.'_count');
-        $cached = $this->cacheGet('forum_'.$forumid.'_last_replied_topic_content');
-        if (is_array($cached) && ($cached['id'] ?? null) == $topicid) {
-            $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');
+        if (! $this->deleteTopicById($topicid)) {
+            return $this->redirectTo('/forums');
         }
 
-        $starttopicBonus = SiteConfig::current()->bonus->startTopic();
-        $this->data->ledger->revoke((int) $targetUserid, (float) $starttopicBonus, BusinessType::BONUS_REVERSAL, 'Start topic bonus revoked');
-
         return $this->redirectTo('?action=viewforum&forumid='.$forumid);
+    }
+
+    /**
+     * Shared topic deletion for both web and API channels (audit5 N21):
+     * repository delete + counter invalidation + start-topic bonus reversal.
+     * Authorization stays with the caller — the channels check it
+     * differently. Returns false when the topic was already gone, so the
+     * bonus is never charged twice (audit F7).
+     */
+    public function deleteTopicById(int $topicid): bool
+    {
+        $topic = $this->data->topics->getTopic($topicid);
+        if ($topic === null) {
+            return false;
+        }
+        $forumid = (int) $topic->forumid;
+        $targetUserid = (int) $topic->userid;
+
+        // Audit F7: the bonus reversal is tied to winning the delete —
+        // a repeat request finds the topic gone and must not charge the
+        // author a second time.
+        $starttopicBonus = SiteConfig::current()->bonus->startTopic();
+        $deleted = DB::transaction(function () use ($topicid, $forumid, $targetUserid, $starttopicBonus): bool {
+            RowLocks::acquire(['users' => $targetUserid, 'forums' => $forumid]);
+            if (! $this->topicModerationRepository->deleteTopic($topicid)) {
+                return false;
+            }
+            $this->data->ledger->revoke($targetUserid, (float) $starttopicBonus, BusinessType::BONUS_REVERSAL, 'Start topic bonus revoked');
+
+            return true;
+        }, RowLocks::ATTEMPTS);
+        if (! $deleted) {
+            return false;
+        }
+
+        // ADR 0037/audit2-3: the daily and per-entity counters are written
+        // on post creation — every deletion path must drop them too,
+        // otherwise the forum index shows inflated numbers for up to 30
+        // minutes. Centralised so no key can be forgotten again.
+        $this->forumCounters->invalidate($forumid, $topicid, $targetUserid);
+
+        return true;
     }
 
     public function deletePost(Request $request): RedirectResponse
@@ -170,17 +205,25 @@ final class ForumModerationService
             return $this->redirectTo('/forums');
         }
 
-        $this->data->posts->deletePost($postid, $topicid, $forumid);
-        $this->cacheDelete('user_'.$targetUserid.'_post_count');
-        $this->cacheDelete('topic_'.$topicid.'_post_count');
-        $cached = $this->cacheGet('forum_'.$forumid.'_last_replied_topic_content');
-        if (is_array($cached) && ($cached['lastpost'] ?? null) == $postid) {
-            $this->cacheDelete('forum_'.$forumid.'_last_replied_topic_content');
-        }
-        $this->data->topics->updateTopicLastPost($topicid);
-
+        // Audit F7: same guard as deleteTopic — the reversal must follow
+        // the delete actually winning, not the attempt.
         $makepostBonus = SiteConfig::current()->bonus->makePost();
-        $this->data->ledger->revoke((int) $targetUserid, (float) $makepostBonus, BusinessType::BONUS_REVERSAL, 'Make post bonus revoked');
+        $deleted = DB::transaction(function () use ($postid, $topicid, $forumid, $targetUserid, $makepostBonus): bool {
+            RowLocks::acquire(['users' => $targetUserid, 'forums' => $forumid, 'topics' => $topicid]);
+            if (! $this->data->posts->deletePost($postid, $topicid, $forumid)) {
+                return false;
+            }
+            $this->data->topics->updateTopicLastPost($topicid);
+            $this->data->ledger->revoke($targetUserid, (float) $makepostBonus, BusinessType::BONUS_REVERSAL, 'Make post bonus revoked');
+
+            return true;
+        }, RowLocks::ATTEMPTS);
+        if (! $deleted) {
+            return $this->redirectTo('?action=viewtopic&topicid='.$topicid);
+        }
+        // ADR 0037/audit2-3: same counter family as deleteTopic — post
+        // creation clears them all, so post deletion must too.
+        $this->forumCounters->invalidate($forumid, $topicid, $targetUserid);
 
         return $this->redirectTo('?action=viewtopic&topicid='.$topicid.$redirtopost);
     }

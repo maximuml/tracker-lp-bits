@@ -148,6 +148,9 @@ jobs:
           echo "Pulling ref $DEPLOY_REF on demo server..."
           ssh demo "cd $DEMO_WEB_ROOT && git fetch origin && git checkout $DEPLOY_REF && git pull origin $DEPLOY_REF"
 
+          echo "Installing composer dependencies..."
+          ssh demo "cd $DEMO_WEB_ROOT && composer install --no-dev --no-interaction --optimize-autoloader"
+
           echo "Running migrations..."
           ssh demo "cd $DEMO_WEB_ROOT && php artisan app:upgrade"
 
@@ -290,7 +293,7 @@ jobs:
 
       - name: Health check — scheduler heartbeat
         run: |
-          ssh demo "cd $DEMO_WEB_ROOT && php artisan tinker --execute='echo Redis::connection()->get(\"scheduler:heartbeat\") ?? \"missing\";'" > /tmp/heartbeat.txt 2>/dev/null
+          ssh demo "cd $DEMO_WEB_ROOT && php artisan tinker --execute='echo Redis::connection()->get(\"scheduler:heartbeat\") ?? \"missing\";'" > /tmp/heartbeat.txt 2>/dev/null || true
           HEARTBEAT=$(cat /tmp/heartbeat.txt | tr -d '[:space:]')
           if [ "$HEARTBEAT" = "missing" ] || [ -z "$HEARTBEAT" ]; then
             echo "::warning::Scheduler heartbeat not found in Redis — scheduler may not be running"

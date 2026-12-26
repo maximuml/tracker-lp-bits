@@ -72,6 +72,29 @@ final class SafeHtml extends HtmlString
      * The text is escaped via htmlspecialchars so it is safe to
      * render in an HTML context.
      */
+    /**
+     * Provenance-typed wrapper for HTML produced by the bbcode/comment
+     * rendering pipeline (Comment::format, Format::formatComment). The
+     * pipeline escapes raw input HTML before generating markup, so its
+     * output is trusted by construction. Prefer this over bare
+     * fromTrustedHtml() — it documents WHY the string is safe.
+     */
+    public static function fromRenderedContent(string|self $html): self
+    {
+        return $html instanceof self ? $html : new self($html);
+    }
+
+    /**
+     * Provenance-typed wrapper for staff-authored HTML (news bodies, FAQ
+     * answers, rules). Trusted because the author is trusted — not because
+     * the content is sanitized. Prefer this over bare fromTrustedHtml() so
+     * the trust derivation is visible at the call site.
+     */
+    public static function fromStaffHtml(string|self $html): self
+    {
+        return $html instanceof self ? $html : new self($html);
+    }
+
     public static function fromPlainText(string $text): self
     {
         return new self(htmlspecialchars($text, ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE, 'UTF-8'));

@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Enums\PeerSeeder;
 use App\Enums\TorrentVisible;
+use App\Enums\UserClass as UserClassEnum;
 use App\Enums\UserGender;
 use App\Enums\UserPrivacy;
 use App\Enums\UserStatus;
@@ -16,6 +17,7 @@ use App\Models\PollAnswer;
 use App\Models\Post;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -117,7 +119,7 @@ class IndexRepository
                 'unverified' => User::where('status', UserStatus::PENDING->value)->where('enabled', true)->count(),
                 'totalonlinetoday' => User::where('last_access', '>=', $cutoffDay)->where('enabled', true)->where('privacy', '!=', UserPrivacy::STRONG->value)->count(),
                 'totalonlineweek' => User::where('last_access', '>=', $cutoffWeek)->where('enabled', true)->where('privacy', '!=', UserPrivacy::STRONG->value)->count(),
-                'vip' => User::where('class', UC_VIP)->count(),
+                'vip' => User::where('class', UserClassEnum::VIP->value)->count(),
                 'donated' => User::where('donor', true)->count(),
                 'warned' => User::where('warned', true)->count(),
                 'disabled' => User::where('enabled', false)->count(),
@@ -129,7 +131,10 @@ class IndexRepository
 
     public function touchLastHome(int $userId): bool
     {
-        return (bool) User::query()->where('id', $userId)->update(['last_home' => now()]);
+        $updated = (bool) User::query()->where('id', $userId)->update(['last_home' => now()]);
+        UserPartitionSync::sync($userId, ['last_home' => now()]);
+
+        return $updated;
     }
 
     /** @return  array<int|string, mixed> */
@@ -223,7 +228,7 @@ class IndexRepository
 
         Cache::forget($this->cacheKey('poll_voted', [(string) $pollId, (string) $userId]));
         Cache::forget($this->cacheKey('poll_user_vote', [(string) $pollId, (string) $userId]));
-        Cache::forget($this->cacheKey('poll_results', [(string) $pollId]));
+        PollRepository::clearPollResultCaches($pollId);
 
         return true;
     }
@@ -249,7 +254,9 @@ class IndexRepository
                 $items = [];
                 for ($i = 0; $i <= Poll::MAX_OPTION_INDEX; $i++) {
                     $option = $poll ? $poll->getAttribute("option{$i}") : '';
-                    if ($option) {
+                    // Audit5 N19: the string "0" is a legitimate option text
+                    // but falsy in PHP — compare explicitly.
+                    if ($option !== null && $option !== '') {
                         $items[] = [
                             'count' => $counts[$i] ?? 0,
                             'option' => (string) $option,

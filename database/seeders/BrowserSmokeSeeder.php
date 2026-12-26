@@ -28,7 +28,7 @@ class BrowserSmokeSeeder extends Seeder
         /** @var User $owner */
         $owner = User::query()->where('username', 'sysop')->first()
             ?? User::query()->first()
-            ?? User::factory()->create();
+            ?? User::factory()->argon2id()->create();
 
         if (Torrent::query()->count() === 0) {
             // The category must be a real seeded row — details.php maps

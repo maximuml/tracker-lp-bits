@@ -24,9 +24,9 @@ use Tests\TestCase;
  * processGet) are excluded because they require the
  * lbuchs/WebAuthn library and browser interaction.
  *
- * Passkey records are inserted via DB::table() because the Passkey model's
- * fillable uses lowercase 'aaguid' while the repository passes uppercase
- * 'AAGUID', causing a MassAssignmentException on Passkey::create().
+ * WebAuthn round-trips (processCreate/processGet) need a real authenticator
+ * and stay covered at the HTTP layer in tests/Feature/PasskeyAjaxTest.php;
+ * getCreateArgs() is pinned there end to end as well.
  */
 #[TestCategory(TestCategory::SERVICE_INTEGRATION)]
 final class UserPasskeyRepositoryTest extends TestCase
@@ -153,6 +153,20 @@ final class UserPasskeyRepositoryTest extends TestCase
         ]);
 
         $this->assertFalse($this->repository->getAaguids());
+    }
+
+    public function test_insert_user_passkey_persists_row_with_aaguid(): void
+    {
+        $this->repository->insertUserPasskey($this->userId, 'aabbccdd11223344', 'credhex01', 'pubkey01', 0);
+
+        $row = DB::table('user_passkeys')->where('user_id', $this->userId)->first();
+
+        $this->assertNotNull($row);
+        // The migration renamed the column AAGUID -> aaguid; the insert
+        // must use the lowercase key or strict mass-assignment discards
+        // it (exception in non-production, silent NULL in production).
+        $this->assertSame('aabbccdd11223344', $row->aaguid);
+        $this->assertSame('credhex01', $row->credential_id);
     }
 
     private function insertPasskey(int $userId, string $aaguid, string $credentialId, string $publicKey): void

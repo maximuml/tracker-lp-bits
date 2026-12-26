@@ -114,24 +114,6 @@ final class UserDisplay
     }
 
     /**
-     * Return the current user's raw username, or '' when not available.
-     *
-     * Mirrors `get_pure_username()`.
-     */
-    public static function currentUsername(): string
-    {
-        if (RuntimeContext::instance()->isLegacy()) {
-            return ActorContext::current()->username;
-        }
-
-        if (! auth()->check()) {
-            return '';
-        }
-
-        return (string) (auth()->user()->username ?? '');
-    }
-
-    /**
      * Fetch a user row with the legacy common columns and in-request cache.
      *
      * Mirrors `get_user_row()`.
@@ -296,7 +278,7 @@ final class UserDisplay
         bool $target = false,
         bool $bracket = false,
         bool $withtitle = false,
-        string|SafeHtml $link_ext = '',
+        ?SafeHtml $link_ext = null,
         bool $underline = false,
     ): SafeHtml {
         $id = (int) $id;
@@ -354,7 +336,7 @@ final class UserDisplay
 
             if ($link) {
                 $username = SafeHtml::fromView('components.support.user-link', [
-                    'linkExt' => is_string($link_ext) ? new HtmlString($link_ext) : $link_ext,
+                    'linkExt' => $link_ext,
                     'href' => $href,
                     'target' => $target,
                     'cls' => $classNameColored,

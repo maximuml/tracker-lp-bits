@@ -12,6 +12,7 @@ use App\Http\Requests\ComplainReplyRequest;
 use App\Http\Requests\ComplainToggleRequest;
 use App\Models\User;
 use App\Repositories\ToolRepository;
+use App\Services\Captcha\CaptchaManager;
 use App\Support\Cache\NexusCache;
 use App\Support\CurrentUser;
 use App\Support\Permissions;
@@ -26,6 +27,7 @@ use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
+use Tests\Support\FakeCaptchaManager;
 use Tests\TestCase;
 
 #[TestCategory(TestCategory::SERVICE_INTEGRATION, TestCategory::MUTATION)]
@@ -43,6 +45,7 @@ final class SupportControllerTest extends TestCase
         DB::table('complains')->delete();
         DB::table('complain_replies')->delete();
         DB::statement('SET FOREIGN_KEY_CHECKS = 1');
+        $this->app->instance(CaptchaManager::class, new FakeCaptchaManager(true));
     }
 
     protected function tearDown(): void

@@ -7,6 +7,7 @@ namespace App\Services\Usercp;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\Contracts\Repositories\UsercpLookupRepositoryInterface;
 use App\Contracts\Repositories\UsercpRepositoryInterface;
+use App\Contracts\UsercpHomeBuilderInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Models\User;
 use App\Repositories\TokenRepository;
@@ -29,7 +30,7 @@ use App\ViewModels\Usercp\UsercpTokenSection;
  * Builds the usercp "home" dashboard section: stats, seed box, tokens,
  * recently read topics. Split out of UsercpPageService per-tab.
  */
-final class UsercpHomeBuilder
+final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
 {
     public function __construct(
         private readonly UsercpLookupRepositoryInterface $usercpLookupRepository,

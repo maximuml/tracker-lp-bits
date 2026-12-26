@@ -54,19 +54,11 @@ class IpLogPolicy extends BasePolicy
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * @return list<string>
      */
-    public function restore(User $user, IpLog $ipLog): bool
+    protected function hardDeniedAbilities(): array
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, IpLog $ipLog): bool
-    {
-        return $this->can($user);
+        return ['create', 'update'];
     }
 
     private function can(User $user): bool

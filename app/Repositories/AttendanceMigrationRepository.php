@@ -131,7 +131,7 @@ class AttendanceMigrationRepository
             }
             foreach ($result as $row) {
                 $interval = \DateInterval::createFromDateString('-1 day');
-                $period = new \DatePeriod($row->added->addDays(1), $interval, $row->days, \DatePeriod::EXCLUDE_START_DATE);
+                $period = new \DatePeriod($row->added->copy()->addDays(1), $interval, $row->days, \DatePeriod::EXCLUDE_START_DATE);
                 $i = 0;
                 foreach ($period as $periodValue) {
                     $rows[] = [

@@ -35,13 +35,28 @@
 </footer>
 
 <img id="nexus-preview" alt="" role="presentation" class="nx-hidden" />
+@if($chrome->variant !== 'auth')
+@if($chrome->head->cspNonce !== '')
+<script type="text/javascript" nonce="{{ $chrome->head->cspNonce }}">
+@else
+<script type="text/javascript">
+@endif
+    window.nexusLayerOptions = {
+        confirm: {btnAlign: 'c', title: @json(__('functions.text_confirm')), btn: [@json(__('functions.text_ok')), @json(__('label.cancel'))]},
+        alert: {btnAlign: 'c', title: @json(__('functions.text_info')), btn: [@json(__('functions.text_ok')), @json(__('label.cancel'))]},
+        labels: {close: @json(__('functions.text_close')), loading: @json(__('functions.text_loading'))}
+    }
+</script>
+@endif
 @foreach($chrome->footer->footScripts as $src)
 <script type="text/javascript" src="{{ \App\Support\AssetAppender::versionedSrc($src) }}"></script>
 @endforeach
 @foreach (\App\Support\AssetAppender::getAppendFootersSafe() as $html)
 {{ $html }}
 @endforeach
-{{-- livewire.js carries the bundled Alpine: x-data works on any element
-     once it boots; auto-injection stays off on pages with no components. --}}
+{{-- livewire.js carries the bundled Alpine runtime for its own wire:*
+     evaluation; auto-injection stays off on pages with no components.
+     Plain Alpine components stay banned (ADR 0043) — interactivity is
+     Livewire for server state or vanilla data-* hooks for client state. --}}
 @livewireScripts
 </body></html>

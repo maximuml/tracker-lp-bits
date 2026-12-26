@@ -32,11 +32,13 @@ final class ChromeVariantUnificationTest extends TestCase
         $response->assertOk();
         $html = (string) $response->getContent();
 
-        // The boxed variant is the composer default: boxed shell, pack
-        // theme and sprite head styles still reach boxed page bodies.
+        // The boxed variant is the composer default: boxed shell, modern.css
+        // and sprite head styles reach boxed page bodies; Classic ships no
+        // separate pack stylesheet anymore.
         $this->assertStringContainsString('data-chrome="boxed"', $html);
         $this->assertStringContainsString('class="nx-pagebox nx-main"', $html);
-        $this->assertStringContainsString('styles/Classic/theme.css', $html);
+        $this->assertStringContainsString('css/modern.css', $html);
+        $this->assertStringNotContainsString('styles/Classic/theme.css', $html);
         $this->assertStringContainsString('styles/sprites.css', $html);
     }
 
@@ -133,6 +135,25 @@ final class ChromeVariantUnificationTest extends TestCase
         $msgHtml = (string) $msgResponse->getContent();
         $this->assertStringContainsString('name="compose"', $msgHtml);
         $this->assertStringNotContainsString('nxm-alert--ribbon', $msgHtml);
+    }
+
+    public function test_auth_page_skips_sprites_and_non_auth_loads_nx_layer_in_footer(): void
+    {
+        $loginHtml = (string) $this->get('/login')->assertOk()->getContent();
+        $this->assertStringNotContainsString('styles/sprites.css', $loginHtml);
+        $this->assertStringNotContainsString('js/nx-layer.js', $loginHtml);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+        $faqHtml = (string) $this->withNexusCookie($user)->get('/web/faq')->assertOk()->getContent();
+        $headEnd = strpos($faqHtml, '</head>');
+        $layerPos = strpos($faqHtml, 'js/nx-layer.js');
+        $sitePos = strpos($faqHtml, 'js/site.js');
+        $this->assertNotFalse($headEnd);
+        $this->assertNotFalse($layerPos);
+        $this->assertNotFalse($sitePos);
+        $this->assertGreaterThan($headEnd, $layerPos, 'nx-layer.js must not be render-blocking in <head>');
+        $this->assertLessThan($sitePos, $layerPos, 'nx-layer.js must load before site.js in the footer');
     }
 
     private function setSiteOnline(string $value): void

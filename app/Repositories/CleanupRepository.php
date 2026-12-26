@@ -274,7 +274,10 @@ LUA;
         // 一共有这么多时间可以使用
         $totalSeconds = $this->getOneTaskSeconds();
         // 分几份
-        $totalPage = ceil($length / self::$scanSize);
+        $totalPage = (int) ceil($length / self::$scanSize);
+        if ($totalPage < 1) {
+            return floor($base);
+        }
         // 每份多长
         $perPage = floor($totalSeconds / $totalPage);
         // page 从 0 开始

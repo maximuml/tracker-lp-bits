@@ -7,7 +7,6 @@ namespace App\Support;
 use App\Contracts\Repositories\SearchBoxRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\Events\UserUpdated;
-use App\Models\Setting;
 use App\Repositories\StaffMessageRepository;
 use App\Services\PasskeyUserLookup;
 use App\Support\Cache\NexusCache;
@@ -28,20 +27,21 @@ final class Cache
 {
     public static function clearUser(int|string $uid, string $passkey = ''): void
     {
-        Logger::writeWithContext("clear_user_cache, uid: $uid, passkey: $passkey");
+        $passkeyTag = $passkey !== '' ? substr(hash('sha256', $passkey), 0, 12) : '';
+        Logger::writeWithContext("clear_user_cache, uid: $uid, passkey_sha256: $passkeyTag");
         self::forgetWithLocales("user_{$uid}_content");
-        self::forgetWithLocales("user_{$uid}_roles");
         self::forgetWithLocales("announce_user_passkey_$uid");
-        self::forgetWithLocales(Setting::DIRECT_PERMISSION_CACHE_KEY_PREFIX.$uid);
-        self::forgetWithLocales("user_role_ids:$uid");
-        self::forgetWithLocales("direct_permissions:$uid");
 
-        if ($passkey) {
+        $userInfo = app(UserRepositoryInterface::class)->findForCacheClear($uid);
+
+        if ($passkey === '' && $userInfo !== null) {
+            $passkey = (string) ($userInfo->passkey ?? '');
+        }
+        if ($passkey !== '') {
             self::forgetWithLocales(PasskeyUserLookup::userCacheKey($passkey, 'content'));
             self::forgetWithLocales(PasskeyUserLookup::userCacheKey($passkey, 'rss'));
         }
 
-        $userInfo = app(UserRepositoryInterface::class)->findForCacheClear($uid);
         if ($userInfo) {
             event(new UserUpdated($userInfo));
         }
@@ -131,6 +131,23 @@ final class Cache
      * which deletes both the bare key and every `{lang}_{key}` variant
      * so that per-language cached pages are invalidated together.
      */
+    /**
+     * Forget the announce/scrape/RSS lookup entries cached under a passkey.
+     *
+     * Must be called with the OLD passkey after a passkey reset — the
+     * positive lookup cache is keyed by the passkey hash with a long TTL,
+     * and clearUser() only ever sees the user's current passkey.
+     */
+    public static function clearPasskeyLookup(string $passkey): void
+    {
+        if ($passkey === '') {
+            return;
+        }
+        foreach (['content', 'rss'] as $suffix) {
+            self::forgetWithLocales(PasskeyUserLookup::userCacheKey($passkey, $suffix));
+        }
+    }
+
     public static function forgetWithLocales(string $key): void
     {
         CacheFacade::forget($key);

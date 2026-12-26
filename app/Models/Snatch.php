@@ -24,10 +24,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Enums\SnatchFinished;
 use App\Support\Format;
 use App\Support\Locale;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -130,24 +128,6 @@ class Snatch extends NexusModel
         }
 
         return $ratio;
-    }
-
-    /**
-     * @param  Builder<Snatch>  $builder
-     * @return mixed
-     */
-    public function scopeIsFinished(Builder $builder)
-    {
-        return $builder->where('finished', SnatchFinished::YES->value);
-    }
-
-    /**
-     * @param  Builder<Snatch>  $builder
-     * @return mixed
-     */
-    public function scopeIsNotFinished(Builder $builder)
-    {
-        return $builder->where('finished', SnatchFinished::NO->value);
     }
 
     /** @return  BelongsTo<Torrent, $this> */

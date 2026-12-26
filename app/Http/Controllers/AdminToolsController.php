@@ -4,24 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\LocationServiceInterface;
 use App\DTOs\Auth\ActorContext;
-use App\Http\Requests\ClearCacheRequest;
 use App\Http\Requests\LocationPostRequest;
-use App\Http\Requests\TestIpRequest;
 use App\Http\Requests\UserBanLogRequest;
-use App\Repositories\ModerationRepository;
 use App\Repositories\UserModerationRepository;
-use App\Services\LocationService;
-use App\Support\Cache\NexusCache;
 use App\Support\Html\SafeHtml;
 use App\Support\Network;
 use App\Support\Pagination;
 use App\Support\RequestValues;
 use App\Support\UserDisplay;
 use App\Support\Validators;
-use App\ViewModels\ClearcachePageViewModel;
 use App\ViewModels\LocationPageViewModel;
-use App\ViewModels\TestipPageViewModel;
 use App\ViewModels\UserBanLogPageViewModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,10 +25,8 @@ use Illuminate\View\View;
 class AdminToolsController extends BasePageController
 {
     public function __construct(private readonly UserModerationRepository $userModerationRepository,
-        private readonly ModerationRepository $moderationRepository,
-        private readonly LocationService $locationService,
+        private readonly LocationServiceInterface $locationService,
         private readonly ActorContext $actor,
-        private readonly ?NexusCache $cache,
     ) {}
 
     public function userBanLog(Request $request): View|RedirectResponse|Response
@@ -45,19 +37,21 @@ class AdminToolsController extends BasePageController
             return redirect('/web/user-ban-log'.($qs ? '?'.$qs : ''));
         }
 
-        if (UserDisplay::currentClass() < (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0)) {
-            return $this->abortResponse('Error', 'Permission denied.');
-        }
+        $isModerator = UserDisplay::currentClass() >= UC_MODERATOR;
 
-        $qRaw = is_scalar($request->input('q', '')) ? (string) $request->input('q', '') : '';
-        $q = htmlspecialchars($qRaw);
-
-        $queryParam = $q === '' ? null : $q;
-        $total = $this->userModerationRepository->countBanLogs($queryParam);
         $perPage = 50;
-        [$paginationTop, $paginationBottom, $limit, $offset, , , $pager] = Pagination::pager($perPage, $total, '?');
-        $rows = $this->userModerationRepository->listBanLogs($queryParam, $offset, $perPage)
-            ->toArray();
+        if ($isModerator) {
+            $q = is_scalar($request->input('q', '')) ? (string) $request->input('q', '') : '';
+            $queryParam = $q === '' ? null : $q;
+            $total = $this->userModerationRepository->countBanLogs($queryParam);
+            [, , , $offset, , , $pager] = Pagination::pager($perPage, $total, '?');
+            $rows = $this->userModerationRepository->listBanLogs($queryParam, $offset, $perPage)
+                ->toArray();
+        } else {
+            $q = '';
+            $rows = $this->userModerationRepository->banLogsForUser($this->actor->id)->toArray();
+            [, , , , , , $pager] = Pagination::pager($perPage, count($rows), '?');
+        }
 
         $header = [
             'id' => 'ID',
@@ -72,10 +66,9 @@ class AdminToolsController extends BasePageController
                 'q' => $q,
                 'header' => $header,
                 'rows' => $rows,
-                'paginationTop' => $paginationTop,
-                'paginationBottom' => $paginationBottom,
                 'pager' => $pager,
                 'serverRequestUri' => RequestValues::serverValue('REQUEST_URI'),
+                'isModerator' => $isModerator,
             ])]);
     }
 
@@ -84,48 +77,9 @@ class AdminToolsController extends BasePageController
         return $this->userBanLog($request);
     }
 
-    public function clearCache(Request $request): View|RedirectResponse|Response
-    {
-        if (UserDisplay::currentClass() < (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0)) {
-            return $this->abortResponse('Error', 'Permission denied.');
-        }
-
-        $done = false;
-        $error = '';
-
-        return $this->renderPage($request, 'clearcache', true, [
-            'vm' => new ClearcachePageViewModel(done: $done, error: $error),
-        ]);
-    }
-
-    public function clearCacheSubmit(ClearCacheRequest $request): View|RedirectResponse|Response
-    {
-        if (UserDisplay::currentClass() < (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0)) {
-            return $this->abortResponse('Error', 'Permission denied.');
-        }
-
-        $done = false;
-        $error = '';
-        $cachename = (string) $request->input('cachename', '');
-        if ($cachename === '') {
-            $error = 'You must fill in cache name.';
-        } else {
-            $multilang = $request->input('multilang') === 'yes';
-            $cache = $this->cache;
-            if ($cache !== null) {
-                $cache->forget($cachename, $multilang);
-            }
-            $done = true;
-        }
-
-        return $this->renderPage($request, 'clearcache', true, [
-            'vm' => new ClearcachePageViewModel(done: $done, error: $error),
-        ]);
-    }
-
     public function location(Request $request): View|RedirectResponse|Response
     {
-        $sysopClass = defined('UC_SYSOP') ? \constant('UC_SYSOP') : 0;
+        $sysopClass = UC_SYSOP;
         if (UserDisplay::currentClass() < $sysopClass) {
             return $this->abortResponse('Error', 'Access denied.');
         }
@@ -184,7 +138,7 @@ class AdminToolsController extends BasePageController
 
     public function locationSubmit(LocationPostRequest $request): View|RedirectResponse|Response
     {
-        $sysopClass = defined('UC_SYSOP') ? \constant('UC_SYSOP') : 0;
+        $sysopClass = UC_SYSOP;
         if (UserDisplay::currentClass() < $sysopClass) {
             return $this->abortResponse('Error', 'Access denied.');
         }
@@ -333,57 +287,6 @@ class AdminToolsController extends BasePageController
                 hasRangeFilter: $hasRangeFilter,
                 pager: $pager,
                 rows: $rows,
-            ),
-        ]);
-
-    }
-
-    public function testIpSubmit(TestIpRequest $request): View|RedirectResponse|Response
-    {
-        return $this->testip($request);
-    }
-
-    public function testip(Request $request): View|RedirectResponse|Response
-    {
-        $moderatorClass = defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0;
-        if (UserDisplay::currentClass() < $moderatorClass) {
-            return $this->abortResponse('Error', 'Permission denied');
-        }
-
-        if ($request->isMethod('post')) {
-            $ip = (string) $request->post('ip');
-        } else {
-            $ip = (string) ($request->query('ip') ?? '');
-        }
-
-        $hasResult = false;
-        $isBanned = false;
-        $banRows = [];
-
-        if ($ip !== '') {
-            $nip = ip2long($ip);
-            if ($nip === false || $nip === -1) {
-                return $this->abortResponse('Error', 'Bad IP.');
-            }
-            $rows = $this->moderationRepository->findMatchingBans((int) $nip);
-            $hasResult = true;
-            $isBanned = ! empty($rows);
-            foreach ($rows as $row) {
-                $arr = (array) $row;
-                $banRows[] = [
-                    'first' => long2ip($arr['first']),
-                    'last' => long2ip($arr['last']),
-                    'comment' => (string) $arr['comment'],
-                ];
-            }
-        }
-
-        return $this->renderPage($request, 'testip', true, [
-            'vm' => new TestipPageViewModel(
-                ip: $ip,
-                isBanned: $isBanned,
-                banRows: $banRows,
-                hasResult: $hasResult,
             ),
         ]);
 

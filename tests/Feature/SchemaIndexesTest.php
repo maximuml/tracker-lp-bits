@@ -74,7 +74,7 @@ final class SchemaIndexesTest extends TestCase
             'users_downloaded_index' => ['downloaded'],
             'users_cheat_index' => ['cheat'],
             'users_tracker_url_id_index' => ['tracker_url_id'],
-            'users_email_index' => ['email'],
+            'users_email_unique' => ['email'],
             'users_donor_donoruntil_index' => ['donor', 'donoruntil'],
         ],
         'messages' => [

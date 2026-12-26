@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Auth\Permission;
+use App\Contracts\SeedBonusServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Models\BonusLogs;
@@ -40,7 +41,7 @@ final class BonusPageService
     public function __construct(
         private readonly ActorContext $actor,
         private readonly BonusCalculationRepository $bonusCalculationRepository,
-        private readonly SeedBonusService $seedBonus,
+        private readonly SeedBonusServiceInterface $seedBonus,
     ) {}
 
     /**
@@ -68,8 +69,11 @@ final class BonusPageService
 
         $allBonus = $this->buildBonusArray();
 
-        $action = htmlspecialchars((string) $request->query('action', ''));
-        $do = htmlspecialchars((string) $request->query('do', ''));
+        // Audit2-14: no htmlspecialchars here — both values are used as
+        // match/lookup keys, not output, so escaping at this layer only
+        // corrupts the keys; output-layer escaping is the template's job.
+        $action = (string) $request->query('action', '');
+        $do = (string) $request->query('do', '');
 
         $msg = $this->resolveDoMessage($do, $actor, $lockText);
 
@@ -172,7 +176,15 @@ final class BonusPageService
         // Cancel hit and run
         $results[] = $this->bonusItem(BonusLogs::getBonusForCancelHitAndRun(), 'cancel_hr', 0, __('mybonus.text_cancel_hr_title'), '');
 
-        return $results;
+        // A zero/negative price hides the item — same convention as the
+        // invite entries above. Besides display, the array validates
+        // exchange requests, so a nonnumeric setting parsed to 0.0 can
+        // neither be shown nor purchased (fail-safe on misconfiguration).
+        // Keys are deliberately NOT re-indexed: exchange forms post the
+        // positional `option` index, and stable keys keep a stale form
+        // mapped to the item it was rendered for (a removed item's index
+        // simply no longer exists instead of pointing at the next item).
+        return array_filter($results, static fn (array $item): bool => (float) $item['points'] > 0);
     }
 
     /**
@@ -224,8 +236,11 @@ final class BonusPageService
         $dlamountlimitBonus = SiteConfig::current()->bonus->dlAmountLimit();
 
         $items = [];
-        for ($i = 0; $i < count($allBonus); $i++) {
-            $bonusarray = $allBonus[$i];
+        // Audit5 N17: buildBonusArray filters items but deliberately keeps
+        // the original keys (stable form mapping) — the keys are sparse,
+        // so a sequential 0..count loop both misses the tail and hits
+        // undefined keys. Iterate the array itself.
+        foreach ($allBonus as $i => $bonusarray) {
             if (
                 ($bonusarray['art'] === 'gift_1' && $bonusgiftBonus === 'no')
                 || ($bonusarray['art'] === 'cancel_hr' && ! HitAndRun::getIsEnabled())
@@ -421,7 +436,7 @@ final class BonusPageService
             userId: $actor->id,
             officialAdditionFactor: $bonusTableResult['has_official_addition'] ? (string) $bonusTableResult['official_addition_factor'] : null,
             haremAdditionFactor: $bonusTableResult['has_harem_addition'] ? (string) $bonusTableResult['harem_addition_factor'] : null,
-            summaryTable: SafeHtml::fromTrustedHtml((string) $bonusTableResult['table']),
+            summaryTable: $bonusTableResult['table'],
             uploadtorrentBonus: (float) SiteConfig::current()->bonus->uploadTorrent(),
             starttopicBonus: SiteConfig::current()->bonus->startTopic(),
             makepostBonus: SiteConfig::current()->bonus->makePost(),

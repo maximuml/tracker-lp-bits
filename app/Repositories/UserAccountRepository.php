@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
@@ -103,7 +104,10 @@ final class UserAccountRepository extends BaseRepository
     /** @param  array<string, mixed>  $fields */
     public function updateById(int $id, array $fields): int
     {
-        return User::query()->where('id', $id)->update($fields);
+        $result = User::query()->where('id', $id)->update($fields);
+        UserPartitionSync::sync($id, $fields);
+
+        return $result;
     }
 
     /**
@@ -114,7 +118,15 @@ final class UserAccountRepository extends BaseRepository
      */
     public function updateByIdAndStatus(int $id, int|string $status, array $fields): int
     {
-        return User::query()->where('id', $id)->where('status', $status)->update($fields);
+        $result = User::query()->where('id', $id)->where('status', $status)->update($fields);
+        // Mirrored unconditionally like every delta-free writer: a lost
+        // CAS race updates zero users rows, and the partition upsert is a
+        // same-value rewrite for the columns that did not change.
+        if ($result > 0) {
+            UserPartitionSync::sync($id, $fields);
+        }
+
+        return $result;
     }
 
     public function incrementAuthVersion(int $id): int
@@ -141,7 +153,7 @@ final class UserAccountRepository extends BaseRepository
     public function pluckIdsByUsernameLike(string $term): array
     {
         return User::query()
-            ->where('username', 'LIKE', '%'.$term.'%')
+            ->where('username', 'LIKE', '%'.addcslashes($term, '%_\\').'%')
             ->pluck('id')
             ->all();
     }

@@ -6,7 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PeerRequest;
 use App\Http\Resources\PeerResource;
+use App\Models\Torrent;
 use App\Services\TorrentStatsService;
+use Illuminate\Support\Facades\Gate;
 
 class PeerController extends Controller
 {
@@ -31,6 +33,9 @@ class PeerController extends Controller
             'seeder_list' => [],
             'leecher_list' => [],
         ];
+        // Audit5 N13: same view policy as the details page.
+        $torrent = Torrent::findOrFail((int) $request->torrent_id);
+        Gate::forUser($request->user())->authorize('view', $torrent);
         $result = $this->statsService->listPeers($request->torrent_id);
         if ($result['seeder_list']->isNotEmpty()) {
             $response['seeder_list'] = PeerResource::collection($result['seeder_list']);

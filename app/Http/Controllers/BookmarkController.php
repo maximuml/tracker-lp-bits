@@ -6,10 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BookmarkRequest;
 use App\Http\Resources\BookmarkResource;
+use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\BookmarkRepository;
 use App\Support\Locale;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class BookmarkController extends Controller
 {
@@ -31,6 +33,7 @@ class BookmarkController extends Controller
         if (! $user instanceof User) {
             throw new \RuntimeException('unauthenticated');
         }
+        Gate::forUser($user)->authorize('view', Torrent::query()->findOrFail((int) $request->torrent_id));
         $result = $this->repository->add($user, $request->torrent_id);
         $resource = new BookmarkResource($result);
 

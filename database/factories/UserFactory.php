@@ -117,4 +117,22 @@ class UserFactory extends Factory
             'enabled' => UserEnabled::NO->value,
         ]);
     }
+
+    /**
+     * Hash the factory password with argon2id instead of legacy md5.
+     *
+     * The md5 default exists so tests can exercise the legacy-hash
+     * upgrade path; seeded fixture users should not hit it — the first
+     * real login rehashes and flags must_change_password, redirecting
+     * them to the security page.
+     *
+     * @return $this
+     */
+    public function argon2id(): self
+    {
+        return $this->state(fn (array $attributes) => [
+            'passhash' => PasswordHasher::hash('123456'),
+            'passhash_algo' => PasswordHasher::ALGO_ARGON2ID,
+        ]);
+    }
 }

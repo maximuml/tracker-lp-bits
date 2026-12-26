@@ -10,7 +10,6 @@ use App\Models\SearchBox;
 use App\Models\Setting;
 use App\Repositories\SearchPageRepository;
 use App\Repositories\TorrentListingRepository;
-use App\Services\UsersearchPageService;
 use App\Support\Cache;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
@@ -30,7 +29,6 @@ use Illuminate\View\View;
 class SearchController extends BasePageController
 {
     public function __construct(
-        private readonly UsersearchPageService $usersearchPageService,
         private readonly SearchPageRepository $searchPageRepository,
         private readonly ActorContext $actor,
         private readonly TorrentListViewFactory $torrentListFactory,
@@ -69,13 +67,6 @@ class SearchController extends BasePageController
         );
 
         return $this->renderPage($request, 'search', true, ['vm' => $vm]);
-    }
-
-    public function usersearch(Request $request): View|Response|RedirectResponse
-    {
-        return $this->renderPage($request, 'usersearch', true, [
-            'vm' => $this->usersearchPageService->build($request),
-        ]);
     }
 
     public function tags(Request $request): View|RedirectResponse

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Announce;
 
+use App\Contracts\PeerLimitGuardInterface;
 use App\DTOs\Announce\AnnounceUser;
 use App\DTOs\AnnounceRequestDto;
 use App\Exceptions\TrackerException;
@@ -51,16 +52,16 @@ final class PeerLifecycle
     /** @var array<string, mixed> */
     private array $torrentUpdate = [];
 
-    private readonly PeerLimitGuard $limitGuard;
+    private readonly PeerLimitGuardInterface $limitGuard;
 
     private readonly TorrentStatsService $torrentStats;
 
     /**
      * @param  array<string, mixed>  $torrent
      */
-    public function __construct(AnnounceRequestDto $dto, array $torrent, AnnounceUser $user, string $dt, TorrentStatsService $torrentStats)
+    public function __construct(AnnounceRequestDto $dto, array $torrent, AnnounceUser $user, string $dt, TorrentStatsService $torrentStats, PeerLimitGuardInterface $limitGuard)
     {
-        $this->limitGuard = new PeerLimitGuard($dto, $torrent);
+        $this->limitGuard = $limitGuard;
         $this->torrentStats = $torrentStats;
         $this->user = $user;
         $this->dt = $dt;
@@ -319,9 +320,9 @@ final class PeerLifecycle
             if ($this->seeder !== (int) ($this->self['seeder'] ?? 0)) {
                 if ($this->seeder === 1) {
                     $this->torrentUpdate['seeders'] = DB::raw('seeders + 1');
-                    $this->torrentUpdate['leechers'] = DB::raw('leechers - 1');
+                    $this->torrentUpdate['leechers'] = DB::raw('GREATEST(leechers - 1, 0)');
                 } else {
-                    $this->torrentUpdate['seeders'] = DB::raw('seeders - 1');
+                    $this->torrentUpdate['seeders'] = DB::raw('GREATEST(seeders - 1, 0)');
                     $this->torrentUpdate['leechers'] = DB::raw('leechers + 1');
                 }
             }
@@ -339,7 +340,7 @@ final class PeerLifecycle
         $deleted = Peer::query()->where('id', (int) ($this->self['id'] ?? 0))->delete();
         if ($deleted) {
             $this->torrentUpdate[((int) ($this->self['seeder'] ?? 0)) === 1 ? 'seeders' : 'leechers'] = DB::raw(
-                ((int) ($this->self['seeder'] ?? 0)) === 1 ? 'seeders - 1' : 'leechers - 1'
+                ((int) ($this->self['seeder'] ?? 0)) === 1 ? 'GREATEST(seeders - 1, 0)' : 'GREATEST(leechers - 1, 0)'
             );
 
             if (! empty($this->snatchInfo)) {

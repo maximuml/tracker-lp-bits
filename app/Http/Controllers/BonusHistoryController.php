@@ -59,7 +59,10 @@ class BonusHistoryController extends BasePageController
         }
 
         if ($uid != ($this->actor->id)) {
-            $allowed = Permission::can(PermissionEnum::VIEW_USER_HISTORY, $user);
+            // Audit5 N05: the check must evaluate the VIEWER's permission,
+            // not the history owner's — passing $user here let anyone read
+            // a staff member's history while staff got 403 on user histories.
+            $allowed = Permission::can(PermissionEnum::VIEW_USER_HISTORY);
             if (! $allowed) {
                 return $this->abortResponse('Error', 'Permission denied.');
             }

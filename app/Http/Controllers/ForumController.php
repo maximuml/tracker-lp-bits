@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Auth\Permission;
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\DTOs\Forum\StoreForumDto;
 use App\DTOs\Forum\UpdateForumDto;
+use App\Enums\Permission\PermissionEnum;
 use App\Http\Requests\ForumDeletePostRequest;
 use App\Http\Requests\ForumDeleteTopicRequest;
 use App\Http\Requests\ForumMoveTopicRequest;
@@ -20,6 +22,7 @@ use App\Services\ForumPageService;
 use App\Services\ForumService;
 use App\Support\Avatar;
 use App\Support\Format;
+use App\Support\Html\SafeHtml;
 use App\Support\Pagination;
 use App\Support\Time;
 use App\Support\UserDisplay;
@@ -170,10 +173,17 @@ class ForumController extends BasePageController
                 $parentUrl = "/web/offers?id={$parentId}&off_details=1#cid{$commentId}";
             }
             $row['parentUrl'] = $parentUrl;
-            $avatar = $showAvatars ? htmlspecialchars(trim((string) ($row['avatar'] ?? ''))) : '';
-            $row['avatarHtml'] = UserDisplay::avatarImageWithContext(Avatar::forUser((int) ($row['user'] ?? 0), $avatar));
-            $row['usernameHtml'] = $userDisplayMap[(int) ($row['user'] ?? 0)]
-                ?? UserDisplay::username((int) ($row['user'] ?? 0), false, true, true, false, false, true);
+            // Audit5 N06: anonymous comments must not reveal the author here
+            // either — same reveal rule as the API (self or viewanonymous).
+            $hideAuthor = ! empty($row['anonymous'])
+                && (int) ($row['user'] ?? 0) !== (int) $this->actor->id
+                && ! Permission::can(PermissionEnum::VIEW_ANONYMOUS);
+            $avatar = $showAvatars && ! $hideAuthor ? trim((string) ($row['avatar'] ?? '')) : ''; // Audit3-7: no read-layer escaping — output layer escapes
+            $row['avatarHtml'] = UserDisplay::avatarImageWithContext(Avatar::forUser($hideAuthor ? 0 : (int) ($row['user'] ?? 0), $avatar));
+            $row['usernameHtml'] = $hideAuthor
+                ? SafeHtml::fromPlainText((string) __('functions.text_anonymous'))
+                : ($userDisplayMap[(int) ($row['user'] ?? 0)]
+                    ?? UserDisplay::username((int) ($row['user'] ?? 0), false, true, true, false, false, true));
             $row['timeHtml'] = Time::formatHtml((string) ($row['added'] ?? ''));
             $row['commentHtml'] = Format::formatComment((string) ($row['text'] ?? ''));
         }

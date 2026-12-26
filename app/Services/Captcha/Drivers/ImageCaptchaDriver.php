@@ -63,11 +63,9 @@ class ImageCaptchaDriver implements CaptchaDriverInterface
             throw new CaptchaValidationException('Missing captcha parameters.');
         }
 
-        $dateline = $this->regImageRepository->findDateline($imagehash, $imagestring);
+        if (! $this->regImageRepository->consumeValid($imagehash, $imagestring)) {
+            $this->deleteByHash($imagehash);
 
-        $this->deleteByHash($imagehash);
-
-        if (empty($dateline)) {
             throw new CaptchaValidationException('Invalid captcha response.');
         }
 
@@ -76,8 +74,12 @@ class ImageCaptchaDriver implements CaptchaDriverInterface
 
     public function issue(): string
     {
-        $random = Strings::randomCode((int) 6);
-        $imagehash = hash('xxh128', $random);
+        $random = Strings::randomCode(6);
+        // Audit5 N10: the identifier must not be derivable from the answer —
+        // xxh128 of a 6-char code is brute-forced in seconds, letting a
+        // solver precompute every hash/answer pair without ever looking at
+        // an image. Random identifier, answer stays server-side only.
+        $imagehash = bin2hex(random_bytes(16));
         $dateline = time();
         $this->regImageRepository->insert([
             'imagehash' => $imagehash,

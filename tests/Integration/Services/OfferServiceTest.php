@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tests\Integration\Services;
 
 use App\DTOs\Auth\ActorContext;
+use App\Enums\OfferVote;
+use App\Enums\UserClass;
+use App\Exceptions\InsufficientPermissionException;
+use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\OfferCommentRepository;
 use App\Repositories\OfferRepository;
@@ -15,6 +19,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Tests\Attributes\TestCategory;
@@ -246,6 +251,26 @@ final class OfferServiceTest extends TestCase
         $this->assertServiceThrows($request);
     }
 
+    public function test_handle_create_external_entrypoint_throws_permission_exception(): void
+    {
+        // Infection kill for the PublicVisibility mutant on handleCreate:
+        // the controller invokes this method externally, so tightening its
+        // visibility must surface as an Error here rather than the domain
+        // exception — a generic catch would let the mutant escape.
+        $this->unauthenticatedUser();
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'new_offer' => 1,
+            'name' => 'Test Offer',
+            'type' => 1,
+            'body' => 'Description',
+        ]);
+
+        $this->expectException(InsufficientPermissionException::class);
+        $this->service->handleCreate($request);
+    }
+
     // --- handleAllow: permission denied ---
 
     public function test_handle_allow_throws_without_permission(): void
@@ -403,6 +428,78 @@ final class OfferServiceTest extends TestCase
         $this->assertSame(0, DB::table('offers')->where('id', $offerId)->count());
     }
 
+    public function test_handle_delete_cascades_votes_and_comments(): void
+    {
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId);
+        DB::table('offervotes')->insert(['offerid' => $offerId, 'userid' => $userId, 'vote' => OfferVote::YEAH->value]);
+        DB::table('comments')->insert([
+            'user' => $userId,
+            'offer' => $offerId,
+            'added' => now()->toDateTimeString(),
+            'text' => 'a comment',
+        ]);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'del_offer' => 1,
+            'id' => $offerId,
+            'sure' => 1,
+            'reason' => '',
+        ]);
+
+        $this->callService($request);
+
+        $this->assertSame(0, DB::table('offervotes')->where('offerid', $offerId)->count());
+        $this->assertSame(0, DB::table('comments')->where('offer', $offerId)->count());
+    }
+
+    public function test_staff_deleting_others_offer_notifies_owner(): void
+    {
+        $ownerId = $this->createUser();
+        $staffId = $this->createUser(['class' => UserClass::ADMINISTRATOR->value]);
+        $offerId = $this->insertOffer($ownerId, ['name' => 'My precious offer']);
+        Auth::guard('nexus-web')->setUser(User::find($staffId));
+        $this->authenticatedUser(['id' => $staffId, 'username' => 'staffuser', 'class' => UserClass::ADMINISTRATOR->value]);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'del_offer' => 1,
+            'id' => $offerId,
+            'sure' => 1,
+            'reason' => 'spam',
+        ]);
+
+        $result = $this->callService($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $result);
+        $notification = DB::table('messages')->where('receiver', $ownerId)->first();
+        $this->assertNotNull($notification);
+        $this->assertStringContainsString('My precious offer', (string) $notification->msg);
+        $this->assertStringContainsString('staffuser', (string) $notification->msg);
+        $this->assertStringContainsString('spam', (string) $notification->msg);
+    }
+
+    public function test_owner_deleting_own_offer_gets_no_notification(): void
+    {
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'del_offer' => 1,
+            'id' => $offerId,
+            'sure' => 1,
+            'reason' => '',
+        ]);
+
+        $this->callService($request);
+
+        $this->assertSame(0, DB::table('messages')->where('receiver', $userId)->count());
+    }
+
     // --- handleEdit: invalid take_off_edit value ---
 
     public function test_handle_edit_throws_for_invalid_take_off_edit_value(): void
@@ -481,5 +578,52 @@ final class OfferServiceTest extends TestCase
         $offer = DB::table('offers')->where('id', $offerId)->first();
         $this->assertNotNull($offer);
         $this->assertSame('Updated Name', $offer->name);
+    }
+
+    public function test_handle_edit_rejects_name_of_another_offer(): void
+    {
+        // Audit2-4 regression: renaming an offer onto an existing offer's
+        // name must be rejected exactly like on create — the edit path had
+        // no uniqueness check at all.
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId, ['name' => 'My Offer']);
+        $this->insertOffer($userId, ['name' => 'Taken Name']);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'take_off_edit' => 1,
+            'id' => $offerId,
+            'name' => 'Taken Name',
+            'body' => 'Updated description',
+            'category' => 1,
+        ]);
+
+        $this->assertServiceThrows($request);
+
+        $offer = DB::table('offers')->where('id', $offerId)->first();
+        $this->assertNotNull($offer);
+        $this->assertSame('My Offer', $offer->name);
+    }
+
+    public function test_handle_edit_allows_keeping_the_same_name(): void
+    {
+        // Renaming to one's own current name is not a collision.
+        $userId = $this->createUser();
+        $offerId = $this->insertOffer($userId, ['name' => 'Same Name']);
+        $this->authenticatedUser(['id' => $userId, 'username' => 'testuser']);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'take_off_edit' => 1,
+            'id' => $offerId,
+            'name' => 'Same Name',
+            'body' => 'Updated description',
+            'category' => 1,
+        ]);
+
+        $result = $this->callService($request);
+
+        $this->assertInstanceOf(RedirectResponse::class, $result);
     }
 }

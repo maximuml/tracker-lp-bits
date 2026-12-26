@@ -102,7 +102,7 @@ final class AccessGate
 
         if ($maxuserscheck) {
             $userCount = $this->authRepository->countUsers();
-            if ($userCount >= $settings['maxusers']) {
+            if ((int) $settings['maxusers'] > 0 && $userCount >= $settings['maxusers']) {
                 PageResponses::abort(
                     __('functions.std_sorry'),
                     __('functions.std_account_limit_reached'),
@@ -115,7 +115,8 @@ final class AccessGate
         if ($ipcheck) {
             $ip = $context->ip;
             $ipCount = $this->authRepository->countUsersByIp($ip);
-            if ($ipCount > $settings['maxip']) {
+            $maxIp = (int) $settings['maxip'];
+            if ($maxIp > 0 && $ipCount >= $maxIp) {
                 PageResponses::abort(
                     __('functions.std_sorry'),
                     view('components.auth.ip_used_many_times', ['ip' => $ip, 'siteName' => Setting::getSiteName()])->render(),

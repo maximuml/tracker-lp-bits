@@ -124,7 +124,13 @@ class HitAndRun extends NexusModel
             return '---';
         }
         $inspectTime = HitAndRun::getConfig('inspect_time');
-        $diffInSeconds = Carbon::now()->diffInSeconds($this->created_at->addHours(intval($inspectTime)), true);
+        $deadline = $this->created_at->copy()->addHours(intval($inspectTime));
+        // Audit5 N34: the absolute diff grows again once the deadline has
+        // passed — time left is zero from that moment on.
+        if (Carbon::now()->gte($deadline)) {
+            return Format::prettyTimeWithLocale(0);
+        }
+        $diffInSeconds = Carbon::now()->diffInSeconds($deadline);
 
         return Format::prettyTimeWithLocale($diffInSeconds);
     }

@@ -4,11 +4,13 @@
 
 @section('content')
 <x-page :title="'User ban log'" width="list">
+    @if ($vm->isModerator)
     <form id="filterForm" action="{{ $vm->serverRequestUri }}" method="get">
         <input id="q" type="text" name="q" value="{{ $vm->q }}" placeholder="{{ __('log.aria_username') }}" aria-label="{{ __('log.aria_username') }}">
         <button type="submit" class="nx-btn nx-btn--primary">{{ __('functions.submit_submit') }}</button>
         <input type="reset" class="nx-btn js-filter-reset">
     </form>
+    @endif
 <x-data-table caption="User ban log" captionHidden>
     <x-slot:head><thead><tr>
         @foreach ($vm->header as $label)

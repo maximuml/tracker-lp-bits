@@ -4,6 +4,7 @@
  * subset legacy pages call:
  *   layer.alert(msg, opts?, yes?)            — Info dialog, OK button
  *   layer.confirm(msg, opts, yes)            — OK/Cancel
+ *   layer.prompt(opts, yes, cancel?)         — Native <dialog> text prompt(s)
  *   layer.open({type:1, title, content, btn, btnAlign, yes})
  *                                            — content is a DOM Node
  *     (element or <template>.content fragment) cloned into the body
@@ -139,6 +140,114 @@
                 if (res !== false) { closeDlg(s.dlg); }
             });
             idx = register(s.dlg);
+            return idx;
+        },
+        prompt: function (opts, yes, cancel) {
+            var o = typeof opts === 'string' ? { title: opts, label: opts } : (opts || {});
+            var multi = Array.isArray(o.fields) && o.fields.length > 0;
+            var specs = multi ? o.fields : [{
+                name: 'value',
+                label: o.label || '',
+                value: o.value || '',
+                placeholder: o.placeholder || '',
+                required: !!o.required,
+                disallowBareScheme: !!o.disallowBareScheme,
+                type: o.type || 'text'
+            }];
+            var s = shell(o.title || opt('confirm', 'title', 'Input'));
+            var form = mk('form', 'nx-modal__form');
+            form.setAttribute('novalidate', '');
+            var inputs = [];
+            var prefix = 'nx-prompt-' + (seq + 1) + '-';
+
+            specs.forEach(function (spec, i) {
+                var field = mk('div', 'nx-field');
+                var id = prefix + i;
+                if (spec.label) {
+                    var lbl = mk('label', 'nx-field__label', spec.label);
+                    lbl.setAttribute('for', id);
+                    field.appendChild(lbl);
+                }
+                var inp = mk('input', 'nx-field__input');
+                inp.type = spec.type || 'text';
+                inp.id = id;
+                inp.name = spec.name || ('field' + i);
+                inp.value = spec.value !== undefined && spec.value !== null ? String(spec.value) : '';
+                if (spec.placeholder) { inp.placeholder = spec.placeholder; }
+                if (spec.required) { inp.required = true; }
+                field.appendChild(inp);
+                form.appendChild(field);
+                inputs.push({ el: inp, spec: spec });
+            });
+
+            var errEl = mk('p', 'nx-field__error');
+            errEl.setAttribute('role', 'alert');
+            errEl.hidden = true;
+            form.appendChild(errEl);
+            s.body.appendChild(form);
+
+            var idx;
+            var settled = false;
+            var labels = o.btn || opt('confirm', 'btn', ['OK', 'Cancel']);
+
+            function submit() {
+                var missing = [];
+                var firstBad = null;
+                var values = {};
+                inputs.forEach(function (item) {
+                    var val = item.el.value.trim();
+                    var empty = val === '' || (item.spec.disallowBareScheme && /^https?:\/\/$/i.test(val));
+                    item.el.removeAttribute('aria-invalid');
+                    if (item.spec.required && empty) {
+                        item.el.setAttribute('aria-invalid', 'true');
+                        if (!firstBad) { firstBad = item.el; }
+                        missing.push(item.spec.label || item.spec.name);
+                    }
+                    values[item.spec.name] = item.el.value;
+                });
+                if (missing.length > 0) {
+                    errEl.textContent = (o.errorPrefix ? o.errorPrefix + ' ' : '') + missing.join(', ');
+                    errEl.hidden = false;
+                    if (firstBad) { firstBad.focus(); }
+                    return;
+                }
+                errEl.hidden = true;
+                var payload = multi ? values : inputs[0].el.value;
+                var res = yes ? yes(payload, idx) : undefined;
+                if (res !== false) {
+                    settled = true;
+                    closeDlg(s.dlg);
+                }
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                submit();
+            });
+            form.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target && e.target.tagName === 'INPUT') {
+                    e.preventDefault();
+                    submit();
+                }
+            });
+            addBtn(s.btns, labels[0], o.btnAlign, submit);
+            addBtn(s.btns, labels[1] || 'Cancel', o.btnAlign, function () {
+                settled = true;
+                var res = cancel ? cancel(idx) : undefined;
+                if (res !== false) { closeDlg(s.dlg); }
+            });
+            s.dlg.addEventListener('close', function () {
+                if (!settled && cancel) {
+                    settled = true;
+                    cancel(idx);
+                }
+            });
+
+            idx = register(s.dlg);
+            if (inputs.length > 0) {
+                inputs[0].el.focus();
+                if (inputs[0].el.value) { inputs[0].el.select(); }
+            }
             return idx;
         },
         load: function () {

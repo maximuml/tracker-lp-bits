@@ -123,15 +123,14 @@ test('stylesheet × scheme sweep screenshots all combinations', async ({ page })
         // Classic is the base cascade and emits no pack link.
         await expect(page.locator('link[href*="styles/Unshatter"]')).toHaveCount(ss.packLink ? 1 : 0);
 
-        // Classic boxed chrome shares the modern.css palette: its
-        // theme.css (legacy component rules only) no longer overrides
-        // --nxm-*, so a boxed page's body bg matches the modern scheme.
+        // Classic boxed chrome shares the modern.css palette and ships no
+        // separate pack stylesheet, so a boxed page's body bg matches modern.
         if (ss.name === 'Classic') {
           await page.goto('/faq.php', { waitUntil: 'networkidle' });
           const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
           const expected = scheme === 'dark' ? 'rgb(21, 26, 32)' : 'rgb(244, 245, 247)';
           expect(bg, `Classic/${scheme} body bg — boxed page must use the modern palette`).toBe(expected);
-          await expect(page.locator('link[href*="styles/Classic/theme.css"]')).toHaveCount(1);
+          await expect(page.locator('link[href*="styles/Classic/theme.css"]')).toHaveCount(0);
           await page.goto('/index.php', { waitUntil: 'networkidle' });
         }
 
@@ -153,10 +152,10 @@ test('admin panel renders both light and dark schemes', async ({ page }) => {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   await page.goto('/nexusphp', { waitUntil: 'networkidle' });
 
-  const original = await page.evaluate(() => localStorage.getItem('theme'));
+  const original = await page.evaluate(() => localStorage.getItem('filament:theme:mode'));
   try {
     for (const scheme of SCHEMES) {
-      await page.evaluate((v) => localStorage.setItem('theme', v), scheme);
+      await page.evaluate((v) => localStorage.setItem('filament:theme:mode', v), scheme);
       await page.reload({ waitUntil: 'networkidle' });
       const isDark = await page.evaluate(
         () => document.documentElement.classList.contains('dark'),
@@ -166,7 +165,7 @@ test('admin panel renders both light and dark schemes', async ({ page }) => {
     }
   } finally {
     await page.evaluate(
-      (v) => (v === null ? localStorage.removeItem('theme') : localStorage.setItem('theme', v)),
+      (v) => (v === null ? localStorage.removeItem('filament:theme:mode') : localStorage.setItem('filament:theme:mode', v)),
       original,
     );
   }

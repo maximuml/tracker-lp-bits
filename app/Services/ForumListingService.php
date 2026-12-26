@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumIndexReaderInterface;
+use App\Contracts\ForumLookupServiceInterface;
 use App\Contracts\Repositories\PostRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserTimeType;
@@ -37,11 +39,11 @@ use Illuminate\Http\Request;
 final class ForumListingService
 {
     public function __construct(
-        private readonly ForumIndexService $index,
+        private readonly ForumIndexReaderInterface $index,
         private readonly ?NexusCache $cache,
         private readonly TopicRepository $topicRepository,
         private readonly PostRepositoryInterface $postRepository,
-        private readonly ForumLookupService $forumLookup,
+        private readonly ForumLookupServiceInterface $forumLookup,
     ) {}
 
     /**
@@ -62,7 +64,7 @@ final class ForumListingService
         }
 
         $forumname = (string) ($row['name'] ?? '');
-        $forummoderators = $this->forumLookup->moderators($forumid, false);
+        $forummoderatorsHtml = $this->forumLookup->moderatorsHtml($forumid);
         $searchRaw = request()->query('search') ?? '';
         $search = trim(is_scalar($searchRaw) ? (string) $searchRaw : '');
 
@@ -219,7 +221,7 @@ final class ForumListingService
                     'content' => SafeHtml::fromPlainText(__('forums.text_last_posted_by'))
                         ->append(UserDisplay::username($lpuserid))
                         ->append($lastposttime),
-                    'contentTail' => SafeHtml::fromTrustedHtml($lptext),
+                    'contentTail' => SafeHtml::fromRenderedContent($lptext),
                 ];
             }
 
@@ -265,7 +267,7 @@ final class ForumListingService
             forumId: $forumid,
             forumName: $forumname,
             mayPost: $maypost,
-            moderators: $forummoderators !== '' ? SafeHtml::fromTrustedHtml($forummoderators) : null,
+            moderators: $forummoderatorsHtml,
             search: $search,
             sort: $sort,
             topics: $topics,
@@ -283,12 +285,14 @@ final class ForumListingService
         $beforepostid = (int) (request()->query('beforepostid') ?? 0);
         $maxresults = 25;
         $lastCatchup = (int) $actor->value('last_catchup', 0);
-        $unreadTopics = $this->topicRepository->getUnreadTopics($lastCatchup, $beforepostid ?: null, 100);
+        $unreadTopics = $this->topicRepository->getUnreadTopics($actor->id, $lastCatchup, $beforepostid ?: null, 100);
 
         $topics = [];
         $n = 0;
         $uc = UserDisplay::currentClass();
         $topiclastpost = 0;
+        $lastShownLastpost = 0;
+        $hasMore = false;
 
         foreach ($unreadTopics as $topic) {
             $arr = $topic->toArray();
@@ -308,6 +312,7 @@ final class ForumListingService
             }
             $n++;
             if ($n > $maxresults) {
+                $hasMore = true;
                 break;
             }
 
@@ -319,12 +324,16 @@ final class ForumListingService
                 forumId: $forumid,
                 forumName: (string) ($a['name'] ?? ''),
             );
+            // Audit F5: the continuation cursor must point at the last
+            // emitted row — the fetch uses a strict `<` comparison, so a
+            // cursor taken from the first unshown row skips exactly it.
+            $lastShownLastpost = $topiclastpost;
         }
 
         return new UnreadTopicsViewModel(
             siteName: SiteConfig::current()->basic->siteName(),
             topics: $topics,
-            moreBeforePostId: $n > $maxresults ? $topiclastpost : null,
+            moreBeforePostId: $hasMore && $lastShownLastpost > 0 ? $lastShownLastpost : null,
         );
     }
 

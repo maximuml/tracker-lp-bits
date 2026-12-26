@@ -160,8 +160,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         if (! Validators::isUsername($username)) {
             throw new \InvalidArgumentException("Invalid username: $username");
         }
-        $email = htmlspecialchars(trim($params['email']));
-        $email = Email::sanitizeForDisplay((string) $email);
+        $email = Email::sanitizeForDisplay(trim((string) $params['email']));
         if (! Email::isWellFormed((string) $email)) {
             throw new \InvalidArgumentException("Invalid email: $email");
         }
@@ -243,6 +242,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             'auth_version' => DB::raw('auth_version + 1'),
         ];
         User::query()->where('id', $user->id)->update($update);
+        // Audit5 N11: auth_version invalidates web cookies but Sanctum
+        // tokens survive a password reset — revoke them in the same step.
+        $user->tokens()->delete();
         Cache::clearUser((int) $user->id, '');
 
         return true;
@@ -349,6 +351,16 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function getByIds(array $ids, array $columns = ['*']): Collection
     {
+        // Audit D1: an explicit empty projection must not produce a SQL
+        // error — treat it as the default; a partial projection always
+        // carries id because the result is keyed by it.
+        if ($columns === []) {
+            $columns = ['*'];
+        }
+        if ($columns !== ['*'] && ! in_array('id', $columns, true)) {
+            $columns[] = 'id';
+        }
+
         return User::query()->find($ids, $columns)->keyBy('id');
     }
 

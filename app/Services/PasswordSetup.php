@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\Lang;
  */
 class PasswordSetup
 {
-    private const MIN_PASSWORD_LENGTH = 6;
+    public const MIN_PASSWORD_LENGTH = 6;
 
-    private const MAX_PASSWORD_LENGTH = 40;
+    public const MAX_PASSWORD_LENGTH = 40;
 
     public function __construct(
         private readonly PasskeyGenerator $passkeyGenerator,

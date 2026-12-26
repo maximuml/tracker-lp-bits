@@ -81,4 +81,22 @@ final class TorrentNameParserTest extends TestCase
         $this->assertSame('Docks', $result['event']);
         $this->assertSame('2005-11-16', $result['date']);
     }
+
+    public function test_parses_bare_date_without_parentheses(): void
+    {
+        $result = TorrentNameParser::parse('Linkin Park - Nürburg, Germany, Rock am Ring, 06.06.2004');
+
+        $this->assertSame('Linkin Park', $result['artist']);
+        $this->assertSame('Rock am Ring', $result['event']);
+        $this->assertSame('2004-06-06', $result['date']);
+    }
+
+    public function test_parses_live_at_style_without_dash(): void
+    {
+        $result = TorrentNameParser::parse('Linkin Park Live At Rock Am Ring, 06.06.2004');
+
+        $this->assertSame('Linkin Park', $result['artist']);
+        $this->assertSame('Rock Am Ring', $result['event']);
+        $this->assertSame('2004-06-06', $result['date']);
+    }
 }

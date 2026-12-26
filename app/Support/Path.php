@@ -68,6 +68,13 @@ final class Path
 
     public static function makeFolder(string $prefix, string $folderName, string $rootPath): string
     {
+        // ltrim only strips *leading* dots/slashes — reject embedded traversal
+        // segments so a caller-supplied folderName can't escape rootPath.
+        foreach (explode('/', $folderName) as $segment) {
+            if ($segment === '..') {
+                throw new \InvalidArgumentException("Invalid folder name: {$folderName}");
+            }
+        }
         $path = $rootPath.ltrim($prefix.$folderName, './');
         if (! is_dir($path)) {
             mkdir($path, 0777, true);

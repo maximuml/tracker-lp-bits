@@ -61,29 +61,9 @@ table.main {
     border-top: 1px solid var(--nxm-border, rgba(127,127,127,.2));
 }
 
-.lt-grid .lt-seed { color: var(--nxm-success, #2fad2f); font-weight: bold; }
-
-.lt-grid .lt-leech { color: var(--nxm-danger, #d04848); font-weight: bold; }
-
-.gray { color: var(--nxm-muted, #aca899); text-decoration: underline; }
-
-.nx-field {margin-bottom:12px}
-
-.nx-field__label {display:block;margin-bottom:4px;font-weight:bold}
-
-.nx-field__required {color:var(--nxm-danger,#c00)}
-
-.nx-field__input {box-sizing:border-box;width:100%;padding:4px 6px;border:1px solid var(--nxm-border,#bbb);border-radius:3px}
-
-.nx-field__input[aria-invalid="true"] {border-color:var(--nxm-danger,#c00)}
-
-.nx-field__error {margin:4px 0 0;color:var(--nxm-danger,#c00);font-size:12px}
-
-.nx-field__help {margin:4px 0 0;color:var(--nxm-text-dim,#666);font-size:12px}
-
-/* .nx-btn lives in modern.css (unlayered always wins over this layer) —
-   the duplicate contract recipe was removed to stop the drift flagged
-   in the UI-07 audit. */
+/* .lt-grid .lt-seed/.lt-leech, .gray, .nx-field*, .nx-btn, and
+   .nx-modal__header/__title/__close live in modern.css (unlayered always
+   wins over this layer) — duplicate recipes removed to prevent drift. */
 
 .nx-table-wrap {overflow-x:auto}
 
@@ -109,12 +89,6 @@ table.main {
 }
 
 .nx-modal__box {position:relative;max-width:520px;margin:10vh auto;background:var(--nxm-surface,#fff);color:var(--nxm-text,#222);border-radius:4px;padding:16px}
-
-.nx-modal__header {display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-
-.nx-modal__title {margin:0;font-size:16px}
-
-.nx-modal__close {border:none;background:none;font-size:20px;cursor:pointer;line-height:1;padding:4px 8px;color:inherit}
 
 .nx-empty {padding:24px;text-align:center;color:var(--nxm-text-dim,#666)}
 
@@ -269,21 +243,7 @@ table.main {
     --nxm-highlight-ok: #1b5e20;
 }
 
-/* The same interactive-state recipe modern.css applies — unlayered so it
-   survives on boxed-variant pages that do not load modern.css. */
-:focus-visible { outline: var(--nxm-focus-outline); outline-offset: 2px; }
-:is(input, textarea, select):disabled { opacity: var(--nxm-disabled-opacity); cursor: default; }
-:is(input, textarea, select)[aria-invalid="true"] { border-color: var(--nxm-danger); }
-
-/* Legacy-fallback rules drained from styles/nexus.css (retired): identical
-   rendering for boxed-variant pages that never load modern.css. */
-img.hitandrun {
-    width: 35px;
-    height: 12px;
-    background: url(/styles/icons.gif) no-repeat -100px -171px;
-    margin-left: 0.5em;
-}
-
+/* Legacy-fallback rules drained from styles/nexus.css (retired). */
 details:not(.nxm-more):not(.nxm-usermenu):not(.nxm-filters):not(.nx-bshop__info) > summary {
     width: fit-content;
     line-height: 28px;
@@ -293,10 +253,6 @@ details:not(.nxm-more):not(.nxm-usermenu):not(.nxm-filters):not(.nx-bshop__info)
     background-color: var(--nxm-info-bg, rgba(77, 108, 153, 0.1));
     padding: 0 10px;
     transition: margin .15s ease-out;
-}
-
-.layui-layer {
-    color: black;
 }
 
 .layer-form {
@@ -532,79 +488,156 @@ table.msg-alert td a:link, table.msg-alert td a:visited { color: var(--nxm-accen
 .lt-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* Poster-grid listing (torrents.php grid view) — .lt-card extensions. */
-.nxm-tgrid .lt-card { position: relative; }
+/* Poster-grid listing (torrents.php grid view) — horizontal media cards. */
+.nxm-tgrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 8px 0 16px;
+    align-items: start;
+}
 
-.nxm-tgrid .lt-card--sticky { border-left: 3px solid var(--nxm-warning, #d0a020); }
-
-.nxm-tgrid .lt-coverwrap { position: relative; }
-
-.nxm-tgrid .lt-badges {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    z-index: 2;
+.nxm-tcard {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    max-width: calc(100% - 60px);
-    pointer-events: none;
+    gap: 14px;
+    padding: 14px;
+    border: 1px solid var(--nxm-border);
+    border-radius: calc(var(--nxm-radius) + 4px);
+    background: var(--nxm-surface);
+    transition: border-color .12s ease;
 }
 
-.nxm-tgrid .lt-stats {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 2;
-    display: flex;
-    gap: 10px;
-    padding: 14px 8px 4px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #fff;
-    background: linear-gradient(transparent, rgba(0, 0, 0, .75));
-    pointer-events: none;
-}
+.nxm-tcard:hover { border-color: color-mix(in srgb, var(--nxm-accent) 55%, var(--nxm-border)); }
 
-.nxm-tgrid .lt-cover-empty .lt-stats { display: none; }
+.nxm-tcard--sticky { border-left: 3px solid var(--nxm-warning, #d0a020); }
 
-.nxm-tgrid .lt-acts {
-    position: absolute;
-    right: 6px;
-    bottom: 30px;
-    z-index: 3;
-    display: flex;
-    gap: 6px;
-    opacity: 0;
-    transition: opacity .15s;
-}
+.nxm-tcard.bg-nxm-highlight { background: color-mix(in srgb, var(--nxm-highlight) 15%, var(--nxm-surface)); }
+.nxm-tcard.bg-nxm-highlight-ok { background: color-mix(in srgb, var(--nxm-highlight-ok) 15%, var(--nxm-surface)); }
 
-.nxm-tgrid .lt-cover.lt-cover-empty + .lt-acts { top: 6px; bottom: auto; }
-.nxm-tgrid .lt-cover.lt-cover-empty .lt-type { top: auto; bottom: 6px; }
-
-.nxm-tgrid .lt-card:hover .lt-acts,
-.nxm-tgrid .lt-card:focus-within .lt-acts { opacity: 1; }
-
-@media (hover: none) {
-    .nxm-tgrid .lt-acts { opacity: 1; }
-}
-
-.nxm-tgrid .lt-act {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 4px;
-    background: rgba(0, 0, 0, .72);
-    color: #fff;
+.nxm-tcard__cover {
+    position: relative;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 114px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--nxm-surface-alt);
+    display: grid;
+    place-items: center;
     text-decoration: none;
 }
 
-.nxm-tgrid .lt-act a, .nxm-tgrid .lt-act .nxm-bookmark { display: inline-flex; }
+.nxm-tcard__cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
-.nxm-tgrid .lt-progress { padding: 0 8px 6px; }
+.nxm-tcard__cover img.lt-broken { display: none; }
+
+.nxm-tcard__fallback { display: grid; place-items: center; padding: 6px; text-align: center; }
+
+.nxm-tcard__main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nxm-tcard__title {
+    font-size: .95rem;
+    line-height: 1.3;
+    color: var(--nxm-accent-text, var(--nxm-accent));
+    text-decoration: none;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+}
+
+.nxm-tcard__title:hover { text-decoration: underline; }
+
+.nxm-tcard__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.nxm-tcard__cat { font-size: .78rem; color: var(--nxm-text-dim); }
+
+.nxm-tcard__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: baseline;
+    font-size: .82rem;
+    color: var(--nxm-muted);
+}
+
+.nxm-tcard__meta a { color: var(--nxm-accent-text, var(--nxm-accent)); text-decoration: none; }
+.nxm-tcard__meta a:hover { text-decoration: underline; }
+
+.nxm-tcard__dim { opacity: .55; }
+
+.nxm-tcard__foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.nxm-tcard__stats { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.nxm-tcard__stat {
+    font-size: .82rem;
+    color: var(--nxm-muted);
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.nxm-tcard__stat b { font-weight: 800; }
+.nxm-tcard__stat--s b { color: var(--nxm-success); }
+.nxm-tcard__stat--l b { color: var(--nxm-danger); }
+.nxm-tcard__stat--sn b { color: var(--nxm-muted); }
+
+.nxm-tcard__acts { margin-left: auto; display: flex; gap: 6px; }
+
+.nxm-tcard__act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--nxm-border);
+    background: var(--nxm-surface);
+    color: var(--nxm-text-dim);
+    text-decoration: none;
+}
+
+.nxm-tcard__act:hover { border-color: var(--nxm-accent); color: var(--nxm-accent-text, var(--nxm-accent)); }
+
+.nxm-tcard__act a, .nxm-tcard__act .nxm-bookmark { display: inline-flex; }
+
+.nxm-tcard__progress { padding-top: 2px; }
+
+@media (max-width: 60rem) {
+    .nxm-tgrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 40rem) {
+    .nxm-tcard { gap: 10px; padding: 10px; }
+    .nxm-tcard__cover { flex-basis: 64px; width: 64px; height: 88px; }
+}
 
 .fileicon { display:inline-block; box-sizing:border-box; min-width:38px; padding:1px 5px; margin-right:6px; border-radius:3px; font:10px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight:bold; letter-spacing:.3px; color:#fff; text-align:center; vertical-align:1px; text-transform:uppercase; }
 
@@ -656,21 +689,21 @@ img.nx-smiley { max-width: 25px; }
 
 .nx-color-blue { color: var(--nxm-accent-text, #0000ff); }
 
-.nx-color-gray { color: gray; }
+.nx-color-gray { color: var(--nxm-muted, gray); }
 
 .nx-color-white { color: #fff; }
 
-.nx-color-orange { color: orange; }
+.nx-color-orange { color: var(--nxm-warning, #b95c00); }
 
-.nx-color-1f7309 { color: #1f7309; }
+.nx-color-1f7309 { color: var(--nxm-success, #1f7309); }
 
-.nx-color-ca0226 { color: #ca0226; }
+.nx-color-ca0226 { color: var(--nxm-danger, #ca0226); }
 
 .nx-color-darkred { color: var(--nxm-danger, darkred); }
 
-.nx-color-purple { color: purple; }
+.nx-color-purple { color: #800080; }
 
-.nx-color-00cc66 { color: #00cc66; }
+.nx-color-00cc66 { color: var(--nxm-success, #00cc66); }
 
 .nx-size-1 { font-size: 10px; }
 
@@ -830,6 +863,31 @@ img.nx-smiley { max-width: 25px; }
 
 .nx-wait-10 { color: #ff0000; }
 
+:where(html[data-theme="dark"]) .nx-color-purple { color: #c79af0; }
+:where(html[data-theme="dark"]) .nx-wait-1 { color: #ffdada; }
+:where(html[data-theme="dark"]) .nx-wait-2 { color: #fccece; }
+:where(html[data-theme="dark"]) .nx-wait-3 { color: #f8c1c1; }
+:where(html[data-theme="dark"]) .nx-wait-4 { color: #f5b5b5; }
+:where(html[data-theme="dark"]) .nx-wait-5 { color: #f1a8a8; }
+:where(html[data-theme="dark"]) .nx-wait-6 { color: #ee9c9c; }
+:where(html[data-theme="dark"]) .nx-wait-7 { color: #ea8f8f; }
+:where(html[data-theme="dark"]) .nx-wait-8 { color: #e78383; }
+:where(html[data-theme="dark"]) .nx-wait-9 { color: #e37676; }
+:where(html[data-theme="dark"]) .nx-wait-10 { color: #e06a6a; }
+@media (prefers-color-scheme: dark) {
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-color-purple { color: #c79af0; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-1 { color: #ffdada; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-2 { color: #fccece; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-3 { color: #f8c1c1; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-4 { color: #f5b5b5; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-5 { color: #f1a8a8; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-6 { color: #ee9c9c; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-7 { color: #ea8f8f; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-8 { color: #e78383; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-9 { color: #e37676; }
+    :where(html:not([data-theme]), html[data-theme="auto"]) .nx-wait-10 { color: #e06a6a; }
+}
+
 .nx-inline-block { display: inline-block; }
 
 .nx-flex { display: flex; }
@@ -841,6 +899,12 @@ img.nx-smiley { max-width: 25px; }
 .nx-flex-center { display: flex; justify-content: center; }
 
 .nx-calendar { width: 100%; max-width: 960px; }
+
+.nx-calendar.fc .fc-day-other .fc-daygrid-day-top { opacity: 1; }
+
+.nx-calendar .fc-daygrid-event { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+
+.nx-calendar .fc-daygrid-event .fc-event-title { color: #fff; }
 
 .skip-link {
     position: absolute;
@@ -884,7 +948,7 @@ button.nx-btn-link {
 
 .nti-kv .nti-row { display: flex; gap: 6px; padding: 1px 0; word-break: break-word; }
 
-.nti-kv .nti-k { flex: 0 0 38%; opacity: .75; }
+.nti-kv .nti-k { flex: 0 0 38%; opacity: 1; }
 
 .nti-kv .nti-v { flex: 1 1 auto; }
 
@@ -950,14 +1014,6 @@ button.nx-btn-link {
 
 .nx-alert__body>:last-child {margin-bottom:0}
 
-.nx-error-summary {margin:8px 0;padding:8px 12px;border:1px solid var(--nxm-danger-border,#f5c2c7);border-left-width:4px;border-radius:4px;background:var(--nxm-danger-bg,#fdf0f0);color:var(--nxm-text,#1a2430)}
-
-.nx-error-summary__title {margin:0 0 4px;font-weight:bold}
-
-.nx-error-summary__list {margin:0;padding-left:18px}
-
-.nx-error-summary__list a {color:var(--nxm-accent-text,var(--nxm-accent,#0d5aa7))}
-
 .nx-loading {display:inline-flex;align-items:center;gap:8px;color:var(--nxm-text-dim,#666)}
 
 .nx-loading__spinner {width:14px;height:14px;border:2px solid var(--nxm-border,#bbb);border-top-color:var(--nxm-accent,#0062AE);border-radius:50%;animation:nx-spin .8s linear infinite}
@@ -990,7 +1046,7 @@ button.nx-btn-link {
 
 .nx-stats-strip td {text-align:center;padding:.55rem .6rem}
 
-.nx-stats-strip__label {display:block;font-size:.78rem;color:var(--nxm-text-dim,#555);margin-bottom:.2rem}
+.nx-stats-strip__label {display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--nxm-text-dim,#555);margin-bottom:.2rem}
 
 .nx-stats-strip b {font-size:1.05rem;color:var(--nxm-text,#1a2430)}
 
@@ -1166,6 +1222,42 @@ button.nx-btn-link {
 
 button.nx-shoutbox-mentions {border:1px solid var(--nxm-danger-border,#c0392b);background:var(--nxm-danger-bg,#fdf0f0);color:var(--nxm-danger,#c0392b);border-radius:10px;padding:0 8px;margin-left:4px;font-size:11px;font-weight:bold;line-height:1.6;cursor:pointer}
 
+/* Shoutbox log rows — semantic replacement for the former one-cell table
+   rows: same chrome (border + padding + surface background), adjacent
+   borders collapsed like border-collapse did. */
+.nx-shout-log .shoutrow {
+    border: 1px solid var(--nxm-border, #d8dce3);
+    padding: 0.375rem 0.5rem;
+    background-color: var(--nxm-surface-alt);
+    color: var(--nxm-text);
+}
+
+.nx-shout-log .shoutrow + .shoutrow {
+    margin-top: -1px;
+}
+
+.nx-shout-log .shoutrow-empty {
+    padding: 0.375rem 0.5rem;
+}
+
+/* Buttons that must look exactly like the inline text links they replace
+   (shoutbox actions, collapse toggle) — semantic <button>, anchor look. */
+.nx-link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: var(--nxm-accent-text, var(--nxm-accent, #2163a5));
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.nx-link-btn:hover {
+    color: var(--nxm-accent-text-hover, var(--nxm-accent-hover, var(--nxm-accent, #2163a5)));
+}
+
+
 .nx-attach-preview {width:100%;height:24px;display:block}
 
 .nx-center {text-align:center}
@@ -1254,25 +1346,9 @@ table.nx-torrents td.rowfollow img {vertical-align:middle}
 
 .nowrap {white-space:nowrap}
 
-ul.menu {margin:0;padding:0;list-style:none}
-
-ul.menu li {display:inline;margin:0}
-
-ul.menu li a {display:inline-block;padding:3px 8px;border:1px solid var(--nxm-border,#778);border-bottom:none;text-decoration:none;background:var(--nxm-surface-alt,#cfe0df);color:var(--nxm-text,#000)}
-
-ul.menu li.selected a {font-weight:bold;background:var(--nxm-surface,#fff);position:relative;top:1px;border-bottom-color:var(--nxm-surface,#fff)}
-
-.dropmenu {position:absolute;z-index:50;background:var(--nxm-surface,#fff);color:var(--nxm-text,#000);border:1px solid var(--nxm-border,#a6c9d7);padding:6px;text-align:left}
-
-.dropmenu ul {list-style:none;margin:0;padding:0;white-space:nowrap}
-
 .attach img {border:0;width:16px;height:16px}
 
 .attach .size {color:var(--nxm-muted,gray)}
-
-.codetop {font-weight:bold;padding:3px;border:1px solid var(--nxm-border,#000);border-bottom:none;background:var(--nxm-warning-bg,#f1b000);color:var(--nxm-text,#000)}
-
-.codemain {border:1px solid var(--nxm-border,#000);padding:3px;margin:0 auto;background:var(--nxm-surface,#fff);color:var(--nxm-text,#000)}
 
 .sublink {font-weight:normal;font-style:italic}
 

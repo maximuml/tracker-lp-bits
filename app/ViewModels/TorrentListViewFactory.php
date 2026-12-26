@@ -269,7 +269,7 @@ final class TorrentListViewFactory
                     $tooltipId = 'lastcom_'.$counter;
                     $lastcomTooltip[] = [
                         'id' => $tooltipId,
-                        'content' => SafeHtml::fromTrustedHtml(
+                        'content' => SafeHtml::fromRenderedContent(
                             trim(view('components.support.last-comment', [
                                 'isNew' => $commentIsNew,
                                 'newLabel' => (string) __('functions.text_new_uppercase'),

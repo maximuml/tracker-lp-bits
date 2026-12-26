@@ -1,0 +1,15 @@
+# PHPStan for the test suites — the app config covers only app/, leaving
+# type errors in tests invisible (the 2026-12 wave-1 audit found real
+# `User|null` property-access errors this way). Baseline-frozen: existing
+# debt is captured in phpstan-tests-baseline.neon and may only shrink.
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-tests-baseline.neon
+
+parameters:
+    level: 8
+    paths:
+        - tests
+    excludePaths:
+        - tests/browser/*
+        - tests/phpstan/*

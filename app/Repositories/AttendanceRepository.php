@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\Attendance;
 use App\Models\AttendanceLog;
 use App\Models\User;
-use App\Services\BonusLedgerService;
 use App\Support\Config\SiteConfig;
 use App\Support\Json;
 use App\Support\Locale;
@@ -16,13 +16,14 @@ use App\Support\Logger;
 use App\Support\QueryLog;
 use App\Support\RequestValues;
 use App\Support\Time;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceRepository extends BaseRepository
 {
     public function __construct(
-        private readonly BonusLedgerService $bonusLedger,
+        private readonly BonusLedgerServiceInterface $bonusLedger,
         private readonly AttendanceMigrationRepository $migrationRepository = new AttendanceMigrationRepository,
     ) {}
 
@@ -47,7 +48,7 @@ class AttendanceRepository extends BaseRepository
         ];
         $update = $initialData;
         if ($attendance !== null) {
-            $added = $attendance->added->startOfDay();
+            $added = $attendance->added->copy()->startOfDay();
             Logger::writeWithContext((string) ('[ORIGINAL_DATA]: '.$attendance->toJson()), (string) 'info', (bool) false);
             if ($added->gte($today)) {
                 // already attended today, do nothing
@@ -225,7 +226,11 @@ class AttendanceRepository extends BaseRepository
             throw new \LogicException(Locale::trans('attendance.target_date_can_no_be_retroactive', ['date' => $dateStr], null));
         }
         $now = Carbon::now();
-        if ($date->gte($now) || $now->diffInDays($date, true) > Attendance::MAX_RETROACTIVE_DAYS) {
+        // Audit A1: the window is measured in calendar days, not in
+        // fractional time distance — the calendar offers the 30th day back
+        // but the fractional diff (30.5 at noon) used to reject it.
+        $daysBack = (int) $date->copy()->startOfDay()->diffInDays($now->copy()->startOfDay());
+        if ($date->gte($now) || $daysBack > Attendance::MAX_RETROACTIVE_DAYS) {
             throw new \LogicException(Locale::trans('attendance.target_date_can_no_be_retroactive', ['date' => $date->format('Y-m-d')], null));
         }
 
@@ -242,9 +247,13 @@ class AttendanceRepository extends BaseRepository
             $points = $this->getContinuousPoints($continuousDays + 1);
             $log .= ", points: $points";
             Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
+            // Audit5 N22: the bonus half of this operation used to be a
+            // bare seedbonus increment with no bonus_logs row. The points
+            // now go through the ledger (inside this transaction, so a
+            // failure below still rolls everything back); the atomic
+            // update keeps only the attendance-card decrement it guards.
             $userUpdates = [
                 'attendance_card' => DB::raw(DB::getQueryGrammar()->wrap('attendance_card').' - 1'), // @phpstan-ignore argument.type
-                'seedbonus' => DB::raw(DB::getQueryGrammar()->wrap('seedbonus').' + '.(float) $points), // @phpstan-ignore argument.type
             ];
             $affectedRows = User::query()
                 ->where('id', $user->id)
@@ -255,6 +264,10 @@ class AttendanceRepository extends BaseRepository
                 Logger::writeWithContext((string) ("{$msg} fail, query: ".QueryLog::last()), (string) 'info', (bool) false);
                 throw new \RuntimeException("$msg fail");
             }
+            // Mirrored only after the conditional users update succeeded —
+            // otherwise a lost race would double-decrement the partition.
+            UserPartitionSync::syncDelta((int) $user->id, 'attendance_card', -1);
+            $this->bonusLedger->credit((int) $user->id, (float) $points, BusinessType::ATTENDANCE, 'Retroactive attendance '.$date->format('Y-m-d'));
             Logger::writeWithContext((string) ("{$msg} success, query: ".QueryLog::last()), (string) 'info', (bool) false);
             $insert = [
                 'uid' => $user->id,

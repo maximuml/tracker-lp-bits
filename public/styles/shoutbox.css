@@ -1,13 +1,13 @@
 body.inframe { overflow-y: scroll; overflow-x: hidden; }
 
-td.shoutrow .shout-avatar-link {
+.shoutrow .shout-avatar-link {
     display: inline-block;
     line-height: 0;
     vertical-align: middle;
 }
 
-td.shoutrow .shout-avatar,
-td.shoutrow .shout-avatar-spacer {
+.shoutrow .shout-avatar,
+.shoutrow .shout-avatar-spacer {
     width: 22px;
     height: 22px;
     display: inline-block;
@@ -15,21 +15,21 @@ td.shoutrow .shout-avatar-spacer {
     margin-right: 4px;
 }
 
-td.shoutrow .shout-avatar {
+.shoutrow .shout-avatar {
     border-radius: 50%;
     object-fit: cover;
     background: var(--nxm-surface-alt, rgba(127,127,127,.15));
 }
 
-td.shoutrow.shout-row-grouped {
+.shoutrow.shout-row-grouped {
     opacity: .92;
 }
 
-td.shoutrow.shout-row-grouped .shout-avatar-spacer {
+.shoutrow.shout-row-grouped .shout-avatar-spacer {
     background: transparent;
 }
 
-td.shoutrow .shout-mention {
+.shoutrow .shout-mention {
     background: rgba(64,128,255,.12);
     border-radius: 3px;
     padding: 0 3px;
@@ -37,7 +37,7 @@ td.shoutrow .shout-mention {
     font-weight: bold;
 }
 
-td.shoutrow .shout-mention.shout-mention-me {
+.shoutrow .shout-mention.shout-mention-me {
     background: rgba(255,196,0,.30);
     color: var(--nxm-text, #1d2733);
     box-shadow: 0 0 0 1px rgba(255,196,0,.55) inset;
@@ -45,26 +45,26 @@ td.shoutrow .shout-mention.shout-mention-me {
 
 /* body.inframe a:link (--nxm-accent) outranks the rule above on
    specificity — keep the mention readable on its amber highlight. */
-td.shoutrow .shout-mention.shout-mention-me:link,
-td.shoutrow .shout-mention.shout-mention-me:visited {
+.shoutrow .shout-mention.shout-mention-me:link,
+.shoutrow .shout-mention.shout-mention-me:visited {
     color: var(--nxm-text, #1d2733);
 }
 
-td.shoutrow.shoutrow-mentions-me {
+.shoutrow.shoutrow-mentions-me {
     background: rgba(255,196,0,.08);
     border-left: 3px solid rgba(255,196,0,.65);
     padding-left: 5px;
 }
 
-td.shoutrow .shout-nick-reply {
+.shoutrow .shout-nick-reply {
     cursor: pointer;
 }
 
-td.shoutrow .shout-nick-reply:hover {
+.shoutrow .shout-nick-reply:hover {
     text-decoration: underline;
 }
 
-td.shoutrow .shout-torrent {
+.shoutrow .shout-torrent {
     background: rgba(0,168,107,.14);
     border-radius: 3px;
     padding: 0 3px;
@@ -72,7 +72,7 @@ td.shoutrow .shout-torrent {
     font-weight: bold;
 }
 
-td.shoutrow .shout-msg.shout-msg-clamped {
+.shoutrow .shout-msg.shout-msg-clamped {
     display: inline-block;
     max-width: 100%;
     max-height: 3.6em;
@@ -80,19 +80,18 @@ td.shoutrow .shout-msg.shout-msg-clamped {
     vertical-align: top;
 }
 
-td.shoutrow .shout-msg-toggle {
+.shoutrow .shout-msg-toggle {
     font-size: 11px;
     margin-left: 4px;
-    opacity: .65;
     cursor: pointer;
     white-space: nowrap;
 }
 
-td.shoutrow .shout-msg-toggle:hover {
-    opacity: 1;
+.shoutrow .shout-msg-toggle:hover {
+    text-decoration: underline;
 }
 
-td.shoutrow .shout-class-badge {
+.shoutrow .shout-class-badge {
     display: inline-block;
     font-size: 10px;
     line-height: 12px;
@@ -107,21 +106,21 @@ td.shoutrow .shout-class-badge {
     background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
-td.shoutrow .shout-class-badge--poweruser { color: var(--nxm-name-poweruser); }
-td.shoutrow .shout-class-badge--eliteuser { color: var(--nxm-name-eliteuser); }
-td.shoutrow .shout-class-badge--crazyuser { color: var(--nxm-name-crazyuser); }
-td.shoutrow .shout-class-badge--insaneuser { color: var(--nxm-name-insaneuser); }
-td.shoutrow .shout-class-badge--veteranuser { color: var(--nxm-name-veteranuser); }
-td.shoutrow .shout-class-badge--extremeuser { color: var(--nxm-name-extremeuser); }
-td.shoutrow .shout-class-badge--ultimateuser { color: var(--nxm-name-ultimateuser); }
-td.shoutrow .shout-class-badge--nexusmaster { color: var(--nxm-name-nexusmaster); }
-td.shoutrow .shout-class-badge--vip { color: var(--nxm-name-vip); }
-td.shoutrow .shout-class-badge--retiree { color: var(--nxm-name-retiree); }
-td.shoutrow .shout-class-badge--uploader { color: var(--nxm-name-uploader); }
-td.shoutrow .shout-class-badge--moderator { color: var(--nxm-name-moderator); }
-td.shoutrow .shout-class-badge--administrator { color: var(--nxm-name-administrator); }
-td.shoutrow .shout-class-badge--sysop { color: var(--nxm-name-sysop); }
-td.shoutrow .shout-class-badge--staffleader { color: var(--nxm-name-staffleader); }
+.shoutrow .shout-class-badge--poweruser { color: var(--nxm-name-poweruser); }
+.shoutrow .shout-class-badge--eliteuser { color: var(--nxm-name-eliteuser); }
+.shoutrow .shout-class-badge--crazyuser { color: var(--nxm-name-crazyuser); }
+.shoutrow .shout-class-badge--insaneuser { color: var(--nxm-name-insaneuser); }
+.shoutrow .shout-class-badge--veteranuser { color: var(--nxm-name-veteranuser); }
+.shoutrow .shout-class-badge--extremeuser { color: var(--nxm-name-extremeuser); }
+.shoutrow .shout-class-badge--ultimateuser { color: var(--nxm-name-ultimateuser); }
+.shoutrow .shout-class-badge--nexusmaster { color: var(--nxm-name-nexusmaster); }
+.shoutrow .shout-class-badge--vip { color: var(--nxm-name-vip); }
+.shoutrow .shout-class-badge--retiree { color: var(--nxm-name-retiree); }
+.shoutrow .shout-class-badge--uploader { color: var(--nxm-name-uploader); }
+.shoutrow .shout-class-badge--moderator { color: var(--nxm-name-moderator); }
+.shoutrow .shout-class-badge--administrator { color: var(--nxm-name-administrator); }
+.shoutrow .shout-class-badge--sysop { color: var(--nxm-name-sysop); }
+.shoutrow .shout-class-badge--staffleader { color: var(--nxm-name-staffleader); }
 
 .shout-actions {
     font-size: 11px;
@@ -181,7 +180,7 @@ td.shoutrow .shout-class-badge--staffleader { color: var(--nxm-name-staffleader)
     transition: opacity .15s ease;
 }
 
-td.shoutrow:hover .shout-reaction-add,
+.shoutrow:hover .shout-reaction-add,
 tr:hover .shout-reaction-add,
 .shout-reactions:focus-within .shout-reaction-add {
     opacity: 1;
@@ -278,4 +277,342 @@ tr:hover .shout-reaction-add,
     opacity: .65;
     margin-left: 4px;
     font-style: italic;
+}
+
+/* ---- V1 messenger layout for the index-page Livewire shoutbox card ---- */
+.sbx-row {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    padding: 5px 8px 5px 4px;
+    border-radius: 8px;
+}
+
+.sbx-row:hover {
+    background: color-mix(in srgb, var(--nxm-surface-alt) 55%, transparent);
+}
+
+.sbx-row.shout-row-grouped {
+    padding-top: 1px;
+    opacity: 1;
+}
+
+.sbx-avcol {
+    flex: none;
+    width: 36px;
+    display: flex;
+    justify-content: center;
+    padding-top: 2px;
+}
+
+.sbx-row .shout-avatar,
+.sbx-row .shout-avatar-spacer {
+    width: 32px;
+    height: 32px;
+    margin-right: 0;
+}
+
+.sbx-row .shout-avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--nxm-surface-alt, rgba(127,127,127,.15));
+}
+
+.sbx-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.sbx-hd {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    line-height: 1.3;
+    flex-wrap: wrap;
+}
+
+.sbx-hd .shout-class-badge {
+    margin-right: 0;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    vertical-align: baseline;
+}
+
+.sbx-time {
+    font-size: 11px;
+    color: var(--nxm-text-dim);
+    white-space: nowrap;
+}
+
+.sbx-text {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* reactions as chips under the message text */
+.sbx-rx {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    position: relative;
+}
+
+.sbx-rx .shout-reaction {
+    font-size: 12px;
+    line-height: 1;
+    background: var(--nxm-surface-alt);
+    border: 1px solid var(--nxm-border);
+    border-radius: 99px;
+    padding: 3px 8px;
+    cursor: pointer;
+    color: var(--nxm-text);
+}
+
+.sbx-rx .shout-reaction:hover {
+    border-color: var(--nxm-accent);
+}
+
+.sbx-rx .shout-reaction.active {
+    background: color-mix(in srgb, var(--nxm-accent) 16%, transparent);
+    border-color: color-mix(in srgb, var(--nxm-accent) 45%, transparent);
+}
+
+/* position regardless of state: the Livewire card toggles the nx-hidden
+   class, but the standalone pages toggle inline display via shoutbox.js
+   and nx-hidden stays on the element — the drop-down anchor must apply
+   in both worlds */
+.sbx-rx .shout-reaction-picker {
+    top: 100%;
+    left: 0;
+    margin-top: 2px;
+    gap: 2px;
+    background: var(--nxm-surface);
+    border: 1px solid var(--nxm-border);
+    border-radius: 99px;
+    padding: 2px 4px;
+}
+
+.sbx-rx .shout-reaction-picker:not(.nx-hidden) {
+    display: inline-flex;
+}
+
+/* hover actions — hidden at rest (the V1 hover-reveal), solid once the
+   row is hovered or focused; opacity keeps the buttons in the tab order
+   so keyboard focus reveals them via :focus-within */
+.sbx-act {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity .12s;
+}
+
+.sbx-row:hover .sbx-act,
+.sbx-row:focus-within .sbx-act {
+    opacity: 1;
+}
+
+/* touch devices never hover — keep the actions visible, same pattern
+   as .shout-reaction-add above */
+@media (hover: none) {
+    .sbx-act { opacity: 1; }
+}
+
+.sbx-act .nx-link-btn {
+    font-size: 11px;
+    background: var(--nxm-surface);
+    border: 1px solid var(--nxm-border);
+    border-radius: 6px;
+    padding: 1px 6px;
+}
+
+/* compose row — rounded field look */
+.sbx-input-row input#shbox_text {
+    border: 1px solid var(--nxm-border);
+    background: var(--nxm-surface-alt);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: var(--nxm-text);
+}
+
+.sbx-input-row input#shbox_text:focus {
+    border-color: var(--nxm-accent);
+    outline: none;
+}
+
+.sbx-input-row .nx-btn {
+    border-radius: 10px;
+}
+
+/* nx-hidden is layered inside nxt.css (tailwind v4 @layer) and loses to
+   the unlayered component rules above — restate the hidden states with
+   higher specificity instead of !important so the JS inline-display
+   toggle on the emoji panel keeps working. */
+.shoutbox-emoji-panel.nx-hidden {
+    display: none;
+}
+
+/* V1 rows are borderless — undo the legacy bordered-log look the generic
+   .nx-shout-log .shoutrow rules paint on every row. */
+.nx-shout-log .shoutrow.sbx-row {
+    border: none;
+    background: transparent;
+    padding: 5px 8px 5px 4px;
+}
+
+.nx-shout-log .shoutrow.sbx-row + .shoutrow.sbx-row {
+    margin-top: 0;
+}
+
+.nx-shout-log .shoutrow.sbx-row.shoutrow-mentions-me {
+    background: rgba(255,196,0,.08);
+}
+
+/* while a row is being edited its controls span the full width — the
+   floating actions would overlap Save/Cancel, and they are useless on a
+   row already in edit mode */
+.sbx-row:has(.shoutbox-editing) .sbx-act {
+    display: none;
+}
+
+/* grouped rows have no header line, so the first text line reaches the
+   top-right corner where the floating actions sit — reserve the space
+   the two small chips occupy instead of letting them cover the text */
+.sbx-row.shout-row-grouped:has(.sbx-act) .sbx-text {
+    padding-right: 84px;
+}
+
+/* the reservation exists for the floating actions, which are hidden in
+   edit mode — give the edit input its width back */
+.sbx-row:has(.shoutbox-editing) .sbx-text {
+    padding-right: 0;
+}
+
+/* history page — filter bar, day dividers, pager */
+.sbx-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+}
+
+.sbx-filter-fl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--nxm-text-dim);
+}
+
+.sbx-filter input {
+    background: var(--nxm-surface-alt);
+    border: 1px solid var(--nxm-border);
+    border-radius: 8px;
+    color: var(--nxm-text);
+    font: inherit;
+    font-size: 12.5px;
+    padding: 5px 9px;
+    outline: none;
+    color-scheme: dark;
+}
+
+[data-theme="light"] .sbx-filter input {
+    color-scheme: light;
+}
+
+.sbx-filter input:focus {
+    border-color: var(--nxm-accent);
+}
+
+.sbx-filter input[name="user"] { width: 120px; }
+.sbx-filter input[name="search"] { width: 170px; }
+
+.sbx-filter-reset {
+    font-size: 12px;
+    color: var(--nxm-text-dim);
+}
+
+.sbx-filter-reset:hover {
+    color: var(--nxm-text);
+}
+
+.sbx-daydiv {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px 5px;
+    font-size: 11px;
+    color: var(--nxm-text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.sbx-daydiv::before,
+.sbx-daydiv::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--nxm-border);
+}
+
+.sbx-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 16px 0 6px;
+    font-size: 12.5px;
+}
+
+.sbx-pager a,
+.sbx-pager b,
+.sbx-pager-gap {
+    min-width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 0 8px;
+    text-decoration: none;
+}
+
+.sbx-pager a {
+    color: var(--nxm-text-dim);
+    background: var(--nxm-surface);
+    border: 1px solid var(--nxm-border);
+}
+
+.sbx-pager a:hover {
+    color: var(--nxm-text);
+    border-color: var(--nxm-text-dim);
+}
+
+.sbx-pager b {
+    background: var(--nxm-accent);
+    color: #111;
+    font-weight: 700;
+}
+
+.sbx-pager-gap {
+    color: var(--nxm-text-dim);
+}
+
+.sbx-total {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--nxm-text-dim);
+    margin-bottom: 10px;
+}
+
+/* the standalone x-shoutbox.reactions component renders its own inner
+   .shout-reactions span inside the .sbx-rx wrapper — flatten it so the
+   chips participate in the outer flex layout directly */
+.sbx-rx > .shout-reactions {
+    display: contents;
 }

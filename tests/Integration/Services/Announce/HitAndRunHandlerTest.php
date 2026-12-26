@@ -7,13 +7,16 @@ namespace Tests\Integration\Services\Announce;
 use App\DTOs\Announce\AnnounceUser;
 use App\Enums\TorrentHr;
 use App\Enums\UserClass;
+use App\Events\HitAndRunCreated;
 use App\Models\Snatch;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Services\Announce\HitAndRunHandler;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -225,5 +228,76 @@ final class HitAndRunHandlerTest extends TestCase
 
         $this->assertIsArray($result);
         $this->assertSame(1, DB::table('hit_and_runs')->where('uid', $user->id)->where('torrent_id', $torrent->id)->count());
+    }
+
+    public function test_downloaded_exactly_at_threshold_creates_hit_and_run(): void
+    {
+        // Boundary for `downloaded >= required`: exactly at the required
+        // amount must count — a slip to `>` would spare the worst offender.
+        Settings::saveBatch('hr', ['mode' => 'global', 'include_rate' => '1']);
+        [$user, $torrent] = $this->snatchedPair(downloaded: 1000);
+
+        $this->handlePair($user, $torrent);
+
+        $this->assertSame(1, DB::table('hit_and_runs')->where('uid', $user->id)->where('torrent_id', $torrent->id)->count());
+    }
+
+    public function test_downloaded_one_below_threshold_creates_no_hit_and_run(): void
+    {
+        Settings::saveBatch('hr', ['mode' => 'global', 'include_rate' => '1']);
+        [$user, $torrent] = $this->snatchedPair(downloaded: 999);
+
+        $this->handlePair($user, $torrent);
+
+        $this->assertSame(0, DB::table('hit_and_runs')->where('uid', $user->id)->where('torrent_id', $torrent->id)->count());
+    }
+
+    public function test_include_rate_scales_required_downloaded(): void
+    {
+        // include_rate=2 on a 1000-byte torrent → required 2000: 1500 is
+        // below it, so nothing may be inserted. With a division flip the
+        // required amount would be 500 and the row would appear — with
+        // size=rate=1 that flip is invisible, so this test needs a non-1
+        // rate (the settings regex allows integers only).
+        Settings::saveBatch('hr', ['mode' => 'global', 'include_rate' => '2']);
+        [$user, $torrent] = $this->snatchedPair(downloaded: 1500);
+
+        $this->handlePair($user, $torrent);
+
+        $this->assertSame(0, DB::table('hit_and_runs')->where('uid', $user->id)->where('torrent_id', $torrent->id)->count());
+    }
+
+    public function test_existing_hit_and_run_creates_no_duplicate(): void
+    {
+        Settings::saveBatch('hr', ['mode' => 'global', 'include_rate' => '1']);
+        [$user, $torrent] = $this->snatchedPair(downloaded: 2000);
+        $snatchId = (int) DB::table('snatched')->where('userid', $user->id)->where('torrentid', $torrent->id)->value('id');
+        DB::table('hit_and_runs')->insert([
+            'uid' => $user->id,
+            'torrent_id' => $torrent->id,
+            'snatched_id' => $snatchId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        Cache::flush();
+
+        $this->handlePair($user, $torrent);
+
+        $this->assertSame(1, DB::table('hit_and_runs')->where('uid', $user->id)->where('torrent_id', $torrent->id)->count());
+    }
+
+    public function test_created_hit_and_run_links_snatch_and_fires_event(): void
+    {
+        Event::fake([HitAndRunCreated::class]);
+        Settings::saveBatch('hr', ['mode' => 'global', 'include_rate' => '1']);
+        [$user, $torrent] = $this->snatchedPair(downloaded: 2000);
+
+        $this->handlePair($user, $torrent);
+
+        $hr = DB::table('hit_and_runs')->where('uid', $user->id)->where('torrent_id', $torrent->id)->first();
+        $this->assertNotNull($hr);
+        $snatch = DB::table('snatched')->where('userid', $user->id)->where('torrentid', $torrent->id)->first();
+        $this->assertSame((int) $hr->id, (int) $snatch->hit_and_run_id);
+        Event::assertDispatched(HitAndRunCreated::class);
     }
 }

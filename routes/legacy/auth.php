@@ -3,6 +3,7 @@
 use App\Http\Controllers\BitbucketUploadController;
 use App\Http\Controllers\CompatRedirectController;
 use App\Http\Controllers\FriendsController;
+use App\Http\Controllers\InviteController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OfferController;
@@ -30,6 +31,8 @@ Route::post('/mybonus', [CompatRedirectController::class, 'post'])->middleware('
 $get301('/my_bonus', '/web/mybonus');
 Route::post('/my_bonus', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations');
 $get301('/myhr', '/web/myhr');
+$get301('/hitandrun', '/web/myhr');
+$get301('/bookmarks', '/web/torrents?inclbookmarked=1');
 $get301('/topten', '/web/topten');
 $get301('/log', '/web/log');
 Route::post('/log', [LogController::class, 'legacyPost']);
@@ -111,21 +114,17 @@ Route::get('/checkuser', function (Request $request) {
         ? redirect("/nexusphp/user/users/{$id}")
         : redirect('/nexusphp/user/users');
 })->name('checkuser.legacy');
-Route::post('/takeconfirm', function (Request $request) {
-    $id = (int) $request->input('id', $request->query('id', 0));
-
-    return $id > 0
-        ? redirect("/nexusphp/user/users/{$id}")
-        : redirect('/nexusphp/user/users');
-})->name('takeconfirm.legacy');
+// Audit3-review: takeconfirm is a live feature — the inviter confirms their
+// own pending invitees from /web/invite. Staff confirmation of arbitrary
+// users stays in the Filament UserResource action.
+Route::post('/takeconfirm', [InviteController::class, 'takeConfirm'])->name('takeconfirm.legacy');
 $get301('/user-ban-log', '/web/user-ban-log');
 Route::post('/user-ban-log', [CompatRedirectController::class, 'post']);
 $get301('/torrent_info', '/web/torrent_info');
 $get301('/viewsnatches', '/web/viewsnatches');
 Route::post('/takeflush', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takeflush.legacy');
 Route::post('/takereseed', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takereseed.legacy');
-$get301('/clearcache', '/web/clearcache');
-Route::post('/clearcache', [CompatRedirectController::class, 'post']);
+$get301('/clearcache', '/web/staffpanel');
 Route::post('/fastdelete', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('fastdelete.legacy');
 $get301('/donated', '/web/donated');
 Route::post('/donated', [CompatRedirectController::class, 'post']);
@@ -134,7 +133,7 @@ Route::post('/faqmanage', [CompatRedirectController::class, 'post']);
 $get301('/faqactions', '/web/faqactions');
 Route::post('/faqactions', [CompatRedirectController::class, 'post']);
 $get301('/search', '/web/search');
-$get301('/usersearch', '/web/usersearch');
+$get301('/usersearch', '/nexusphp/users');
 $get301('/autocomplete_torrents', '/web/autocomplete_torrents');
 Route::get('/comment/add', [WebCommentController::class, 'create'])->middleware('throttle:comment');
 Route::post('/comment', [WebCommentController::class, 'store'])->middleware('throttle:comment');
@@ -170,7 +169,6 @@ Route::post('/delacctadmin', fn () => redirect('/nexusphp/system-actions'))->nam
 Route::get('/deletedisabled', fn () => redirect('/nexusphp/system-actions'))->name('deletedisabled.legacy');
 Route::get('/massmail', fn () => redirect('/nexusphp/system-actions'))->name('massmail.legacy');
 Route::post('/massmail', fn () => redirect('/nexusphp/system-actions'))->name('massmail.legacy.post');
-Route::post('/takeamountupload', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takeamountupload.legacy');
 Route::post('/takeinvite', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takeinvite.legacy');
 Route::post('/takeupdate', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('takeupdate.legacy');
 $get301('/users', '/web/users');
@@ -182,28 +180,23 @@ $get301('/preview', '/web/preview');
 Route::post('/preview', [CompatRedirectController::class, 'post']);
 $get301('/moresmilies', '/web/moresmilies');
 $get301('/smilies', '/web/smilies');
-$get301('/mailtest', '/web/mailtest');
-Route::post('/mailtest', [CompatRedirectController::class, 'post']);
-$get301('/mysql_stats', '/web/mysql_stats');
+$get301('/mailtest', '/web/staffpanel');
+$get301('/mysql_stats', '/web/staffpanel');
 $get301('/reset', '/web/reset');
 Route::post('/reset', [CompatRedirectController::class, 'post']);
 $get301('/self-enable', '/web/self-enable');
 Route::post('/self-enable', [CompatRedirectController::class, 'post']);
-$get301('/unco', '/web/unco');
-Route::post('/unco', [CompatRedirectController::class, 'post']);
-$get301('/adduser', '/web/adduser');
-Route::post('/adduser', [CompatRedirectController::class, 'post']);
+$get301('/unco', '/nexusphp/users');
+$get301('/adduser', '/nexusphp/users');
 $get301('/bitbucketlog', '/web/bitbucketlog');
 Route::post('/bitbucketlog', [CompatRedirectController::class, 'post']);
 Route::post('/delete', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('delete.legacy');
 $get301('/downloadnotice', '/web/downloadnotice');
 Route::post('/downloadnotice', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations');
 Route::post('/thanks', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('thanks.legacy');
-$get301('/increment-bulk', '/web/increment-bulk');
+$get301('/increment-bulk', '/web/staffpanel');
 // Phase 5.6: maxlogin migrated to Filament LoginAttemptResource
 Route::get('/maxlogin', fn () => redirect('/nexusphp/security/login-attempts'))->name('maxlogin.legacy');
 Route::post('/maxlogin', fn () => redirect('/nexusphp/security/login-attempts'))->name('maxlogin.legacy.post');
 $get301('/setlist_lookup', '/web/setlist_lookup');
-Route::post('/take-increment-bulk', [CompatRedirectController::class, 'post'])->middleware('reject.get.mutations')->name('take-increment-bulk.legacy');
-$get301('/testip', '/web/testip');
-Route::post('/testip', [CompatRedirectController::class, 'post']);
+$get301('/testip', '/web/staffpanel');

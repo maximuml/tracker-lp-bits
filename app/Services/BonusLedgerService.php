@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\BonusLogs;
 use App\Models\User;
 use App\Repositories\BonusConsumptionRepository;
 use App\Support\Cache;
 use App\Support\Config\SiteConfig;
+use App\Support\Decimal;
 use App\Support\Logger;
 use App\Support\QueryLog;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  *    locked before/after balances;
  *  - the per-user cache is invalidated inside the same transaction.
  */
-final class BonusLedgerService
+final class BonusLedgerService implements BonusLedgerServiceInterface
 {
     public function __construct(
         private readonly BonusConsumptionRepository $consumptionRepository,
@@ -65,7 +67,7 @@ final class BonusLedgerService
         if ($amount <= 0) {
             throw new \InvalidArgumentException('Credit amount must be positive.');
         }
-        $this->applyDelta($userId, (string) $amount, $type, $comment, strict: true);
+        $this->applyDelta($userId, Decimal::of($amount), $type, $comment, strict: true);
     }
 
     /**
@@ -81,7 +83,7 @@ final class BonusLedgerService
         if ($amount <= 0 || ! $this->bonusPointsActive($bonusTweak)) {
             return;
         }
-        $this->applyDelta($userId, (string) $amount, $type, $comment, strict: false);
+        $this->applyDelta($userId, Decimal::of($amount), $type, $comment, strict: false);
     }
 
     /**
@@ -96,7 +98,7 @@ final class BonusLedgerService
         if ($amount <= 0 || ! $this->bonusPointsActive($bonusTweak)) {
             return;
         }
-        $this->applyDelta($userId, (string) (-$amount), $type, $comment, strict: false);
+        $this->applyDelta($userId, Decimal::of(-$amount), $type, $comment, strict: false);
     }
 
     /**
@@ -179,11 +181,16 @@ final class BonusLedgerService
             // truncated to integer, produced a no-op UPDATE and tripped
             // the affected-rows check below. The decimal(20,1) target
             // columns round the result identically on write.
-            $newUserBonus = bcadd((string) $oldUserBonus, $delta, 10);
+            $newUserBonus = Decimal::add(Decimal::of($oldUserBonus), $delta);
             $affectedRows = DB::table('users')
                 ->where('id', $userId)
                 ->where('seedbonus', $oldUserBonus)
                 ->update(['seedbonus' => $newUserBonus]);
+            // seedbonus keeps one decimal: a smaller delta can round back to
+            // the old balance, and that must not fail the caller.
+            if ($affectedRows === 0 && ! $strict && abs((float) $delta) < 0.1) {
+                return;
+            }
             if ($affectedRows != 1) {
                 Logger::writeWithContext((string) ('applyDelta user seedbonus affected rows: '.$affectedRows.' != 1, query: '.QueryLog::last()), 'error', false);
                 throw new \RuntimeException('Update user seedbonus fail.');

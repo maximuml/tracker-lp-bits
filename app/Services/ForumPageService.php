@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\ForumIndexServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Support\Config\SiteConfig;
-use App\Support\PageResponses;
 use App\ViewModels\ForumPageViewModel;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Prepares section data for the forums page, replacing the legacy
@@ -25,7 +26,7 @@ use Illuminate\Http\Request;
 final class ForumPageService
 {
     public function __construct(
-        private readonly ForumIndexService $indexService,
+        private readonly ForumIndexServiceInterface $indexService,
         private readonly ForumComposeService $composeService,
         private readonly ForumTopicViewService $topicViewService,
         private readonly ForumListingService $listingService,
@@ -102,7 +103,7 @@ final class ForumPageService
                 break;
             default:
                 if ($action !== '') {
-                    PageResponses::abort(__('forums.std_forum_error'), __('forums.std_unknown_action'));
+                    throw ValidationException::withMessages(['action' => __('forums.std_unknown_action')]);
                 }
                 $forums = $this->indexService->buildForumsIndex($actor, $userId);
                 $action = 'forums';

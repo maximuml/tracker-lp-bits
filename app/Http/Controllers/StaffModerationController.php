@@ -12,6 +12,7 @@ use App\Enums\UsernameChangeType;
 use App\Enums\UserPrivacy;
 use App\Http\Requests\ModrulesRequest;
 use App\Http\Requests\ModtaskRequest;
+use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\ModtaskRepository;
 use App\Repositories\UserDetailRepository;
@@ -89,7 +90,7 @@ class StaffModerationController extends BasePageController
 
             $this->modtaskRepository->confirmUser($userId, $confirm);
 
-            return redirect(Url::absolute($baseUrl).'/web/unco?status=1');
+            return redirect(Url::absolute($baseUrl).'/nexusphp/users?tableFilters[status][value]=pending');
         }
 
         if ($action !== 'edituser') {
@@ -362,6 +363,10 @@ class StaffModerationController extends BasePageController
             $userModifyLogs[] = date('Y-m-d').' - '.$modcomment.' (by '.$this->actor->username.')';
         }
 
+        $oldPasskey = array_key_exists('passkey', $updateset)
+            ? User::query()->where('id', $userId)->value('passkey')
+            : null;
+
         $this->modtaskRepository->updateUser($userId, $updateset);
 
         if (! empty($userModifyLogs)) {
@@ -377,7 +382,14 @@ class StaffModerationController extends BasePageController
             $this->userDetailRepository->insertUserModifyLogs($insert);
         }
 
-        Cache::clearUser($userId, (string) ($target->passhash ?? ''));
+        Cache::clearUser($userId);
+        // clearUser() runs after the update and only sees the new passkey —
+        // the lookup entries cached under the OLD passkey (announce/scrape/RSS
+        // auth, 1 h TTL) must be dropped explicitly or a reset passkey keeps
+        // authenticating until they expire.
+        if (is_string($oldPasskey) && $oldPasskey !== '') {
+            Cache::clearPasskeyLookup($oldPasskey);
+        }
 
         $returnto = (string) $request->post('returnto');
         $prefix = Url::absolute($baseUrl);

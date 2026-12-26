@@ -182,6 +182,17 @@ class HitAndRunRepository extends BaseRepository
         );
     }
 
+    /**
+     * Hit-and-run counters as provenance-typed markup. The HTML is composed
+     * exclusively of integer counts and the integer ban-threshold config —
+     * no user-controlled data reaches the markup, so the trust is safe by
+     * construction.
+     */
+    public function getStatusStatsHtml(int $uid): SafeHtml
+    {
+        return SafeHtml::fromTrustedHtml((string) $this->getStatusStats($uid, true));
+    }
+
     /** @return  array<int|string, mixed> */
     public function listStatus(): array
     {
@@ -225,7 +236,7 @@ class HitAndRunRepository extends BaseRepository
             ->update([
                 'status' => HitAndRunStatus::PARDONED->value,
                 'updated_at' => Carbon::now()->toDateTimeString(),
-                'comment' => DB::raw("CASE WHEN comment = '' THEN ".DB::getPdo()->quote($prefix).' ELSE CONCAT('.DB::getPdo()->quote($prefix).", '\\n', comment) END'"), // @phpstan-ignore argument.type
+                'comment' => DB::raw("CASE WHEN comment = '' THEN ".DB::getPdo()->quote($prefix).' ELSE CONCAT('.DB::getPdo()->quote($prefix).", '\\n', comment) END"), // @phpstan-ignore argument.type
             ]);
         Logger::writeWithContext((string) sprintf('user: %s bulk pardon by filter: %s, affected: %s', $user->id, json_encode($params), $affected), (string) 'alert', (bool) false);
         if ($affected) {
@@ -263,11 +274,14 @@ class HitAndRunRepository extends BaseRepository
         return SafeHtml::fromPlainText('');
     }
 
-    public function countForUser(int $userId, string|int $status): int
+    public function countForUser(int $userId, string|int $status, ?int $searchId = null): int
     {
+        // Audit H1: the count must apply the same id filter as the row
+        // query — otherwise the paginator offers pages of nothing.
         return HitAndRun::query()
             ->where('uid', $userId)
             ->where('status', $status)
+            ->when($searchId !== null, fn ($query) => $query->where('id', $searchId))
             ->count();
     }
 

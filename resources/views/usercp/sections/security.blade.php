@@ -10,6 +10,8 @@
           data-username-name="username"
           data-password-class="{{ $security->isConfirm ? 'oldpassword' : 'password' }}"
           data-password-hash-name="chpassword" data-password-confirm-class="passagain"
+          data-min-length="{{ \App\Services\PasswordSetup::MIN_PASSWORD_LENGTH }}"
+          data-max-length="{{ \App\Services\PasswordSetup::MAX_PASSWORD_LENGTH }}"
           data-tip-short="{{ \App\Support\Locale::trans('signup.password_too_short', [], null) }}"
           data-tip-long="{{ \App\Support\Locale::trans('signup.password_too_long', [], null) }}"
           data-tip-equal-username="{{ \App\Support\Locale::trans('signup.password_equals_username', [], null) }}"
@@ -74,9 +76,9 @@
                 <div class="nx-setrow" role="group" aria-labelledby="ucp-g-privacy">
                     <div class="nx-setrow__label" id="ucp-g-privacy">@safeHtml(\App\Support\Html\SafeHtml::fromUntrustedHtml(__('usercp.row_privacy_level')))</div>
                     <div class="nx-setrow__control">
-                        <label><input type="radio" name="privacy" value="normal" @checked($security->privacy === 'normal')>{{ __('usercp.radio_normal') }}</label>
-                        <label><input type="radio" name="privacy" value="low" @checked($security->privacy === 'low')>{{ __('usercp.radio_low') }}</label>
-                        <label><input type="radio" name="privacy" value="strong" @checked($security->privacy === 'strong')>{{ __('usercp.radio_strong') }}</label>
+                        <label><input type="radio" name="privacy" value="normal" @checked(old('privacy', $security->privacy) === 'normal')>{{ __('usercp.radio_normal') }}</label>
+                        <label><input type="radio" name="privacy" value="low" @checked(old('privacy', $security->privacy) === 'low')>{{ __('usercp.radio_low') }}</label>
+                        <label><input type="radio" name="privacy" value="strong" @checked(old('privacy', $security->privacy) === 'strong')>{{ __('usercp.radio_strong') }}</label>
                         @error('privacy')<div class="nx-field__error" role="alert">{{ $message }}</div>@enderror
                     </div>
                 </div>
@@ -123,7 +125,7 @@
             <div class="nx-setrow">
                 <div class="nx-setrow__label">@safeHtml(\App\Support\Html\SafeHtml::fromUntrustedHtml(__('usercp.row_reset_passkey')))</div>
                 <div class="nx-setrow__control">
-                    <label><input type="checkbox" name="resetpasskey" value="1" form="security" id="usercp-resetpasskey">{{ __('usercp.checkbox_reset_my_passkey') }}</label>
+                    <label><input type="checkbox" name="resetpasskey" value="1" form="security" id="usercp-resetpasskey"@checked((string) old('resetpasskey') === '1')>{{ __('usercp.checkbox_reset_my_passkey') }}</label>
                     <p class="nx-setrow__hint">{{ __('usercp.text_note') }} {{ __('usercp.text_reset_passkey_note') }}</p>
                 </div>
             </div>

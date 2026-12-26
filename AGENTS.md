@@ -20,10 +20,14 @@ PHP 8.4+, MySQL, Redis, MeiliSearch. Docker Compose stack for local development.
   `Dockerfile.prod`. Utilities only — no preflight, legacy markup is
   unaffected. Semantic tokens map via `@theme inline` in
   `resources/css/nxt.css` (`border-nxm-border`, `bg-nxm-surface`, …)
-- **Interactivity:** Livewire 4 components on public pages (`wire:*`
-  directives do not eval). Plain Alpine `x-data` needs `unsafe-eval`,
-  which the strict public CSP does not allow — do not add `x-data` to
-  legacy-chrome pages; Filament routes already run the relaxed policy
+- **Interactivity:** Livewire 4 components on public pages. Plain Alpine
+  `x-data` is not used anywhere in the codebase (the `x-data` grep matches
+  are the `x-data-table` component prefix). Interactivity is implemented
+  by Livewire (server state) and by vanilla `data-*` hooks in
+  `public/js/*` (client state). Note: the legacy CSP **does** allow
+  `unsafe-eval` because Livewire evaluates `wire:*` expressions through
+  `new Function()`; an earlier note here claimed the opposite. Do not add
+  Alpine — it would be a third interaction model with no user.
 
 ## Key directories
 
@@ -452,7 +456,7 @@ Decision → Consequences). Add new ADRs here as numbered subsections.
   `must_change_password`; `users:legacy-hash-report` measures the
   remaining population and `users:force-reset-legacy` flags stragglers.
 - **Decision:** Retire by schedule, not by guess — production numbers
-  decide the cut. Deadline **2026-10-17** (30 days):
+  decide the cut. Deadline **2027-04-17**:
   1. Ops runs `php artisan users:legacy-hash-report` on production and
      records the md5 count in `release-notes.md`.
   2. If md5 users are ≤1% of total **or** none logged in for 6+ months:
@@ -460,10 +464,19 @@ Decision → Consequences). Add new ADRs here as numbered subsections.
      set a new password via `RequirePasswordChange`), then the md5
      branch in `WebAuthService`/`PasswordHasher::verifyMd5` is removed
      in the following release.
-  3. If the share is larger, extend once by 30 days and re-measure —
-     the branch is not kept indefinitely.
+  3. If the share is larger, the deadline may only move again through a
+     recorded amendment backed by fresh measurements — the branch is
+     not kept indefinitely.
   After removal, md5-only accounts authenticate exclusively through the
   password-reset flow. Semgrep `md5-for-security` floor drops to 13.
+- **Amendment (2026-11-29):** the original deadline **2026-10-17**
+  passed without the production measurement being taken. The maintainer
+  extended the deadline by six months to **2027-04-17**, superseding the
+  one-time 30-day extension clause. The measurement step is unchanged
+  and not gated on the deadline: `users:legacy-hash-report` should still
+  be run on production and recorded in `release-notes.md` as early as
+  practical — a near-zero count allows immediate retirement well ahead
+  of the deadline.
 - **Consequences:** md5 verification can never be re-enabled silently —
   removing the branch is a one-way door guarded by the dated deadline.
   Local/dev databases are fixture-seeded (≈98% md5) and are not a
@@ -628,8 +641,9 @@ Decision → Consequences). Add new ADRs here as numbered subsections.
   `userFontSize()` feed `data-theme`/`data-fontsize` on `<html>` in
   `resources/views/layouts/partials/head-assets.blade.php`.
 - **Consequences:** One light/dark pair replaces five themes; the
-  Classic row stays in `stylesheets` and `public/styles/Classic/` keeps
-  serving legacy bodies as a fallback until stage 3 removes it.
+  Classic row stays in `stylesheets` while its remaining legacy rules
+  were merged into `public/css/modern.css` (Classic ships no separate
+  pack stylesheet).
   `stylesheets` is now a single-row fallback table —
   `UsercpLookupRepository::getStylesheetOptions()` and
   `Style::fontCssUri*()` were removed with their only callers. Axe
@@ -800,19 +814,31 @@ match the connection used by HTTP requests through OpenResty.
 
 ### Next work (W7, W9)
 
-1. **W7 — Legacy UI & a11y (in progress):** `x-*` component layer done
-   (PR #711); page migration by priority — `settings/index` done
-   (#712), next `topten`/`user/_details` → auth pages → torrent
-   pages → forum/messages → rest. Lower `LegacyViewSurfaceTest`
-   baselines per page; axe critical/serious as a blocking gate;
-   Playwright browser tests; retire `Support\Form` (jQuery → Alpine).
+1. **W7 — Legacy UI & a11y (closing):** the page migration is complete —
+   every page renders on the shared `x-page` shell (batches A–D, forum,
+   auth, staff/admin and the remaining legacy shells), the legacy chrome
+   variant and the vendored layui/DataTables assets were removed in
+   Phase 10. The `LegacyViewSurfaceTest` baselines are all at zero;
+   `HtmlInPhpRatchetTest` is at the floor (`ob_start` 1 — the captcha
+   image driver — plus 4 residual HTML-literal lines).
+   `Support\Form` no longer exists. Remaining before the wave closes:
+   axe critical/serious as a blocking gate in the Playwright CI suite,
+   plus continued a11y polish.
 2. **W9 — Documentation & runbooks (background):** `DocsConsistencyTest`
    keeps AGENTS.md/README.md honest; ADRs for new decisions recorded
-   here (0006–0013); `RUNBOOKS.md` covers 10 operational scenarios.
+   here (0006–0034); `RUNBOOKS.md` covers 10 operational scenarios.
+3. **Release hygiene:** the md5 retirement schedule (ADR 0015) now runs
+   to the amended 2027-04-17 deadline — the production
+   `users:legacy-hash-report` measurement is still pending and should be
+   taken early. The v2.4.0 post-release fixture regeneration is done:
+   `database/schema/v2.4.0.mysql.sql` matches the tag exactly (all 244
+   migrations) and `PREVIOUS_RELEASE` in `.github/workflows/ci.yml`
+   points at it, so the upgrade-parity CI job tests the real
+   v2.4.0 → HEAD path again.
 
 ## PHP version
 
-- **CI:** PHP 8.5 (shivammathur/setup-php)
+- **CI:** PHP 8.4 + 8.5 matrix × MySQL 8.0/9.0 (shivammathur/setup-php)
 - **Docker:** PHP 8.5-fpm-alpine (`.docker/php/Dockerfile`)
 - **composer.json:** `>=8.4 <8.6` — allows both 8.4 and 8.5
 - **PHP 8.5 compatibility:** verified — no deprecated features used
@@ -1145,10 +1171,161 @@ by final repository classes or static methods — see W2-01/W2-02).
   - *Vanilla JS* (`public/js/*`) — capabilities Livewire cannot host:
     `EventSource`/SSE streams, WebAuthn/passkey crypto, upload progress,
     autocomplete debouncing, editor enhancements. Files only — inline
-    handlers and Alpine `x-data` stay banned on legacy-chrome pages by
-    the strict public CSP.
+    handlers stay banned on legacy-chrome pages (0 currently; the
+    `LegacyViewSurfaceTest` ratchet keeps it there). Alpine `x-data`
+    is banned by convention, not by CSP.
 - **Consequences:** Three mental models remain, but each has an explicit
   owner layer; new features pick one mechanism by capability instead of
   adding a fourth. A `wire:*` → `/ajax` → vanilla migration path exists
   only when a page graduates from widget to standalone (as `/shoutbox`
   did). Re-audit if a fourth paradigm ever appears.
+
+### ADR 0035: Notification feed cursors — k-way merge (Accepted, modernization plan sprint 1)
+
+- **Context:** `NotificationFeed` read channels oldest-first but assembled pages
+  newest-first, so the per-channel cursor advanced over undelivered prefixes
+  and stalled permanently under cross-channel interleaving.
+- **Decision:** K-way merge of channel streams with per-channel cursors;
+  a property test (`NotificationFeedCursorPropertyTest`) pins ordering and
+  no-loss/no-duplication invariants.
+- **Consequences:** Clock-rollback and interleaving can no longer strand
+  notifications; cursor semantics are test-pinned.
+
+### ADR 0036: Single decimal path for bonus arithmetic (Accepted, modernization plan sprint 1)
+
+- **Context:** `bcsub` without a scale argument truncated fractional bonus
+  prices (`bcmath.scale=0`); credit and debit paths scaled differently.
+- **Decision:** All bcmath operations on bonus money go through the shared
+  decimal helpers with an explicit scale; direct `bc*` calls outside them are
+  blocked by a ratchet test. Sub-tenth prices are rejected by validation —
+  `users.seedbonus` is `decimal(20,1)` and cannot represent them.
+- **Consequences:** One rounding policy everywhere; no silent truncation.
+
+### ADR 0037: ForumCounters — centralized counter invalidation (Accepted, modernization plan sprint 1)
+
+- **Context:** Forum/topic daily counters were invalidated inconsistently:
+  `createReply` reset both, `deletePost` neither, `deleteTopic` only one.
+- **Decision:** `App\Services\ForumCounters` owns invalidation for every
+  forum write path; call sites invoke it instead of touching cache keys.
+- **Consequences:** Counter staleness is impossible to reintroduce without
+  bypassing the single owner.
+
+### ADR 0038: cache-keys.json registry of cache write/invalidation call sites (Accepted, modernization plan)
+
+- **Context:** Cache keys in `app/` were scattered across ~70 write
+  families with no inventory: which family is invalidated where (or
+  whether it is intentionally TTL-only) was undiscoverable without reading
+  every call site, and audit waves repeatedly found invalidation gaps
+  exactly because nothing made the relationships visible.
+- **Decision:** `cache-keys.json` at the repo root is the generated
+  registry of every cache write/invalidation call site (file, line, op,
+  key family with dynamic segments normalised to `{…}`), produced by
+  `php scripts/generate_cache_keys_registry.php` through
+  `Tests\Support\CacheKeyScanner`. `CacheKeyRegistryTest` (Architecture
+  suite) enforces two guarantees: (1) the registry is exactly in sync with
+  the scanner output — any added/moved cache call fails CI until the file
+  is regenerated; (2) every write family is either matched by an
+  invalidation (exact or shared-literal-substring family match) or carries
+  a justification in `ttl_only_families` (`ttl:` intended TTL-only,
+  `opaque:` statically unresolvable, `gap:` known invalidation gap).
+- **Consequences:** New cache access is impossible to land invisibly, and
+  invalidation gaps are documented in one place instead of rediscovered by
+  audit. Family shapes are static-analysis approximations — opaque
+  variable/property/loop-composed keys are namespaced tokens
+  (`var:File.php:$x`), so exotic key composition may need a manual
+  annotation rather than automatic matching. Stale annotations are
+  flagged, keeping the file self-cleaning.
+
+### ADR 0039: Method-count ratchet on app/Support (Rejected, modernization plan review)
+
+- **Context:** The plan proposed extending `RepositorySizeTest`-style method
+  ceilings to `app/Support`, citing "21-method repositories" and `BdInfoExtra`.
+- **Decision:** Rejected — the premise did not verify: repositories sit at
+  exactly 20 public methods (within the existing limit), the large Support
+  classes are typed Config accessors where splitting is meaningless, and
+  `BdInfoExtra` has 13 methods. The ratchet would only flag intentional
+  classes — noise without value.
+- **Consequences:** No new gate; existing ceilings continue to apply.
+
+### ADR 0040: Transactions only in services (Rejected, modernization plan review)
+
+- **Context:** The plan proposed forbidding `DB::transaction()` in
+  repositories, moving all transaction boundaries into services.
+- **Decision:** Rejected by the maintainer — enforcing it means redrawing
+  the boundaries of ~20 repositories and their services on hot paths
+  (forum, announce, bonuses) for architectural purity alone; regression
+  risk outweighs the benefit.
+- **Consequences:** Transaction placement stays pragmatic: the layer that
+  owns the multi-write unit of work opens the transaction.
+
+### ADR 0041: Zero the four ratchet baselines (Rejected as completed-in-fact, modernization plan review)
+
+- **Context:** The plan assumed baselines of 102 mixed routes / 55+36 bare
+  trusted HTML / 88 `app()` calls, and proposed driving all four to zero.
+- **Decision:** Rejected by the maintainer — verification against current
+  code showed the audit waves already zeroed the trusted-HTML baselines;
+  the 4 remaining mixed routes are protocol endpoints (announce/scrape
+  legitimately accept GET+POST per the BitTorrent protocol); and the
+  residual `app()` calls are the lifecycle seams themselves
+  (`NexusContext`/`RequestContext`/`CurrentUser`). Nothing mechanical
+  remains to zero; what remains is seam redesign with doubtful ROI.
+- **Consequences:** Baselines stay at their current floors and may only
+  decrease per ADR 0005.
+
+### ADR 0042: Query budget coverage (Rejected, modernization plan review)
+
+- **Context:** The plan assumed hot pages lacked query-budget coverage and
+  proposed adding `QueryBudgetTest` coverage.
+- **Decision:** Rejected — the premise was false: `QueryBudgetTest` already
+  covers every page the plan named.
+- **Consequences:** No new work; existing budgets continue to ratchet.
+
+### ADR 0043: No Alpine x-data on legacy-chrome pages (Accepted, modernization plan)
+
+- **Context:** The strict public CSP disallows `unsafe-eval`, so plain
+  Alpine `x-data` cannot run on legacy-chrome pages; nothing enforced the
+  ban in CI.
+- **Decision:** A ratchet test pins `x-data` usage in legacy-chrome
+  templates at zero; interactivity uses Livewire `wire:*` or vanilla JS.
+- **Consequences:** The CSP-compatible interactivity rule is now enforced,
+  not just documented.
+
+### ADR 0044: Escaping belongs to the output layer alone (Accepted, modernization plan)
+
+- **Context:** values were escaped before persistence and again at render —
+  the avatar pipeline reached three passes (save-time in `BitbucketService`,
+  read-time in controllers, render-time in Blade), breaking avatar URLs
+  containing `&` and double-encoding everything else.
+- **Decision:** `htmlspecialchars()` is the output layer's responsibility
+  (Blade `{{ }}` for plain text, `Format`/`BBCode`/`Tag` when building
+  trusted HTML). Read/model/ViewModel paths pass raw values. Enforced by
+  `OutputEscapingRatchetTest`: per-namespace frozen baselines, lower-only.
+  Stored entities in `users.avatar`/`bitbucket.name` were decoded by a
+  one-time migration.
+
+### ADR 0045: no `<form>` as a direct child of an x-data-table slot (Accepted, modernization plan)
+
+- **Context:** `x-data-table` renders its slot inside `<tbody>`, where
+  `<form>` is invalid — the browser hoists it out and the row controls lose
+  their form owner, silently breaking bulk actions (reports moderation was
+  dead in production).
+- **Decision:** forms wrap the whole table or controls use the `form`
+  attribute. Enforced at zero tolerance by `FormInTableRatchetTest`.
+
+### ADR 0046: challenge endpoint exposes users.secret by design (Accepted, deep-audit wave 4)
+
+- **Context:** `POST /api/challenge` returns the per-user `users.secret`
+  (password pepper) to unauthenticated clients. An external audit flagged
+  this as critical secret exposure.
+- **Decision:** kept as-is. The exposure is inherent to challenge-response
+  authentication — browser-side JS must compute the response, so the salt
+  cannot be withheld. The claimed amplification is illusory in practice:
+  `secret` and `passhash` share one row in one table, so any leak that
+  hands an attacker the passhash (dump, backup, SQLi) delivers the secret
+  with it. Enumeration of existing usernames is already mitigated by
+  deterministic pseudo-secrets. For argon2id-upgraded accounts the secret
+  is unused entirely — the forward path is completing the argon2id
+  migration, not redesigning the endpoint.
+- **Consequences:** no code change; the endpoint contract is pinned. If a
+  future auth redesign removes challenge-response, this ADR is revisited.
+

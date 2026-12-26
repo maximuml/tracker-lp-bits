@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\DTOs\Usercp\SecuritySettingsDto;
 use App\Enums\UserPrivacy;
 use App\Models\User;
-use App\Services\SecureTokenService;
 use App\Services\WebAuthService;
 use App\Support\AuthCookie;
 use App\Support\Cache;
 use App\Support\Config\SiteConfig;
 use App\Support\Mail;
-use App\Support\PageResponses;
 use App\Support\PasswordHasher;
 use App\Support\Security\PasskeyGenerator;
 use App\Support\Token;
@@ -34,7 +33,7 @@ final class UsercpSecurityCommand
 {
     public function __construct(
         private readonly PasskeyGenerator $passkeyGenerator,
-        private readonly SecureTokenService $secureTokenService,
+        private readonly SecureTokenServiceInterface $secureTokenService,
         private readonly TorrentDownloadRepository $torrentDownloadRepository,
         private readonly WebAuthService $webAuthService,
     ) {}
@@ -57,13 +56,22 @@ final class UsercpSecurityCommand
     public function updateSecurity(int $userId, array $data, bool $resetAuthKey): bool
     {
         $revokeSessions = array_key_exists('passhash', $data) || array_key_exists('auth_key', $data);
+        $passkeyChanged = array_key_exists('passkey', $data);
+        $oldPasskey = $passkeyChanged
+            ? User::query()->where('id', $userId)->value('passkey')
+            : null;
         $updated = (bool) DB::transaction(function () use ($userId, $data, $resetAuthKey, $revokeSessions) {
             if ($revokeSessions) {
                 $data['auth_version'] = DB::raw('auth_version + 1');
             }
-            User::query()->where('id', $userId)->update($data);
-            // Builder updates bypass the partition observer.
-            UserPartitionSync::sync($userId, $data);
+            if ($data !== []) {
+                User::query()->where('id', $userId)->update($data);
+                // Builder updates bypass the partition observer.
+                UserPartitionSync::sync($userId, $data);
+            }
+            if ($revokeSessions) {
+                User::query()->findOrFail($userId)->tokens()->delete();
+            }
             if ($resetAuthKey) {
                 $this->torrentDownloadRepository->resetTrackerReportAuthKeySecret($userId);
             }
@@ -71,8 +79,16 @@ final class UsercpSecurityCommand
             return true;
         });
 
-        if ($updated && $revokeSessions) {
+        if ($updated && ($revokeSessions || $passkeyChanged)) {
             Cache::clearUser($userId, '');
+        }
+        if ($updated && is_string($oldPasskey) && $oldPasskey !== '') {
+            // The passkey lookup cache (announce/scrape/RSS auth) is keyed by
+            // the passkey hash with a 1 h TTL, and clearUser() above only sees
+            // the NEW passkey — the row is already updated. Without this, a
+            // reset (potentially leaked) passkey keeps authenticating until
+            // the cached entry expires.
+            Cache::clearPasskeyLookup($oldPasskey);
         }
 
         return $updated;
@@ -95,24 +111,24 @@ final class UsercpSecurityCommand
         $response = (string) $request->input('response', '');
         $oldPassword = (string) $request->input('oldpassword', '');
         if ($response === '' && $oldPassword === '') {
-            PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_enter_old_password')));
+            throw ValidationException::withMessages(['oldpassword' => (string) __('usercp.std_enter_old_password')])->redirectTo('/usercp?action=security');
         }
 
         // For argon2id users, verify via plaintext password (sent over HTTPS)
         $userAlgo = (string) ($user->passhash_algo ?? PasswordHasher::ALGO_SHA256);
         if ($oldPassword !== '' && $userAlgo === PasswordHasher::ALGO_ARGON2ID) {
             if (! password_verify($oldPassword, (string) $user->passhash)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_wrong_password_note')));
+                throw ValidationException::withMessages(['oldpassword' => (string) __('usercp.std_wrong_password_note')])->redirectTo('/usercp?action=security');
             }
         } else {
             $challenge = $this->getChallenge((string) $user->username);
             if (empty($challenge)) {
-                PageResponses::abort((string) (__('usercp.std_error')), 'expired!');
+                throw ValidationException::withMessages(['oldpassword' => 'expired!'])->redirectTo('/usercp?action=security');
             }
 
             $expectedResponse = hash_hmac('sha256', (string) $user->passhash, (string) $challenge);
             if (! hash_equals($expectedResponse, $response)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_wrong_password_note')));
+                throw ValidationException::withMessages(['oldpassword' => (string) __('usercp.std_wrong_password_note')])->redirectTo('/usercp?action=security');
             }
         }
 
@@ -123,7 +139,7 @@ final class UsercpSecurityCommand
         $resetpasskey = $request->input('resetpasskey') == 1 ? 1 : 0;
         $resetAuthKey = $request->input('resetauthkey') == 1;
 
-        $email = htmlspecialchars(trim((string) $request->input('email', '')));
+        $email = trim((string) $request->input('email', ''));
         $chpassword = (string) $request->input('chpassword', '');
         $privacy = (string) $request->input('privacy', '');
 
@@ -140,7 +156,7 @@ final class UsercpSecurityCommand
             }
 
             if (! TwoFactorAuthHelper::verifyCode($secretToVerify, $twoStepSecretHash)) {
-                PageResponses::abort((string) (__('usercp.std_error')), 'Invalid two step code');
+                throw ValidationException::withMessages(['twostepcode' => 'Invalid two step code'])->redirectTo('/usercp?action=security');
             }
         }
 
@@ -159,11 +175,11 @@ final class UsercpSecurityCommand
 
         if ($emailChangeAllowed && $smtpType !== 'none' && $email !== '' && $email !== $user->email) {
             if (! Validators::isEmail($email)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_wrong_email_address_format')));
+                throw ValidationException::withMessages(['email' => (string) __('usercp.std_wrong_email_address_format')])->redirectTo('/usercp?action=security');
             }
 
             if ($this->emailExistsForOther($email, (int) $user->id)) {
-                PageResponses::abort((string) (__('usercp.std_error')), (string) (__('usercp.std_email_in_use')));
+                throw ValidationException::withMessages(['email' => (string) __('usercp.std_email_in_use')])->redirectTo('/usercp?action=security');
             }
 
             $changedemail = 1;
@@ -310,7 +326,9 @@ final class UsercpSecurityCommand
             $data['privacy'] = UserPrivacy::fromStringSafe($dto->privacy)->value;
         }
 
-        if ($data !== []) {
+        // Audit5 N15: a bare resetauthkey request carries no other field —
+        // gating on $data skipped the reset entirely.
+        if ($data !== [] || $resetAuthKey) {
             $this->updateSecurity((int) $user->id, $data, $resetAuthKey);
             Cache::clearUser($user->id, '');
         }

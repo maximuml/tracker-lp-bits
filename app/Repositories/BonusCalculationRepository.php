@@ -14,13 +14,33 @@ use Illuminate\Support\Facades\DB;
 
 class BonusCalculationRepository extends BaseRepository
 {
-    public function getCharityReceiverCount(float $ratioCharity): int
+    public function getCharityReceiverCount(float $ratioCharity, int $senderId): int
     {
         return (int) User::query()
             ->where('enabled', true)
             ->where('downloaded', '>', 10737418240)
             ->whereRaw('? > uploaded/downloaded', [$ratioCharity])
+            ->where('id', '!=', $senderId)
             ->count();
+    }
+
+    /**
+     * Fixed receiver set for the charity distribution, ordered for a
+     * deterministic remainder allocation (audit B1/B2).
+     *
+     * @return list<int>
+     */
+    public function getCharityReceiverIds(float $ratioCharity, int $senderId): array
+    {
+        /** @var list<int> */
+        return User::query()
+            ->where('enabled', true)
+            ->where('downloaded', '>', 10737418240)
+            ->whereRaw('? > uploaded/downloaded', [$ratioCharity])
+            ->where('id', '!=', $senderId)
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
     }
 
     public function findGiftReceiver(string $username): ?User

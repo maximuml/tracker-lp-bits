@@ -68,6 +68,8 @@ class TokenRepository extends BaseRepository
             $query->where('tokenable_id', $uid);
         }
 
-        return (int) $query->where('last_used_at', '<', Carbon::now()->subDays($days))->delete();
+        // Audit5 N28: never-used tokens carry NULL last_used_at and never
+        // matched the comparison — fall back to the creation date.
+        return (int) $query->whereRaw('COALESCE(last_used_at, created_at) < ?', [Carbon::now()->subDays($days)])->delete();
     }
 }

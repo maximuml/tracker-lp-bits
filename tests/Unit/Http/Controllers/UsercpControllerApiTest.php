@@ -10,7 +10,9 @@ use App\DTOs\Usercp\PersonalSettingsDto;
 use App\DTOs\Usercp\SecuritySettingsDto;
 use App\DTOs\Usercp\TrackerSettingsDto;
 use App\Http\Controllers\UsercpController;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -22,6 +24,13 @@ final class UsercpControllerApiTest extends TestCase
     {
         Mockery::close();
         parent::tearDown();
+    }
+
+    private function actAsSelfServiceUser(): void
+    {
+        $user = new User;
+        $user->id = 42;
+        Auth::setUser($user);
     }
 
     public function test_settings_get_returns_repository_settings(): void
@@ -42,6 +51,8 @@ final class UsercpControllerApiTest extends TestCase
 
     public function test_settings_post_delegates_to_update_personal(): void
     {
+        $this->actAsSelfServiceUser();
+
         $payload = ['saved' => true];
 
         /** @var UsercpRepositoryInterface&Mockery\MockInterface $repository */
@@ -61,6 +72,8 @@ final class UsercpControllerApiTest extends TestCase
 
     public function test_forum_delegates_to_update_forum(): void
     {
+        $this->actAsSelfServiceUser();
+
         $payload = ['saved' => true];
 
         /** @var UsercpRepositoryInterface&Mockery\MockInterface $repository */
@@ -80,6 +93,8 @@ final class UsercpControllerApiTest extends TestCase
 
     public function test_tracker_delegates_to_update_tracker(): void
     {
+        $this->actAsSelfServiceUser();
+
         $payload = ['saved' => true];
 
         /** @var UsercpRepositoryInterface&Mockery\MockInterface $repository */
@@ -99,6 +114,8 @@ final class UsercpControllerApiTest extends TestCase
 
     public function test_security_delegates_to_update_security_api(): void
     {
+        $this->actAsSelfServiceUser();
+
         $payload = ['saved' => true];
 
         /** @var UsercpRepositoryInterface&Mockery\MockInterface $repository */

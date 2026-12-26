@@ -11,10 +11,12 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\ReportType;
 use App\Http\Requests\ReportRequest;
+use App\Models\Comment;
 use App\Repositories\CommentRepository;
 use App\Repositories\ModerationRepository;
 use App\Services\PermissionChecker;
 use App\Support\Cache\NexusCache;
+use App\Support\Html\SafeHtml;
 use App\Support\Pagination;
 use App\Support\Time;
 use App\Support\UserClass;
@@ -61,9 +63,13 @@ class ModerationController extends BasePageController
         $takereason = trim((string) $request->post('reason'));
 
         $repo = $this->moderationRepository;
-        $doTakeReport = function (int $reportid, string $type, string $reason) use ($currentUserId, $cache, $repo): Response {
+        $doTakeReport = function (int $reportid, string $type, string $reason) use ($currentUserId, $cache, $repo): Response|RedirectResponse {
+            // UX-audit-3 №9: a missing reason is an input-validation failure —
+            // the full-page abort destroyed the report's context (which user,
+            // torrent or post was being reported). Redirect back with the
+            // error flashed so the chrome shows it in place.
             if (! Validators::isId($reportid) || $reason === '') {
-                return $this->abortResponse(__('report.std_error'), __('report.std_missing_reason'), true, 400);
+                return redirect()->back()->withErrors(['reason' => __('report.std_missing_reason')])->withInput();
             }
 
             if ($repo->reportExists($currentUserId, $reportid, $type)) {
@@ -169,7 +175,7 @@ class ModerationController extends BasePageController
         }
 
         if ($commentid && Validators::isId($commentid)) {
-            $comment = $this->commentRepository->findById((int) $commentid, ['id', 'user', 'torrent', 'offer']);
+            $comment = $this->commentRepository->findById((int) $commentid, ['id', 'user', 'torrent', 'offer', 'anonymous']);
             if (! $comment) {
                 return $this->abortResponse(__('report.std_error'), __('report.std_invalid_comment_id'), true, 404);
             }
@@ -191,7 +197,7 @@ class ModerationController extends BasePageController
                 'of' => (string) $of,
                 'url' => $url,
                 'name' => (string) $name,
-                'userHtml' => UserDisplay::username((int) ($comment->user ?? 0)),
+                'userHtml' => $this->commentAuthorHtml($comment, $currentUserId),
                 'mid' => (string) __('report.text_to_staff'),
                 'extraNote' => null,
                 'field' => 'takecommentid',
@@ -311,7 +317,7 @@ class ModerationController extends BasePageController
                     break;
                 case 'comment':
                     $type = __('reports.text_comment');
-                    $comment = $this->commentRepository->findById((int) $row['reportid'], ['id', 'user', 'torrent', 'offer']);
+                    $comment = $this->commentRepository->findById((int) $row['reportid'], ['id', 'user', 'torrent', 'offer', 'anonymous']);
                     if (! $comment) {
                         $reporting = (string) (__('reports.text_comment_does_not_exist'));
                     } else {
@@ -334,7 +340,7 @@ class ModerationController extends BasePageController
                             'of' => (string) $of,
                             'url' => $url,
                             'name' => (string) $name,
-                            'userHtml' => UserDisplay::username((int) ($arr['user'] ?? 0)),
+                            'userHtml' => $this->commentAuthorHtml($comment, $currentUserId),
                         ]);
                     }
                     break;
@@ -354,5 +360,16 @@ class ModerationController extends BasePageController
             ),
         ]);
 
+    }
+
+    private function commentAuthorHtml(Comment $comment, int $currentUserId): SafeHtml
+    {
+        if ($comment->anonymous
+            && (int) $comment->user !== $currentUserId
+            && ! $this->permissionChecker->userCan(PermissionEnum::VIEW_ANONYMOUS->value, false, $currentUserId)) {
+            return SafeHtml::fromPlainText((string) __('details.text_anonymous'));
+        }
+
+        return UserDisplay::username((int) ($comment->user ?? 0));
     }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Enums\HitAndRunStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class HitAndRunRequest extends FormRequest
 {
@@ -17,11 +19,11 @@ class HitAndRunRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'family_id' => 'required|numeric',
-            'name' => 'required|string',
-            'peer_id' => 'required|string',
-            'agent' => 'required|string',
-            'comment' => 'required|string',
+            'uid' => 'required|integer|exists:users,id',
+            'snatched_id' => 'required|integer|exists:snatched,id',
+            'torrent_id' => 'required|integer|exists:torrents,id',
+            'status' => ['sometimes', 'integer', Rule::enum(HitAndRunStatus::class)],
+            'comment' => 'sometimes|string',
         ];
     }
 }

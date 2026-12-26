@@ -39,17 +39,10 @@ interface PageLayoutRepositoryInterface
 
     /**
      * @param  array<string, mixed>  $data
-     * @return void
      */
-    public function updateUser(int $userId, array $data);
+    public function updateUser(int $userId, array $data): void;
 
-    /**
-     * @return void
-     */
-    public function prepareAccess(ActorContext $actor);
+    public function prepareAccess(ActorContext $actor): void;
 
-    /**
-     * @return void
-     */
-    public function flushAccess(ActorContext $actor);
+    public function flushAccess(ActorContext $actor): void;
 }

@@ -1,2 +1,2 @@
-@props(['name', 'tags'])
-<div style="display:flex">{{ $name }}{{ $tags }}</div>
+@props(['name'])
+<div style="display:flex">{{ $name }}</div>

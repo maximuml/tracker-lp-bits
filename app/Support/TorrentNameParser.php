@@ -25,6 +25,8 @@ class TorrentNameParser
         $date = '';
         if (preg_match('/\((\d{2})\.(\d{2})\.(\d{4})\)/', $name, $m)) {
             $date = $m[3].'-'.$m[2].'-'.$m[1];
+        } elseif (preg_match('/(?<![\d.])(\d{2})\.(\d{2})\.(\d{4})(?![\d.])/', $name, $m)) {
+            $date = $m[3].'-'.$m[2].'-'.$m[1];
         } elseif (preg_match('/(\d{4}-\d{2}-\d{2})/', $name, $m)) {
             $date = $m[1];
         } elseif (preg_match('/\b(\d{4})\b/', $name, $m)) {
@@ -33,13 +35,17 @@ class TorrentNameParser
 
         // 2. Remove the date block and common quality/format tags
         $cleaned = (string) preg_replace('/\s*\(\d{2}\.\d{2}\.\d{4}\)\s*$/', '', $name);
+        $cleaned = (string) preg_replace('/,?\s*(?<![\d.])\d{2}\.\d{2}\.\d{4}(?![\d.])\s*/', '', $cleaned);
         $cleaned = (string) preg_replace('/\s*[\[(].*?[\])]/s', '', $cleaned);
-        $cleaned = trim($cleaned);
+        $cleaned = trim($cleaned, " \t\n\r\0\x0B,");
 
-        // 3. Split artist from the rest: "Artist - rest"
+        // 3. Split artist from the rest: "Artist - rest" or "Artist Live at <event>"
         $parts = preg_split('/\s+-\s+/', $cleaned, 2);
         if ($parts === false) {
             $parts = [];
+        }
+        if (count($parts) === 1 && preg_match('/^(.+?)\s+live\s+at\s+(.+)$/i', $cleaned, $lm)) {
+            $parts = [$lm[1], $lm[2]];
         }
         $artist = trim($parts[0] ?? '');
         $remainder = trim($parts[1] ?? '');

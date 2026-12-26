@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\LocationServiceInterface;
 use App\Repositories\LocationRepository;
 use App\Support\Network;
 use Illuminate\Support\Collection;
@@ -13,7 +14,7 @@ use Illuminate\Support\Collection;
  *
  * Read-side (listing, range queries, edit form) stays in AdminToolsController.
  */
-final class LocationService
+final class LocationService implements LocationServiceInterface
 {
     public function __construct(private readonly LocationRepository $locationRepository) {}
 
@@ -88,22 +89,29 @@ final class LocationService
 
     /**
      * @param  array<string, string>  $data
-     * @return array<string, string>
+     * @return array<string, int|string>
      */
     private function locationPayload(array $data, string $startIp, string $endIp): array
     {
-        return [
+        $payload = [
             'name' => (string) ($data['name'] ?? ''),
             'flagpic' => (string) ($data['flagpic'] ?? ''),
             'location_main' => (string) ($data['location_main'] ?? ''),
             'location_sub' => (string) ($data['location_sub'] ?? ''),
             'start_ip' => $startIp,
             'end_ip' => $endIp,
-            'theory_upspeed' => (string) ($data['theory_upspeed'] ?? ''),
-            'practical_upspeed' => (string) ($data['practical_upspeed'] ?? ''),
-            'theory_downspeed' => (string) ($data['theory_downspeed'] ?? ''),
-            'practical_downspeed' => (string) ($data['practical_downspeed'] ?? ''),
         ];
+        // Speed columns are int unsigned with a schema default — an absent
+        // input must fall through to the default (insert) or leave the
+        // stored value alone (update), never coerce to ''.
+        foreach (['theory_upspeed', 'practical_upspeed', 'theory_downspeed', 'practical_downspeed'] as $speedKey) {
+            $speedValue = $data[$speedKey] ?? null;
+            if ($speedValue !== null && $speedValue !== '') {
+                $payload[$speedKey] = (int) $speedValue;
+            }
+        }
+
+        return $payload;
     }
 
     /**

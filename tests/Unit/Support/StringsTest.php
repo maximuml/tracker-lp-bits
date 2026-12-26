@@ -93,9 +93,27 @@ class StringsTest extends TestCase
     public function test_highlight_respects_custom_wrappers(): void
     {
         $this->assertSame(
-            '<<HIT>>',
-            Strings::highlight('HIT', '<HIT>', '<', '>')->toHtml(),
+            'x<HIT>x',
+            Strings::highlight('HIT', 'xHITx', '<', '>')->toHtml(),
         );
+    }
+
+    public function test_highlight_skips_tag_interiors(): void
+    {
+        // Audit5 N08: matches inside HTML tags must not be wrapped —
+        // wrapping them corrupts the markup.
+        $this->assertSame(
+            '<a href="HIT">x</a>',
+            Strings::highlight('HIT', '<a href="HIT">x</a>', '<', '>')->toHtml(),
+        );
+    }
+
+    public function test_highlight_does_not_rewrap_inserted_markup(): void
+    {
+        // Audit5 N08: the needle "em" appears inside the wrapper tags
+        // themselves — the old loop re-wrapped exponentially.
+        $out = Strings::highlight('em', 'em em', '<em>', '</em>')->toHtml();
+        $this->assertSame('<em>em</em> <em>em</em>', $out);
     }
 
     public function test_strip_slashes_deep_leaves_unescaped_string_unchanged(): void

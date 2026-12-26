@@ -9,48 +9,31 @@ use App\Auth\AuthContext;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
-use App\Enums\UserClass as UserClassEnum;
-use App\Http\Requests\AmountUploadRequest;
-use App\Http\Requests\IncrementBulkRequest;
 use App\Http\Requests\SendInviteRequest;
 use App\Http\Requests\SystemUpdateRequest;
-use App\Jobs\BulkUserIncrementJob;
-use App\Jobs\BulkUserMessageJob;
 use App\Models\Invite;
 use App\Models\Setting;
-use App\Models\User;
 use App\Repositories\InviteRepository;
 use App\Repositories\ModerationRepository;
 use App\Repositories\UserDetailRepository;
-use App\Repositories\UserListingRepository;
 use App\Services\PermissionChecker;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
 use App\Support\Email;
-use App\Support\Environment;
-use App\Support\Format;
 use App\Support\Locale;
 use App\Support\Lock;
-use App\Support\Log;
 use App\Support\Logger;
 use App\Support\Mail;
-use App\Support\PageResponses;
-use App\Support\RedisGuard;
-use App\Support\RequestValues;
 use App\Support\SafeExceptionMessage;
 use App\Support\SetlistLookup;
 use App\Support\Url;
-use App\Support\UserDisplay;
 use App\Support\Validators;
 use App\ViewModels\Email\InviteEmailViewModel;
-use App\ViewModels\IncrementBulkPageViewModel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
 
 class SystemBulkController extends BasePageController
 {
@@ -60,7 +43,7 @@ class SystemBulkController extends BasePageController
 
     private ?NexusCache $cache;
 
-    public function __construct(private readonly ModerationRepository $moderationRepository, private readonly UserListingRepository $userListingRepository, private readonly PermissionChecker $permissionChecker, private readonly InviteRepository $inviteRepository, private readonly UserDetailRepository $userDetailRepository,
+    public function __construct(private readonly ModerationRepository $moderationRepository, private readonly PermissionChecker $permissionChecker, private readonly InviteRepository $inviteRepository, private readonly UserDetailRepository $userDetailRepository,
         UserModerationRepositoryInterface $userModerationRepository,
         ActorContext $actor,
         ?NexusCache $cache,
@@ -69,63 +52,6 @@ class SystemBulkController extends BasePageController
         $this->userModerationRepository = $userModerationRepository;
         $this->actor = $actor;
         $this->cache = $cache;
-    }
-
-    public function amountUpload(AmountUploadRequest $request): Response|RedirectResponse|View
-    {
-        $sysopClass = defined('UC_SYSOP') ? \constant('UC_SYSOP') : 0;
-        if (UserDisplay::currentClass() < $sysopClass) {
-            return $this->abortResponse('Sorry', 'Permission denied.');
-        }
-
-        if ($request->isMethod('get')) {
-            if ($request->query('sent') == '1') {
-                return response(PageResponses::captureAbort('Success', 'Upload amount has been added successfully.', true, 'Add Upload'));
-            }
-
-            return $this->abortResponse('Error', 'Permission denied!');
-        }
-
-        $senderId = $request->post('sender') === 'system' ? null : $this->actor->id;
-        $added = date('Y-m-d H:i:s');
-        $msg = trim((string) $request->post('msg'));
-        $amount = $request->post('amount');
-
-        if ($msg === '' || $amount === null || $amount === '') {
-            return $this->abortResponse('Error', 'Don\'t leave any fields blank.');
-        }
-        if (! is_numeric($amount)) {
-            return $this->abortResponse('Error', 'amount must be numeric');
-        }
-
-        $classSet = (array) $request->post('clases');
-        foreach ($classSet as $class) {
-            if (! Validators::isId($class) && $class != 0) {
-                return $this->abortResponse('Error', 'Invalid Class');
-            }
-        }
-
-        $subject = trim((string) $request->post('subject'));
-        $bytes = Format::bytesFromUnit($amount, 'G');
-        $dryRun = (bool) $request->post('dry_run', false);
-        $idempotencyKey = (string) $request->post('idempotency_key', Str::uuid()->toString());
-
-        BulkUserIncrementJob::dispatch(
-            classIds: $classSet,
-            field: 'uploaded',
-            amount: $bytes,
-            actorId: $senderId,
-            idempotencyKey: $idempotencyKey,
-            message: [
-                'sender' => $senderId,
-                'subject' => $subject,
-                'msg' => $msg,
-            ],
-            dryRun: $dryRun,
-        );
-
-        return redirect('takeamountupload.php?sent=1');
-
     }
 
     public function sendInvite(SendInviteRequest $request): Response|RedirectResponse
@@ -244,46 +170,70 @@ class SystemBulkController extends BasePageController
                 reportMail: $reportMail,
             )])->render());
 
-            $sendResult = Mail::sentLegacy(
-                $email,
-                $siteName,
-                SiteConfig::current()->main->siteEmail(),
-                $title,
-                $message,
-                'invitesignup',
-                false,
-                false,
-                '',
-                'UTF-8'
-            );
+            $update = [
+                'invitee' => $email,
+                'time_invited' => now(),
+                'valid' => 1,
+            ];
+            if ($isPreRegisterEmailAndUsername) {
+                $update['pre_register_email'] = $email;
+                $update['pre_register_username'] = $preRegisterUsername;
+            }
 
-            if ($sendResult === true) {
-                $update = [
-                    'invitee' => $email,
-                    'time_invited' => now(),
-                    'valid' => 1,
-                ];
-                if ($isPreRegisterEmailAndUsername) {
-                    $update['pre_register_email'] = $email;
-                    $update['pre_register_username'] = $preRegisterUsername;
+            // Audit5 N36: the quota and the invite row are committed before the
+            // mail — it must never carry a link that does not exist — and
+            // given back when the send fails. No row lock is held while SMTP
+            // is talking.
+            $previous = $hashRecord instanceof Invite
+                ? array_intersect_key($hashRecord->getAttributes(), $update)
+                : [];
+            $reserved = DB::transaction(function () use ($hashRecord, $update, $currentUserId, $hash): bool {
+                if ($hashRecord instanceof Invite) {
+                    return $hashRecord->update($update);
+                }
+                if ($this->inviteRepository->decrementInvites($currentUserId) !== 1) {
+                    return false;
                 }
 
-                if ($hashRecord instanceof Invite) {
-                    $hashRecord->update($update);
-                } else {
-                    $insert = [
-                        'inviter' => $currentUserId,
-                        'invitee' => $email,
-                        'hash' => $hash,
-                        'time_invited' => now()->toDateTimeString(),
-                    ] + $update;
-                    unset($insert['valid']); // already included
-                    $this->inviteRepository->insertInvites([$insert]);
-                    $this->inviteRepository->decrementInvites($currentUserId);
+                return $this->inviteRepository->insertInvites([[
+                    'inviter' => $currentUserId,
+                    'hash' => $hash,
+                ] + array_merge($update, ['time_invited' => now()->toDateTimeString()])]);
+            });
+            if (! $reserved) {
+                return $this->abortResponse(
+                    __('takeinvite.head_invitation_failed'),
+                    __('takeinvite.std_no_invites_left')
+                );
+            }
+
+            $sendResult = false;
+            try {
+                $sendResult = Mail::sentLegacy(
+                    $email,
+                    $siteName,
+                    SiteConfig::current()->main->siteEmail(),
+                    $title,
+                    $message,
+                    'invitesignup',
+                    false,
+                    false,
+                    '',
+                    'UTF-8'
+                );
+            } finally {
+                if ($sendResult !== true) {
+                    $this->inviteRepository->releaseReservation($currentUserId, $hash, $previous);
                 }
             }
         } finally {
             $lock->release();
+        }
+
+        // Audit5 N35: the redirect used to claim sent=1 even when the mail
+        // never left and no invite was created.
+        if ($sendResult !== true) {
+            return $this->abortResponse(__('takeinvite.head_invitation_failed'), __('takeinvite.std_error'));
         }
 
         return redirect('/web/invite?id='.$currentUserId.'&sent=1');
@@ -325,44 +275,6 @@ class SystemBulkController extends BasePageController
         return redirect('/web/reports');
     }
 
-    public function incrementBulk(Request $request): View|RedirectResponse|Response
-    {
-        if ($this->actor->isGuest()) {
-            $qs = $request->getQueryString();
-
-            return redirect('/web/increment-bulk'.($qs ? '?'.$qs : ''));
-        }
-
-        if (UserDisplay::currentClass() < UC_SYSOP) {
-            return $this->abortResponse('Sorry', 'Access denied.');
-        }
-
-        $validTypeMap = (array) (__('incrementbulk.types'));
-        $type = (string) $request->input('type', '');
-        $classes = array_chunk(User::listClass(), 4, true);
-        $receiver = $request->input('receiver', '');
-        $body = $request->input('body', '');
-        $sent = $request->query('sent');
-        $returnto = $request->query('returnto', '');
-
-        return $this->renderPage($request, 'increment-bulk', true, [
-            'vm' => IncrementBulkPageViewModel::fromPageData([
-                'validTypeMap' => $validTypeMap,
-                'type' => $type,
-                'classes' => $classes,
-                'receiver' => $receiver,
-                'body' => $body,
-                'sent' => $sent,
-                'returnto' => $returnto,
-                'httpReferer' => RequestValues::serverValue('HTTP_REFERER'),
-                'submitLabel' => Locale::trans('label.submit', [], null),
-                'CURUSER' => $this->actor->toLegacyArray(),
-            ]),
-            // chrome-level flag read by SiteChromeComposer from top-level view data
-            'stdheadMsgalert' => false,
-        ]);
-    }
-
     public function setlistLookup(Request $request): JsonResponse
     {
         $name = trim((string) $request->input('name', ''));
@@ -389,110 +301,5 @@ class SystemBulkController extends BasePageController
 
             return response()->json(['success' => false, 'error' => 'Setlist lookup failed.']);
         }
-    }
-
-    public function incrementBulkSend(IncrementBulkRequest $request): Response|RedirectResponse
-    {
-        if (! $request->isMethod('POST')) {
-            return $this->abortResponse('Error', 'Permission denied!');
-        }
-
-        if ((int) UserDisplay::currentClass() < UserClassEnum::SYSOP->value) {
-            return $this->abortResponse('Sorry', 'Permission denied.');
-        }
-
-        $validTypeMap = (array) (__('incrementbulk.types'));
-
-        $currentUser = $this->actor->toLegacyArray();
-        $senderId = $request->input('sender') === 'system' ? null : ((int) ($this->actor->id));
-        $added = date('Y-m-d H:i:s');
-        $msg = trim((string) $request->input('msg', ''));
-        $amount = $request->input('amount');
-        $type = (string) $request->input('type', '');
-
-        if ($msg === '' || $amount === '' || $amount === null || $type === '') {
-            return $this->abortResponse('Error', "Don't leave any fields blank.");
-        }
-
-        if (! is_numeric($amount)) {
-            return $this->abortResponse('Error', 'amount must be numeric');
-        }
-
-        if (! isset($validTypeMap[$type])) {
-            return $this->abortResponse('Error', 'Invalid type');
-        }
-
-        if ($type === 'uploaded') {
-            $amount = (int) Format::bytesFromUnit($amount, 'G');
-        } else {
-            $amount = (int) $amount;
-        }
-
-        $isTypeTmpInvite = $type === 'tmp_invites';
-        $subject = trim((string) $request->input('subject', ''));
-        $duration = 0;
-
-        $classIds = [];
-        $classes = $request->input('classes', []);
-        if (is_array($classes) && ! empty($classes)) {
-            $classIds = array_filter(array_map('intval', $classes), fn ($v) => $v > 0);
-        }
-
-        if (empty($classIds)) {
-            return $this->abortResponse('Error', 'No valid filter');
-        }
-
-        if ($isTypeTmpInvite) {
-            $duration = (int) $request->input('duration', 0);
-            if ($duration <= 0) {
-                return $this->abortResponse('Sorry', 'Invalid duration: '.$duration);
-            }
-        }
-
-        $dryRun = (bool) $request->post('dry_run', false);
-        $idempotencyKey = (string) $request->post('idempotency_key', Str::uuid()->toString());
-
-        if ($isTypeTmpInvite) {
-            // Temp invites still use the legacy artisan command path; dispatch
-            // the increment job for the messages, then run the invite command
-            // synchronously (it has its own queue via GenerateTemporaryInvite).
-            $userIds = $this->userListingRepository->listConfirmedEnabledIdsByClasses($classIds);
-
-            if (! $dryRun && ! empty($userIds)) {
-                $idStr = implode(',', $userIds);
-                $idRedisKey = sprintf('temporary_invite:%s', microtime(true));
-                RedisGuard::attempt(static fn () => Cache::put($idRedisKey, $idStr), false);
-                $command = sprintf('invite:tmp %s %s %s', $idRedisKey, $duration, $amount);
-                $output = Environment::run($command, 'string', true, true);
-                $outputStr = is_array($output) ? implode("\n", $output) : (string) $output;
-                Log::writeWithContext((string) sprintf('command: %s, output: %s', $command, $outputStr), 'info');
-            }
-
-            BulkUserMessageJob::dispatch(
-                classIds: $classIds,
-                senderId: $senderId,
-                subject: $subject,
-                body: $msg,
-                actorId: $senderId,
-                idempotencyKey: $idempotencyKey,
-                dryRun: $dryRun,
-            );
-        } else {
-            BulkUserIncrementJob::dispatch(
-                classIds: $classIds,
-                field: $type,
-                amount: $amount,
-                actorId: $senderId,
-                idempotencyKey: $idempotencyKey,
-                message: [
-                    'sender' => $senderId,
-                    'subject' => $subject,
-                    'msg' => $msg,
-                ],
-                dryRun: $dryRun,
-            );
-        }
-
-        return redirect('/web/increment-bulk?sent=1&type='.$type);
     }
 }

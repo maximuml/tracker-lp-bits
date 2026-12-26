@@ -30,7 +30,11 @@ class InviteRepository
         $query = DB::table('users as u')->where('u.invited_by', $inviterId);
 
         if (isset($filters['status']) && $filters['status'] !== '') {
-            $query->where('u.status', $filters['status']);
+            // Audit3-review: the filter arrives as text ('pending'/'confirmed')
+            // but the column is tinyint since the enum conversion — passing the
+            // text through matched pending accounts for BOTH filter values.
+            $status = $filters['status'];
+            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe((string) $status)->value);
         }
         if (isset($filters['enabled']) && $filters['enabled'] !== '') {
             $query->where('u.enabled', $filters['enabled'] === 'yes');
@@ -50,7 +54,8 @@ class InviteRepository
             ->leftJoin('torrents as t', 't.owner', '=', 'u.id');
 
         if (isset($filters['status']) && $filters['status'] !== '') {
-            $query->where('u.status', $filters['status']);
+            $status = $filters['status'];
+            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe((string) $status)->value);
         }
         if (isset($filters['enabled']) && $filters['enabled'] !== '') {
             $query->where('u.enabled', $filters['enabled'] === 'yes');
@@ -148,6 +153,27 @@ class InviteRepository
     public function insertInvites(array $rows): bool
     {
         return Invite::query()->insert($rows);
+    }
+
+    /**
+     * Undo a reservation whose mail never left: a temporary invite gets its
+     * previous values back, a permanent one returns to the quota.
+     *
+     * @param  array<string, mixed>  $previous
+     */
+    public function releaseReservation(int $inviterId, string $hash, array $previous): void
+    {
+        DB::transaction(function () use ($inviterId, $hash, $previous): void {
+            $invite = Invite::query()
+                ->where('inviter', $inviterId)
+                ->where('hash', $hash)
+                ->whereNull('invitee_register_uid');
+            if ($previous !== []) {
+                $invite->update($previous);
+            } elseif ($invite->delete() === 1) {
+                User::query()->where('id', $inviterId)->increment('invites');
+            }
+        });
     }
 
     public function decrementInvites(int $inviterId): int

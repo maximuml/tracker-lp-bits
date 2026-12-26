@@ -7,19 +7,21 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PrepareCommentRequest;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
+use App\Models\Torrent;
+use App\Models\User;
 use App\Repositories\CommentRepository;
+use App\Services\CommentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class CommentController extends Controller
 {
     /** @var mixed */
     private $repository;
 
-    /**
-     * @return mixed
-     */
-    public function __construct(CommentRepository $repository)
+    public function __construct(CommentRepository $repository, private readonly CommentService $commentService)
     {
         $this->repository = $repository;
     }
@@ -31,6 +33,19 @@ class CommentController extends Controller
      */
     public function index(Request $request): array
     {
+        $request->validate([
+            'type' => ['nullable', Rule::in(array_keys(Comment::TYPE_MAPS))],
+            'parent_id' => 'nullable|integer',
+        ]);
+        // Audit5 N13: torrent comments follow the torrent view policy.
+        // getList keys on parent_id, not torrent_id — authorize the actual parent.
+        if ($request->type === 'torrent' || (! $request->filled('type') && $request->filled('parent_id'))) {
+            $parentId = (int) $request->input('parent_id', $request->input('torrent_id', 0));
+            if ($parentId > 0) {
+                $torrent = Torrent::findOrFail($parentId);
+                Gate::forUser($request->user())->authorize('view', $torrent);
+            }
+        }
         $comments = $this->repository->getList($request, Auth::user());
         $resource = CommentResource::collection($comments);
 
@@ -52,7 +67,10 @@ class CommentController extends Controller
             'request' => $request->request_id,
             'anonymous' => $request->boolean('anonymous'),
         ];
-        $data = array_filter($data);
+        // Audit C1: bare array_filter drops every falsy value — the
+        // perfectly valid comment text "0" vanished before insert while
+        // the parent counter still incremented. Only null means absent.
+        $data = array_filter($data, fn ($value) => $value !== null);
         $dataType = $data['type'] ?? '';
         foreach ($allTypes as $type) {
             if ($dataType == $type && empty($data[$type])) {
@@ -71,8 +89,13 @@ class CommentController extends Controller
     public function store(PrepareCommentRequest $request): array
     {
         $user = Auth::user();
-        $comment = $this->repository->store($this->prepareData($request), $user);
-        $resource = new CommentResource($comment);
+        if (! $user instanceof User) {
+            throw new \RuntimeException('unauthenticated');
+        }
+        $data = $this->prepareData($request);
+        $type = (string) $data['type'];
+        $id = $this->commentService->post($user, $type, (int) $data[$type], (string) $data['text'], (bool) $data['anonymous']);
+        $resource = new CommentResource(Comment::query()->findOrFail($id));
 
         return $this->success($resource);
     }

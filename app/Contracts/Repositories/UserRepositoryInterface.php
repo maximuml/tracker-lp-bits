@@ -83,17 +83,14 @@ interface UserRepositoryInterface
 
     public function findForDisplay(string|int $id): ?User;
 
-    /**
-     * @return void
-     */
-    public function logModify(string|int $userId, string $comment);
+    public function logModify(string|int $userId, string $comment): void;
 
     /**
      * @param  list<int>  $ids
      * @param  list<string>  $columns
      * @return Collection<int, User>
      */
-    public function getByIds(array $ids, array $columns = []): Collection;
+    public function getByIds(array $ids, array $columns = ['*']): Collection;
 
     /**
      * @param  list<string>  $columns

@@ -68,27 +68,11 @@ class SettingPolicy extends BasePolicy
     }
 
     /**
-     * Determine whether the user can restore the model.
-     *
-     * @return Response|bool
+     * @return list<string>
      */
-    public function restore(User $user, Setting $setting)
+    protected function hardDeniedAbilities(): array
     {
-        //
-
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     *
-     * @return Response|bool
-     */
-    public function forceDelete(User $user, Setting $setting)
-    {
-        //
-
-        return false;
+        return ['create', 'delete'];
     }
 
     private function can(User $user): bool

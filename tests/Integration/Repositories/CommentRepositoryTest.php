@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Integration\Repositories;
 
 use App\Enums\CommentType;
+use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\CommentRepository;
+use App\Services\CommentService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -134,14 +137,14 @@ final class CommentRepositoryTest extends TestCase
 
     public function test_get_quote_returns_null_when_not_found(): void
     {
-        $this->assertNull($this->repository->getQuote(99999));
+        $this->assertNull($this->repository->getQuote(99999, 'torrent', $this->torrentId));
     }
 
     public function test_get_quote_returns_text_and_username(): void
     {
         $commentId = $this->createComment($this->user->id, $this->torrentId, 'torrent', 'Quote me');
 
-        $result = $this->repository->getQuote($commentId);
+        $result = $this->repository->getQuote($commentId, 'torrent', $this->torrentId);
 
         $this->assertNotNull($result);
         $this->assertSame('Quote me', $result['text']);
@@ -373,5 +376,20 @@ final class CommentRepositoryTest extends TestCase
         }
 
         return (int) DB::table('comments')->insertGetId($data);
+    }
+
+    public function test_post_clears_parent_last_comment_cache(): void
+    {
+        // Audit K6 regression: every write channel must drop the parent's
+        // last-comment key — the API path used to leave the previous text
+        // cached for the key's whole TTL.
+        /** @var User $user */
+        $user = User::factory()->create();
+        $torrent = Torrent::factory()->create(['owner' => $user->getKey()]);
+        Cache::put('torrent_'.$torrent->getKey().'_last_comment_content', 'old', 3600);
+
+        app(CommentService::class)->post($user, 'torrent', (int) $torrent->getKey(), 'new');
+
+        $this->assertNull(Cache::get('torrent_'.$torrent->getKey().'_last_comment_content'));
     }
 }

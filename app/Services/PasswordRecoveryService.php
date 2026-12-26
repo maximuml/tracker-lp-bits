@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\SecureTokenServiceInterface;
 use App\Enums\UserStatus;
 use App\Exceptions\AuthenticationException;
 use App\Models\User;
@@ -31,7 +32,7 @@ class PasswordRecoveryService
     public function __construct(
         private UserDetailRepository $userDetailRepository,
         private WebAuthService $authService,
-        private SecureTokenService $tokenService,
+        private SecureTokenServiceInterface $tokenService,
         private readonly PasswordSetup $passwordSetup,
         private readonly UserAccountRepository $userAccountRepository,
         private readonly OutboxService $outboxService,
@@ -112,9 +113,7 @@ class PasswordRecoveryService
     public function resetPassword(int $id, string $token, string $password, string $passwordConfirmation): void
     {
         $user = DB::transaction(function () use ($id, $token, $password, $passwordConfirmation): User {
-            $tokenRow = $this->tokenService->consume(self::RECOVERY_TOKEN_TABLE, $token, [
-                'consumed_at' => now()->toDateTimeString(),
-            ]);
+            $tokenRow = $this->tokenService->consume(self::RECOVERY_TOKEN_TABLE, $token);
 
             if ($tokenRow === null || (int) $tokenRow['user_id'] !== $id) {
                 throw new AuthenticationException(__('recover.std_invalid_reset_link'));
@@ -141,6 +140,7 @@ class PasswordRecoveryService
             }
 
             $this->revokeActiveTokens($id);
+            $user->tokens()->delete();
             $this->outboxService->recordPasswordReset(
                 userId: $id,
                 resetData: ['username' => $user->username],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\Thank;
 use App\Models\Torrent;
@@ -12,6 +13,7 @@ use App\Repositories\TorrentDetailRepository;
 use App\Repositories\UserAccountRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
+use App\Support\RowLocks;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,7 +24,7 @@ final class ThankService
 {
     public function __construct(
         private readonly UserAccountRepository $userAccountRepository,
-        private readonly BonusLedgerService $bonusLedger,
+        private readonly BonusLedgerServiceInterface $bonusLedger,
     ) {}
 
     /**
@@ -46,30 +48,27 @@ final class ThankService
         }
 
         return DB::transaction(function () use ($user, $torrentOwner, $torrent) {
+            RowLocks::acquire(['users' => [(int) $user->id, (int) $torrentOwner->id]]);
             $thank = $user->thank_torrent_logs()->create(['torrentid' => $torrent->id]);
             NexusCache::instance()?->forget(TorrentDetailRepository::THANKS_CACHE_KEY_PREFIX.(int) $torrent->id);
 
-            $sayThanksBonus = SiteConfig::current()->bonus->sayThanks();
-            $receiveThanksBonus = SiteConfig::current()->bonus->receiveThanks();
-
-            if ($sayThanksBonus > 0) {
-                $this->bonusLedger->credit(
-                    (int) $user->id,
-                    (float) $sayThanksBonus,
-                    BusinessType::SAY_THANKS,
-                    "torrent #{$torrent->id}"
-                );
-            }
-            if ($receiveThanksBonus > 0) {
-                $this->bonusLedger->credit(
-                    (int) $torrentOwner->id,
-                    (float) $receiveThanksBonus,
-                    BusinessType::RECEIVE_THANKS,
-                    "torrent #{$torrent->id}"
-                );
-            }
+            // Audit R2: award(), not credit() — same tolerant accrual
+            // rule as the web thanks path (tweak gate honored, disabled
+            // bonuses no-op instead of throwing).
+            $this->bonusLedger->award(
+                (int) $user->id,
+                (float) SiteConfig::current()->bonus->sayThanks(),
+                BusinessType::SAY_THANKS,
+                "torrent #{$torrent->id}"
+            );
+            $this->bonusLedger->award(
+                (int) $torrentOwner->id,
+                (float) SiteConfig::current()->bonus->receiveThanks(),
+                BusinessType::RECEIVE_THANKS,
+                "torrent #{$torrent->id}"
+            );
 
             return $thank;
-        });
+        }, RowLocks::ATTEMPTS);
     }
 }

@@ -10,16 +10,10 @@ use App\Models\Post;
 use App\Models\Topic;
 use App\Models\User;
 use App\Repositories\ForumRepository;
-use App\Repositories\OverforumRepository;
-use App\Repositories\PostLookupRepository;
 use App\Repositories\PostRepository;
 use App\Repositories\TopicReadStateRepository;
 use App\Repositories\TopicRepository;
-use App\Services\BonusLedgerService;
 use App\Services\ForumAccessService;
-use App\Services\ForumCollaborators;
-use App\Services\ForumIndexService;
-use App\Services\ForumLookupService;
 use App\Services\ForumTopicViewService;
 use App\Support\Cache\NexusCache;
 use App\Support\PageState;
@@ -36,6 +30,7 @@ use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\MakesCurrentUser;
 use Tests\Concerns\SeedsLegacySettings;
+use Tests\Support\FakeForumIndexReader;
 use Tests\TestCase;
 
 /**
@@ -72,20 +67,7 @@ final class ForumTopicViewServiceTest extends TestCase
         $this->seedTestSettings(['SITENAME' => 'TestSite']);
         PageState::instance()->setLangDir('en');
 
-        $indexService = new ForumIndexService(
-            $this->app->make(ActorContext::class),
-            new ForumCollaborators(
-                $this->app->make(ForumRepository::class),
-                $this->app->make(TopicRepository::class),
-                $this->app->make(PostRepository::class),
-                $this->app->make(PostLookupRepository::class),
-                $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
-            ),
-            new OverforumRepository,
-            $this->app->make(NexusCache::class),
-            $this->app->make(TopicReadStateRepository::class),
-        );
+        $indexService = new FakeForumIndexReader;
         $this->service = new ForumTopicViewService(
             $indexService,
             $this->app->make(ForumRepository::class),
@@ -156,20 +138,7 @@ final class ForumTopicViewServiceTest extends TestCase
         $forumRepo = $repo ?? $this->app->make(ForumRepository::class);
         $cacheInstance = $cache ?? $this->app->make(NexusCache::class);
 
-        $indexService = new ForumIndexService(
-            $this->app->make(ActorContext::class),
-            new ForumCollaborators(
-                $forumRepo,
-                $this->app->make(TopicRepository::class),
-                $this->app->make(PostRepository::class),
-                $this->app->make(PostLookupRepository::class),
-                $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
-            ),
-            new OverforumRepository,
-            $cacheInstance,
-            $this->app->make(TopicReadStateRepository::class),
-        );
+        $indexService = new FakeForumIndexReader;
         $this->service = new ForumTopicViewService(
             $indexService,
             $forumRepo,
@@ -890,20 +859,7 @@ final class ForumTopicViewServiceTest extends TestCase
         $this->setRequest(['topicid' => 1]);
         $this->createDbUser($userId);
 
-        $indexService = new ForumIndexService(
-            $this->app->make(ActorContext::class),
-            new ForumCollaborators(
-                $repo,
-                $this->app->make(TopicRepository::class),
-                $this->app->make(PostRepository::class),
-                $this->app->make(PostLookupRepository::class),
-                $this->app->make(BonusLedgerService::class),
-                $this->app->make(ForumLookupService::class),
-            ),
-            new OverforumRepository,
-            $this->app->make(NexusCache::class),
-            $this->app->make(TopicReadStateRepository::class),
-        );
+        $indexService = new FakeForumIndexReader;
         $service = new ForumTopicViewService(
             $indexService,
             $repo,

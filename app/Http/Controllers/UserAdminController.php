@@ -4,27 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserClass as UserClassEnum;
-use App\Http\Requests\AddUserRequest;
 use App\Http\Requests\ResetUserRequest;
 use App\Http\Requests\SelfEnableRequest;
-use App\Http\Requests\UncoRequest;
 use App\Models\Setting;
-use App\Repositories\StaffDirectoryRepository;
 use App\Repositories\UserListingRepository;
-use App\Services\BonusLedgerService;
 use App\Services\PermissionChecker;
 use App\Support\AssetAppender;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
 use App\Support\Log;
 use App\Support\Logger;
-use App\Support\PageResponses;
 use App\Support\Pagination;
 use App\Support\SafeExceptionMessage;
 use App\Support\Time;
@@ -33,12 +29,12 @@ use App\Support\UserClass;
 use App\Support\UserDisplay;
 use App\ViewModels\ResetPageViewModel;
 use App\ViewModels\SelfEnablePageViewModel;
-use App\ViewModels\UncoPageViewModel;
 use App\ViewModels\UsersPageViewModel;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UserAdminController extends BasePageController
@@ -47,12 +43,11 @@ class UserAdminController extends BasePageController
 
     private UserModerationRepositoryInterface $userModerationRepository;
 
-    private BonusLedgerService $ledger;
+    private BonusLedgerServiceInterface $ledger;
 
-    public function __construct(private readonly PermissionChecker $permissionChecker, private readonly StaffDirectoryRepository $staffDirectoryRepository,
-        UserRepositoryInterface $userRepository,
+    public function __construct(private readonly PermissionChecker $permissionChecker, UserRepositoryInterface $userRepository,
         UserModerationRepositoryInterface $userModerationRepository,
-        BonusLedgerService $ledger,
+        BonusLedgerServiceInterface $ledger,
         private readonly UserListingRepository $userListingRepository,
         private readonly ActorContext $actor,
     ) {
@@ -368,8 +363,28 @@ class UserAdminController extends BasePageController
             $userRep = $this->userRepository;
             $operator = $this->userRepository->findById($currentUserId);
             if ($operator) {
-                $this->ledger->debit($currentUserId, $total, BusinessType::SELF_ENABLE, $title);
-                $this->userModerationRepository->enableUser($operator, $currentUserId, $title);
+                // Audit5 N37: debit and enable ran as two separate steps on
+                // state read before the operation — two parallel submits
+                // could charge twice. Lock the row, re-check both
+                // conditions and run everything in one transaction.
+                try {
+                    DB::transaction(function () use ($currentUserId, $total, $title, $operator) {
+                        $locked = DB::table('users')
+                            ->where('id', $currentUserId)
+                            ->lockForUpdate()
+                            ->first(['id', 'enabled', 'seedbonus']);
+                        if ($locked === null || (bool) $locked->enabled) {
+                            throw new \RuntimeException('already enabled');
+                        }
+                        if ((float) $locked->seedbonus < $total) {
+                            throw new \RuntimeException('bonus not enough');
+                        }
+                        $this->ledger->debit($currentUserId, $total, BusinessType::SELF_ENABLE, $title);
+                        $this->userModerationRepository->enableUser($operator, $currentUserId, $title);
+                    });
+                } catch (\RuntimeException) {
+                    return redirect('/web/index');
+                }
             }
 
             return redirect('/web/index');
@@ -381,77 +396,5 @@ class UserAdminController extends BasePageController
         $viewData['insufficientMessage'] = $insufficientMessage;
 
         return $this->renderPage($request, 'self-enable', true, ['vm' => SelfEnablePageViewModel::fromPageData($viewData)]);
-    }
-
-    public function unco(Request $request): View|RedirectResponse|Response
-    {
-        if ($this->actor->isGuest()) {
-            $qs = $request->getQueryString();
-
-            return redirect('/web/unco'.($qs ? '?'.$qs : ''));
-        }
-
-        if (UserDisplay::currentClass() < UC_MODERATOR) {
-            return $this->abortResponse('Sorry', 'Access denied.');
-        }
-
-        $status = $request->query('status');
-        if ($status) {
-            PageResponses::assertId($status, true);
-        }
-
-        $rows = $this->staffDirectoryRepository->listPendingOrdered()
-            ->map(fn ($user) => $user->getAttributes())
-            ->toArray();
-
-        if (empty($rows)) {
-            if ($status) {
-                return $this->abortResponse('Updated!', 'The user account has been updated.');
-            }
-
-            return $this->abortResponse('Ups!', 'Nothing Found...');
-        }
-
-        return $this->renderPage($request, 'unco', true, [
-            'vm' => new UncoPageViewModel(status: $status !== null ? (int) $status : null, rows: $rows),
-        ]);
-    }
-
-    public function uncoSubmit(UncoRequest $request): View|RedirectResponse|Response
-    {
-        return $this->unco($request);
-    }
-
-    public function adduser(Request $request): Response|RedirectResponse|View
-    {
-        $administratorClass = defined('UC_ADMINISTRATOR') ? \constant('UC_ADMINISTRATOR') : 0;
-        if (UserDisplay::currentClass() < $administratorClass) {
-            return $this->abortResponse('Error', 'Access denied.');
-        }
-
-        return $this->renderPage($request, 'adduser', true);
-    }
-
-    public function adduserSubmit(AddUserRequest $request): Response|RedirectResponse|View
-    {
-        $administratorClass = defined('UC_ADMINISTRATOR') ? \constant('UC_ADMINISTRATOR') : 0;
-        if (UserDisplay::currentClass() < $administratorClass) {
-            return $this->abortResponse('Error', 'Access denied.');
-        }
-
-        $userRep = $this->userRepository;
-        try {
-            $newUser = $userRep->store([
-                'username' => $request->post('username'),
-                'email' => $request->post('email'),
-                'password' => $request->post('password'),
-                'password_confirmation' => $request->post('password2'),
-            ]);
-        } catch (\Exception $e) {
-            return $this->abortResponse('ERROR', SafeExceptionMessage::message($e));
-        }
-
-        return redirect('/userdetails?id='.(int) $newUser->id);
-
     }
 }

@@ -34,15 +34,15 @@ class MessageRepository extends BaseRepository
         if ($keyword !== '') {
             switch ($place) {
                 case 'body':
-                    $query->where('msg', 'like', '%'.$keyword.'%');
+                    $query->where('msg', 'like', '%'.addcslashes($keyword, '%_\\').'%');
                     break;
                 case 'title':
-                    $query->where('subject', 'like', '%'.$keyword.'%');
+                    $query->where('subject', 'like', '%'.addcslashes($keyword, '%_\\').'%');
                     break;
                 default:
                     $query->where(function ($q) use ($keyword) {
-                        $q->where('msg', 'like', '%'.$keyword.'%')
-                            ->orWhere('subject', 'like', '%'.$keyword.'%');
+                        $q->where('msg', 'like', '%'.addcslashes($keyword, '%_\\').'%')
+                            ->orWhere('subject', 'like', '%'.addcslashes($keyword, '%_\\').'%');
                     });
             }
         }
@@ -173,7 +173,16 @@ class MessageRepository extends BaseRepository
 
     public function store(StoreMessageDto $dto): Message
     {
-        return Message::query()->create($dto->toArray());
+        // Same write path as add() — the API channel used to skip the
+        // receiver's inbox-count invalidation and the created event.
+        $data = $dto->toArray();
+        $message = Message::query()->create($data);
+        // Audit5 K5: invalidating before the insert lets a parallel read
+        // re-cache the stale count — clear only after the write lands.
+        Cache::clearInboxCount((int) $data['receiver']);
+        event(new MessageCreated($message));
+
+        return $message;
     }
 
     /**
@@ -220,6 +229,7 @@ class MessageRepository extends BaseRepository
     {
         return Message::query()
             ->where('receiver', $userId)
+            ->where('location', '<>', 0)
             ->where('unread', true)
             ->with('send_user')
             ->orderByDesc('id')
@@ -233,6 +243,7 @@ class MessageRepository extends BaseRepository
     {
         $rows = Message::query()
             ->where('receiver', $userId)
+            ->where('location', '<>', 0)
             ->where('unread', true)
             ->where('id', '>', $lastPmId)
             ->with('send_user')

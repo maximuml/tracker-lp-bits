@@ -220,13 +220,16 @@ class NewsController extends BasePageController
         if (! Permission::can(PermissionEnum::NEWS_MANAGE)) {
             return $this->abortResponse(__('news.std_error'), ('Permission denied.'));
         }
+        // UX-audit-3 №4: empty body/subject are input-validation failures, not
+        // permission denials — a full-page abort destroys the typed article.
+        // Redirect back with the error flashed and the input preserved.
         $body = (string) $request->input('body', '');
         if ($body === '') {
-            return $this->abortResponse(__('news.std_error'), __('news.std_news_body_empty'));
+            return redirect()->back()->withErrors(['body' => __('news.std_news_body_empty')])->withInput();
         }
         $title = (string) $request->input('subject', '');
         if ($title === '') {
-            return $this->abortResponse(__('news.std_error'), __('news.std_news_title_empty'));
+            return redirect()->back()->withErrors(['subject' => __('news.std_news_title_empty')])->withInput();
         }
         $added = (int) $request->input('added', 0);
         if ($added <= 0) {
@@ -275,11 +278,11 @@ class NewsController extends BasePageController
 
         $body = (string) $request->input('body', '');
         if ($body === '') {
-            return $this->abortResponse(__('news.std_error'), __('news.std_news_body_empty'));
+            return redirect()->back()->withErrors(['body' => __('news.std_news_body_empty')])->withInput();
         }
         $title = (string) $request->input('subject', '');
         if ($title === '') {
-            return $this->abortResponse(__('news.std_error'), __('news.std_news_title_empty'));
+            return redirect()->back()->withErrors(['subject' => __('news.std_news_title_empty')])->withInput();
         }
         $notify = $request->input('notify') === 'yes';
 

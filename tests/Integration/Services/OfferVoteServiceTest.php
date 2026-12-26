@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Services;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Enums\OfferAllowed;
@@ -14,7 +15,6 @@ use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\OfferRepository;
 use App\Repositories\OfferVoteRepository;
-use App\Services\BonusLedgerService;
 use App\Services\OfferVoteService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Tests\Attributes\TestCategory;
 use Tests\Concerns\SeedsLegacySettings;
+use Tests\Support\FakeBonusLedgerService;
 use Tests\TestCase;
 use Throwable;
 
@@ -48,6 +49,7 @@ final class OfferVoteServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->app->instance(BonusLedgerServiceInterface::class, new FakeBonusLedgerService);
         $this->initialObLevel = ob_get_level();
         Redis::connection()->flushdb();
         DB::statement('SET FOREIGN_KEY_CHECKS = 0');
@@ -62,7 +64,7 @@ final class OfferVoteServiceTest extends TestCase
             new OfferRepository,
             new OfferVoteRepository,
             new MessageRepository,
-            $this->app->make(BonusLedgerService::class),
+            $this->app->make(BonusLedgerServiceInterface::class),
         );
         $this->seedTestSettings(['BASEURL' => 'example.com']);
     }
@@ -119,7 +121,7 @@ final class OfferVoteServiceTest extends TestCase
             new OfferRepository,
             new OfferVoteRepository,
             new MessageRepository,
-            $this->app->make(BonusLedgerService::class),
+            $this->app->make(BonusLedgerServiceInterface::class),
         );
     }
 
@@ -312,5 +314,39 @@ final class OfferVoteServiceTest extends TestCase
         $this->assertSame(15, (int) $offer->against);
         $this->assertSame(OfferAllowed::DENIED->value, (int) $offer->allowed);
         $this->assertDatabaseHas('messages', ['receiver' => $ownerId]);
+    }
+
+    public function test_yeah_and_against_cancel_each_other_below_threshold(): void
+    {
+        $ownerId = $this->createUser();
+        $voterId = $this->createUser();
+        // After the vote: yeah=10, against=6 — difference 4, far below the
+        // threshold of 15. A mutated `yeah + against` comparison (16) would
+        // wrongly allow the offer.
+        $offerId = $this->insertOffer($ownerId, ['yeah' => 9, 'against' => 6]);
+        $this->authenticatedUser(['id' => $voterId]);
+
+        $this->callVote(['id' => $offerId, 'vote' => 'yeah']);
+
+        $offer = DB::table('offers')->where('id', $offerId)->first();
+        $this->assertNotNull($offer);
+        $this->assertSame(10, (int) $offer->yeah);
+        $this->assertSame(OfferAllowed::PENDING->value, (int) $offer->allowed);
+        $this->assertSame(0, DB::table('messages')->where('receiver', $ownerId)->count());
+    }
+
+    public function test_already_allowed_offer_is_not_renotified(): void
+    {
+        $ownerId = $this->createUser();
+        $voterId = $this->createUser();
+        $offerId = $this->insertOffer($ownerId, ['yeah' => 14, 'allowed' => OfferAllowed::ALLOWED->value]);
+        $this->authenticatedUser(['id' => $voterId]);
+
+        $this->callVote(['id' => $offerId, 'vote' => 'yeah']);
+
+        $offer = DB::table('offers')->where('id', $offerId)->first();
+        $this->assertNotNull($offer);
+        $this->assertSame(15, (int) $offer->yeah);
+        $this->assertSame(0, DB::table('messages')->where('receiver', $ownerId)->count());
     }
 }

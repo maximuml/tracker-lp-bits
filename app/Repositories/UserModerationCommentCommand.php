@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\BonusLedgerServiceInterface;
+use App\Enums\BusinessType;
 use App\Enums\ModerationAction;
 use App\Exceptions\NexusException;
 use App\Models\Message;
@@ -12,6 +14,7 @@ use App\Models\UserModifyLog;
 use App\Support\Format;
 use App\Support\Locale;
 use App\Support\Logger;
+use App\Support\UserPartitionSync;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +23,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class UserModerationCommentCommand
 {
+    public function __construct(
+        private readonly BonusLedgerServiceInterface $bonusLedger,
+    ) {}
+
     /**
      * Get the latest moderation comment for a user.
      *
@@ -72,7 +79,7 @@ final class UserModerationCommentCommand
             $new = $old - abs($valueAtomic);
         }
         if ($new < 0) {
-            throw new NexusException("New value($new) lte 0");
+            throw new NexusException("New value($new) lt 0");
         }
         // for administrator, use english
         $modCommentText = Locale::trans('message.field_value_change_message_body', ['field' => Locale::trans("user.labels.{$sourceField}", [], 'en'), 'operator' => $operator->username, 'old' => $formatSize ? Format::size((float) $old) : $old, 'new' => $formatSize ? Format::size((float) $new) : $new, 'reason' => $reason], 'en');
@@ -91,18 +98,33 @@ final class UserModerationCommentCommand
             'msg' => $msg,
             'added' => Carbon::now(),
         ];
-        DB::transaction(function () use ($uid, $sourceField, $old, $update, $message, $modCommentText) {
+        DB::transaction(function () use ($uid, $sourceField, $old, $update, $message, $modCommentText, $actionEnum, $valueAtomic, $targetUser, $reason, $operator) {
             // Serialize against BonusLedgerService debits/credits on the
             // same row — the CAS below still guards against a stale $old,
             // and the lock makes concurrent adjustments wait rather than
             // collide mid-transaction.
             DB::table('users')->where('id', $uid)->lockForUpdate()->value('id');
-            $affectedRows = User::query()
-                ->where('id', $uid)
-                ->where($sourceField, $old)
-                ->update($update);
-            if ($affectedRows != 1) {
-                throw new \RuntimeException("Change fail, affected rows != 1($affectedRows)");
+            if ($sourceField === 'seedbonus') {
+                // Audit5 N22: bonus adjustments must leave a bonus_logs
+                // row — route them through the ledger instead of the bare
+                // column overwrite.
+                $comment = "by {$operator->username}: {$reason}";
+                if ($actionEnum === ModerationAction::INCREMENT) {
+                    $this->bonusLedger->credit($uid, abs($valueAtomic), BusinessType::STAFF_ADJUSTMENT, $comment);
+                } else {
+                    $this->bonusLedger->debit($targetUser, abs($valueAtomic), BusinessType::STAFF_ADJUSTMENT, $comment);
+                }
+            } else {
+                $affectedRows = User::query()
+                    ->where('id', $uid)
+                    ->where($sourceField, $old)
+                    ->update($update);
+                if ($affectedRows != 1) {
+                    throw new \RuntimeException("Change fail, affected rows != 1($affectedRows)");
+                }
+                // Audit5 N23: builder updates bypass the partition observer —
+                // mirror the change explicitly (no-op for non-partitioned columns).
+                UserPartitionSync::sync($uid, $update);
             }
             Message::query()->insert($message);
             UserModifyLog::query()->insert([

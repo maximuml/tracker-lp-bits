@@ -19,8 +19,8 @@
 // <form> element, and Enter inside an input hits the same path instead
 // of bypassing the validate/fill-hidden-fields pipeline.
 //
-// Validation failures use alert() — the previous layer.alert dependency
-// is gone, which lets the auth layout stop loading layer.js.
+// Validation failures render inline (.nx-field__error[role="alert"]) so
+// the auth layout does not need layer.js and never blocks on browser dialogs.
 (function () {
     var forms = document.querySelectorAll('form[data-auth-form]');
     Array.prototype.forEach.call(forms, function (theForm) {
@@ -30,7 +30,53 @@
             event.preventDefault();
             handle(theForm);
         });
+        theForm.addEventListener('input', function () {
+            clearError(theForm);
+        });
     });
+
+    function clearError(theForm) {
+        if (theForm._nxAuthErr && theForm._nxAuthErr.parentNode) {
+            theForm._nxAuthErr.parentNode.removeChild(theForm._nxAuthErr);
+        }
+        theForm._nxAuthErr = null;
+        Array.prototype.forEach.call(theForm.elements, function (el) {
+            if (el.getAttribute && el.getAttribute('data-auth-invalid') === '1') {
+                el.removeAttribute('aria-invalid');
+                el.removeAttribute('data-auth-invalid');
+            }
+        });
+    }
+
+    function showError(theForm, message, field) {
+        clearError(theForm);
+        var msg = message || 'Invalid input';
+        if (!field && window.layer && typeof window.layer.alert === 'function') {
+            window.layer.alert(msg);
+            return;
+        }
+        var err = document.createElement('p');
+        err.className = 'nx-field__error';
+        err.setAttribute('role', 'alert');
+        err.setAttribute('data-auth-form-error', '');
+        err.textContent = msg;
+        theForm._nxAuthErr = err;
+        if (field) {
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('data-auth-invalid', '1');
+            var anchor = (field.parentNode && field.parentNode.classList && field.parentNode.classList.contains('nx-pw-wrap'))
+                ? field.parentNode
+                : field;
+            if (anchor.parentNode) {
+                anchor.parentNode.insertBefore(err, anchor.nextSibling);
+            } else {
+                theForm.insertBefore(err, theForm.firstChild);
+            }
+            if (typeof field.focus === 'function') { field.focus(); }
+        } else {
+            theForm.insertBefore(err, theForm.firstChild);
+        }
+    }
 
     function byName(theForm, name) {
         var el = theForm.elements.namedItem(name);
@@ -65,15 +111,20 @@
         var password = passwordEl ? passwordEl.value : '';
 
         if (d.passwordRequired === '1') {
-            if (password.length < 6) { alert(d.tipShort); return; }
-            if (password.length > 40) { alert(d.tipLong); return; }
+            // UX-audit-3 №15: thresholds come from the server-rendered data
+            // attributes (PasswordSetup constants), not a hardcoded copy —
+            // a server-side policy change must not split the two checks.
+            var minLength = parseInt(d.minLength || '6', 10);
+            var maxLength = parseInt(d.maxLength || '40', 10);
+            if (password.length < minLength) { showError(theForm, d.tipShort, passwordEl); return; }
+            if (password.length > maxLength) { showError(theForm, d.tipLong, passwordEl); return; }
         }
         if (usernameEl && usernameEl.value === password) {
-            alert(d.tipEqualUsername);
+            showError(theForm, d.tipEqualUsername, passwordEl);
             return;
         }
         if (passwordConfirmEl && password !== passwordConfirmEl.value) {
-            alert(d.tipUnmatched);
+            showError(theForm, d.tipUnmatched, passwordConfirmEl);
             return;
         }
         if (password !== '') {
@@ -101,7 +152,7 @@
 
             const challengeData = await challengeResponse.json();
             if (challengeData.ret !== 0) {
-                alert(challengeData.msg);
+                showError(theForm, challengeData.msg, null);
                 return;
             }
 
@@ -129,7 +180,7 @@
             theForm.submit();
         } catch (error) {
             console.error(error);
-            alert(error.toString());
+            showError(theForm, error && error.message ? error.message : String(error), null);
         }
     }
 })();

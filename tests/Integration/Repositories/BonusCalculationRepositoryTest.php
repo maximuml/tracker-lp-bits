@@ -121,7 +121,7 @@ final class BonusCalculationRepositoryTest extends TestCase
 
     public function test_get_charity_receiver_count_returns_zero_with_no_matching_users(): void
     {
-        $count = $this->repository->getCharityReceiverCount(1.0);
+        $count = $this->repository->getCharityReceiverCount(1.0, 0);
 
         $this->assertGreaterThanOrEqual(0, $count);
     }
@@ -134,7 +134,7 @@ final class BonusCalculationRepositoryTest extends TestCase
             'uploaded' => 1073741824,
         ]);
 
-        $count = $this->repository->getCharityReceiverCount(1.0);
+        $count = $this->repository->getCharityReceiverCount(1.0, 0);
 
         $this->assertGreaterThanOrEqual(1, $count);
     }

@@ -12,7 +12,6 @@ use App\Contracts\Repositories\CountryRepositoryInterface;
 use App\Contracts\Repositories\ForumRepositoryInterface;
 use App\Contracts\Repositories\InfoRepositoryInterface;
 use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
-use App\Contracts\Repositories\MysqlStatsRepositoryInterface;
 use App\Contracts\Repositories\NotificationFeedRepositoryInterface;
 use App\Contracts\Repositories\OfferCommentRepositoryInterface;
 use App\Contracts\Repositories\OfferRepositoryInterface;
@@ -33,7 +32,6 @@ use App\Contracts\Repositories\UsercpLookupRepositoryInterface;
 use App\Contracts\Repositories\UsercpRepositoryInterface;
 use App\Contracts\Repositories\UserModerationRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
-use App\Contracts\Repositories\UserSearchRepositoryInterface;
 use App\Repositories\AttachmentRepository;
 use App\Repositories\AuthRepository;
 use App\Repositories\CategoryRepository;
@@ -42,7 +40,6 @@ use App\Repositories\CountryRepository;
 use App\Repositories\ForumRepository;
 use App\Repositories\InfoRepository;
 use App\Repositories\MeiliSearchRepository;
-use App\Repositories\MysqlStatsRepository;
 use App\Repositories\NotificationFeedRepository;
 use App\Repositories\OfferCommentRepository;
 use App\Repositories\OfferRepository;
@@ -63,7 +60,6 @@ use App\Repositories\UsercpLookupRepository;
 use App\Repositories\UsercpRepository;
 use App\Repositories\UserModerationRepository;
 use App\Repositories\UserRepository;
-use App\Repositories\UserSearchRepository;
 use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
@@ -101,14 +97,6 @@ final class RepositoryContractTest extends TestCase
         $mock = Mockery::mock(MeiliSearchRepositoryInterface::class);
         $this->app->instance(MeiliSearchRepositoryInterface::class, $mock);
         $this->assertSame($mock, $this->app->make(MeiliSearchRepositoryInterface::class));
-    }
-
-    public function test_mysql_stats_repository_interface_binding(): void
-    {
-        $this->assertInstanceOf(MysqlStatsRepository::class, $this->app->make(MysqlStatsRepositoryInterface::class));
-        $mock = Mockery::mock(MysqlStatsRepositoryInterface::class);
-        $this->app->instance(MysqlStatsRepositoryInterface::class, $mock);
-        $this->assertSame($mock, $this->app->make(MysqlStatsRepositoryInterface::class));
     }
 
     public function test_offer_comment_repository_interface_binding(): void
@@ -261,14 +249,6 @@ final class RepositoryContractTest extends TestCase
         $mock = Mockery::mock(UsercpLookupRepositoryInterface::class);
         $this->app->instance(UsercpLookupRepositoryInterface::class, $mock);
         $this->assertSame($mock, $this->app->make(UsercpLookupRepositoryInterface::class));
-    }
-
-    public function test_user_search_repository_interface_binding(): void
-    {
-        $this->assertInstanceOf(UserSearchRepository::class, $this->app->make(UserSearchRepositoryInterface::class));
-        $mock = Mockery::mock(UserSearchRepositoryInterface::class);
-        $this->app->instance(UserSearchRepositoryInterface::class, $mock);
-        $this->assertSame($mock, $this->app->make(UserSearchRepositoryInterface::class));
     }
 
     public function test_usercp_repository_interface_binding(): void

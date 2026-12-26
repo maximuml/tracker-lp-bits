@@ -388,4 +388,75 @@ final class PeerLimitGuardTest extends TestCase
         $this->expectException(TrackerWarningException::class);
         $guard->warn('slow down');
     }
+
+    public function test_wait_ratio_exactly_0_4_uses_12h_band(): void
+    {
+        // Boundary for `$ratio < 0.4`: exactly 0.4 belongs to the 12h
+        // band, not the 24h one — a slip to `<=` doubles the wait.
+        $this->setSetting('main.waitsystem', 'yes');
+        $this->setSetting('main.maxdlsystem', 'no');
+        $g = 1024 ** 3;
+
+        // 13h elapsed: beyond the 12h band, inside the 24h one.
+        $guard = new PeerLimitGuard($this->makeDto(), $this->makeTorrent(TIMENOW - 13 * 3600));
+        $guard->enforceForNewPeer($this->makeUser(1, 8 * $g, 20 * $g));
+        $this->addToAssertionCount(1);
+    }
+
+    public function test_wait_ratio_exactly_0_4_still_waits_within_12h(): void
+    {
+        $this->setSetting('main.waitsystem', 'yes');
+        $this->setSetting('main.maxdlsystem', 'no');
+        $g = 1024 ** 3;
+
+        // 11h elapsed: inside the correct 12h band -> must warn.
+        $guard = new PeerLimitGuard($this->makeDto(), $this->makeTorrent(TIMENOW - 11 * 3600));
+        $this->expectException(TrackerWarningException::class);
+        $guard->enforceForNewPeer($this->makeUser(1, 8 * $g, 20 * $g));
+    }
+
+    public function test_wait_ratio_exactly_0_5_uses_6h_band(): void
+    {
+        $this->setSetting('main.waitsystem', 'yes');
+        $this->setSetting('main.maxdlsystem', 'no');
+        $g = 1024 ** 3;
+
+        // 7h elapsed: beyond the 6h band, inside the 12h one.
+        $guard = new PeerLimitGuard($this->makeDto(), $this->makeTorrent(TIMENOW - 7 * 3600));
+        $guard->enforceForNewPeer($this->makeUser(1, 10 * $g, 20 * $g));
+        $this->addToAssertionCount(1);
+    }
+
+    public function test_exactly_10_gib_is_exempt_from_wait(): void
+    {
+        // `$gigs <= 10` boundary: exactly 10 GiB downloaded exempts the
+        // user entirely — a negotiation slip would impose a 24h wait on
+        // a brand-new heavy leecher.
+        $this->setSetting('main.waitsystem', 'yes');
+        $this->setSetting('main.maxdlsystem', 'no');
+        $g = 1024 ** 3;
+
+        $guard = new PeerLimitGuard($this->makeDto(), $this->makeTorrent(TIMENOW));
+        $guard->enforceForNewPeer($this->makeUser(1, 0, 10 * $g));
+        $this->addToAssertionCount(1);
+    }
+
+    public function test_slot_ratio_exactly_0_5_allows_two_slots(): void
+    {
+        // Boundary for `$ratio < 0.5`: exactly 0.5 maps to max=2, so a
+        // single active leech must pass — a slip to `<=` caps at 1.
+        $this->setSetting('main.waitsystem', 'no');
+        $this->setSetting('main.maxdlsystem', 'yes');
+        $g = 1024 ** 3;
+
+        /** @var User $user */
+        $user = User::factory()->create(['class' => 1]);
+        /** @var Torrent $torrent */
+        $torrent = Torrent::factory()->owner($user)->create(['size' => 10000]);
+        $this->insertLeechingPeer($torrent->id, $user, 0);
+
+        $guard = new PeerLimitGuard($this->makeDto(), $this->makeTorrent());
+        $guard->enforceForNewPeer($this->makeUser(1, 10 * $g, 20 * $g, (int) $user->id));
+        $this->addToAssertionCount(1);
+    }
 }

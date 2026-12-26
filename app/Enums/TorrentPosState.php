@@ -26,11 +26,6 @@ enum TorrentPosState: string
         };
     }
 
-    public function isSticky(): bool
-    {
-        return $this !== self::NONE;
-    }
-
     public static function fromStringSafe(?string $value): self
     {
         return self::tryFrom((string) $value) ?? self::NONE;

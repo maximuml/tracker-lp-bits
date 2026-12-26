@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\BonusLedgerServiceInterface;
 use App\Contracts\Repositories\TorrentRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
@@ -13,7 +14,6 @@ use App\Http\Requests\DeleteTorrentRequest;
 use App\Http\Requests\FastDeleteTorrentRequest;
 use App\Models\Torrent;
 use App\Repositories\MessageRepository;
-use App\Services\BonusLedgerService;
 use App\Services\PermissionChecker;
 use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
@@ -31,7 +31,7 @@ class TorrentDeleteController extends BasePageController
         private readonly ActorContext $actor,
         private readonly TorrentRepositoryInterface $torrentRepository,
         private readonly UserRepositoryInterface $userRepository,
-        private readonly BonusLedgerService $ledger,
+        private readonly BonusLedgerServiceInterface $ledger,
     ) {}
 
     public function fastDeleteTorrent(FastDeleteTorrentRequest $request): Response|RedirectResponse

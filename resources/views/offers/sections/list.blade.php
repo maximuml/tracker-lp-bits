@@ -12,8 +12,10 @@
     <summary>{{ __('offers.text_rules') }}</summary>
     <ul>
     <li>{{ __('offers.text_rule_one_one') }}{{ $list->rules->uploadClassName }}{{ __('offers.text_rule_one_two') }}{{ $list->rules->addofferClassName }}{{ __('offers.text_rule_one_three') }}</li>
-    @if ($list->rules->skipApprovedCount !== null)
+    @if ($list->rules->skipApprovedCount > 0)
     <li>{{ __('offers.text_rule_skip_offer_pre') }}<b>{{ $list->rules->skipApprovedCount }}</b>{{ __('offers.text_rule_skip_offer_post') }}</li>
+    @else
+    <li>{{ __('offers.text_rule_skip_offer_open') }}</li>
     @endif
     <li>{{ __('offers.text_rule_two_one') }}<b>{{ $list->rules->minVotes }}</b>{{ __('offers.text_rule_two_two') }}</li>
     @if ($list->rules->showVoteTimeout)

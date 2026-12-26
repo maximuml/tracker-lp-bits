@@ -8,9 +8,11 @@ use App\Enums\BusinessType;
 use App\Models\BonusLogs;
 use App\Models\User;
 use App\Support\Cache;
+use App\Support\Decimal;
 use App\Support\Json;
 use App\Support\Logger;
 use App\Support\QueryLog;
+use App\Support\UserPartitionSync;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -36,7 +38,26 @@ class BonusConsumptionRepository extends BaseRepository
         if (isset($userUpdates['seedbonus']) || isset($userUpdates['bonuscomment']) || isset($userUpdates['modcomment'])) {
             throw new \InvalidArgumentException('Not support update seedbonus or bonuscomment or modcomment');
         }
+        // Audit2-review: the seedbonus ledger column is decimal(20,1) —
+        // a price with sub-tenth precision can never be charged exactly:
+        // the UPDATE rounds back, the optimistic-concurrency check fails
+        // and the purchase dies in a cryptic rollback. Reject such amounts
+        // explicitly instead; prices must be configured in tenths.
+        if ($requireBonus > 0 && abs(round($requireBonus, 1) - $requireBonus) > 1e-9) {
+            throw new \InvalidArgumentException("Bonus amount $requireBonus exceeds the ledger precision of one decimal place — configure prices in tenths.");
+        }
         if ($requireBonus <= 0) {
+            if ($userUpdates === []) {
+                return;
+            }
+            $freeUser = $this->getUser($user);
+            if ($freeUser === null) {
+                throw new \InvalidArgumentException('User not found');
+            }
+            DB::table('users')->where('id', (int) $freeUser->id)->update($userUpdates);
+            UserPartitionSync::sync((int) $freeUser->id, $userUpdates);
+            Cache::clearUser((int) $freeUser->id, (string) $freeUser->passkey);
+
             return;
         }
         $user = $this->getUser($user);
@@ -62,7 +83,10 @@ class BonusConsumptionRepository extends BaseRepository
                 throw new \LogicException('User bonus not enough.');
             }
 
-            $newUserBonus = bcsub((string) $oldUserBonus, (string) $requireBonus);
+            // Audit2-2/ADR 0036: the single decimal entry point — scale-aware
+            // by construction; a bare bcsub truncated to integer with the
+            // default bcmath.scale=0, so fractional purchases undercharged.
+            $newUserBonus = Decimal::sub(Decimal::of($oldUserBonus), Decimal::of($requireBonus));
             $log = "user: {$userId}, requireBonus: $requireBonus, oldUserBonus: $oldUserBonus, newUserBonus: $newUserBonus, logBusinessType: $logBusinessType, logComment: $logComment";
             Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
             $userUpdates['seedbonus'] = $newUserBonus;
@@ -74,6 +98,10 @@ class BonusConsumptionRepository extends BaseRepository
                 Logger::writeWithContext((string) ('update user seedbonus affected rows: '.$affectedRows.' != 1, query: '.QueryLog::last()), (string) 'error', (bool) false);
                 throw new \RuntimeException('Update user seedbonus fail.');
             }
+            // Mirrored only after the CAS row check passed — seedbonus
+            // itself is not partitioned, but callers piggyback arbitrary
+            // columns in $userUpdates and sync() filters those that are.
+            UserPartitionSync::sync($userId, $userUpdates);
             $nowStr = now()->toDateTimeString();
             $bonusLog = [
                 'business_type' => $logBusinessType,
@@ -118,5 +146,47 @@ class BonusConsumptionRepository extends BaseRepository
             ->where('downloaded', '>', 10737418240)
             ->whereRaw('? > uploaded/downloaded', [$ratioCharity])
             ->increment('seedbonus', $amount);
+    }
+
+    /**
+     * Credit and log a fixed set of receiver ids. Audit B2: the
+     * charity debit and the distribution must agree on the receiver set —
+     * re-evaluating the ratio predicate inside the distribution UPDATE lets
+     * the set drift between the count and the write.
+     *
+     * @param  list<int>  $ids
+     * @return int number of affected rows
+     */
+    public function creditUsers(array $ids, float $amount, BusinessType $type, string $comment): int
+    {
+        if ($ids === [] || $amount <= 0) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($ids, $amount, $type, $comment): int {
+            $affected = 0;
+            foreach (array_chunk($ids, 500) as $chunk) {
+                $users = DB::table('users')->whereIn('id', $chunk)->orderBy('id')->lockForUpdate()->get(['id', 'seedbonus', 'passkey']);
+                $affected += DB::table('users')->whereIn('id', $chunk)->increment('seedbonus', $amount);
+                $now = now()->toDateTimeString();
+                BonusLogs::query()->insert($users->map(fn (object $user): array => [
+                    'business_type' => $type->value,
+                    'uid' => $user->id,
+                    'old_total_value' => $user->seedbonus,
+                    'value' => $amount,
+                    'new_total_value' => Decimal::add(Decimal::of((float) $user->seedbonus), Decimal::of($amount)),
+                    'comment' => sprintf('[%s] %s', $type->label(), $comment),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->all());
+                DB::afterCommit(function () use ($users): void {
+                    foreach ($users as $user) {
+                        Cache::clearUser((int) $user->id, (string) $user->passkey);
+                    }
+                });
+            }
+
+            return $affected;
+        });
     }
 }

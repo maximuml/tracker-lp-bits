@@ -10,6 +10,7 @@ use App\Models\HitAndRun;
 use App\Repositories\HitAndRunLookupRepository;
 use App\Repositories\MessageRepository;
 use App\Repositories\UserCleanupRepository;
+use App\Support\Decimal;
 use App\Support\Json;
 use App\Support\Locale;
 use App\Support\Logger;
@@ -78,15 +79,19 @@ class HitAndRunCronjobService
         $disabledUsers = [];
         $messages = [];
         DB::beginTransaction();
+        $lastId = 0;
         while (true) {
             $logPrefix = "page: $page, size: $size";
-            $rows = $query->forPage($page, $size)->get();
+            // Keyset pagination by id: rows get deleted mid-scan, so plain
+            // OFFSET paging would skip the rows that shift into earlier pages.
+            $rows = (clone $query)->where('hit_and_runs.id', '>', $lastId)->orderBy('hit_and_runs.id')->limit($size)->get();
             Logger::writeWithContext((string) ("{$logPrefix}, counts: ".$rows->count()), (string) 'info', (bool) false);
             if ($rows->isEmpty()) {
                 Logger::writeWithContext((string) ("{$logPrefix}, no more data...".QueryLog::last()), (string) 'info', (bool) false);
                 break;
             }
             foreach ($rows as $row) {
+                $lastId = max($lastId, (int) $row->id);
                 $currentLog = "$logPrefix, [HANDLING] ".$row->toJson();
                 Logger::writeWithContext((string) $logPrefix, (string) 'info', (bool) false);
                 if (! $row->user) {
@@ -119,7 +124,7 @@ class HitAndRunCronjobService
 
                 // check seed time
                 $targetSeedTime = $row->snatch->seedtime;
-                $requireSeedTime = bcmul((string) (float) $setting['seed_time_minimum'], '3600');
+                $requireSeedTime = Decimal::mul(Decimal::of((float) $setting['seed_time_minimum']), '3600');
                 Logger::writeWithContext((string) "{$currentLog}, targetSeedTime: {$targetSeedTime}, requireSeedTime: {$requireSeedTime}", (string) 'info', (bool) false);
                 if ($targetSeedTime >= $requireSeedTime) {
                     $result = $this->statusService->reachedBySeedTime($row, $setting, $messages);
@@ -134,7 +139,7 @@ class HitAndRunCronjobService
                 if (isset($setting['leech_time_minimum']) && $setting['leech_time_minimum'] > 0) {
                     // use diff, other index should do also, update later @todo
                     $targetLeechTime = $row->snatch->leech_time_no_seeder - $row->leech_time_no_seeder_begin;
-                    $requireLeechTime = bcmul((string) (float) $setting['leech_time_minimum'], '3600');
+                    $requireLeechTime = Decimal::mul(Decimal::of((float) $setting['leech_time_minimum']), '3600');
                     Logger::writeWithContext((string) "{$currentLog}, targetLeechTime: {$targetLeechTime}, requireLeechTime: {$requireLeechTime}", (string) 'info', (bool) false);
                     if ($targetLeechTime >= $requireLeechTime) {
                         $result = $this->statusService->reachedByLeechTime($row, $setting, $messages);

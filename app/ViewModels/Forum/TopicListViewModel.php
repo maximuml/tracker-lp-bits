@@ -20,7 +20,7 @@ final class TopicListViewModel
 {
     /**
      * @param  list<TopicRow>  $topics
-     * @param  list<array{id: string, content: SafeHtml}>  $tooltips
+     * @param  list<array{id: string, content: SafeHtml, contentTail: SafeHtml}>  $tooltips
      */
     public function __construct(
         public readonly string $siteName,

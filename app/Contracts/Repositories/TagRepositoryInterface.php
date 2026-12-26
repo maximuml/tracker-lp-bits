@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Contracts\Repositories;
 
 use App\Models\Tag;
+use App\Support\Html\SafeHtml;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
@@ -56,7 +57,7 @@ interface TagRepositoryInterface
      * @param  array<int|string, mixed>  $renderIdArr
      * @param  mixed  $withFilterLink
      */
-    public function renderSpan(int $searchBoxId, array $renderIdArr = [], $withFilterLink = false): string;
+    public function renderSpan(int $searchBoxId, array $renderIdArr = [], $withFilterLink = false): SafeHtml;
 
     /**
      * @return mixed
@@ -67,9 +68,8 @@ interface TagRepositoryInterface
 
     /**
      * @param  array<int, int>  $tagIdArr
-     * @return void
      */
-    public function syncTorrentTags(string|int $torrentId, array $tagIdArr, bool $sync = false);
+    public function syncTorrentTags(string|int $torrentId, array $tagIdArr, bool $sync = false): void;
 
     /** @return Collection<int, Tag> */
     public function listAll(int $searchBoxId = 0): Collection;

@@ -25,6 +25,7 @@ use App\Support\UserDisplay;
 use App\Support\Validators;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Handles message action mutations (takeMessage, deletemessage) and
@@ -63,7 +64,7 @@ class MessageService
 
         if ($isForward) {
             if ($origmsg <= 0) {
-                PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_invalid_id'));
+                throw ValidationException::withMessages(['origmsg' => __('takemessage.std_invalid_id')]);
             }
 
             $origmsgRecord = $this->messageLookupRepository->findVisibleToUser($origmsg, (int) $sender->id);
@@ -74,12 +75,12 @@ class MessageService
 
             $to = trim((string) $request->input('to', ''));
             if ($to === '') {
-                PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_must_enter_username'));
+                throw ValidationException::withMessages(['to' => __('takemessage.std_must_enter_username')]);
             }
 
             $receiver = UserDisplay::userIdFromName($to);
             if ($receiver <= 0) {
-                PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_user_not_exist'));
+                throw ValidationException::withMessages(['to' => __('takemessage.std_user_not_exist')]);
             }
 
             $locale = Locale::userLocale($receiver);
@@ -93,25 +94,28 @@ class MessageService
         } else {
             $receiver = (int) $request->input('receiver', 0);
             if ($receiver <= 0 || ($origmsg > 0 && ! Validators::isId($origmsg))) {
-                PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_invalid_id'));
+                throw ValidationException::withMessages(['receiver' => __('takemessage.std_invalid_id')]);
             }
 
             if ($body === '') {
-                PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_please_enter_something'));
+                throw ValidationException::withMessages(['body' => __('takemessage.std_please_enter_something')]);
             }
         }
 
         if (! Permission::can(PermissionEnum::STAFF_MEMBER, $sender)) {
             $lastPmTs = $sender->last_pm?->getTimestamp();
-            if ($lastPmTs !== null && $lastPmTs > (time() - 10)) {
+            // Audit2-5: the block window must match the countdown the user
+            // is shown — a 10 s window with a 60 s countdown kept rejecting
+            // sends for 50 s after the message promised the wait was over.
+            if ($lastPmTs !== null && $lastPmTs > (time() - 60)) {
                 $secs = 60 - (time() - $lastPmTs);
-                PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_message_flooding_denied').$secs.__('takemessage.std_before_sending_pm'));
+                throw ValidationException::withMessages(['body' => __('takemessage.std_message_flooding_denied').$secs.__('takemessage.std_before_sending_pm')]);
             }
         }
 
         $recipient = $this->userAccountRepository->findByIdFields($receiver, ['*']);
         if (! $recipient) {
-            PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_user_not_exist'));
+            throw ValidationException::withMessages(['receiver' => __('takemessage.std_user_not_exist')]);
         }
 
         // W1-03: Use MessagePolicy for authorization checks
@@ -178,7 +182,7 @@ class MessageService
 
         $id = (int) $request->input('id', 0);
         if ($id <= 0) {
-            PageResponses::abort(__('functions.std_error'), __('deletemessage.std_bad_message_id'));
+            throw ValidationException::withMessages(['id' => __('deletemessage.std_bad_message_id')]);
         }
 
         $type = (string) $request->input('type', '');
@@ -218,7 +222,7 @@ class MessageService
 
             Cache::forgetWithLocales('user_'.$sender->id.'_outbox_count');
         } else {
-            PageResponses::abort(__('functions.std_error'), __('deletemessage.std_unknown_pm_type'));
+            throw ValidationException::withMessages(['type' => __('deletemessage.std_unknown_pm_type')]);
         }
 
         $redirect = $type === 'out' ? '/web/messages?out=1' : '/web/messages';

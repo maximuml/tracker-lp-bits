@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Auth\Permission;
 use App\Contracts\Repositories\UserRepositoryInterface;
+use App\Contracts\SeedBonusServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserAcceptPms;
@@ -39,7 +40,7 @@ class UserDetailPageService
         private readonly UserRepositoryInterface $userRepository,
         private readonly UserDetailRepository $userDetailRepository,
         private readonly HitAndRunRepository $hitAndRunRepository,
-        private readonly SeedBonusService $seedBonus,
+        private readonly SeedBonusServiceInterface $seedBonus,
         private readonly ActorContext $actor,
     ) {}
 
@@ -130,7 +131,7 @@ class UserDetailPageService
 
         $usernameHtml = UserDisplay::username($user['id'], true, false);
         $invitedByHtml = $user['invited_by'] > 0 ? UserDisplay::username($user['invited_by']) : SafeHtml::fromPlainText('');
-        $avatarHtml = $user['avatar'] ? UserDisplay::avatarImageWithContext(htmlspecialchars(trim((string) $user['avatar']))) : '';
+        $avatarHtml = $user['avatar'] ? UserDisplay::avatarImageWithContext(trim((string) $user['avatar'])) : ''; // Audit3-7: no read-layer escaping — output layer escapes
 
         $joinWeeks = '';
         if ($user['added'] !== null && $user['added'] !== '0000-00-00 00:00:00' && $userModel instanceof User) {
@@ -199,15 +200,15 @@ JS, \json_encode(__('userdetails.sure_to_remove_leech_warn'))), 'footer', false)
             }
         }
 
-        $bonusTableHtml = '';
+        $bonusTableHtml = SafeHtml::fromPlainText('');
         if ($canManageBasic && $user['class'] < UserDisplay::currentClass()) {
             $bonusTable = $this->seedBonus->buildBonusTableForUser($user);
-            $bonusTableHtml = $bonusTable['table'] ?? '';
+            $bonusTableHtml = $bonusTable['table'] ?? SafeHtml::fromPlainText('');
         }
 
-        $hrStatusHtml = '';
+        $hrStatusHtml = SafeHtml::fromPlainText('');
         if (($isOwner || $canViewHistory) && HitAndRun::getIsEnabled()) {
-            $hrStatusHtml = $this->hitAndRunRepository->getStatusStats($id);
+            $hrStatusHtml = $this->hitAndRunRepository->getStatusStatsHtml((int) $id);
         }
 
         $ipHistoryCount = $canViewConfidential ? $this->userDetailRepository->getIplogCount($id) : 0;
@@ -336,8 +337,8 @@ JS, 'footer', false);
             usernameHtml: $usernameHtml,
             invitedByHtml: $invitedByHtml,
             avatarHtml: $avatarHtml,
-            bonusTableHtml: SafeHtml::fromTrustedHtml($bonusTableHtml),
-            hrStatusHtml: SafeHtml::fromTrustedHtml($hrStatusHtml),
+            bonusTableHtml: $bonusTableHtml,
+            hrStatusHtml: $hrStatusHtml,
             ipHistoryCount: $ipHistoryCount,
             torrentListSections: [
                 ['type' => 'uploaded', 'label' => __('userdetails.row_uploaded_torrents')],

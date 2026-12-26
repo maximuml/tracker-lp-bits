@@ -311,7 +311,7 @@ final class TorrentEditRepositoryTest extends TestCase
         $dict = Bencode::load($originalPath);
         $this->assertSame(1, $dict['info']['private']);
         $this->assertSame(sha1(Bencode::encode($dict['info'])), bin2hex((string) $torrent->info_hash));
-        $this->assertSame(sha1(str_repeat('B', 40)), $torrent->pieces_hash);
+        $this->assertSame(sha1(str_repeat('B', 20)), $torrent->pieces_hash);
 
         @unlink($originalPath);
     }
@@ -433,6 +433,33 @@ final class TorrentEditRepositoryTest extends TestCase
         @unlink($badPath);
     }
 
+    public function test_replacement_rejects_piece_count_mismatch(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->class(UserClass::USER->value)->create();
+        Auth::login($user);
+
+        $torrentId = $this->createTorrent($user->id);
+        $originalPath = base_path('torrents/'.$torrentId.'.torrent');
+        file_put_contents($originalPath, 'original-torrent-file');
+
+        try {
+            $this->makeRepositoryWithRealReplacementService()->update(Request::create('/takeedit.php', 'POST', [
+                'id' => $torrentId,
+                'name' => 'Updated Torrent Name',
+                'descr' => 'description',
+                'type' => $this->categoryId,
+            ], [], ['file' => $this->replacementTorrentUpload([], ['pieces' => str_repeat('B', 40)])]));
+            $this->fail('A piece-count mismatch must be rejected');
+        } catch (UploadValidationException $e) {
+            $this->assertSame('file', $e->field());
+        }
+
+        $this->assertSame('original-torrent-file', file_get_contents($originalPath));
+
+        @unlink($originalPath);
+    }
+
     private function makeRepositoryWithRealReplacementService(): TorrentEditRepository
     {
         $uploadMock = Mockery::mock(UploadRepository::class);
@@ -458,19 +485,24 @@ final class TorrentEditRepositoryTest extends TestCase
         ); // @phpstan-ignore argument.type
     }
 
-    private function replacementTorrentUpload(array $extraFields = []): UploadedFile
+    /**
+     * @param  array<string, mixed>  $extraFields
+     * @param  array<string, mixed>  $infoOverrides
+     */
+    private function replacementTorrentUpload(array $extraFields = [], array $infoOverrides = []): UploadedFile
     {
+        $info = [
+            'name' => 'replacement-root',
+            'piece length' => 1048576,
+            'pieces' => str_repeat('B', 20),
+            'files' => [
+                ['length' => 100, 'path' => ['file-one.txt']],
+                ['length' => 200, 'path' => ['dir', 'file-two.txt']],
+            ],
+        ];
         $data = [
             'announce' => 'http://example.test/announce.php',
-            'info' => [
-                'name' => 'replacement-root',
-                'piece length' => 1048576,
-                'pieces' => str_repeat('B', 40),
-                'files' => [
-                    ['length' => 100, 'path' => ['file-one.txt']],
-                    ['length' => 200, 'path' => ['dir', 'file-two.txt']],
-                ],
-            ],
+            'info' => array_merge($info, $infoOverrides),
         ] + $extraFields;
 
         $path = tempnam(sys_get_temp_dir(), 'replacement_torrent_');

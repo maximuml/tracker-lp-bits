@@ -325,4 +325,16 @@ final class BonusLedgerServiceTest extends TestCase
 
         $this->assertNull(Cache::get('user_'.$user->id.'_content'));
     }
+
+    public function test_delta_below_the_balance_precision_does_not_fail(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['seedbonus' => 100]);
+
+        $this->ledger->revoke($user->id, 0.01, BusinessType::BONUS_REVERSAL, 'tiny', 'enable');
+        $this->ledger->award($user->id, 0.01, BusinessType::FORUM_POST_BONUS, 'tiny', 'enable');
+
+        $this->assertSame(100.0, (float) DB::table('users')->where('id', $user->id)->value('seedbonus'));
+        $this->assertSame(0, DB::table('bonus_logs')->where('uid', $user->id)->count());
+    }
 }

@@ -186,6 +186,11 @@ final class BonusLedgerService implements BonusLedgerServiceInterface
                 ->where('id', $userId)
                 ->where('seedbonus', $oldUserBonus)
                 ->update(['seedbonus' => $newUserBonus]);
+            // seedbonus keeps one decimal: a smaller delta can round back to
+            // the old balance, and that must not fail the caller.
+            if ($affectedRows === 0 && ! $strict && abs((float) $delta) < 0.1) {
+                return;
+            }
             if ($affectedRows != 1) {
                 Logger::writeWithContext((string) ('applyDelta user seedbonus affected rows: '.$affectedRows.' != 1, query: '.QueryLog::last()), 'error', false);
                 throw new \RuntimeException('Update user seedbonus fail.');

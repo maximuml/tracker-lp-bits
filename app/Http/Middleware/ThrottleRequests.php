@@ -6,8 +6,8 @@ namespace App\Http\Middleware;
 
 use App\Support\RedisGuard;
 use Closure;
-use Illuminate\Routing\Middleware\ThrottleRequests as BaseThrottleRequests;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests as BaseThrottleRequests;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 

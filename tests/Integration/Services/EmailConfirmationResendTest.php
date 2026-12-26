@@ -73,5 +73,4 @@ final class EmailConfirmationResendTest extends EmailConfirmationTestCase
                 && $job->hdrEncoding === 'UTF-8';
         });
     }
-
 }

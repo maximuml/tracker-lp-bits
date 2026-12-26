@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Services;
+namespace Tests\Integration\Services;
 
 use App\Exceptions\NexusException;
 use App\Services\UploadFileService;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
-#[TestCategory(TestCategory::PURE_UNIT)]
+#[TestCategory(TestCategory::SERVICE_INTEGRATION)]
 final class UploadFileListTest extends TestCase
 {
     public function test_string_path_is_rejected_with_a_validation_message(): void

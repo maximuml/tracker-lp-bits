@@ -8,6 +8,7 @@ use App\Enums\UserClass;
 use App\Enums\UserStatus;
 use App\Models\User;
 use App\Models\UserBanLog;
+use App\Support\Cache;
 use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -142,7 +143,16 @@ final class UserCleanupRepository extends BaseRepository
      */
     public function disableUsers(array $ids): int
     {
-        return User::query()->whereIn('id', $ids)->update(['enabled' => false]);
+        $result = User::query()->whereIn('id', $ids)->update(['enabled' => false]);
+        if ($result > 0) {
+            // Mass update bypasses the per-user write paths, so the
+            // passkey-cache invalidation has to happen here explicitly.
+            foreach ($ids as $id) {
+                Cache::clearUser((int) $id);
+            }
+        }
+
+        return $result;
     }
 
     /**

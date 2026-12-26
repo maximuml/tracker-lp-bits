@@ -188,7 +188,7 @@
         },
         {
             "file": "app/Jobs/SeedBonusJob.php",
-            "line": 175,
+            "line": 182,
             "op": "invalidate",
             "family": "prop:SeedBonusJob.php:idRedisKey"
         },

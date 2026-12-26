@@ -96,7 +96,7 @@ class AnnounceService
         $repDict = $initialResult->response;
 
         if ($ctx->isReAnnounce) {
-            Logger::writeWithContext((string) '[ANNOUNCE] re-announce, return early.', (string) 'info', (bool) false);
+            Logger::writeWithContext((string) '[ANNOUNCE] re-announce, return early.', (string) 'debug', (bool) false);
 
             return $repDict;
         }
@@ -333,7 +333,7 @@ class AnnounceService
             $torrentUpdate['visible'] = 1;
             $torrentUpdate['last_action'] = $ctx->dt;
             $this->trafficAccountant->applyTorrentUpdate($ctx->torrentId(), $torrentUpdate);
-            Logger::writeWithContext((string) ('[ANNOUNCE_UPDATE_TORRENT], '.Json::encode($torrentUpdate)), (string) 'info', (bool) false);
+            Logger::writeWithContext((string) ('[ANNOUNCE_UPDATE_TORRENT], '.Json::encode($torrentUpdate)), (string) 'debug', (bool) false);
         }
 
         return $ctx->responseBuilder->peerList($ctx->torrentId(), $ctx->userId(), $ctx->seeder === 1);
@@ -373,7 +373,7 @@ class AnnounceService
 
         if ($ctx->userId() !== 0) {
             $this->trafficAccountant->applyUserUpdate($ctx->userId(), $userUpdate);
-            Logger::writeWithContext((string) ('[ANNOUNCE_UPDATE_USER], '.Json::encode($userUpdate)), (string) 'info', (bool) false);
+            Logger::writeWithContext((string) ('[ANNOUNCE_UPDATE_USER], '.Json::encode($userUpdate)), (string) 'debug', (bool) false);
         }
     }
 

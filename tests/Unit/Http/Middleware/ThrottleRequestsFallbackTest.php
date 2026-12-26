@@ -9,6 +9,7 @@ use App\Support\RedisGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
 /**
@@ -16,6 +17,7 @@ use Tests\TestCase;
  * entirely — the middleware degrades to a file-backed per-IP+path
  * ceiling instead of falling fully open.
  */
+#[TestCategory(TestCategory::PURE_UNIT)]
 final class ThrottleRequestsFallbackTest extends TestCase
 {
     protected function tearDown(): void

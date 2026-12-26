@@ -10,15 +10,22 @@ use App\Exceptions\NexusException;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Policies\TorrentPolicy;
+use App\Repositories\TorrentDownloadRepository;
 use App\Repositories\TorrentEditRepository;
 use App\Repositories\TorrentOperationLogRepository;
+use App\Repositories\TorrentRepository;
 use App\Repositories\UploadRepository;
+use App\Services\UploadFileService;
+use App\Support\Config\SiteConfig;
 use App\Support\Permissions;
+use App\Support\Settings;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Mockery;
+use Rhilip\Bencode\Bencode;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -68,7 +75,15 @@ final class TorrentEditRepositoryTest extends TestCase
         $uploadMock->shouldReceive('getPrice')->andReturn(0);
         $uploadMock->shouldReceive('getCover')->andReturn('');
 
-        $this->repository = new TorrentEditRepository($uploadMock, new TorrentPolicy, Mockery::mock(MeiliSearchRepositoryInterface::class), new TorrentOperationLogRepository); // @phpstan-ignore argument.type
+        $this->repository = new TorrentEditRepository(
+            $uploadMock, // @phpstan-ignore argument.type
+            new TorrentPolicy,
+            Mockery::mock(MeiliSearchRepositoryInterface::class),
+            new TorrentOperationLogRepository,
+            app(UploadFileService::class),
+            app(TorrentRepository::class),
+            app(TorrentDownloadRepository::class),
+        );
     }
 
     protected function tearDown(): void
@@ -247,6 +262,170 @@ final class TorrentEditRepositoryTest extends TestCase
         $row = DB::table('torrents')->where('id', $torrentId)->first();
         $this->assertNotNull($row);
         $this->assertNull($row->url);
+    }
+
+    public function test_replace_torrent_file_recomputes_everything_and_resets_swarm(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->class(UserClass::USER->value)->create();
+        /** @var User $staff */
+        $staff = User::factory()->class(15)->create();
+        Auth::login($staff);
+
+        $torrentId = $this->createTorrent($owner->id);
+        DB::table('torrents')->where('id', $torrentId)->update(['size' => 1024, 'numfiles' => 1]);
+        DB::table('files')->insert(['torrent' => $torrentId, 'filename' => 'old-file.mkv', 'size' => 1024]);
+        DB::table('peers')->insert([
+            'torrent' => $torrentId,
+            'peer_id' => random_bytes(20),
+            'userid' => $owner->id,
+            'ip' => '127.0.0.1',
+            'port' => 6881,
+        ]);
+        $oldInfoHash = (string) DB::table('torrents')->where('id', $torrentId)->value('info_hash');
+
+        $torrentDir = sys_get_temp_dir().'/replace-test-'.bin2hex(random_bytes(4));
+        mkdir($torrentDir, 0o777, true);
+        Settings::saveBatch('main', ['torrent_dir' => $torrentDir]);
+        Settings::resetCache();
+
+        [$content, $expectedSize] = $this->buildTorrentPayload('new-release', [
+            ['new-file-a.mkv', 5000],
+            ['sub/new-file-b.mkv', 7000],
+        ]);
+        $tmpFile = tempnam(sys_get_temp_dir(), 'up').'.torrent';
+        file_put_contents($tmpFile, $content);
+        $uploadedFile = new UploadedFile($tmpFile, 'replacement.torrent', 'application/x-bittorrent', null, true);
+
+        $request = Request::create('/takeedit.php', 'POST', [
+            'id' => $torrentId,
+            'name' => 'Updated Torrent Name',
+            'descr' => 'Updated description text',
+            'type' => $this->categoryId,
+        ]);
+        $request->files->set('file', $uploadedFile);
+
+        $this->repository->update($request);
+
+        $row = DB::table('torrents')->where('id', $torrentId)->first();
+        $this->assertNotNull($row);
+        $this->assertSame($expectedSize, (int) $row->size);
+        $this->assertSame(2, (int) $row->numfiles);
+        $this->assertSame('replacement.torrent', $row->filename);
+        $this->assertSame('new-release', $row->save_as);
+        $this->assertNotSame($oldInfoHash, $row->info_hash);
+        $this->assertNotNull($row->pieces_hash);
+
+        $files = DB::table('files')->where('torrent', $torrentId)->orderBy('filename')->pluck('filename')->all();
+        $this->assertSame(['new-file-a.mkv', 'sub/new-file-b.mkv'], $files);
+        $this->assertSame(0, DB::table('peers')->where('torrent', $torrentId)->count());
+
+        // The written .torrent must exist on disk and decode to the new info.
+        $written = $torrentDir.'/'.$torrentId.'.torrent';
+        $this->assertFileExists($written);
+        $dict = Bencode::load($written);
+        $this->assertSame(1, $dict['info']['private']);
+        $this->assertSame('new-release', $dict['info']['name']);
+    }
+
+    public function test_replace_torrent_file_rejected_for_non_staff_owner(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->class(UserClass::USER->value)->create();
+        Auth::login($owner);
+
+        $torrentId = $this->createTorrent($owner->id);
+        [$content] = $this->buildTorrentPayload('x', [['f.mkv', 100]]);
+        $tmpFile = tempnam(sys_get_temp_dir(), 'up').'.torrent';
+        file_put_contents($tmpFile, $content);
+        $uploadedFile = new UploadedFile($tmpFile, 'replacement.torrent', 'application/x-bittorrent', null, true);
+
+        $request = Request::create('/takeedit.php', 'POST', [
+            'id' => $torrentId,
+            'name' => 'Name',
+            'descr' => 'description',
+            'type' => $this->categoryId,
+        ]);
+        $request->files->set('file', $uploadedFile);
+
+        $this->expectException(NexusException::class);
+        $this->repository->update($request);
+    }
+
+    public function test_replace_torrent_file_rejected_when_hash_belongs_to_other_torrent(): void
+    {
+        /** @var User $staff */
+        $staff = User::factory()->class(15)->create();
+        Auth::login($staff);
+
+        $otherTorrentId = $this->createTorrent($staff->id);
+        [$content] = $this->buildTorrentPayload('dup-release', [['f.mkv', 100]]);
+        // Point the first torrent at the hash the replacement would produce.
+        $dict = Bencode::decode($content);
+        // The hash is computed over the normalized info — private flag and
+        // source marker are injected before hashing.
+        $dict['info']['private'] = 1;
+        $cfg = SiteConfig::current();
+        $dict['info']['source'] = sprintf('[%s] %s', $cfg->basic->baseUrl(), $cfg->basic->siteName());
+        $infoHash = pack('H*', sha1(Bencode::encode($dict['info'])));
+        DB::table('torrents')->where('id', $otherTorrentId)->update(['info_hash' => $infoHash]);
+
+        $targetId = $this->createTorrent($staff->id);
+        $tmpFile = tempnam(sys_get_temp_dir(), 'up').'.torrent';
+        file_put_contents($tmpFile, $content);
+        $uploadedFile = new UploadedFile($tmpFile, 'replacement.torrent', 'application/x-bittorrent', null, true);
+
+        $request = Request::create('/takeedit.php', 'POST', [
+            'id' => $targetId,
+            'name' => 'Name',
+            'descr' => 'description',
+            'type' => $this->categoryId,
+        ]);
+        $request->files->set('file', $uploadedFile);
+
+        $this->expectException(NexusException::class);
+        $this->repository->update($request);
+    }
+
+    /**
+     * Build a minimal valid v1 torrent payload. Returns [bencoded, totalSize]
+     * — the normalization in parseAndNormalizeTorrent adds private/source
+     * AFTER this, so the asserted size bookkeeping is content-only.
+     *
+     * @param  list<array{0: string, 1: int}>  $files
+     * @return array{0: string, 1: int}
+     */
+    private function buildTorrentPayload(string $name, array $files): array
+    {
+        $pieceLength = 262144;
+        $total = 0;
+        if (count($files) === 1) {
+            $info = [
+                'name' => $name,
+                'piece length' => $pieceLength,
+                'pieces' => random_bytes(20),
+                'length' => $files[0][1],
+            ];
+            $total = $files[0][1];
+        } else {
+            $flist = [];
+            foreach ($files as [$path, $size]) {
+                $flist[] = [
+                    'length' => $size,
+                    'path' => explode('/', $path),
+                ];
+                $total += $size;
+            }
+            $piecesCount = max(1, (int) ceil($total / $pieceLength));
+            $info = [
+                'name' => $name,
+                'piece length' => $pieceLength,
+                'pieces' => random_bytes(20 * $piecesCount),
+                'files' => $flist,
+            ];
+        }
+
+        return [Bencode::encode(['info' => $info]), $total];
     }
 
     private function createTorrent(int $ownerId): int

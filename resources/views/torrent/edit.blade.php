@@ -23,6 +23,12 @@
         @if ($vm->priceRow !== null)
         <x-settings-row layout="setrow" :label="\App\Support\Locale::trans('label.torrent.price', [], null)"><input type="number" min="0" name="price" value="{{ $vm->priceRow['value'] }}" placeholder="{{ $vm->priceRow['placeholder'] }}" />&nbsp;&nbsp;{{ $vm->priceRow['help'] }}</x-settings-row>
         @endif
+        @if ($vm->showReplaceFile)
+        <div class="nx-setrow">
+            <label class="nx-setrow__label" for="file">{{ __('edit.row_replace_torrent_file') }}</label>
+            <div class="nx-setrow__control"><input type="file" id="file" name="file" accept=".torrent" /><br/><small>{{ __('edit.row_replace_torrent_file_note') }}</small></div>
+        </div>
+        @endif
         <div class="nx-setrow">
             <span class="nx-setrow__label" id="edit-descr-label">{{ __('edit.row_description') }}<span class="text-nxm-danger">*</span></span>
             <div class="nx-setrow__control" aria-labelledby="edit-descr-label"><livewire:bbcode-editor form="edittorrent" text="descr" :content="$vm->descrContent ?? ''" :required="true" /></div>

@@ -7,6 +7,8 @@ return [
     'text_logged_in' => 'logged in',
     'text_cannot_edit_torrent_note_end' => 'properly.',
     'row_torrent_name' => 'Torrent name',
+    'row_replace_torrent_file' => 'Replace .torrent file',
+    'row_replace_torrent_file_note' => 'Staff only: uploads a new .torrent in place — recomputes size, files, type and promotion, resets the swarm. Leave empty to keep the current file.',
     'row_small_description' => 'Small description',
     'row_nfo_file' => 'NFO file',
     'radio_keep_current' => 'Keep Current',

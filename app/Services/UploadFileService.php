@@ -15,6 +15,8 @@ use App\Support\Path;
 use App\Support\Validators;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Rhilip\Bencode\Bencode;
+use Rhilip\Bencode\ParseException;
 
 class UploadFileService
 {
@@ -56,6 +58,43 @@ class UploadFileService
         }
 
         return $file;
+    }
+
+    /**
+     * Decode, validate and normalize an uploaded .torrent: enforces v1
+     * protocol, private flag and source marker, strips multi-tracker and
+     * peer caches. Shared by initial upload and staff replacement — both
+     * must produce identically-shaped files on disk.
+     *
+     * @return array{dict: array<int|string, mixed>, info: array<int|string, mixed>, dname: string, pieces: string, infoHash: string}
+     */
+    public function parseAndNormalizeTorrent(UploadedFile $torrentFile): array
+    {
+        try {
+            $dict = Bencode::load($torrentFile->getRealPath());
+        } catch (ParseException $e) {
+            Logger::writeWithContext((string) ('Bencode load error:'.$e->getMessage()), (string) 'error', (bool) false);
+            throw new UploadValidationException('upload.not_bencoded_file', 'file');
+        }
+        $info = $this->checkTorrentDict($dict, 'info');
+        if (isset($dict['piece layers']) || isset($info['files tree']) || (isset($info['meta version']) && $info['meta version'] == 2)) {
+            throw new UploadValidationException('Torrent files created with Bittorrent Protocol v2, or hybrid torrents are not supported.', 'file');
+        }
+        $this->checkTorrentDict($info, 'piece length', 'integer');
+        $dname = $this->checkTorrentDict($info, 'name', 'string');
+        $pieces = $this->checkTorrentDict($info, 'pieces', 'string');
+        if (strlen($pieces) % 20 != 0) {
+            throw new UploadValidationException(Locale::trans('upload.invalid_pieces', [], null), 'file');
+        }
+        $dict['info']['private'] = 1;
+        $siteConfig = SiteConfig::current();
+        $dict['info']['source'] = sprintf('[%s] %s', $siteConfig->basic->baseUrl(), $siteConfig->basic->siteName());
+        unset($dict['announce-list']);
+        unset($dict['nodes']);
+
+        $infoHash = pack('H*', sha1(Bencode::encode($dict['info'])));
+
+        return ['dict' => $dict, 'info' => $dict['info'], 'dname' => $dname, 'pieces' => $pieces, 'infoHash' => $infoHash];
     }
 
     public function getNfoContent(Request $request): string

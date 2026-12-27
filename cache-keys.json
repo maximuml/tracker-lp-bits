@@ -530,7 +530,7 @@
         },
         {
             "file": "app/Repositories/TorrentSearchRepository.php",
-            "line": 300,
+            "line": 304,
             "op": "write",
             "family": "hot_search_keywords"
         },

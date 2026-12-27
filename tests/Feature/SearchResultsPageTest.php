@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Contracts\Repositories\MeiliSearchRepositoryInterface;
 use App\Models\Category;
 use App\Models\SearchBox;
 use App\Models\Torrent;
@@ -12,6 +13,7 @@ use App\Support\Cache\NexusCache;
 use App\Support\State\SettingsState;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Mockery;
 use Tests\Attributes\TestCategory;
 use Tests\TestCase;
 
@@ -140,6 +142,55 @@ final class SearchResultsPageTest extends TestCase
         $this->assertStringContainsString('name="search" type="text" value="rock &amp; &lt;b&gt;roll&lt;/b&gt;"', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);
         $this->assertStringContainsString('class="nxm-empty"', $html);
+    }
+
+    public function test_page_links_keep_apostrophes(): void
+    {
+        foreach (['One', 'Two', 'Three'] as $name) {
+            $this->torrent("Guns N' Roses ".$name);
+        }
+
+        $html = $this->search(['search' => "n' roses"]);
+
+        $this->assertStringContainsString('3 torrents found', $html);
+        $this->assertStringContainsString('search=n%27%20roses&amp;', $html);
+    }
+
+    public function test_indexed_search_ignores_saved_filters_and_keeps_the_default_mode_in_page_links(): void
+    {
+        $this->enableMeiliSearch();
+        $this->user->notifs = '[cat1][inclbookmarked=1][incldead=2]';
+        $this->user->save();
+        $meili = Mockery::mock(MeiliSearchRepositoryInterface::class);
+        $meili->shouldReceive('search')->once()->withArgs(static fn (array $params): bool => $params['ignore_user_settings'] === true
+            && (int) $params['incldead'] === 0)
+            ->andReturn(['total' => 3, 'list' => []]);
+        $this->app->instance(MeiliSearchRepositoryInterface::class, $meili);
+
+        $this->assertStringContainsString('search_mode=2&amp;', $this->search(['search' => 'zebra']));
+    }
+
+    public function test_tag_filter_uses_sql_because_tags_are_not_indexed(): void
+    {
+        $this->enableMeiliSearch();
+        $meili = Mockery::mock(MeiliSearchRepositoryInterface::class);
+        $meili->shouldNotReceive('search');
+        $this->app->instance(MeiliSearchRepositoryInterface::class, $meili);
+        $tagged = Torrent::withoutEvents(fn (): Torrent => $this->torrent('Zebra Tagged'));
+        Torrent::withoutEvents(fn (): Torrent => $this->torrent('Zebra Plain'));
+        $tagId = (int) DB::table('tags')->insertGetId(['name' => 'Zebra Tag', 'color' => '#fff', 'priority' => 1, 'mode' => 0]);
+        DB::table('torrent_tags')->insert(['torrent_id' => $tagged->id, 'tag_id' => $tagId]);
+
+        $html = $this->search(['search' => 'zebra', 'tag_id' => (string) $tagId]);
+
+        $this->assertStringContainsString('1 torrent found', $html);
+        $this->assertStringContainsString('Zebra Tagged', $html);
+        $this->assertStringNotContainsString('Zebra Plain', $html);
+    }
+
+    private function enableMeiliSearch(): void
+    {
+        SettingsState::instance()->settings['meilisearch'] = ['enabled' => 'yes', 'default_search_mode' => '2'];
     }
 
     /**

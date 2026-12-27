@@ -15,7 +15,6 @@ use App\Support\Pagination;
 use App\Support\SearchBox;
 use App\Support\SearchSuggest;
 use App\Support\UserUpdateBatch;
-use Illuminate\Support\Facades\DB;
 
 class TorrentSearchRepository
 {
@@ -101,14 +100,15 @@ class TorrentSearchRepository
 
         $searchstr_raw = is_scalar($searchParams['search'] ?? '') ? (string) ($searchParams['search'] ?? '') : '';
         $searchstr_ori = trim($searchstr_raw);
-        $searchstr = substr(DB::getPdo()->quote(trim($searchstr_raw)), 1, -1);
+        $searchstr = $searchstr_ori;
         $searchParams['search'] = $searchstr_raw;
         if ($searchstr === '') {
             $searchstr = null;
         }
 
         $meilisearchEnabled = SiteConfig::current()->meiliSearch->enabled();
-        $shouldUseMeili = $meilisearchEnabled && $searchstr !== null;
+        // Tags are not in the MeiliSearch index, so a tag filter needs the SQL path.
+        $shouldUseMeili = $meilisearchEnabled && $searchstr !== null && (int) ($searchParams['tag_id'] ?? 0) <= 0;
         // sorting by MarkoStamcar
         $allCategoryId = \App\Models\SearchBox::listCategoryId($sectiontype);
 
@@ -196,7 +196,11 @@ class TorrentSearchRepository
 
         if ($shouldUseMeili) {
             try {
-                $resultFromSearchRep = $this->engine->meiliAdapter->search($searchParams, $this->actor->id);
+                // Like the SQL path: an explicit search ignores the saved filter preferences.
+                $resultFromSearchRep = $this->engine->meiliAdapter->search(
+                    ['incldead' => $include_dead, 'ignore_user_settings' => true] + $searchParams,
+                    $this->actor->id,
+                );
                 $count = $resultFromSearchRep['total'];
             } catch (\Throwable $e) {
                 Logger::writeWithContext((string) ('MeiliSearch search failed, falling back to SQL: '.$e->getMessage()), (string) 'error', (bool) false);

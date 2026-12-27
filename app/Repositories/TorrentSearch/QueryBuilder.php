@@ -6,6 +6,7 @@ namespace App\Repositories\TorrentSearch;
 
 use App\Auth\Permission;
 use App\Enums\TorrentApprovalStatus;
+use App\Models\SearchBox;
 use App\Support\Config\SiteConfig;
 use App\Support\Log;
 use App\Support\RequestValues;
@@ -147,7 +148,7 @@ final class QueryBuilder
             } else {
                 $notnewword = 'notnewword=1&';
             }
-            $search_mode = intval($searchParams['search_mode'] ?? 0);
+            $search_mode = intval($searchParams['search_mode'] ?? SearchBox::getDefaultSearchMode());
             /**
              * Deprecated search mode: 1(OR)
              *

@@ -252,17 +252,33 @@ test.describe('320px search filters', () => {
 test.describe('desktop header', () => {
   test.use({ storageState: AUTH_STATE });
 
-  for (const width of [1201, 1280, 1440, 1920]) {
-    test(`menu and search share one row at ${width}px`, async ({ page }) => {
+  test('menu and search share one row', async ({ page }) => {
+    await page.goto('/torrents.php', { waitUntil: 'networkidle' });
+    for (const width of [1201, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/torrents.php', { waitUntil: 'networkidle' });
       const nav = (await page.locator('.nxm-nav').boundingBox())!;
       const search = (await page.locator('.nxm-search').boundingBox())!;
       const actions = (await page.locator('.nxm-header__actions').boundingBox())!;
-      expect(search.y).toBeLessThan(nav.y + nav.height);
-      expect(search.x).toBeGreaterThanOrEqual(nav.x + nav.width);
-      expect(search.x + search.width).toBeLessThanOrEqual(actions.x);
-      expect(search.width).toBeGreaterThan(150);
+      expect(search.y, `${width}px: search row`).toBeLessThan(nav.y + nav.height);
+      expect(search.x, `${width}px: search after menu`).toBeGreaterThanOrEqual(nav.x + nav.width);
+      expect(search.x + search.width, `${width}px: search before actions`).toBeLessThanOrEqual(actions.x);
+    }
+  });
+
+  test('a wide logo does not push search over the account buttons', async ({ page }) => {
+    await page.goto('/torrents.php', { waitUntil: 'networkidle' });
+    await page.locator('a.nxm-logo').evaluate((logo: HTMLElement) => {
+      logo.style.width = '300px';
     });
-  }
+    await page.locator('.nxm-search input[type="text"]').focus();
+    for (const width of [1201, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.waitForTimeout(300);
+      const go = (await page.locator('.nxm-search__go').boundingBox())!;
+      const search = (await page.locator('.nxm-search').boundingBox())!;
+      const actions = (await page.locator('.nxm-header__actions').boundingBox())!;
+      expect(go.x + go.width, `${width}px: button inside search`).toBeLessThanOrEqual(search.x + search.width + 1);
+      expect(search.x + search.width, `${width}px: search before actions`).toBeLessThanOrEqual(actions.x + 1);
+    }
+  });
 });

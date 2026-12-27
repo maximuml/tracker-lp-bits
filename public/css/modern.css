@@ -436,6 +436,7 @@ a.nxm-logo:link, a.nxm-logo:visited {
     align-items: stretch;
     flex: 1;
     min-width: 0;
+    flex-wrap: wrap;
     gap: 0.35rem;
 }
 
@@ -824,8 +825,7 @@ a.nxm-logo:link, a.nxm-logo:visited {
 
 .nxm-search {
     display: inline-flex;
-    flex: 0 1 auto;
-    min-width: 0;
+    flex-wrap: nowrap;
     gap: 0.3rem;
     align-items: center;
     align-self: center;
@@ -906,6 +906,15 @@ a.nxm-logo:link, a.nxm-logo:visited {
 .nxm-theme-toggle[data-theme-state="dark"] .nxm-theme-ic--dark { display: block; }
 
 
+
+/* The search shrinks to its smallest usable width before it wraps under
+   the menu; a wide logo can still push it to a second row. */
+@media (min-width: 1201px) {
+    .nxm-search { flex: 1 1 11.75rem; min-width: 11.75rem; max-width: max-content; }
+}
+@media (min-width: 1501px) {
+    .nxm-search { flex-basis: 14rem; min-width: 14rem; }
+}
 
 /* ---------- Mid-width search overlay ---------- */
 /* 721–1200px: the inline search pill no longer fits the one-row bar, so

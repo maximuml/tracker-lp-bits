@@ -39,9 +39,9 @@ i.delbookmark
 display:inline-block;
 width:16px;
 height:16px;
-background-color:var(--nxm-danger, #c0392b);
--webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 1.5h8v10.5L7 9.4l-4 2.6zM11 10.4l1.6 1.6 1.6-1.6 1.1 1.1-1.6 1.6 1.6 1.6-1.1 1.1-1.6-1.6L11 15.8l-1.1-1.1 1.6-1.6-1.6-1.6z'/></svg>") center/contain no-repeat;
-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 1.5h8v10.5L7 9.4l-4 2.6zM11 10.4l1.6 1.6 1.6-1.6 1.1 1.1-1.6 1.6 1.6 1.6-1.1 1.1-1.6-1.6L11 15.8l-1.1-1.1 1.6-1.6-1.6-1.6z'/></svg>") center/contain no-repeat;
+background-color:var(--nxm-muted, currentColor);
+-webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' d='M4.25 2h7.5v11.2L8 10.5l-3.75 2.7z'/></svg>") center/contain no-repeat;
+mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' d='M4.25 2h7.5v11.2L8 10.5l-3.75 2.7z'/></svg>") center/contain no-repeat;
 }
 i.download
 {

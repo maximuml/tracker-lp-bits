@@ -58,7 +58,7 @@ final class TorrentListViewFactory
     /**
      * @param  array<int, array<string, mixed>>  $rows
      */
-    public function create(array $rows, int $searchBoxId, TorrentListView $viewMode = TorrentListView::List): TorrentListViewModel
+    public function create(array $rows, int $searchBoxId, TorrentListView $viewMode = TorrentListView::List, string $basePath = '/web/torrents'): TorrentListViewModel
     {
         $cache = $this->cache;
         if ($cache === null) {
@@ -110,7 +110,7 @@ final class TorrentListViewFactory
         // (and its lang lookups) for empty listings.
         $columns = $rows === []
             ? []
-            : $this->columns($wait > 0, $showComments, (string) ($this->actor->value('timetype', '')));
+            : $this->columns($wait > 0, $showComments, (string) ($this->actor->value('timetype', '')), $basePath);
 
         $caticonrow = Category::iconRowWithContext($this->actor->value('caticon'));
         $hasSecondIcon = is_array($caticonrow) && (bool) ($caticonrow['secondicon'] ?? false);
@@ -387,7 +387,7 @@ final class TorrentListViewFactory
      *
      * @return list<array{key: string, label: string, iconClass: string, iconTitle: string, sortUrl: ?string, ariaSort: ?string, shortLabel?: string, abbrTitle?: string, thClass?: string}>
      */
-    private function columns(bool $showWait, bool $showComments, string $timetype): array
+    private function columns(bool $showWait, bool $showComments, string $timetype, string $basePath): array
     {
         $queryParams = [];
         foreach (request()->query() as $getName => $getValue) {
@@ -403,11 +403,11 @@ final class TorrentListViewFactory
         $sort = request()->query('sort', '');
         $desc = request()->query('type') == 'desc';
 
-        $sortUrl = static function (int $i) use ($oldlink, $sort, $desc): string {
+        $sortUrl = static function (int $i) use ($oldlink, $sort, $desc, $basePath): string {
             $type = ((string) $sort === (string) $i) ? ($desc ? 'asc' : 'desc') : ($i == 1 ? 'asc' : 'desc');
 
             // Raw '&' here — the template escapes it to '&amp;' via {{ }}.
-            return '/web/torrents?'.$oldlink.'sort='.$i.'&type='.$type;
+            return $basePath.'?'.$oldlink.'sort='.$i.'&type='.$type;
         };
         $sortedClass = static function (int $i) use ($sort): string {
             return ((string) $sort === (string) $i) ? ' nxm-th--sorted' : '';

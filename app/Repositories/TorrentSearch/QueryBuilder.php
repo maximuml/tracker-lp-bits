@@ -161,7 +161,7 @@ final class QueryBuilder
             $search_area = intval($searchParams['search_area'] ?? 0);
 
             $likePatterns = [];
-            $searchTerm = trim($searchstr_raw);
+            $searchTerm = addcslashes(trim($searchstr_raw), '%_\\');
             switch ($search_mode) {
                 case 0:	// AND, OR
                 case 1:
@@ -175,7 +175,7 @@ final class QueryBuilder
                             continue;
                         }
                         $searchstr_exploded_count++;
-                        if ($searchstr_exploded_count > 3) {    // maximum 3 keywords
+                        if ($searchstr_exploded_count > 10) {    // maximum 10 keywords
                             break;
                         }
                         $likePatterns[] = '%'.$searchstr_element.'%';

@@ -50,6 +50,7 @@ class TorrentSearchRepository
         // check searchbox
         switch ($script) {
             case 'torrents':
+            case 'search':
                 $sectiontype = $browsecatmode;
                 break;
             default:
@@ -99,15 +100,15 @@ class TorrentSearchRepository
         }
 
         $searchstr_raw = is_scalar($searchParams['search'] ?? '') ? (string) ($searchParams['search'] ?? '') : '';
-        $searchstr_ori = htmlspecialchars(trim($searchstr_raw));
+        $searchstr_ori = trim($searchstr_raw);
         $searchstr = substr(DB::getPdo()->quote(trim($searchstr_raw)), 1, -1);
         $searchParams['search'] = $searchstr_raw;
-        if (empty($searchstr)) {
+        if ($searchstr === '') {
             $searchstr = null;
         }
 
         $meilisearchEnabled = SiteConfig::current()->meiliSearch->enabled();
-        $shouldUseMeili = $meilisearchEnabled && ! empty($searchstr);
+        $shouldUseMeili = $meilisearchEnabled && $searchstr !== null;
         // sorting by MarkoStamcar
         $allCategoryId = \App\Models\SearchBox::listCategoryId($sectiontype);
 
@@ -218,7 +219,7 @@ class TorrentSearchRepository
         $torrentsperpage = min($maxPageSize, $torrentsperpage);
 
         if ($count) {
-            if ($searchstr !== null && (! isset($searchParams['notnewword']) || ! $searchParams['notnewword'])) {
+            if ($script !== 'search' && $searchstr !== null && (! isset($searchParams['notnewword']) || ! $searchParams['notnewword'])) {
                 SearchSuggest::add($searchstr_raw, $this->actor->id, (bool) false);
             }
             if ($pagerlink !== '') {
@@ -263,7 +264,7 @@ class TorrentSearchRepository
                 $emptyBody = __('torrents.empty_no_torrents');
             }
         }
-        if ($CURUSER !== []) {
+        if ($script !== 'search' && $CURUSER !== []) {
             $this->userUpdateBatch->add($sectiontype == $browsecatmode ? 'last_browse' : 'last_music', TIMENOW);
         }
 

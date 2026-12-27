@@ -151,7 +151,7 @@
 			<div class="nxm-hotsearches">
 				<b class="nxm-filters__label">{{ __('torrents.hot_searches') }}</b>
 				@foreach ($panelVm->hotSearches as $kw)
-				<a href="/web/torrents?search={{ rawurlencode($kw) }}&amp;notnewword=1"><u>{{ $kw }}</u></a>
+				<a href="{{ $panelVm->basePath }}?search={{ rawurlencode($kw) }}&amp;notnewword=1"><u>{{ $kw }}</u></a>
 				@endforeach
 			</div>
 			@endif
@@ -159,7 +159,7 @@
 			<div class="nxm-tags">
 				<b class="nxm-filters__label">{{ __('torrents.filter_tags') }}</b>
 				@foreach ($allTags as $tag)
-				<a href="/web/torrents?tag_id={{ $tag->id }}"><span class="nx-tag" title="{{ $tag->description }}">{{ $tag->name }}</span></a>
+				<a href="{{ $panelVm->resetUrl.(str_contains($panelVm->resetUrl, '?') ? '&' : '?').'tag_id='.$tag->id }}"><span class="nx-tag" title="{{ $tag->description }}">{{ $tag->name }}</span></a>
 				@endforeach
 			</div>
 			@endif

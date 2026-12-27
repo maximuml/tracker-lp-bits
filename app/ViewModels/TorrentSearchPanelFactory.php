@@ -37,7 +37,10 @@ final class TorrentSearchPanelFactory
         array $hotSearches,
         array $filterInput = [],
         bool $showApprovalStatusFilter = false,
+        bool $searchResults = false,
     ): TorrentSearchPanelViewModel {
+        $basePath = $searchResults ? '/web/search' : '/web/torrents';
+        $defaultIncludeDead = $searchResults ? 0 : 1;
         $searchBox = $this->searchBoxes->findForCategoryTable($mode);
 
         parse_str($checkedValues, $checkedValuesArr);
@@ -47,7 +50,7 @@ final class TorrentSearchPanelFactory
 
         $appliedFilters = [];
         $search = $queryFilters['search'] ?? null;
-        if (is_scalar($search) && trim((string) $search) !== '') {
+        if (! $searchResults && is_scalar($search) && trim((string) $search) !== '') {
             $term = trim((string) $search);
             $appliedFilters[] = $this->appliedFilter(
                 (string) __('torrents.applied_search', ['term' => $term]),
@@ -152,14 +155,14 @@ final class TorrentSearchPanelFactory
             $searchModes[(string) $modeValue] = (string) $modeLabel;
         }
         $promotionOptions = $this->promotionOptions();
-        $this->appendStatusFilters($appliedFilters, $queryFilters, $searchModes, $promotionOptions);
+        $this->appendStatusFilters($appliedFilters, $queryFilters, $searchModes, $promotionOptions, $defaultIncludeDead);
         $this->appendRangeFilters($appliedFilters, $queryFilters);
         $tagId = $this->appendTagFilter($appliedFilters, $queryFilters);
         if ($tagId !== null) {
             $activeFilterCount++;
         }
 
-        $activeFilterCount += $this->countStatusAndRangeFilters($filterInput, $showApprovalStatusFilter);
+        $activeFilterCount += $this->countStatusAndRangeFilters($filterInput, $showApprovalStatusFilter, $defaultIncludeDead);
         $sortValue = $filterInput['sort'] ?? null;
         $sortType = $filterInput['type'] ?? null;
         $sortValue = is_scalar($sortValue) ? (string) $sortValue : null;
@@ -168,6 +171,11 @@ final class TorrentSearchPanelFactory
             || ! in_array($sortType, ['asc', 'desc'], true)) {
             $sortValue = null;
             $sortType = null;
+        }
+
+        $resetUrl = $basePath;
+        if ($searchResults) {
+            $resetUrl .= '?'.http_build_query(array_intersect_key($queryFilters, ['search' => true, 'search_area' => true]));
         }
 
         return new TorrentSearchPanelViewModel(
@@ -180,11 +188,15 @@ final class TorrentSearchPanelFactory
             activeFilterCount: $activeFilterCount,
             sortValue: $sortValue,
             sortType: $sortType,
-            appliedFilters: $appliedFilters,
-            resetUrl: '/web/torrents',
+            appliedFilters: array_map(
+                static fn (array $filter): array => ['label' => $filter['label'], 'removeUrl' => $basePath.$filter['removeUrl']],
+                $appliedFilters,
+            ),
+            resetUrl: $resetUrl,
             approvalStatuses: $showApprovalStatusFilter ? Torrent::listApprovalStatus(true) : [],
             defaultSearchMode: (string) SearchBox::getDefaultSearchMode(),
             tagId: $tagId,
+            basePath: $basePath,
         );
     }
 
@@ -202,7 +214,7 @@ final class TorrentSearchPanelFactory
 
         return [
             'label' => $label,
-            'removeUrl' => '/web/torrents'.($remaining === [] ? '' : '?'.http_build_query($remaining)),
+            'removeUrl' => ($remaining === [] ? '' : '?'.http_build_query($remaining)),
         ];
     }
 
@@ -227,11 +239,11 @@ final class TorrentSearchPanelFactory
      * @param  array<int|string, string>  $searchModes
      * @param  array<int, string>  $promotionOptions
      */
-    private function appendStatusFilters(array &$filters, array $query, array $searchModes, array $promotionOptions): void
+    private function appendStatusFilters(array &$filters, array $query, array $searchModes, array $promotionOptions, int $defaultIncludeDead): void
     {
         $statuses = [
             'incldead' => [
-                'default' => 1,
+                'default' => $defaultIncludeDead,
                 'allowed' => [0, 1, 2],
                 'label' => __('torrents.text_show_dead_active'),
                 'options' => [0 => __('torrents.select_including_dead'), 1 => __('torrents.select_active'), 2 => __('torrents.select_dead')],
@@ -368,11 +380,11 @@ final class TorrentSearchPanelFactory
     /**
      * @param  array<string, mixed>  $filterInput
      */
-    private function countStatusAndRangeFilters(array $filterInput, bool $showApprovalStatusFilter): int
+    private function countStatusAndRangeFilters(array $filterInput, bool $showApprovalStatusFilter, int $defaultIncludeDead): int
     {
         $count = 0;
         foreach ([
-            'incldead' => ['default' => 1, 'allowed' => [0, 1, 2]],
+            'incldead' => ['default' => $defaultIncludeDead, 'allowed' => [0, 1, 2]],
             'spstate' => ['default' => 0, 'allowed' => [0, 1, 2, 3, 4, 5, 6, 7]],
             'inclbookmarked' => ['default' => 0, 'allowed' => [0, 1, 2]],
         ] as $field => $settings) {

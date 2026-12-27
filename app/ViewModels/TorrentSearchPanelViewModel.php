@@ -42,5 +42,6 @@ final class TorrentSearchPanelViewModel
         public readonly array $approvalStatuses = [],
         public readonly string $defaultSearchMode = '0',
         public readonly ?int $tagId = null,
+        public readonly string $basePath = '/web/torrents',
     ) {}
 }

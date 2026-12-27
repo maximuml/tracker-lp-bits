@@ -259,6 +259,35 @@ test.describe('catalog navigation', () => {
     expect(parseFloat(outline.width)).toBeGreaterThan(0);
   });
 
+  test('results page keeps the query and filters through Apply, sorting, and removal', async ({
+    page,
+  }) => {
+    await page.goto('/web/search?search=live', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('#searchinput')).toHaveValue('live');
+    await expandSearchPanel(page);
+    const category = page.locator('.nxm-category input[type="checkbox"]').first();
+    const field = (await category.getAttribute('name'))!;
+    await category.locator('xpath=..').click();
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await page.waitForURL((url) => url.searchParams.get(field) === '1');
+    expect(new URL(page.url()).pathname).toBe('/web/search');
+    expect(new URL(page.url()).searchParams.get('search')).toBe('live');
+    await expect(page.locator('.nxm-applied__chip')).toHaveCount(1);
+
+    await page.locator('.nxm-sortmenu__current').click();
+    await page.locator('.nxm-sortmenu__item', { hasText: 'Size' }).click();
+    await page.waitForURL((url) => url.searchParams.get('sort') === '5');
+    expect(new URL(page.url()).pathname).toBe('/web/search');
+    expect(new URL(page.url()).searchParams.get(field)).toBe('1');
+
+    await page.locator('.nxm-applied__chip').click();
+    await page.waitForURL((url) => !url.searchParams.has(field));
+    expect(new URL(page.url()).searchParams.get('search')).toBe('live');
+    const axe = await new AxeBuilder({ page }).include('.nxm-torrents').analyze();
+    expect(axe.violations).toEqual([]);
+  });
+
   test('category chips wait for Apply and preserve taxonomy picks, filters, and sorting', async ({
     page,
   }) => {

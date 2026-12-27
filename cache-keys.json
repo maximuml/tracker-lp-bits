@@ -80,7 +80,7 @@
         },
         {
             "file": "app/Http/Controllers/SearchController.php",
-            "line": 181,
+            "line": 187,
             "op": "write",
             "family": "opensearch_description"
         },
@@ -530,7 +530,7 @@
         },
         {
             "file": "app/Repositories/TorrentSearchRepository.php",
-            "line": 299,
+            "line": 300,
             "op": "write",
             "family": "hot_search_keywords"
         },

@@ -87,7 +87,7 @@ final class TorrentSearchPanelFactoryTest extends TestCase
 
         $factory = $this->app->make(TorrentSearchPanelFactory::class);
         $defaults = $factory->create($mode, '', null, []);
-        $this->assertSame(0, $defaults->advancedFilterCount);
+        $this->assertSame(0, $defaults->activeFilterCount);
 
         $viewModel = $factory->create(
             $mode,
@@ -103,7 +103,7 @@ final class TorrentSearchPanelFactoryTest extends TestCase
             ],
         );
 
-        $this->assertSame(3, $viewModel->advancedFilterCount);
+        $this->assertSame(3, $viewModel->activeFilterCount);
     }
 
     public function test_applied_filters_have_canonical_removal_urls_and_ignore_notification_fallback(): void
@@ -177,7 +177,7 @@ final class TorrentSearchPanelFactoryTest extends TestCase
         $fallbackOnly = $factory->create($mode, "cat{$categoryId}=1", "[cat{$categoryId}]", []);
         $this->assertSame([], $fallbackOnly->appliedFilters);
 
-        $scalarFields = $factory->create($mode, '', null, [], [
+        $scalarFields = $factory->create($mode, "cat={$categoryId}&medium={$mediumId}", null, [], [
             'cat' => (string) $categoryId,
             'medium' => (string) $mediumId,
             'page' => '2',
@@ -187,6 +187,7 @@ final class TorrentSearchPanelFactoryTest extends TestCase
             ['label' => 'Applied Category', 'removeUrl' => "/web/torrents?medium={$mediumId}&sort=4"],
             ['label' => 'Media: Applied Medium', 'removeUrl' => "/web/torrents?cat={$categoryId}&sort=4"],
         ], $scalarFields->appliedFilters);
+        $this->assertSame(2, $scalarFields->activeFilterCount);
 
         $defaults = $factory->create($mode, '', null, [], [
             'incldead' => '1',
@@ -202,6 +203,8 @@ final class TorrentSearchPanelFactoryTest extends TestCase
             'mode' => $mode,
         ]);
         $tagFilter = $factory->create($mode, '', null, [], ['tag_id' => (string) $tagId]);
+        $this->assertSame($tagId, $tagFilter->tagId);
+        $this->assertSame(1, $tagFilter->activeFilterCount);
         $this->assertSame([
             ['label' => 'Applied Tag', 'removeUrl' => '/web/torrents'],
         ], $tagFilter->appliedFilters);

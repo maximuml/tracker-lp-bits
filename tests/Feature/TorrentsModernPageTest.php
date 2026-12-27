@@ -43,7 +43,7 @@ final class TorrentsModernPageTest extends TestCase
         $this->assertLessThan($categoryPosition, $searchPosition);
     }
 
-    public function test_advanced_filters_open_the_details_and_update_the_badge(): void
+    public function test_applied_filters_keep_the_details_closed_and_update_the_badge(): void
     {
         /** @var User $user */
         $user = User::factory()->create();
@@ -55,7 +55,7 @@ final class TorrentsModernPageTest extends TestCase
         $filtered = $this->withNexusCookie($user)->get('/web/torrents?incldead=2&spstate=1');
         $filtered->assertOk();
         $html = (string) $filtered->getContent();
-        $this->assertMatchesRegularExpression('/<details[^>]*id="ksearchboxmain"[^>]*\bopen(?:\s|>)/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<details[^>]*id="ksearchboxmain"[^>]*\bopen(?:\s|>)/', $html);
         $this->assertStringContainsString('class="nxm-filters__count" aria-hidden="true">2</span>', $html);
     }
 
@@ -69,6 +69,7 @@ final class TorrentsModernPageTest extends TestCase
         $html = (string) $response->getContent();
         $this->assertStringContainsString('type="hidden" name="sort" value="4"', $html);
         $this->assertStringContainsString('type="hidden" name="type" value="desc"', $html);
+        $this->assertStringNotContainsString('data-autosubmit', $html);
 
         $this->assertSame(1, preg_match('/<details[^>]*id="ksearchboxmain".*?<\/details>/s', $html, $filters));
         $filterHtml = $filters[0] ?? '';

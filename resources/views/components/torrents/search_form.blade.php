@@ -4,6 +4,9 @@
 	<input type="hidden" name="sort" value="{{ $panelVm->sortValue }}" />
 	<input type="hidden" name="type" value="{{ $panelVm->sortType }}" />
 	@endif
+	@if ($panelVm->tagId !== null)
+	<input type="hidden" name="tag_id" value="{{ $panelVm->tagId }}" />
+	@endif
 	<div class="nxm-searchline">
 		<label for="searchinput">{{ __('torrents.text_search')}}</label>
 		<input id="searchinput" name="search" type="text" value="{{ $searchstr_ori }}" autocomplete="off" data-no-results-text="{{ __('torrents.std_nothing_found') }}" />
@@ -18,47 +21,36 @@
 		<button type="submit" class="nx-btn nx-btn--primary">{{ __('torrents.search_button') }}</button>
 	</div>
 
-	<fieldset class="nxm-fieldset nxm-category">
-		<legend>{{ $panelVm->categoryLabel }}</legend>
-		@foreach ($panelVm->categoryRows as $cells)
-		<div class="nxm-chiprow">
-			@foreach ($cells as $cell)
-				@if ($cell['selectAll'])
-				<input type="button" name="{{ $cell['checkPrefix'] }}_check" value="{{ __('torrents.select_all_short') }}" class="nx-btn nx-btn--ghost nxm-filter-all" data-autosubmit data-setchecked="{{ $cell['checkPrefix'] }}" data-setchecked-ctrl="{{ $cell['checkPrefix'] }}_check" data-checkall="{{ __('torrents.select_all_short') }}" data-uncheckall="{{ __('torrents.unselect_all_short') }}" />
-				@else
-				<label class="nx-chip"><input type="checkbox" id="{{ $cell['checkboxName'] }}" name="{{ $cell['checkboxName'] }}" value="1" class="nx-chip__input" data-autosubmit @checked($cell['checked']) />{{ $cell['name'] !== '' ? $cell['name'] : '#'.$cell['id'] }}</label>
-				@endif
-			@endforeach
-		</div>
-		@endforeach
-	</fieldset>
-
-	@if ($panelVm->hotSearches !== [])
-	<div class="nxm-hotsearches">
-		@foreach ($panelVm->hotSearches as $kw)
-		<a href="/web/torrents?search={{ rawurlencode($kw) }}&amp;notnewword=1"><u>{{ $kw }}</u></a>
-		@endforeach
-	</div>
-	@endif
-	@if ($allTags->isNotEmpty())
-	<div class="nxm-tags">
-		@foreach ($allTags as $tag)
-		<a href="/web/torrents?tag_id={{ $tag->id }}"><span class="nx-tag" title="{{ $tag->description }}">{{ $tag->name }}</span></a>
-		@endforeach
-	</div>
-	@endif
-
-	<details class="nxm-filters" id="ksearchboxmain" @if ($panelVm->advancedFilterCount > 0) open @endif>
+	<details class="nxm-filters" id="ksearchboxmain">
 		<summary class="nxm-filters__summary">
 			<span aria-hidden="true">{{ __('torrents.filters') }}</span>
-			@if ($panelVm->advancedFilterCount > 0)
-			<span class="nxm-filters__count" aria-hidden="true">{{ $panelVm->advancedFilterCount }}</span>
-			<span class="nx-sr-only">{{ __('torrents.filters_active', ['count' => $panelVm->advancedFilterCount]) }}</span>
+			@if ($panelVm->activeFilterCount > 0)
+			<span class="nxm-filters__count" aria-hidden="true">{{ $panelVm->activeFilterCount }}</span>
+			<span class="nx-sr-only">{{ __('torrents.filters_active', ['count' => $panelVm->activeFilterCount]) }}</span>
 			@else
 			<span class="nx-sr-only">{{ __('torrents.filters') }}</span>
 			@endif
 		</summary>
-		<div class="nxm-filters__content">
+		<div class="nxm-filters__content" role="group" aria-label="{{ __('torrents.filters') }}">
+			<div class="nxm-filters__head">
+				<b>{{ __('torrents.filters') }}</b>
+				<button type="button" class="nx-btn nx-btn--ghost nxm-filters__close" data-filters-close aria-label="{{ __('torrents.close_filters') }}"><span aria-hidden="true">×</span></button>
+			</div>
+			<div class="nxm-filters__body">
+			<fieldset class="nxm-fieldset nxm-category">
+				<legend>{{ $panelVm->categoryLabel }}</legend>
+				@foreach ($panelVm->categoryRows as $cells)
+				<div class="nxm-chiprow">
+					@foreach ($cells as $cell)
+						@if ($cell['selectAll'])
+						<input type="button" name="{{ $cell['checkPrefix'] }}_check" value="{{ __('torrents.select_all_short') }}" class="nx-btn nx-btn--ghost nxm-filter-all" data-setchecked="{{ $cell['checkPrefix'] }}" data-setchecked-ctrl="{{ $cell['checkPrefix'] }}_check" data-checkall="{{ __('torrents.select_all_short') }}" data-uncheckall="{{ __('torrents.unselect_all_short') }}" />
+						@else
+						<label class="nx-chip"><input type="checkbox" id="{{ $cell['checkboxName'] }}" name="{{ $cell['checkboxName'] }}" value="1" class="nx-chip__input" @checked($cell['checked']) />{{ $cell['name'] !== '' ? $cell['name'] : '#'.$cell['id'] }}</label>
+						@endif
+					@endforeach
+				</div>
+				@endforeach
+			</fieldset>
 			<div class="nxm-filters__grid">
 				<div class="nxm-filters__taxonomy">
 					@foreach ($panelVm->taxonomySections as $section)
@@ -155,8 +147,25 @@
 					</fieldset>
 				</div>
 			</div>
+			@if ($panelVm->hotSearches !== [])
+			<div class="nxm-hotsearches">
+				<b class="nxm-filters__label">{{ __('torrents.hot_searches') }}</b>
+				@foreach ($panelVm->hotSearches as $kw)
+				<a href="/web/torrents?search={{ rawurlencode($kw) }}&amp;notnewword=1"><u>{{ $kw }}</u></a>
+				@endforeach
+			</div>
+			@endif
+			@if ($allTags->isNotEmpty())
+			<div class="nxm-tags">
+				<b class="nxm-filters__label">{{ __('torrents.filter_tags') }}</b>
+				@foreach ($allTags as $tag)
+				<a href="/web/torrents?tag_id={{ $tag->id }}"><span class="nx-tag" title="{{ $tag->description }}">{{ $tag->name }}</span></a>
+				@endforeach
+			</div>
+			@endif
+			</div>
 			<div class="nxm-filters__footer">
-				<a href="/web/torrents">{{ __('torrents.reset_filters') }}</a>
+				<a class="nx-btn nx-btn--ghost" href="{{ $panelVm->resetUrl }}">{{ __('torrents.reset_filters') }}</a>
 				<button type="submit" class="nx-btn nx-btn--primary">{{ __('torrents.apply_filters') }}</button>
 			</div>
 		</div>

@@ -34,12 +34,13 @@ final class TorrentSearchPanelViewModel
         public readonly string $categoryLabel,
         public readonly array $searchModes,
         public readonly array $promotionOptions,
-        public readonly int $advancedFilterCount,
+        public readonly int $activeFilterCount,
         public readonly ?string $sortValue,
         public readonly ?string $sortType,
         public readonly array $appliedFilters = [],
         public readonly string $resetUrl = '/web/torrents',
         public readonly array $approvalStatuses = [],
         public readonly string $defaultSearchMode = '0',
+        public readonly ?int $tagId = null,
     ) {}
 }

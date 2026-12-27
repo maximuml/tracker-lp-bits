@@ -588,9 +588,6 @@ document.addEventListener('click', function (e) {
     var setChecked = target.closest('input[data-setchecked]');
     if (setChecked && typeof SetChecked === 'function') {
         SetChecked(setChecked.getAttribute('data-setchecked'), setChecked.getAttribute('data-setchecked-ctrl'), setChecked.getAttribute('data-checkall'), setChecked.getAttribute('data-uncheckall'), -1, 10);
-        if (setChecked.hasAttribute('data-autosubmit') && setChecked.form) {
-            setChecked.form.requestSubmit();
-        }
         return;
     }
 
@@ -698,12 +695,62 @@ document.addEventListener('submit', function (e) {
     }
 });
 
-document.addEventListener('change', function (e) {
-    var input = e.target;
-    if (input && input.matches && input.matches('input[data-autosubmit]') && input.form) {
-        input.form.requestSubmit();
+(function () {
+    var panel = document.getElementById('ksearchboxmain');
+    if (!panel) { return; }
+
+    var sheet = window.matchMedia('(max-width: 767px)');
+    var summary = panel.querySelector('summary');
+    var content = panel.querySelector('.nxm-filters__content');
+
+    function close() {
+        panel.open = false;
+        summary.focus();
     }
-});
+
+    function syncRole() {
+        var modal = sheet.matches && panel.open;
+        content.setAttribute('role', modal ? 'dialog' : 'group');
+        if (modal) {
+            content.setAttribute('aria-modal', 'true');
+        } else {
+            content.removeAttribute('aria-modal');
+        }
+    }
+
+    function sync() {
+        syncRole();
+        if (sheet.matches && panel.open && !content.contains(document.activeElement)) {
+            panel.querySelector('[data-filters-close]').focus();
+        }
+    }
+
+    panel.addEventListener('toggle', sync);
+    sheet.addEventListener('change', sync);
+
+    panel.addEventListener('click', function (e) {
+        if (e.target === panel || e.target.closest('[data-filters-close]')) { close(); }
+    });
+
+    panel.addEventListener('keydown', function (e) {
+        if (!panel.open) { return; }
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            close();
+            return;
+        }
+        if (e.key !== 'Tab' || !sheet.matches) { return; }
+        var stops = Array.prototype.filter.call(
+            content.querySelectorAll('a[href], button, input, select'),
+            function (el) { return !el.disabled && el.type !== 'hidden' && el.getClientRects().length > 0; }
+        );
+        var edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+        if (document.activeElement === edge) {
+            e.preventDefault();
+            (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+        }
+    });
+})();
 
 document.addEventListener('change', function (e) {
     var el = e.target;

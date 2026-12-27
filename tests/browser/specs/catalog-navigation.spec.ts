@@ -176,6 +176,12 @@ test.describe('catalog navigation', () => {
     await expandSearchPanel(page);
     await page.mouse.click(195, 20);
     await expect(details).not.toHaveAttribute('open');
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await summary.click();
+    await expect(summary).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(close).toBeFocused();
   });
 
   test('active view switch label stays readable in both themes', async ({ page }) => {

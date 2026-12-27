@@ -718,13 +718,15 @@ document.addEventListener('submit', function (e) {
         }
     }
 
-    panel.addEventListener('toggle', function () {
+    function sync() {
         syncRole();
-        if (sheet.matches && panel.open) {
+        if (sheet.matches && panel.open && !content.contains(document.activeElement)) {
             panel.querySelector('[data-filters-close]').focus();
         }
-    });
-    sheet.addEventListener('change', syncRole);
+    }
+
+    panel.addEventListener('toggle', sync);
+    sheet.addEventListener('change', sync);
 
     panel.addEventListener('click', function (e) {
         if (e.target === panel || e.target.closest('[data-filters-close]')) { close(); }

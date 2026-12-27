@@ -236,7 +236,7 @@ test.describe('320px search filters', () => {
       await details.locator('summary').click();
     }
     await expect.poll(() => details.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
-    const outside = await details.evaluate((root) => {
+    const outside = await details.locator('.nxm-filters__content').evaluate((root) => {
       const box = root.getBoundingClientRect();
       return [...root.querySelectorAll('input, select, button, textarea, label')]
         .filter((el) => {

@@ -134,7 +134,7 @@ final class TorrentListViewModelsTest extends TestCase
             categoryLabel: 'Category',
             searchModes: [0 => 'And', 2 => 'Exact'],
             promotionOptions: [1 => 'Normal', 2 => 'Free'],
-            advancedFilterCount: 2,
+            activeFilterCount: 2,
             sortValue: '4',
             sortType: 'desc',
         );
@@ -145,7 +145,7 @@ final class TorrentListViewModelsTest extends TestCase
         $this->assertSame('Category', $vm->categoryLabel);
         $this->assertSame('Exact', $vm->searchModes[2]);
         $this->assertSame('Free', $vm->promotionOptions[2]);
-        $this->assertSame(2, $vm->advancedFilterCount);
+        $this->assertSame(2, $vm->activeFilterCount);
         $this->assertSame('4', $vm->sortValue);
         $this->assertSame('desc', $vm->sortType);
     }

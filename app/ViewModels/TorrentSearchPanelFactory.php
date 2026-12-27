@@ -56,6 +56,7 @@ final class TorrentSearchPanelFactory
             );
         }
 
+        $activeFilterCount = 0;
         $categoryRows = [];
         $categories = $this->searchBoxes->getCategoriesForTable($searchBox, true);
         foreach ($categories->chunk(max(1, (int) $searchBox->catsperrow)) as $chunk) {
@@ -89,12 +90,14 @@ final class TorrentSearchPanelFactory
                     'checked' => $checked,
                     'checkboxName' => "cat{$item->id}",
                 ];
+                if ($checked) {
+                    $activeFilterCount++;
+                }
             }
             $categoryRows[] = $cells;
         }
 
         $taxonomySections = [];
-        $advancedFilterCount = 0;
         foreach ($this->withTaxonomies($searchBox) as $torrentField => $tableName) {
             $taxonomyCollection = $this->searchBoxes->getTaxonomyRows($tableName, $mode);
             $selectAll = new \stdClass;
@@ -136,7 +139,7 @@ final class TorrentSearchPanelFactory
                         'checkboxName' => "{$torrentField}{$item->id}",
                     ];
                     if ($checked) {
-                        $advancedFilterCount++;
+                        $activeFilterCount++;
                     }
                 }
                 $rows[] = $cells;
@@ -151,9 +154,12 @@ final class TorrentSearchPanelFactory
         $promotionOptions = $this->promotionOptions();
         $this->appendStatusFilters($appliedFilters, $queryFilters, $searchModes, $promotionOptions);
         $this->appendRangeFilters($appliedFilters, $queryFilters);
-        $this->appendTagFilter($appliedFilters, $queryFilters);
+        $tagId = $this->appendTagFilter($appliedFilters, $queryFilters);
+        if ($tagId !== null) {
+            $activeFilterCount++;
+        }
 
-        $advancedFilterCount += $this->countAdvancedFilters($filterInput, $showApprovalStatusFilter);
+        $activeFilterCount += $this->countStatusAndRangeFilters($filterInput, $showApprovalStatusFilter);
         $sortValue = $filterInput['sort'] ?? null;
         $sortType = $filterInput['type'] ?? null;
         $sortValue = is_scalar($sortValue) ? (string) $sortValue : null;
@@ -171,13 +177,14 @@ final class TorrentSearchPanelFactory
             categoryLabel: (string) Locale::trans('label.search_box.category', [], null),
             searchModes: $searchModes,
             promotionOptions: $promotionOptions,
-            advancedFilterCount: $advancedFilterCount,
+            activeFilterCount: $activeFilterCount,
             sortValue: $sortValue,
             sortType: $sortType,
             appliedFilters: $appliedFilters,
             resetUrl: '/web/torrents',
             approvalStatuses: $showApprovalStatusFilter ? Torrent::listApprovalStatus(true) : [],
             defaultSearchMode: (string) SearchBox::getDefaultSearchMode(),
+            tagId: $tagId,
         );
     }
 
@@ -342,23 +349,26 @@ final class TorrentSearchPanelFactory
      * @param  list<array{label: string, removeUrl: string}>  $filters
      * @param  array<string, mixed>  $query
      */
-    private function appendTagFilter(array &$filters, array $query): void
+    private function appendTagFilter(array &$filters, array $query): ?int
     {
         $tagId = $query['tag_id'] ?? null;
         if (! is_scalar($tagId) || ! is_numeric($tagId)) {
-            return;
+            return null;
         }
 
         $tagName = Tag::query()->whereKey((int) $tagId)->value('name');
-        if (is_string($tagName) && $tagName !== '') {
-            $filters[] = $this->appliedFilter($tagName, $query, ['tag_id']);
+        if (! is_string($tagName) || $tagName === '') {
+            return null;
         }
+        $filters[] = $this->appliedFilter($tagName, $query, ['tag_id']);
+
+        return (int) $tagId;
     }
 
     /**
      * @param  array<string, mixed>  $filterInput
      */
-    private function countAdvancedFilters(array $filterInput, bool $showApprovalStatusFilter): int
+    private function countStatusAndRangeFilters(array $filterInput, bool $showApprovalStatusFilter): int
     {
         $count = 0;
         foreach ([

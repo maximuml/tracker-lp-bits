@@ -118,49 +118,74 @@ test.describe('catalog navigation', () => {
     }
   });
 
-  test('filter summary spans its panel and count badge stays compact', async ({
+  test('filter button shares the results row and the panel opens at full width', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/web/torrents?medium9=1', { waitUntil: 'networkidle' });
+    await page.goto('/web/torrents?incldead=0', { waitUntil: 'networkidle' });
     const details = page.locator('#ksearchboxmain');
-    await expandSearchPanel(page);
-    await expect(details.locator('.nxm-filters__count')).toBeVisible();
+    await expect(details).not.toHaveAttribute('open');
+    await expect(page.locator('.nxm-applied__chip')).toHaveCount(1);
 
     for (const pack of ['Classic', 'Unshatter'] as const) {
       await useUnshatterStylesheet(page, pack === 'Unshatter');
-      for (const scheme of ['light', 'dark'] as const) {
-        await page.evaluate((theme) => {
-          document.documentElement.setAttribute('data-theme', theme);
-        }, scheme);
-        const metrics = await details.evaluate((element) => {
-          const summary = element.querySelector('summary')!;
-          const badge = element.querySelector('.nxm-filters__count')!;
-          const summaryStyle = getComputedStyle(summary);
-          const badgeStyle = getComputedStyle(badge);
-          const summaryRect = summary.getBoundingClientRect();
-          const badgeRect = badge.getBoundingClientRect();
+      await expandSearchPanel(page);
+      const button = (await details.locator('summary').boundingBox())!;
+      const badge = (await details.locator('.nxm-filters__count').boundingBox())!;
+      const results = (await page.locator('.nxm-results').boundingBox())!;
+      const panel = (await details.locator('.nxm-filters__content').boundingBox())!;
+      const toolbar = (await page.locator('.nxm-toolbar').boundingBox())!;
+      const applied = (await page.locator('.nxm-applied').boundingBox())!;
+      expect(button.height, pack).toBeGreaterThanOrEqual(44);
+      expect(badge.height, pack).toBeLessThanOrEqual(22);
+      expect(results.x, pack).toBeGreaterThanOrEqual(button.x + button.width);
+      expect(Math.abs(results.y - button.y), pack).toBeLessThanOrEqual(2);
+      expect(panel.y, pack).toBeGreaterThanOrEqual(results.y + results.height);
+      expect(Math.abs(panel.width - toolbar.width), pack).toBeLessThanOrEqual(1);
+      expect(applied.y, pack).toBeGreaterThanOrEqual(panel.y + panel.height);
+    }
+  });
 
-          return {
-            summaryWidth: summaryRect.width,
-            detailsInnerWidth: element.clientWidth,
-            summaryCssWidth: summaryStyle.width,
-            summaryDisplay: summaryStyle.display,
-            summaryPadding: summaryStyle.padding,
-            summaryBackground: summaryStyle.backgroundColor,
-            summaryMarginBottom: summaryStyle.marginBottom,
-            badgeHeight: badgeRect.height,
-            badgeLineHeight: badgeStyle.lineHeight,
-            badgePadding: badgeStyle.padding,
-          };
-        });
-        const context = `${pack}/${scheme}: ${JSON.stringify(metrics)}`;
-        expect(
-          Math.abs(metrics.summaryWidth - metrics.detailsInnerWidth),
-          context,
-        ).toBeLessThanOrEqual(4);
-        expect(metrics.badgeHeight, context).toBeLessThanOrEqual(22);
-      }
+  test('mobile filters open as a sheet with pinned buttons and close by button, Escape, and backdrop', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/web/torrents', { waitUntil: 'networkidle' });
+    const details = page.locator('#ksearchboxmain');
+    const summary = details.locator('summary');
+    const sheet = page.getByRole('dialog', { name: 'Filters' });
+    const close = page.getByRole('button', { name: 'Close filters' });
+    const apply = page.getByRole('button', { name: 'Apply' });
+
+    await expandSearchPanel(page);
+    await expect(sheet).toBeVisible();
+    await expect(close).toBeFocused();
+    await expect(apply).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Shift+Tab');
+    await expect(apply).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await close.click();
+    await expect(details).not.toHaveAttribute('open');
+    await expect(summary).toBeFocused();
+
+    await expandSearchPanel(page);
+    await page.keyboard.press('Escape');
+    await expect(details).not.toHaveAttribute('open');
+
+    await expandSearchPanel(page);
+    await page.mouse.click(195, 20);
+    await expect(details).not.toHaveAttribute('open');
+  });
+
+  test('active view switch label stays readable in both themes', async ({ page }) => {
+    await page.goto('/web/torrents', { waitUntil: 'networkidle' });
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      const axe = await new AxeBuilder({ page }).include('.nxm-viewseg').analyze();
+      expect(axe.violations, theme).toEqual([]);
     }
   });
 
@@ -228,7 +253,7 @@ test.describe('catalog navigation', () => {
     expect(parseFloat(outline.width)).toBeGreaterThan(0);
   });
 
-  test('category chips auto-submit and preserve taxonomy picks, filters, and sorting', async ({
+  test('category chips wait for Apply and preserve taxonomy picks, filters, and sorting', async ({
     page,
   }) => {
     await page.goto(
@@ -251,9 +276,13 @@ test.describe('catalog navigation', () => {
     await pendingTaxonomy!.locator('xpath=..').click();
     await expect(pendingTaxonomy!).toBeChecked();
 
-    const category = page.locator('.nxm-category input[data-autosubmit]').first();
+    const category = page.locator('.nxm-category input[name^="cat"][type="checkbox"]').first();
     const field = await category.getAttribute('name');
     expect(field).toMatch(/^cat\d+$/);
+    const initialUrl = page.url();
+    await category.locator('xpath=..').click();
+    await expect(category).toBeChecked();
+    expect(page.url()).toBe(initialUrl);
 
     await Promise.all([
       page.waitForURL(
@@ -266,7 +295,7 @@ test.describe('catalog navigation', () => {
           url.searchParams.get('sort') === '4' &&
           url.searchParams.get('type') === 'desc',
       ),
-      category.locator('xpath=..').click(),
+      page.getByRole('button', { name: 'Apply' }).click(),
     ]);
 
     const url = new URL(page.url());
@@ -411,10 +440,12 @@ test.describe('catalog navigation', () => {
     page,
   }) => {
     await page.goto('/web/torrents', { waitUntil: 'networkidle' });
-    const category = page.locator('.nxm-category input[data-autosubmit]').first();
+    await expandSearchPanel(page);
+    const category = page.locator('.nxm-category input[name^="cat"][type="checkbox"]').first();
     const categoryName = await category.getAttribute('name');
     await category.focus();
     await page.keyboard.press('Space');
+    await page.keyboard.press('Enter');
     await page.waitForURL((url) => url.searchParams.get(categoryName!) === '1');
 
     await expandSearchPanel(page);
@@ -434,7 +465,7 @@ test.describe('catalog navigation', () => {
   test('name sort preserves the current category filter', async ({ page }) => {
     await page.goto('/web/torrents', { waitUntil: 'networkidle' });
     const categoryName = await page
-      .locator('.nxm-category input[data-autosubmit]')
+      .locator('.nxm-category input[name^="cat"][type="checkbox"]')
       .first()
       .getAttribute('name');
     expect(categoryName).toMatch(/^cat\d+$/);

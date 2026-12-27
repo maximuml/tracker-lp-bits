@@ -179,7 +179,7 @@ final class IndexPageService
             return new IndexLatestTorrentsSection;
         }
 
-        $cacheKey = Locale::currentLangDir('en').'_index_latest_torrents_grid_v3';
+        $cacheKey = Locale::currentLangDir('en').'_index_latest_torrents_grid_v4';
         $cacheTtl = 120;
         $html = $this->cache->get($cacheKey);
 

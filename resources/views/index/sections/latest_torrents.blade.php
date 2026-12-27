@@ -4,14 +4,12 @@
 @foreach($items as $item)
     <div class="lt-card">
         <a class="lt-cover{{ $item['thumbUrl'] === '' ? ' lt-cover-empty' : '' }}" href="{{ $item['detailsUrl'] }}" title="{{ $item['name'] }}">
-            <div class="lt-cover-fallback">{{ $item['nameShort'] }}</div>
+            <div class="lt-cover-fallback"><span>{{ $item['nameShort'] }}</span></div>
             @if($item['thumbUrl'] !== '')
                 <img src="{{ $item['thumbUrl'] }}" alt="{{ $item['name'] }}" loading="lazy" />
             @endif
-            @if($item['typeLabel'] !== '')
-                <span class="lt-type">{{ $item['typeLabel'] }}</span>
-            @endif
         </a>
+        <div class="lt-type" title="{{ $item['typeLabel'] }}">{{ $item['typeLabel'] }}</div>
         <div class="lt-title">
             <a href="{{ $item['detailsUrl'] }}"><b>{{ $item['name'] }}</b></a>
         </div>

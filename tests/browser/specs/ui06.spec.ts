@@ -26,10 +26,43 @@ test.describe('UI-06 index page', () => {
             test.skip(true, 'no coverless torrents in fixture data');
             return;
         }
+        if ((await page.locator('.lt-cover:not(.lt-cover-empty)').count()) > 0) {
+            test.skip(true, 'coverless cards stretch to match covers in the same row');
+            return;
+        }
         await expect(empty).toBeVisible();
         const box = await empty.boundingBox();
         expect(box!.height).toBeLessThanOrEqual(64);
     });
+
+    for (const [width, columns] of [[1440, 4], [390, 3]] as const) {
+        test(`latest torrent cards keep category and two title lines at ${width}px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('/index.php', { waitUntil: 'networkidle' });
+            if ((await page.locator('.lt-grid').count()) === 0) {
+                test.skip(true, 'latest torrents section not rendered in this env');
+                return;
+            }
+            const layout = await page.locator('.lt-grid').evaluate((grid) => ({
+                columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+                cards: [...grid.querySelectorAll('.lt-card')].map((card) => {
+                    const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
+                    const link = card.querySelector('.lt-title a')!;
+                    return {
+                        categoryBelowCover: box('.lt-type').top >= box('.lt-cover').bottom - 1,
+                        categoryAboveTitle: box('.lt-type').bottom <= box('.lt-title').top + 1,
+                        titleLines: link.getBoundingClientRect().height / parseFloat(getComputedStyle(link).lineHeight),
+                    };
+                }),
+            }));
+            expect(layout.columns).toBe(columns);
+            for (const card of layout.cards) {
+                expect(card.categoryBelowCover).toBe(true);
+                expect(card.categoryAboveTitle).toBe(true);
+                expect(card.titleLines).toBeCloseTo(2, 1);
+            }
+        });
+    }
 
     test('shoutbox collapses and persists across reload', async ({ page }) => {
         await page.goto('/index.php', { waitUntil: 'networkidle' });

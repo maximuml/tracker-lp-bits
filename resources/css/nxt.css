@@ -419,7 +419,6 @@ table.msg-alert td a:link, table.msg-alert td a:visited { color: var(--nxm-accen
     grid-template-columns: repeat(4, 1fr);
     gap: 12px;
     margin: 8px 0 16px;
-    align-items: start;
 }
 
 .lt-grid .lt-cover {
@@ -446,43 +445,46 @@ table.msg-alert td a:link, table.msg-alert td a:visited { color: var(--nxm-accen
 .lt-grid .lt-cover.lt-cover-empty {
     aspect-ratio: auto;
     max-height: none;
-    height: 56px;
+    flex: 1 0 56px;
     background: var(--nxm-surface-alt, rgba(127,127,127,.08));
     border-bottom: 1px dashed var(--nxm-border, rgba(127,127,127,.3));
 }
 
 .lt-grid .lt-cover.lt-cover-empty .lt-cover-fallback {
     font-size: 11px;
-    padding: 4px 28px 4px 8px;
+    padding: 4px 8px;
+}
+
+.lt-grid .lt-cover.lt-cover-empty .lt-cover-fallback span {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .lt-grid .lt-type {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    z-index: 2;
-    background: rgba(0,0,0,.78);
-    color: #fff;
+    min-height: 1.3em;
+    padding: 6px 8px 0;
     font-size: 11px;
-    font-weight: bold;
-    padding: 2px 6px;
-    border-radius: 3px;
-    line-height: 1.2;
-    letter-spacing: .3px;
-    pointer-events: none;
+    line-height: 1.3;
+    color: var(--nxm-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.lt-grid .lt-title {
-    padding: 6px 8px 4px;
-    font-size: 12px;
-    line-height: 1.3;
-    overflow: hidden;
+/* The clamp sits on the link: on a padded box the third line shows through the padding. */
+.lt-grid .lt-title { padding: 2px 8px 6px; font-size: 12px; line-height: 1.3; }
+
+.lt-grid .lt-title a {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    min-height: 2.6em;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-decoration: none;
 }
-
-.lt-grid .lt-title a { text-decoration: none; }
 
 @media (max-width: 40rem) {
 .lt-grid { grid-template-columns: repeat(3, 1fr); }

@@ -346,7 +346,7 @@ final class IndexPageServiceTest extends TestCase
 
         $this->buildWithAllSectionsDisabled(['showlastxtorrents_main' => 'yes']);
 
-        $cached = Redis::connection()->get('en_index_latest_torrents_grid_v3');
+        $cached = Redis::connection()->get('en_index_latest_torrents_grid_v4');
         $this->assertNotNull($cached);
         $this->assertStringContainsString('lt-card', (string) $cached);
     }
@@ -359,7 +359,7 @@ final class IndexPageServiceTest extends TestCase
 
         $this->buildWithAllSectionsDisabled(['showlastxtorrents_main' => 'yes']);
 
-        $this->assertNotNull(Redis::connection()->get('en_index_latest_torrents_grid_v3'));
+        $this->assertNotNull(Redis::connection()->get('en_index_latest_torrents_grid_v4'));
     }
 
     public function test_build_forgets_unread_news_count_cache_key(): void

@@ -61,6 +61,21 @@ test.describe('mobile viewport', () => {
     });
   }
 
+  test('torrent card buttons do not cover the title and counters are visible', async ({ page }) => {
+    await page.goto('/torrents.php', { waitUntil: 'networkidle' });
+    const row = page.locator('.nxm-trow').first();
+    await expect(row.locator('.nxm-trow__stat--s')).toBeVisible();
+    await expect(row.locator('.nxm-trow__stat--l')).toBeVisible();
+    const title = (await row.locator('.nxm-trow__main').boundingBox())!;
+    for (const button of await row.locator('.nxm-trow__act').all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+    const bookmark = (await row.locator('[data-nx-bookmark]').boundingBox())!;
+    expect(Math.min(bookmark.width, bookmark.height)).toBeGreaterThanOrEqual(40);
+  });
+
   test('burger toggles collapsed nav+userbar', async ({ page }) => {
     await page.goto('/index.php', { waitUntil: 'networkidle' });
 
@@ -232,4 +247,22 @@ test.describe('320px search filters', () => {
     });
     expect(outside, `controls clipped by the search panel: ${outside.join(', ')}`).toEqual([]);
   });
+});
+
+test.describe('desktop header', () => {
+  test.use({ storageState: AUTH_STATE });
+
+  for (const width of [1201, 1280, 1440, 1920]) {
+    test(`menu and search share one row at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/torrents.php', { waitUntil: 'networkidle' });
+      const nav = (await page.locator('.nxm-nav').boundingBox())!;
+      const search = (await page.locator('.nxm-search').boundingBox())!;
+      const actions = (await page.locator('.nxm-header__actions').boundingBox())!;
+      expect(search.y).toBeLessThan(nav.y + nav.height);
+      expect(search.x).toBeGreaterThanOrEqual(nav.x + nav.width);
+      expect(search.x + search.width).toBeLessThanOrEqual(actions.x);
+      expect(search.width).toBeGreaterThan(150);
+    });
+  }
 });

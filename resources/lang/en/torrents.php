@@ -33,6 +33,7 @@ return [
     'apply_filters' => 'Apply',
     'select_all_short' => 'All',
     'unselect_all_short' => 'None',
+    'search_results_heading' => 'Search results for “:term”',
     'std_search_results_for' => 'Search results for "',
     'std_try_again' => "Nothing found! Try again with a refined search string.\n",
     'std_nothing_found' => 'Nothing found!',

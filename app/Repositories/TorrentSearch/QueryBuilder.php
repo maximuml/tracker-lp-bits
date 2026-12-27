@@ -6,6 +6,7 @@ namespace App\Repositories\TorrentSearch;
 
 use App\Auth\Permission;
 use App\Enums\TorrentApprovalStatus;
+use App\Models\SearchBox;
 use App\Support\Config\SiteConfig;
 use App\Support\Log;
 use App\Support\RequestValues;
@@ -147,7 +148,7 @@ final class QueryBuilder
             } else {
                 $notnewword = 'notnewword=1&';
             }
-            $search_mode = intval($searchParams['search_mode'] ?? 0);
+            $search_mode = intval($searchParams['search_mode'] ?? SearchBox::getDefaultSearchMode());
             /**
              * Deprecated search mode: 1(OR)
              *
@@ -161,7 +162,7 @@ final class QueryBuilder
             $search_area = intval($searchParams['search_area'] ?? 0);
 
             $likePatterns = [];
-            $searchTerm = trim($searchstr_raw);
+            $searchTerm = addcslashes(trim($searchstr_raw), '%_\\');
             switch ($search_mode) {
                 case 0:	// AND, OR
                 case 1:
@@ -175,7 +176,7 @@ final class QueryBuilder
                             continue;
                         }
                         $searchstr_exploded_count++;
-                        if ($searchstr_exploded_count > 3) {    // maximum 3 keywords
+                        if ($searchstr_exploded_count > 10) {    // maximum 10 keywords
                             break;
                         }
                         $likePatterns[] = '%'.$searchstr_element.'%';

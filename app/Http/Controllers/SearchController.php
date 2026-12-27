@@ -6,10 +6,9 @@ namespace App\Http\Controllers;
 
 use App\DTOs\Auth\ActorContext;
 use App\Enums\TorrentListView;
-use App\Models\SearchBox;
 use App\Models\Setting;
-use App\Repositories\SearchPageRepository;
 use App\Repositories\TorrentListingRepository;
+use App\Repositories\TorrentSearchRepository;
 use App\Support\Cache;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
@@ -17,9 +16,9 @@ use App\Support\Html\SafeHtml;
 use App\Support\RedisGuard;
 use App\Support\RequestValues;
 use App\Support\Url;
-use App\ViewModels\SearchPageViewModel;
 use App\ViewModels\TagsPageViewModel;
 use App\ViewModels\TorrentListViewFactory;
+use App\ViewModels\TorrentSearchPanelFactory;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,9 +28,10 @@ use Illuminate\View\View;
 class SearchController extends BasePageController
 {
     public function __construct(
-        private readonly SearchPageRepository $searchPageRepository,
+        private readonly TorrentSearchRepository $torrentSearchRepository,
         private readonly ActorContext $actor,
         private readonly TorrentListViewFactory $torrentListFactory,
+        private readonly TorrentSearchPanelFactory $searchPanelFactory,
         private readonly TorrentListingRepository $torrentListingRepository,
     ) {}
 
@@ -44,6 +44,13 @@ class SearchController extends BasePageController
             return redirect('/web/search'.($qs ? '?'.$qs : ''));
         }
 
+        $query = $request->query->all();
+        $search = $query['search'] ?? '';
+        $search = is_scalar($search) ? trim((string) $search) : '';
+        if ($search === '') {
+            return $this->renderPage($request, 'search');
+        }
+
         $viewMode = TorrentListView::resolve($request->query('view'), (string) ($currentUser->torrents_view ?? 'list'));
         if ($request->query('view') !== null && $viewMode->value !== $currentUser->torrents_view) {
             $currentUser->torrents_view = $viewMode->value;
@@ -51,22 +58,21 @@ class SearchController extends BasePageController
             Cache::clearUser($currentUser->id, (string) $currentUser->passkey);
         }
 
-        $data = $this->searchPageRepository->dataForSearch($request, $currentUser);
-        $listVm = $this->torrentListFactory->create(
-            $data['rows'] ?? [],
-            (int) SearchBox::getBrowseMode(),
-            $viewMode,
+        $data = $this->torrentSearchRepository->getListingData($query + ['incldead' => '0'], 'search');
+        $mode = (int) $data['sectiontype'];
+        $data['searchHeading'] = __('torrents.search_results_heading', ['term' => $search]);
+        $data['listVm'] = $this->torrentListFactory->create($data['rows'] ?? [], $mode, $viewMode, '/web/search');
+        $data['panelVm'] = $this->searchPanelFactory->create(
+            $mode,
+            http_build_query($query),
+            null,
+            $data['hotSearches'],
+            $query,
+            (bool) $data['showApprovalStatusFilter'],
+            searchResults: true,
         );
 
-        $vm = new SearchPageViewModel(
-            search: (string) ($data['search'] ?? ''),
-            hasResults: (bool) ($data['hasResults'] ?? false),
-            pager: $data['pager'] ?? [],
-            searchstr_ori: (string) ($data['searchstr_ori'] ?? ''),
-            listVm: $listVm,
-        );
-
-        return $this->renderPage($request, 'search', true, ['vm' => $vm]);
+        return view('search.results', $data);
     }
 
     public function tags(Request $request): View|RedirectResponse

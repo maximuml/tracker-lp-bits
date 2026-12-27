@@ -2735,30 +2735,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
-			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
-
-		-
-			message: '#^Cannot access property \$id on stdClass\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
-
-		-
-			message: '#^Cannot access property \$mode on stdClass\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$meiliSearchRepository of class App\\Repositories\\SearchPageRepository constructor expects App\\Contracts\\Repositories\\MeiliSearchRepositoryInterface, Mockery\\MockInterface given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Repositories/SearchPageRepositoryTest.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
 			path: tests/Integration/Repositories/ToolRepositoryTest.php
 
 		-

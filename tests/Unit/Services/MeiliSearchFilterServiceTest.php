@@ -73,4 +73,21 @@ final class MeiliSearchFilterServiceTest extends TestCase
         ]);
         $this->assertSame(['added <= '.strtotime('2026-01-15 23:59:59')], $filters);
     }
+
+    public function test_saved_filters_can_be_ignored(): void
+    {
+        $user = $this->user();
+        $user->notifs = '[cat7][incldead=2]';
+
+        $this->assertContains('category IN [7]', $this->service()->getFilters([], $user));
+        $this->assertSame(['visible = 1'], $this->service()->getFilters(['ignore_user_settings' => true], $user));
+    }
+
+    public function test_audio_codec_does_not_filter_by_codec(): void
+    {
+        $this->assertSame(
+            ['audiocodec IN [3]', 'visible = 1'],
+            $this->service()->getFilters(['audiocodec3' => '1'], $this->user()),
+        );
+    }
 }

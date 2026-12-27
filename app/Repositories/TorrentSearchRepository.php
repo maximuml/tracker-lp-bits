@@ -15,7 +15,6 @@ use App\Support\Pagination;
 use App\Support\SearchBox;
 use App\Support\SearchSuggest;
 use App\Support\UserUpdateBatch;
-use Illuminate\Support\Facades\DB;
 
 class TorrentSearchRepository
 {
@@ -50,6 +49,7 @@ class TorrentSearchRepository
         // check searchbox
         switch ($script) {
             case 'torrents':
+            case 'search':
                 $sectiontype = $browsecatmode;
                 break;
             default:
@@ -99,15 +99,16 @@ class TorrentSearchRepository
         }
 
         $searchstr_raw = is_scalar($searchParams['search'] ?? '') ? (string) ($searchParams['search'] ?? '') : '';
-        $searchstr_ori = htmlspecialchars(trim($searchstr_raw));
-        $searchstr = substr(DB::getPdo()->quote(trim($searchstr_raw)), 1, -1);
+        $searchstr_ori = trim($searchstr_raw);
+        $searchstr = $searchstr_ori;
         $searchParams['search'] = $searchstr_raw;
-        if (empty($searchstr)) {
+        if ($searchstr === '') {
             $searchstr = null;
         }
 
         $meilisearchEnabled = SiteConfig::current()->meiliSearch->enabled();
-        $shouldUseMeili = $meilisearchEnabled && ! empty($searchstr);
+        // Tags are not in the MeiliSearch index, so a tag filter needs the SQL path.
+        $shouldUseMeili = $meilisearchEnabled && $searchstr !== null && (int) ($searchParams['tag_id'] ?? 0) <= 0;
         // sorting by MarkoStamcar
         $allCategoryId = \App\Models\SearchBox::listCategoryId($sectiontype);
 
@@ -195,7 +196,11 @@ class TorrentSearchRepository
 
         if ($shouldUseMeili) {
             try {
-                $resultFromSearchRep = $this->engine->meiliAdapter->search($searchParams, $this->actor->id);
+                // Like the SQL path: an explicit search ignores the saved filter preferences.
+                $resultFromSearchRep = $this->engine->meiliAdapter->search(
+                    ['incldead' => $include_dead, 'ignore_user_settings' => true] + $searchParams,
+                    $this->actor->id,
+                );
                 $count = $resultFromSearchRep['total'];
             } catch (\Throwable $e) {
                 Logger::writeWithContext((string) ('MeiliSearch search failed, falling back to SQL: '.$e->getMessage()), (string) 'error', (bool) false);
@@ -218,7 +223,7 @@ class TorrentSearchRepository
         $torrentsperpage = min($maxPageSize, $torrentsperpage);
 
         if ($count) {
-            if ($searchstr !== null && (! isset($searchParams['notnewword']) || ! $searchParams['notnewword'])) {
+            if ($script !== 'search' && $searchstr !== null && (! isset($searchParams['notnewword']) || ! $searchParams['notnewword'])) {
                 SearchSuggest::add($searchstr_raw, $this->actor->id, (bool) false);
             }
             if ($pagerlink !== '') {
@@ -263,7 +268,7 @@ class TorrentSearchRepository
                 $emptyBody = __('torrents.empty_no_torrents');
             }
         }
-        if ($CURUSER !== []) {
+        if ($script !== 'search' && $CURUSER !== []) {
             $this->userUpdateBatch->add($sectiontype == $browsecatmode ? 'last_browse' : 'last_music', TIMENOW);
         }
 

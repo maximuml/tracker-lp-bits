@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { AUTH_STATE, BROWSER_TID } from '../fixtures/auth';
 
@@ -221,6 +222,61 @@ test.describe('mobile staff forms', () => {
       expect(outside, `controls outside main-content: ${outside.join(', ')}`).toEqual([]);
     });
   }
+});
+
+test.describe('forum cards', () => {
+  test.use({ storageState: AUTH_STATE });
+
+  for (const [path, last] of [
+    ['/forums', '.nx-cards__last'],
+    ['/forums?action=viewforum&forumid=1', '.nx-cards__meta--line'],
+  ] as const) {
+    test(`${path} shows the last post inside a card on phones and a table on desktop`, async ({ page }) => {
+      for (const width of [320, 390, 767]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(path, { waitUntil: 'networkidle' });
+        const table = page.locator('.nx-cards');
+        const card = page.locator('.nx-cards__card').first();
+        await card.locator('.nx-cards__main a').first().evaluate((el) => {
+          el.textContent = 'averyveryverylongunbrokentopicname'.repeat(4);
+        });
+        const overflow = await table.evaluate(
+          (el) => el.parentElement!.scrollWidth - el.parentElement!.clientWidth,
+        );
+        expect(overflow, `${width}px`).toBeLessThanOrEqual(1);
+        const lastOverflow = await card.locator(last).evaluate((el) => {
+          el.querySelector('time')!.textContent = '2026-12-27 17:03:50 averylongtimestamp';
+          el.lastElementChild!.textContent = 'averyveryverylongusername';
+          return el.scrollWidth - el.clientWidth;
+        });
+        expect(lastOverflow, `${width}px: last post`).toBeLessThanOrEqual(1);
+        const cardBox = (await card.boundingBox())!;
+        const lastBox = (await card.locator(last).boundingBox())!;
+        expect(lastBox.x + lastBox.width, `${width}px`).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+        const axe = await new AxeBuilder({ page }).include('.nx-cards').analyze();
+        expect(axe.violations, `${width}px`).toEqual([]);
+      }
+
+      await page.setViewportSize({ width: 1280, height: 844 });
+      await expect(page.locator('.nx-cards')).toHaveCSS('display', 'table');
+      await expect(page.locator('.nx-cards__only').first()).toBeHidden();
+    });
+  }
+});
+
+test.describe('topic list sorting on phones', () => {
+  test.use({ viewport: { width: 390, height: 844 }, storageState: AUTH_STATE });
+
+  test('Order By opens and sorts with the keyboard', async ({ page }) => {
+    await page.goto('/forums?action=viewforum&forumid=1', { waitUntil: 'networkidle' });
+    const order = page.getByRole('button', { name: 'Order By' });
+    await order.focus();
+    await page.keyboard.press('Enter');
+    await expect(order).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/sort=firstpostdesc/);
+  });
 });
 
 test.describe('320px search filters', () => {

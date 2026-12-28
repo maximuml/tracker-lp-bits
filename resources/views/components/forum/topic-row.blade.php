@@ -1,6 +1,6 @@
 @props(['row'])
-<tr>
-    <td>
+<tr class="nx-cards__card">
+    <td class="nx-cards__main">
         <div class="flex items-start gap-2">
             <i class="{{ $row->stateIcon()[0] }}" role="img" aria-label="{{ $row->stateIcon()[1] }}" title="{{ $row->stateIcon()[2] }}"></i>
             <div>
@@ -21,7 +21,7 @@
             </div>
         </div>
     </td>
-    <td class="text-center">{{ $row->author }}<br />@if ($row->firstAddedRecent)<span class="new small">{{ $row->firstAdded }}</span>@else<span class="text-nxm-text-dim small">{{ $row->firstAdded }}</span>@endif</td>
-    <td class="text-center">{{ $row->replies }} / <span class="text-nxm-text-dim">{{ number_format($row->views) }}</span></td>
-    <td class="whitespace-nowrap text-center"><x-time :value="$row->lastPostAt" /><br />{{ $row->lastPoster }}</td>
+    <td class="nx-cards__meta text-center">{{ $row->author }}<br /><span class="nx-cards__only">&nbsp;· </span>@if ($row->firstAddedRecent)<span class="new small">{{ $row->firstAdded }}</span>@else<span class="text-nxm-text-dim small">{{ $row->firstAdded }}</span>@endif<span class="nx-cards__only">&nbsp;·&nbsp;</span></td>
+    <td class="nx-cards__meta text-center">{{ $row->replies }}<span class="nx-cards__wide"> / </span><span class="nx-cards__only"> {{ trans_choice('forums.card_replies', $row->replies) }} · </span><span class="text-nxm-text-dim">{{ number_format($row->views) }}</span><span class="nx-cards__only"> {{ trans_choice('forums.card_views', $row->views) }}</span></td>
+    <td class="nx-cards__meta nx-cards__meta--line whitespace-nowrap text-center"><span class="nx-cards__only">{{ __('forums.col_last_post') }}: </span><x-time :value="$row->lastPostAt" /><br /><span class="nx-cards__only">&nbsp;· </span>{{ $row->lastPoster }}</td>
 </tr>

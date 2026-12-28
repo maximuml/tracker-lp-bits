@@ -340,7 +340,9 @@ function postvalid(form){
 
 function dropmenu(obj){
 var list = document.getElementById(obj.id + 'list');
-if (list) { list.classList.toggle('nx-hidden'); }
+if (!list) { return; }
+var hidden = list.classList.toggle('nx-hidden');
+if (obj.hasAttribute('aria-expanded')) { obj.setAttribute('aria-expanded', String(!hidden)); }
 }
 
 // smileit.js

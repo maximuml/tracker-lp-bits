@@ -2534,6 +2534,13 @@ button.nx-postbtn {
 /* details: inline cell groups (replace inner layout <table> of td.no_border_wide) */
 .nxm-detail-cells { display: flex; flex-wrap: wrap; }
 .nxm-detail-cells > div { padding-right: 16px; }
+.nxm-hash { min-width: 0; }
+.nxm-hash code { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+    .nxm-hash { flex: 0 0 100%; box-sizing: border-box; margin: 4px 0 8px; }
+    .nx-det-actions .nx-btn--primary { min-height: 44px; display: flex; flex: 0 0 100%; align-items: center; justify-content: center; box-sizing: border-box; }
+    .nx-det-actions { display: flex; }
+}
 /* details: magic-award options (moved from a per-request AssetAppender block) */
 ul.magic { cursor: pointer; list-style-type: none; padding-left: 0; }
 ul.magic li { margin: 0 15px 0 0; text-align: center; float: left; width: 40px; height: 21px; padding: 0 5px; line-height: 20px; background: url("../styles/huise.png") no-repeat; }

@@ -58,6 +58,8 @@ final class UiLinksAndTitleTest extends TestCase
         $this->assertStringContainsString('/download?downhash=', $html);
         $this->assertStringContainsString('Copy torrent link', $html);
         $this->assertStringContainsString('data-copy-live', $html);
+        $this->assertStringContainsString('class="nx-btn nx-btn--primary" href="/download?id='.$torrent->getKey().'"', $html);
+        $this->assertStringContainsString('<code>'.bin2hex((string) $torrent->getAttribute('info_hash')).'</code>', $html);
         $this->assertStringNotContainsString('Right click to view', $html);
     }
 
@@ -74,6 +76,7 @@ final class UiLinksAndTitleTest extends TestCase
         $html = (string) $response->getContent();
         $this->assertStringNotContainsString('data-nx-copy', $html);
         $this->assertStringNotContainsString('data-copy-value', $html);
+        $this->assertStringNotContainsString('nx-btn nx-btn--primary" href="/download', $html);
         $this->assertStringNotContainsString('Torrent URL', $html);
     }
 

@@ -264,6 +264,27 @@ test.describe('forum cards', () => {
   }
 });
 
+test.describe('torrent details on phones', () => {
+  test.use({ viewport: { width: 390, height: 844 }, storageState: AUTH_STATE });
+
+  test('info hash fits the card and Download stands out', async ({ page }) => {
+    await page.goto(`/web/details/${BROWSER_TID}`, { waitUntil: 'networkidle' });
+    const hash = page.locator('.nxm-hash');
+    const fits = await hash.evaluate((el) => {
+      const box = el.closest('.overflow-x-auto')!.getBoundingClientRect();
+      return el.querySelector('code')!.getBoundingClientRect().right <= box.right;
+    });
+    expect(fits).toBe(true);
+    await expect(hash.locator('code')).toHaveText(/^[0-9a-f]{40}$/);
+
+    const download = page.locator('.nx-det-actions .nx-btn--primary');
+    await expect(download).toHaveText('Download torrent');
+    expect((await download.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const axe = await new AxeBuilder({ page }).include('.nx-det-actions').include('.nxm-hash').analyze();
+    expect(axe.violations).toEqual([]);
+  });
+});
+
 test.describe('topic list sorting on phones', () => {
   test.use({ viewport: { width: 390, height: 844 }, storageState: AUTH_STATE });
 

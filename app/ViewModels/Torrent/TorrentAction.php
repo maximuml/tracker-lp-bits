@@ -28,5 +28,6 @@ final class TorrentAction
         public readonly bool $isPost = false,
         /** @var array<string, string|int> */
         public readonly array $postFields = [],
+        public readonly bool $isPrimary = false,
     ) {}
 }

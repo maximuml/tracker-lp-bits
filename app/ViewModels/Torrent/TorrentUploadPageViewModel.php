@@ -55,7 +55,13 @@ final class TorrentUploadPageViewModel extends ViewModel
         public readonly bool $posStateInvalid,
         public readonly string $posStateUntil,
         public readonly bool $canBeAnonymous,
+        public readonly int $userId,
     ) {}
+
+    public function hasPublishSection(): bool
+    {
+        return $this->offerRows !== [] || $this->pickEnabled || $this->canBeAnonymous;
+    }
 
     /**
      * @return array<string, mixed>

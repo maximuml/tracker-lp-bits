@@ -176,6 +176,7 @@ class TorrentUploadController extends Controller
                 posStateInvalid: $fieldHasError('pos_state'),
                 posStateUntil: $this->oldScalar($request, 'pos_state_until'),
                 canBeAnonymous: Permission::can(PermissionEnum::BE_ANONYMOUS),
+                userId: (int) $user->getKey(),
             ),
         ]);
     }

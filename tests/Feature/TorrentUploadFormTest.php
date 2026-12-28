@@ -316,6 +316,20 @@ final class TorrentUploadFormTest extends TestCase
         }
     }
 
+    public function test_publish_section_is_omitted_when_it_has_no_fields(): void
+    {
+        $user = User::factory()->class(UserClass::POWER_USER->value)->create();
+        $this->assertInstanceOf(User::class, $user);
+
+        $page = $this->withNexusCookie($user)->get('/web/upload');
+
+        $page->assertOk();
+        $page->assertDontSee('upl-sec-publish', false);
+        $page->assertDontSee('I read the rules');
+        $page->assertSee('id="qr"', false);
+        $page->assertSee('data-draft-key="nx-upload-draft:'.$user->getKey().'"', false);
+    }
+
     private function torrentUpload(string $name = 'UX01 Test Release'): UploadedFile
     {
         $data = [

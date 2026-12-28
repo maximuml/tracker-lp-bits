@@ -1,4 +1,4 @@
-<form id="compose" enctype="multipart/form-data" action="/takeupload" method="post" name="upload">
+<form id="compose" enctype="multipart/form-data" action="/takeupload" method="post" name="upload" data-draft-key="nx-upload-draft:{{ $vm->userId }}">
     @csrf
     @if (count($vm->uploadErrorList) > 0)
         <x-alert type="error" :title="__('upload.error_summary')">
@@ -81,6 +81,9 @@
             <h2 class="nx-setcard__title" id="upl-sec-descr">{{ __('upload.section_description') }}<span class="text-nxm-danger">*</span></h2>
             <livewire:bbcode-editor form="upload" text="descr" :content="$vm->descrContent ?? ''" :invalid="$vm->descrInvalid ?? false" described-by="descr-error" :label="__('upload.section_description')" :compact="true" :required="true" />
             @error('descr')<div class="nx-field__error" id="descr-error" role="alert">{{ $message }}</div>@enderror
+            <div role="status">
+                <p class="nx-upload__draft" id="descr-draft" hidden>{{ __('upload.draft_restored') }} <button type="button" class="nx-postbtn" id="descr-draft-discard">{{ __('upload.draft_discard') }}</button></p>
+            </div>
         </section>
 
         <section class="nx-ucard nx-setcard nx-setcard--wide" aria-labelledby="upl-sec-media">
@@ -134,6 +137,7 @@
             @endif
         </section>
 
+        @if ($vm->hasPublishSection())
         <section class="nx-ucard nx-setcard nx-setcard--wide" aria-labelledby="upl-sec-publish">
             <h2 class="nx-setcard__title" id="upl-sec-publish">{{ __('upload.section_publish') }}</h2>
             @if (! empty($vm->offerRows))
@@ -181,9 +185,10 @@
                     </div>
                 </div>
             @endif
-            @error('upload')<div class="nx-field__error" role="alert">{{ $message }}</div>@enderror
         </section>
+        @endif
+        @error('upload')<div class="nx-field__error" role="alert">{{ $message }}</div>@enderror
     </div>
-    <div class="nx-upload__submit"><span>{{ __('upload.text_read_rules') }}</span> <button type="submit" id="qr" class="nx-btn nx-btn--primary" data-processing-label="{{ __('upload.submit_processing') }}"><span class="nx-upload__btn-text">{{ __('upload.submit_upload') }}</span></button></div>
+    <div class="nx-upload__submit"><button type="submit" id="qr" class="nx-btn nx-btn--primary" data-processing-label="{{ __('upload.submit_processing') }}"><span class="nx-upload__btn-text">{{ __('upload.submit_upload') }}</span></button></div>
 </form>
 <script src="{{ \App\Support\AssetAppender::versionedSrc('js/upload.js') }}" type="text/javascript"></script>

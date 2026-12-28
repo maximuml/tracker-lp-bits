@@ -1424,6 +1424,20 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 })();
 
+// upload.js names its draft when the upload page is left; the next page drops
+// that draft if the upload went through.
+(function () {
+    try {
+        var key = sessionStorage.getItem('nx-upload-draft-left');
+        if (!key) { return; }
+        sessionStorage.removeItem('nx-upload-draft-left');
+        if (location.pathname.indexOf('/web/details/') === 0
+            && new URLSearchParams(location.search).get('uploaded') === '1') {
+            localStorage.removeItem(key);
+        }
+    } catch (e) {}
+})();
+
 // Alert banners (promo/staff/news): dismissal persists in localStorage keyed
 // by a hash of the banner content, so a changed banner reappears.
 (function () {

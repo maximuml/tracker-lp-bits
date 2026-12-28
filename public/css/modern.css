@@ -2538,9 +2538,7 @@ button.nx-postbtn {
 .nxm-hash code { overflow-wrap: anywhere; }
 @media (max-width: 767px) {
     .nxm-hash { flex: 0 0 100%; box-sizing: border-box; margin: 4px 0 8px; }
-    .nxm-hash .nx-btn, .nx-det-actions .nx-btn--primary { min-height: 44px; }
-    .nxm-hash .nx-btn { display: block; min-width: 88px; margin-top: 4px; }
-    .nx-det-actions .nx-btn--primary { display: flex; flex: 0 0 100%; align-items: center; justify-content: center; box-sizing: border-box; }
+    .nx-det-actions .nx-btn--primary { min-height: 44px; display: flex; flex: 0 0 100%; align-items: center; justify-content: center; box-sizing: border-box; }
     .nx-det-actions { display: flex; }
 }
 /* details: magic-award options (moved from a per-request AssetAppender block) */

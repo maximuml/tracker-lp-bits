@@ -21,7 +21,6 @@ return [
     'text_downloading_not_allowed' => 'You are not allowed to download.',
     'row_small_description' => 'Small Description',
     'row_info_hash' => 'Info hash',
-    'info_hash_copy' => 'Copy info hash',
     'row_description' => 'Description',
     'text_nfo' => 'NFO',
     'text_view_nfo' => '[All Modes]',

@@ -244,6 +244,12 @@ test.describe('forum cards', () => {
           (el) => el.parentElement!.scrollWidth - el.parentElement!.clientWidth,
         );
         expect(overflow, `${width}px`).toBeLessThanOrEqual(1);
+        const lastOverflow = await card.locator(last).evaluate((el) => {
+          el.querySelector('time')!.textContent = '2026-12-27 17:03:50 averylongtimestamp';
+          el.lastElementChild!.textContent = 'averyveryverylongusername';
+          return el.scrollWidth - el.clientWidth;
+        });
+        expect(lastOverflow, `${width}px: last post`).toBeLessThanOrEqual(1);
         const cardBox = (await card.boundingBox())!;
         const lastBox = (await card.locator(last).boundingBox())!;
         expect(lastBox.x + lastBox.width, `${width}px`).toBeLessThanOrEqual(cardBox.x + cardBox.width);
@@ -256,6 +262,21 @@ test.describe('forum cards', () => {
       await expect(page.locator('.nx-cards__only').first()).toBeHidden();
     });
   }
+});
+
+test.describe('topic list sorting on phones', () => {
+  test.use({ viewport: { width: 390, height: 844 }, storageState: AUTH_STATE });
+
+  test('Order By opens and sorts with the keyboard', async ({ page }) => {
+    await page.goto('/forums?action=viewforum&forumid=1', { waitUntil: 'networkidle' });
+    const order = page.getByRole('button', { name: 'Order By' });
+    await order.focus();
+    await page.keyboard.press('Enter');
+    await expect(order).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/sort=firstpostdesc/);
+  });
 });
 
 test.describe('320px search filters', () => {

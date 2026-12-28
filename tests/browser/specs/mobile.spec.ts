@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { AUTH_STATE, BROWSER_TID } from '../fixtures/auth';
 
@@ -219,6 +220,40 @@ test.describe('mobile staff forms', () => {
           .map((el) => `${el.tagName.toLowerCase()}[${el.getAttribute('name') ?? el.getAttribute('href') ?? ''}]`);
       });
       expect(outside, `controls outside main-content: ${outside.join(', ')}`).toEqual([]);
+    });
+  }
+});
+
+test.describe('forum cards', () => {
+  test.use({ storageState: AUTH_STATE });
+
+  for (const [path, last] of [
+    ['/forums', '.nx-cards__last'],
+    ['/forums?action=viewforum&forumid=1', '.nx-cards__meta--line'],
+  ] as const) {
+    test(`${path} shows the last post inside a card on phones and a table on desktop`, async ({ page }) => {
+      for (const width of [320, 390, 767]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(path, { waitUntil: 'networkidle' });
+        const table = page.locator('.nx-cards');
+        const card = page.locator('.nx-cards__card').first();
+        await card.locator('.nx-cards__main a').first().evaluate((el) => {
+          el.textContent = 'averyveryverylongunbrokentopicname'.repeat(4);
+        });
+        const overflow = await table.evaluate(
+          (el) => el.parentElement!.scrollWidth - el.parentElement!.clientWidth,
+        );
+        expect(overflow, `${width}px`).toBeLessThanOrEqual(1);
+        const cardBox = (await card.boundingBox())!;
+        const lastBox = (await card.locator(last).boundingBox())!;
+        expect(lastBox.x + lastBox.width, `${width}px`).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+        const axe = await new AxeBuilder({ page }).include('.nx-cards').analyze();
+        expect(axe.violations, `${width}px`).toEqual([]);
+      }
+
+      await page.setViewportSize({ width: 1280, height: 844 });
+      await expect(page.locator('.nx-cards')).toHaveCSS('display', 'table');
+      await expect(page.locator('.nx-cards__only').first()).toBeHidden();
     });
   }
 });

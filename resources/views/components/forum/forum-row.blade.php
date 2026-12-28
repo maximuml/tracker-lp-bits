@@ -1,6 +1,6 @@
 @props(['row'])
-<tr>
-    <td>
+<tr class="nx-cards__card">
+    <td class="nx-cards__main">
         <div class="flex items-start gap-2">
             <i class="{{ $row->hasUnread ? 'unlockednew' : 'unlocked' }}" role="img" aria-label="{{ $row->hasUnread ? 'unread' : 'read' }}" title="{{ $row->hasUnread ? __('forums.title_unread') : __('forums.title_read') }}"></i>
             <div>
@@ -12,10 +12,10 @@
             </div>
         </div>
     </td>
-    <td class="text-center">{{ number_format($row->topicCount) }}</td>
-    <td class="text-center">{{ number_format($row->postCount) }}</td>
-    <td class="whitespace-nowrap"><x-forum.last-post :post="$row->lastPost" /></td>
-    <td>
+    <td class="nx-cards__meta text-center">{{ number_format($row->topicCount) }}<span class="nx-cards__only"> {{ trans_choice('forums.card_topics', $row->topicCount) }} ·&nbsp;</span></td>
+    <td class="nx-cards__meta text-center">{{ number_format($row->postCount) }}<span class="nx-cards__only"> {{ trans_choice('forums.card_posts', $row->postCount) }}</span></td>
+    <td class="nx-cards__last whitespace-nowrap @if ($row->lastPost === null) nx-cards__hidden @endif"><x-forum.last-post :post="$row->lastPost" /></td>
+    <td class="nx-cards__hidden">
         @if ($row->moderators !== null)
             {{ $row->moderators }}
         @else

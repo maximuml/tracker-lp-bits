@@ -16,7 +16,7 @@
     </div>
 </div>
 @if ($list->topics !== [])
-    <x-data-table :caption="$list->forumName" captionHidden>
+    <x-data-table :caption="$list->forumName" captionHidden class="nx-cards">
         <x-slot:head>
             <thead>
                 <tr>
@@ -30,7 +30,7 @@
         @foreach ($list->topics as $row)
             <x-forum.topic-row :row="$row" />
         @endforeach
-        <tr>
+        <tr class="nx-cards__tools">
             <td>
                 <form method="get" action="/forums" class="flex items-center gap-1.5"><input type="hidden" name="action" value="viewforum" /><input type="hidden" name="forumid" value="{{ $list->forumId }}" /><label><b>{{ __('forums.text_fast_search') }}</b><input type="text" class="w-[11.25rem]" name="search" /></label>&nbsp;<x-button type="submit" size="sm">{{ __('forums.text_go') }}</x-button></form>
             </td>

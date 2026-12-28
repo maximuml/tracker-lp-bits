@@ -264,6 +264,32 @@ test.describe('forum cards', () => {
   }
 });
 
+test.describe('torrent details on phones', () => {
+  test.use({ viewport: { width: 390, height: 844 }, storageState: AUTH_STATE });
+
+  test('info hash fits the card and copies in full', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(`/web/details/${BROWSER_TID}`, { waitUntil: 'networkidle' });
+    const hash = page.locator('.nxm-hash');
+    const fits = await hash.evaluate((el) => {
+      const box = el.closest('.overflow-x-auto')!.getBoundingClientRect();
+      return el.querySelector('code')!.getBoundingClientRect().right <= box.right;
+    });
+    expect(fits).toBe(true);
+    await page.getByRole('button', { name: 'Copy info hash' }).click();
+    await expect(hash.locator('button')).toHaveText('Copied');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(/^[0-9a-f]{40}$/);
+    expect(copied).toBe(await hash.locator('code').textContent());
+
+    const download = page.locator('.nx-det-actions .nx-btn--primary');
+    await expect(download).toHaveText('Download torrent');
+    expect((await download.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const axe = await new AxeBuilder({ page }).include('.nx-det-actions').include('.nxm-hash').analyze();
+    expect(axe.violations).toEqual([]);
+  });
+});
+
 test.describe('topic list sorting on phones', () => {
   test.use({ viewport: { width: 390, height: 844 }, storageState: AUTH_STATE });
 

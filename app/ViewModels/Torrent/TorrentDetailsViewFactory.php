@@ -176,6 +176,7 @@ final class TorrentDetailsViewFactory
                 iconClass: 'dt_download',
                 iconAlt: 'download',
                 label: $downloadLabel,
+                isPrimary: true,
             );
         }
 

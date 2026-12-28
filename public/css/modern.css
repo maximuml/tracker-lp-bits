@@ -3107,6 +3107,7 @@ html[data-theme="dark"] .nxm-main .nx-msgview__actions a.nx-btn--primary { color
     gap: 12px;
 }
 .nx-bshop__grid--compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nx-bshop__grid--compact .nx-bshop__buy { flex-wrap: wrap; }
 .nx-bshop__item {
     display: flex;
     min-width: 0;
@@ -3274,7 +3275,6 @@ html[data-theme="dark"] .nxm-main .nx-bshop :is(input, button).nx-btn--primary {
     .nx-bshop__item--wide { grid-column: auto; }
     .nx-bshop__buy :is(input, button)[type="submit"] { width: 100%; min-height: 44px; }
     .nx-bshop__grid--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nx-bshop__grid--compact .nx-bshop__buy { flex-wrap: wrap; }
 }
 
 .nx-hr {

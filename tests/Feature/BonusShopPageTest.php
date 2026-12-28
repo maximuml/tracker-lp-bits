@@ -175,4 +175,18 @@ final class BonusShopPageTest extends TestCase
             ->assertSee('role="status"', false)
             ->assertSee(__('mybonus.text_success_upload'));
     }
+
+    public function test_shared_description_is_shown_once_per_section(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['class' => 1, 'seedbonus' => 150]);
+
+        $html = (string) $this->withNexusCookie($user)->get('/web/mybonus')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'exchange them for an Upload Credit.'));
+        $this->assertSame(1, substr_count($html, '>downloaded</span>'));
+        $this->assertSame(2, substr_count($html, 'nx-bshop__grid--compact'));
+        $this->assertSame(1, substr_count($html, 'exchange them for a few invites.'));
+        $this->assertSame(1, substr_count($html, 'valid for 7 days.'));
+    }
 }

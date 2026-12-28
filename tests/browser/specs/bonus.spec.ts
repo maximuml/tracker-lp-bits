@@ -137,6 +137,19 @@ test('bonus shop fits a 390px viewport and keeps a buy button visible', async ({
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
 });
 
+test('compact exchange cards fit a 320px viewport with 44px buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/web/mybonus', { waitUntil: 'networkidle' });
+  const cards = page.locator('.nx-bshop__grid--compact .nx-bshop__item');
+  expect(await cards.count()).toBeGreaterThan(1);
+  const clipped = await cards.evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).length);
+  expect(clipped).toBe(0);
+  const heights = await cards.locator('button[type="submit"]').evaluateAll((els) =>
+    els.map((el) => el.getBoundingClientRect().height),
+  );
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+});
+
 test('one-time submit reset preserves disabled shop buttons', async ({ page }) => {
   await page.addInitScript(() => {
     document.addEventListener(

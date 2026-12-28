@@ -50,6 +50,11 @@ test.beforeAll(() => {
   }
 });
 
+// GET /web/upload allows 10 requests a minute, fewer than this file makes.
+test.beforeEach(() => {
+  tinker(`\\Illuminate\\Support\\Facades\\RateLimiter::clear(md5('upload${userId}'));`);
+});
+
 test('upload form renders section cards and keeps its field contract', async ({ page }) => {
   mysql(`UPDATE users SET stylesheet=5 WHERE id=${userId}`);
   await page.goto('/web/upload', { waitUntil: 'networkidle' });
@@ -90,6 +95,38 @@ test('selecting a category reveals the taxonomy/tag relation rows', async ({ pag
   expect(option, 'a seeded category to choose').not.toBe('');
   await page.selectOption('#browsecat', option);
   await expect(page.locator('#browsecat_section [relation]').first()).toBeVisible();
+});
+
+test('an unsent description survives a reload and can be discarded', async ({ page }) => {
+  const descr = page.locator('#descr');
+  const notice = page.locator('#descr-draft');
+
+  await page.goto('/web/upload', { waitUntil: 'networkidle' });
+  await expect(notice).toBeHidden();
+  await descr.fill('Draft kept in the browser.');
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(descr).toHaveValue('Draft kept in the browser.');
+  await expect(notice).toBeVisible();
+
+  await page.click('.bbcode-editor__head button');
+  await expect(page.locator('#compose .nx-box')).toContainText('Draft kept in the browser.');
+  await page.click('.bbcode-editor__head button');
+  await expect(descr).toHaveValue('Draft kept in the browser.');
+
+  await page.click('#descr-draft-discard');
+  await expect(descr).toHaveValue('');
+  await expect(notice).toBeHidden();
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(descr).toHaveValue('');
+
+  await descr.fill('Old draft.');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.evaluate(() => {
+    const key = document.getElementById('compose')!.getAttribute('data-draft-key')!;
+    localStorage.setItem(key, JSON.stringify({ text: 'Old draft.', savedAt: Date.now() - 8 * 86_400_000 }));
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(descr).toHaveValue('');
 });
 
 test('upload form fits a 390px viewport and the submit button spans it', async ({ page }) => {

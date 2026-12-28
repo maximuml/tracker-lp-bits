@@ -2682,7 +2682,7 @@ html[data-theme="dark"] .nxm-main .nx-compose__help a {
 .nx-upload__submit {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
     padding: 0.6rem 0.9rem;
@@ -2691,7 +2691,14 @@ html[data-theme="dark"] .nxm-main .nx-compose__help a {
     background: var(--nxm-surface);
 }
 
-.nx-upload__submit > span { font-weight: 600; font-size: 0.9em; color: var(--nxm-text-dim); }
+.nx-upload__draft:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin: 0.5rem 0 0;
+    color: var(--nxm-text-dim);
+}
 #qr.is-processing { cursor: progress; }
 #qr.is-processing::after {
     content: ''; display: inline-block; width: .85em; height: .85em;
@@ -2706,6 +2713,7 @@ html[data-theme="dark"] .nxm-main .nx-compose__help a {
     .nx-up__pair { flex-direction: column; align-items: stretch; }
     .nx-upload__submit { flex-direction: column; align-items: stretch; }
     .nx-upload__submit #qr { width: 100%; }
+    .nx-upload__draft .nx-postbtn { min-height: 44px; }
 }
 
 /* Mobile: stack label/value form grids into a single column (E-plan rule:

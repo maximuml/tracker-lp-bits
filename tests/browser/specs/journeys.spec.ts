@@ -52,6 +52,10 @@ test('upload → download → announce as a client → scrape sees the seeder', 
   expect(torrentId, 'upload redirect to expose the torrent id').not.toBeNull();
   await expect(page.locator('body')).toContainText(name);
   await expectCleanPage(page, issues, 'details after upload');
+  expect(
+    await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('nx-upload-draft:'))),
+    'the description draft is dropped after a successful upload',
+  ).toEqual([]);
 
   // The tracker rewrites the file (passkey in announce, private flag) —
   // read both back from the user's own download, as a client would.

@@ -95,3 +95,91 @@ if (uploadComposeForm) {
 } else {
     document.querySelectorAll("[relation]").forEach(function (el) { el.style.display = 'none'; });
 }
+
+// Description draft, kept in this browser per user until the upload succeeds
+// (site.js drops it then) or it expires.
+(function () {
+    var form = document.getElementById('compose');
+    var key = form ? form.getAttribute('data-draft-key') : null;
+    if (!key) { return; }
+
+    var MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+    var notice = document.getElementById('descr-draft');
+    var discardBtn = document.getElementById('descr-draft-discard');
+    var timer = null;
+    var ready = false;
+    var lastText = '';
+
+    function field() { return form.elements.descr; }
+
+    function setText(text) {
+        field().value = text;
+        field().dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function readDraft() {
+        try {
+            var draft = JSON.parse(localStorage.getItem(key) || 'null');
+            if (!draft || typeof draft.text !== 'string') { return ''; }
+            if (Date.now() - draft.savedAt > MAX_AGE_MS) {
+                localStorage.removeItem(key);
+                return '';
+            }
+            return draft.text;
+        } catch (e) { return ''; }
+    }
+
+    // Writes only real changes, so an idle tab never overwrites a newer
+    // draft saved by another one.
+    function save() {
+        clearTimeout(timer);
+        var text = field().value;
+        if (!ready || text === lastText) { return; }
+        try {
+            if (text.trim() === '') {
+                localStorage.removeItem(key);
+            } else {
+                localStorage.setItem(key, JSON.stringify({ text: text, savedAt: Date.now() }));
+            }
+            lastText = text;
+        } catch (e) {}
+    }
+
+    function init() {
+        if (ready) { return; }
+        lastText = field().value;
+        ready = true;
+        var draft = lastText.trim() === '' ? readDraft() : '';
+        if (draft !== '') {
+            lastText = draft;
+            setText(draft);
+            if (notice) { notice.hidden = false; }
+        }
+    }
+
+    // Livewire resets the textarea to the server value when it boots, so the
+    // draft goes in after that; `load` covers a page where it did not start.
+    document.addEventListener('livewire:initialized', init);
+    window.addEventListener('load', init);
+
+    form.addEventListener('input', function (e) {
+        if (e.target !== field()) { return; }
+        // Once the text is edited, "Discard" would also delete the new typing.
+        if (ready && notice && field().value !== lastText) { notice.hidden = true; }
+        clearTimeout(timer);
+        timer = setTimeout(save, 500);
+    });
+    // Not on `submit`: Ctrl+Enter calls form.submit(), which skips that event.
+    window.addEventListener('pagehide', function () {
+        save();
+        try { sessionStorage.setItem('nx-upload-draft-left', key); } catch (e) {}
+    });
+
+    if (discardBtn) {
+        discardBtn.addEventListener('click', function () {
+            setText('');
+            save();
+            field().focus();
+        });
+    }
+})();

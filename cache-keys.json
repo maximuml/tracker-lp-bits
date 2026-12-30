@@ -62,15 +62,9 @@
         },
         {
             "file": "app/Http/Controllers/PollController.php",
-            "line": 337,
+            "line": 339,
             "op": "invalidate",
             "family": "current_poll_content"
-        },
-        {
-            "file": "app/Http/Controllers/PollController.php",
-            "line": 338,
-            "op": "invalidate",
-            "family": "current_poll_result"
         },
         {
             "file": "app/Http/Controllers/RulesController.php",
@@ -896,15 +890,9 @@
         },
         {
             "file": "app/Services/PollVoteService.php",
-            "line": 72,
-            "op": "invalidate",
-            "family": "current_poll_content"
-        },
-        {
-            "file": "app/Services/PollVoteService.php",
             "line": 73,
             "op": "invalidate",
-            "family": "current_poll_result"
+            "family": "current_poll_content"
         },
         {
             "file": "app/Services/ScrapeService.php",

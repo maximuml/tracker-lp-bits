@@ -9,6 +9,7 @@ use App\Models\Poll;
 use App\Models\User;
 use App\Repositories\IndexRepository;
 use App\Services\PollVoteService;
+use App\Support\Cache\NexusCache;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -96,6 +97,24 @@ final class PollVoteServiceTest extends TestCase
             ->where('pollid', $pollId)
             ->where('userid', $user->id)
             ->value('selection'));
+    }
+
+    public function test_vote_invalidates_cached_poll_results(): void
+    {
+        // Regression: results render from `current_poll_result_{$pollid}`
+        // (TTL ~1h) — forgetting only the unsuffixed legacy key left stale
+        // numbers on the index page after voting.
+        /** @var User $user */
+        $user = User::factory()->create();
+        $pollId = $this->createPoll();
+        $cache = NexusCache::instance();
+        $cache?->put('current_poll_result_'.$pollId, ['stale' => true], 3652);
+
+        $this->assertTrue($this->service->vote($user->toLegacyArray(), 0));
+
+        if ($cache !== null) {
+            $this->assertFalse($cache->get('current_poll_result_'.$pollId));
+        }
     }
 
     public function test_vote_accepts_blank_vote_255(): void

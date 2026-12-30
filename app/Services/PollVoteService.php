@@ -8,6 +8,7 @@ use App\Contracts\BonusLedgerServiceInterface;
 use App\Enums\BusinessType;
 use App\Models\Poll;
 use App\Repositories\IndexRepository;
+use App\Repositories\PollRepository;
 use App\Support\Cache\NexusCache;
 use App\Support\Config\SiteConfig;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ final class PollVoteService
         }
 
         $this->cache?->forget('current_poll_content');
-        $this->cache?->forget('current_poll_result', true);
+        PollRepository::clearPollResultCaches($pollId);
 
         return true;
     }

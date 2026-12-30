@@ -22,6 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\Attributes\TestCategory;
@@ -152,7 +153,7 @@ final class LogControllerTest extends TestCase
 
         $response = $controller->legacy($request);
 
-        $this->assertInstanceOf(\Illuminate\View\View::class, $response);
+        $this->assertInstanceOf(View::class, $response);
     }
 
     public function test_chronicle_add_with_empty_txt_still_redirects(): void

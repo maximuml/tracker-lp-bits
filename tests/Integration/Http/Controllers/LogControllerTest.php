@@ -152,7 +152,7 @@ final class LogControllerTest extends TestCase
 
         $response = $controller->legacy($request);
 
-        $this->assertNotNull($response);
+        $this->assertInstanceOf(\Illuminate\View\View::class, $response);
     }
 
     public function test_chronicle_add_with_empty_txt_still_redirects(): void

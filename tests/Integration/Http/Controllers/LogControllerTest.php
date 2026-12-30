@@ -131,6 +131,30 @@ final class LogControllerTest extends TestCase
         $this->assertStringContainsString('/web/log?action=chronicle', $response->getTargetUrl());
     }
 
+    public function test_chronicle_search_passes_ampersand_needle_raw_to_repository(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['class' => UserClass::STAFFLEADER->value]);
+        $this->actingAs($user);
+        $this->mockCurrentUserWithDefaults($user->id, UserClass::STAFFLEADER->value);
+
+        // Before the input-layer fix the needle arrived as `a&amp;b` —
+        // the LIKE query could never match a row containing `a&b`.
+        /** @var LogRepository&MockInterface $logRepository */
+        $logRepository = Mockery::mock(LogRepository::class);
+        $logRepository->shouldReceive('countChronicle')->once()->with('a&b')->andReturn(1);
+        $logRepository->shouldReceive('getChronicle')->once()->with('a&b', 0, 50)->andReturn([]);
+        app()->instance(LogRepository::class, $logRepository);
+
+        $controller = app(LogController::class);
+        $request = Request::create('/log', 'GET', ['action' => 'chronicle', 'query' => 'a&b']);
+        app()->instance('request', $request);
+
+        $response = $controller->legacy($request);
+
+        $this->assertNotNull($response);
+    }
+
     public function test_chronicle_add_with_empty_txt_still_redirects(): void
     {
         /** @var User $user */

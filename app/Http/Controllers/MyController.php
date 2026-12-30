@@ -121,7 +121,7 @@ class MyController extends Controller
             $headerFilters[] = ['query' => http_build_query($filterParams), 'active' => $key == $status, 'text' => $value['text'], 'status' => (int) $key];
         }
 
-        $q = htmlspecialchars((string) ($request->query('q') ?? ''));
+        $q = (string) ($request->query('q') ?? '');
         $searchId = $q === '' ? null : (int) $q;
         // Audit H1: count and rows share the id filter, and the pager
         // links keep q so page 2 doesn't silently drop the search.

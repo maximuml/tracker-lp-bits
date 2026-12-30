@@ -158,7 +158,7 @@ class LogController extends BasePageController
 
     private function chronicle(Request $request, int $userId): View|RedirectResponse|Response
     {
-        $q = htmlspecialchars(trim((string) ($request->input('query') ?? '')));
+        $q = trim((string) ($request->input('query') ?? ''));
         $canManage = Permission::can(PermissionEnum::CHR_MANAGE);
 
         $do = (string) ($request->input('do') ?? '');
@@ -183,7 +183,7 @@ class LogController extends BasePageController
 
     private function chroniclePost(Request $request, int $userId): RedirectResponse|Response
     {
-        $q = htmlspecialchars(trim((string) ($request->input('query') ?? '')));
+        $q = trim((string) ($request->input('query') ?? ''));
         $canManage = Permission::can(PermissionEnum::CHR_MANAGE);
 
         $do = (string) ($request->input('do') ?? '');
@@ -273,7 +273,7 @@ class LogController extends BasePageController
         }
 
         $pollid = (int) $request->input('pollid', 0);
-        $returnto = htmlspecialchars((string) ($request->input('returnto') ?? ''));
+        $returnto = (string) ($request->input('returnto') ?? '');
         if ($pollid <= 0) {
             return $this->abortResponse(__('log.std_error'), ('Invalid poll ID.'));
         }
@@ -355,7 +355,7 @@ class LogController extends BasePageController
 
     private function newsLog(Request $request): View|RedirectResponse
     {
-        $q = htmlspecialchars(trim((string) ($request->input('query') ?? '')));
+        $q = trim((string) ($request->input('query') ?? ''));
         $search = (string) ($request->input('search') ?? '');
 
         $filters = ['search' => $search, 'query' => $q];
@@ -391,7 +391,7 @@ class LogController extends BasePageController
     {
         $do = (string) ($request->input('do') ?? '');
         $pollid = (int) $request->input('pollid', 0);
-        $returnto = htmlspecialchars((string) ($request->input('returnto') ?? ''));
+        $returnto = (string) ($request->input('returnto') ?? '');
 
         if ($do === 'delete') {
             if (! Permission::can(PermissionEnum::POLL_MANAGE)) {

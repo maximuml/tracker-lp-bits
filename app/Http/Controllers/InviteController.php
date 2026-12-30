@@ -93,7 +93,7 @@ class InviteController extends BasePageController
             return $this->abortResponse(__('invite.std_sorry'), 'Invalid id');
         }
 
-        $type = htmlspecialchars((string) ($request->input('type') ?? ''));
+        $type = (string) ($request->input('type') ?? '');
         $menuSelected = (string) ($request->input('menu', 'invitee'));
         $enabled = (string) $request->input('enabled', '');
         $status = (string) $request->input('status', '');

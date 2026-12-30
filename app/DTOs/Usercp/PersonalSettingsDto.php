@@ -51,7 +51,7 @@ final readonly class PersonalSettingsDto
         $trackerUrlId = Validators::isId($trackerUrlId) ? $trackerUrlId : null;
 
         $avatar = self::sanitizeAvatar($request, $currentAvatar);
-        $info = htmlspecialchars(trim((string) $request->input('info', '')));
+        $info = trim((string) $request->input('info', ''));
 
         $notifs = self::buildNotifs($request);
 

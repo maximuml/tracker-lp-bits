@@ -185,6 +185,22 @@ final class TorrentBookmarkServiceTest extends TestCase
         $this->service->thankTorrent(['id' => 1], 500);
     }
 
+    public function test_thank_torrent_rejects_self_thanks_without_paying(): void
+    {
+        $this->insertTorrent(502, 1);
+        $this->insertUser(1);
+
+        try {
+            $this->service->thankTorrent(['id' => 1], 502);
+            $this->fail('Expected self-thanks to be rejected.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('You cannot thank yourself!', $e->getMessage());
+        }
+
+        $this->assertSame(0, DB::table('thanks')->count());
+        $this->assertSame(0, DB::table('bonus_logs')->count());
+    }
+
     public function test_thank_torrent_succeeds_for_new_thanks(): void
     {
         $this->insertTorrent(501);

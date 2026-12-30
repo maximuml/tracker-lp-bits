@@ -85,6 +85,12 @@ final class TorrentBookmarkService
             throw new \RuntimeException('Invalid torrent id!');
         }
 
+        // Parity with the API path (ThankService): thanking yourself must
+        // not pay SAY_THANKS + RECEIVE_THANKS to the same wallet.
+        if ($torrentOwner === $userId) {
+            throw new \RuntimeException('You cannot thank yourself!');
+        }
+
         if ($this->torrentDetailRepository->hasThanksRecord($torrentId, $userId)) {
             throw new \RuntimeException('You already said thanks!');
         }

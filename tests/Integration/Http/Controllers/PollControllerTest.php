@@ -131,7 +131,9 @@ final class PollControllerTest extends TestCase
         app()->instance(IndexRepository::class, $indexRepo);
 
         $cache = Mockery::mock(NexusCache::class);
-        $cache->shouldReceive('forget')->twice();
+        $cache->shouldReceive('forget')->with('current_poll_content')->once();
+        $cache->shouldReceive('forget')->with('current_poll_result', true)->once();
+        $cache->shouldReceive('forget')->with('current_poll_result_'.$poll->id)->once();
         app()->instance(NexusCache::class, $cache);
 
         $controller = app(PollController::class);
@@ -210,7 +212,9 @@ final class PollControllerTest extends TestCase
         app()->instance(IndexRepository::class, $indexRepo);
 
         $cache = Mockery::mock(NexusCache::class);
-        $cache->shouldReceive('forget')->twice();
+        $cache->shouldReceive('forget')->with('current_poll_content')->once();
+        $cache->shouldReceive('forget')->with('current_poll_result', true)->once();
+        $cache->shouldReceive('forget')->with('current_poll_result_'.$poll->id)->once();
         app()->instance(NexusCache::class, $cache);
 
         $controller = app(PollController::class);
@@ -329,6 +333,9 @@ final class PollControllerTest extends TestCase
             ->once();
         $cache->shouldReceive('forget')
             ->with('current_poll_result', true)
+            ->once();
+        $cache->shouldReceive('forget')
+            ->with('current_poll_result_'.$poll->id)
             ->once();
         app()->instance(NexusCache::class, $cache);
 

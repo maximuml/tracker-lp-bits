@@ -95,7 +95,9 @@ class PollController extends BasePageController
             'vm' => new MakepollPageViewModel(
                 poll: $poll,
                 pollid: $pollid,
-                returnto: htmlspecialchars((string) ($request->input('returnto') ?? $request->headers->get('referer') ?? '')),
+                // Raw value — Blade escapes at output; pre-encoding here
+                // double-encoded entities into the posted-back field.
+                returnto: (string) ($request->input('returnto') ?? $request->headers->get('referer') ?? ''),
                 pollAge: $pollAge,
                 title: $pollid > 0
                     ? (__('makepoll.head_edit_poll'))
@@ -335,8 +337,8 @@ class PollController extends BasePageController
         // after an API vote — mirrors IndexController::handlePollVote().
         if ($this->cache !== null) {
             $this->cache->forget('current_poll_content');
-            $this->cache->forget('current_poll_result', true);
         }
+        PollRepository::clearPollResultCaches($pollId);
 
         // Audit P5: the API channel awards the vote bonus exactly like the
         // web one — the unique key in recordPollVote already guards

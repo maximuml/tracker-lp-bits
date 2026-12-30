@@ -83,7 +83,7 @@ class SystemBulkController extends BasePageController
                 return $this->abortResponse(__('takeinvite.std_error'), SafeExceptionMessage::message($exception));
             }
 
-            $email = htmlspecialchars(trim((string) $request->post('email')));
+            $email = trim((string) $request->post('email'));
             $email = Email::sanitizeForDisplay($email);
             $preRegisterUsername = (string) $request->post('pre_register_username');
             $isPreRegisterEmailAndUsername = SiteConfig::current()->system->isInvitePreEmailAndUsername();

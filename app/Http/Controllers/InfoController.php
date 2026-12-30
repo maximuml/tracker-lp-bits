@@ -56,7 +56,7 @@ class InfoController extends BasePageController
             PageResponses::permissionDenied();
         }
 
-        $action = htmlspecialchars((string) $request->query('action'));
+        $action = (string) $request->query('action');
         $perpage = 15;
         $phpSelf = RequestValues::serverValue('PHP_SELF');
         $subject = UserDisplay::username($userid);
@@ -327,7 +327,7 @@ class InfoController extends BasePageController
             $name = $this->bitbucketService->getBitbucketName($delete);
             $ok = $this->bitbucketService->deleteBitbucket($delete, $bucketPath);
             if (! $ok && $name !== null) {
-                return $this->abortResponse('Warning', 'Unable to unlink file: '.htmlspecialchars($name).'. You should contact an administrator about this error.', false);
+                return $this->abortResponse('Warning', 'Unable to unlink file: '.$name.'. You should contact an administrator about this error.');
             }
 
             return redirect('/web/bitbucketlog');

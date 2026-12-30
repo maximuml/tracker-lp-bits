@@ -206,7 +206,7 @@ class FriendsController extends BasePageController
 
         $targetid = $request->input('targetid');
         $sure = (int) ($request->input('sure', 0));
-        $type = htmlspecialchars((string) ($request->input('type') ?? ''));
+        $type = (string) ($request->input('type') ?? '');
 
         [$tableIs, $frag] = $this->resolveType($type);
         if ($tableIs === '') {

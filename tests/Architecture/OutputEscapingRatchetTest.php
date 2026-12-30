@@ -27,12 +27,12 @@ final class OutputEscapingRatchetTest extends TestCase
      * @var array<string, int>
      */
     private const BASELINES = [
-        'Http/Controllers' => 28,
-        'Services' => 21,
-        'ViewModels' => 4,
-        'Support' => 20,
-        'Repositories' => 2,
-        'Other' => 3,
+        'Http/Controllers' => 12,
+        'Services' => 15,
+        'ViewModels' => 3,
+        'Support' => 18,
+        'Repositories' => 0,
+        'Other' => 2,
     ];
 
     /**

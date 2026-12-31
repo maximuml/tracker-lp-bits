@@ -1561,18 +1561,6 @@ parameters:
 			path: app/Filament/Resources/Torrent/TorrentResource.php
 
 		-
-			message: '#^Cannot call method pluck\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Filament/Resources/Torrent/TorrentResource.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Filament/Resources/Torrent/TorrentResource.php
-
-		-
 			message: '#^Parameter \#1 \$array of function array_flip expects array\<int\|string\>, array\<int\|string, mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -7637,72 +7625,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Binary operation "&" between 1\|2\|4\|8\|16\|32\|64 and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Cannot call method filter\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Cannot call method implode\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Cannot call method isEmpty\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Cannot call method paginate\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TagRepository\:\:getOrderByFieldIdString\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TagRepository\:\:listAll\(\) should return Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Tag\> but returns mixed\.$#'
-			identifier: return.type
-			count: 2
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Property App\\Support\\State\\TagRepositoryState\:\:\$allTags \(Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Tag\>\|null\) does not accept mixed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Repositories/TagRepository.php
-
-		-
-			message: '#^Property App\\Support\\State\\TagRepositoryState\:\:\$orderByFieldIdString \(string\|null\) does not accept mixed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Repositories/TagRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

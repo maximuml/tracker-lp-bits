@@ -14,6 +14,7 @@ use App\Support\Json;
 use App\Support\Logger;
 use App\Support\State\TagRepositoryState;
 use App\Support\TorrentTags;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -55,7 +56,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
      */
     public function update(array $params, $id)
     {
-        $model = Tag::query()->findOrFail((int) $id);
+        $model = Tag::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         /** @var array<string, mixed> $params */
         $model->update($params);
 
@@ -68,7 +69,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
      */
     public function getDetail($id)
     {
-        $model = Tag::query()->findOrFail((int) $id);
+        $model = Tag::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
 
         return $model;
     }
@@ -79,14 +80,16 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
      */
     public function delete($id)
     {
-        $model = Tag::query()->findOrFail((int) $id);
+        $model = Tag::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         $result = $model->delete();
 
         return $result;
     }
 
-    /** @return  mixed */
-    public function createBasicQuery()
+    /**
+     * @return Builder<Tag>
+     */
+    public function createBasicQuery(): Builder
     {
         return Tag::query()->orderBy('priority', 'desc')->orderBy('id', 'desc');
     }
@@ -170,7 +173,8 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
             foreach ($results as $torrent) {
                 foreach ($tags as $key => $tag) {
                     $currentValue = pow(2, $key);
-                    if ($currentValue & $torrent->getAttributes()['tags']) {
+                    $torrentTagsMask = $torrent->getAttributes()['tags'] ?? 0;
+                    if ($currentValue & (is_numeric($torrentTagsMask) ? (int) $torrentTagsMask : 0)) {
                         // this torrent has this tag
                         $rows[] = [
                             'torrent_id' => (int) $torrent->id,

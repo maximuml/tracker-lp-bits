@@ -6,6 +6,7 @@ namespace App\Contracts\Repositories;
 
 use App\Models\Tag;
 use App\Support\Html\SafeHtml;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
@@ -43,7 +44,7 @@ interface TagRepositoryInterface
     public function delete($id);
 
     /**
-     * @return mixed
+     * @return Builder<Tag>
      */
     public function createBasicQuery();
 

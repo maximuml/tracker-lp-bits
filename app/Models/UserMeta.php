@@ -44,6 +44,7 @@ class UserMeta extends NexusModel
     ];
 
     /** @var array<int|string, mixed> */
+    /** @var array<string, array{text: string, multiple: bool}> */
     public static array $metaKeys = [
         self::META_KEY_PERSONALIZED_USERNAME => ['text' => 'PERSONALIZED_USERNAME', 'multiple' => false],
         self::META_KEY_CHANGE_USERNAME => ['text' => 'CHANGE_USERNAME', 'multiple' => false],

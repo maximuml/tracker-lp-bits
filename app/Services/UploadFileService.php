@@ -159,7 +159,7 @@ class UploadFileService
 
     /**
      * @param  array<int|string, mixed>  $info
-     * @return array<int|string, mixed>
+     * @return array{type: string, totalLength: int, fileList: list<array{0: string, 1: int}>}
      *
      * @throws NexusException
      */
@@ -171,7 +171,8 @@ class UploadFileService
             // Audit5 N31: validate the single-file length like the
             // multi-file branch — negative lengths, strings and arrays
             // used to pass straight through.
-            $totallen = $this->checkTorrentDict($info, 'length', 'integer');
+            $totallenRaw = $this->checkTorrentDict($info, 'length', 'integer');
+            $totallen = is_int($totallenRaw) ? $totallenRaw : 0;
             if ($totallen < 0) {
                 throw new NexusException(Locale::trans('upload.invalid_entry_in_dictionary', [], null));
             }
@@ -184,7 +185,8 @@ class UploadFileService
                 throw new NexusException(Locale::trans('upload.empty_file', [], null));
             }
             foreach ($flist as $fn) {
-                $ll = $this->checkTorrentDict($fn, 'length', 'integer');
+                $llRaw = $this->checkTorrentDict($fn, 'length', 'integer');
+                $ll = is_int($llRaw) ? $llRaw : 0;
                 if ($ll < 0) {
                     throw new NexusException(Locale::trans('upload.invalid_entry_in_dictionary', [], null));
                 }

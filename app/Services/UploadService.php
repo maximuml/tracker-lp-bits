@@ -161,7 +161,9 @@ class UploadService
                 }
                 $this->repositories->torrentUpload->insertFiles($fileInsert);
                 if (! empty($subCategoriesAngTags['tags'])) {
-                    TorrentTags::insert($id, $subCategoriesAngTags['tags'], (bool) false);
+                    /** @var array<int, int> $uploadTagIds */
+                    $uploadTagIds = array_map(fn (mixed $t): int => is_numeric($t) ? (int) $t : 0, $subCategoriesAngTags['tags']);
+                    TorrentTags::insert($id, $uploadTagIds, (bool) false);
                 }
                 $this->saveCustomFields($request, $category, $id);
                 $this->sendReward($id);

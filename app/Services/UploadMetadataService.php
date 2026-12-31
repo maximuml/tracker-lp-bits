@@ -35,7 +35,7 @@ class UploadMetadataService
     ) {}
 
     /**
-     * @return array<int|string, mixed>
+     * @return array{subCategories: array<string, mixed>, tags: array<int, mixed>}
      *
      * @throws NexusException
      */

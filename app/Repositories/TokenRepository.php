@@ -51,7 +51,11 @@ class TokenRepository extends BaseRepository
     {
         $result = [];
         foreach ($permissions as $permission) {
-            $result[$permission] = Locale::trans("route-permission.{$permission}.text", [], null);
+            if (! is_scalar($permission)) {
+                continue;
+            }
+            $permissionKey = (string) $permission;
+            $result[$permissionKey] = Locale::trans("route-permission.{$permissionKey}.text", [], null);
         }
 
         return $result;
@@ -70,6 +74,8 @@ class TokenRepository extends BaseRepository
 
         // Audit5 N28: never-used tokens carry NULL last_used_at and never
         // matched the comparison — fall back to the creation date.
-        return (int) $query->whereRaw('COALESCE(last_used_at, created_at) < ?', [Carbon::now()->subDays($days)])->delete();
+        $deleted = $query->whereRaw('COALESCE(last_used_at, created_at) < ?', [Carbon::now()->subDays($days)])->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 }

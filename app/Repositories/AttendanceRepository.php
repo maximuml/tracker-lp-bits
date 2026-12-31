@@ -297,6 +297,16 @@ class AttendanceRepository extends BaseRepository
     }
 
     /**
+     * The controller fabricates unsaved Attendance instances (null added)
+     * for users without a row — invisible to cast-based type inference,
+     * hence the mixed-param indirection.
+     */
+    private static function addedIsSet(mixed $added): bool
+    {
+        return $added instanceof Carbon;
+    }
+
+    /**
      * Build all data required by the attendance page view.
      *
      * @return array<string, mixed>
@@ -308,8 +318,7 @@ class AttendanceRepository extends BaseRepository
         $end = $today->clone()->endOfMonth();
         $start = $today->clone()->subMonths(2);
 
-        // @phpstan-ignore-next-line — null-check looks redundant to phpstan (cast inference) but the controller passes unsaved instances with null added
-        $hasAttendedToday = $attendance !== null && $attendance->added !== null && $attendance->added->isSameDay($today);
+        $hasAttendedToday = $attendance !== null && self::addedIsSet($attendance->added) && $attendance->added->isSameDay($today);
 
         $todayCounts = 0;
         $myRanking = 0;

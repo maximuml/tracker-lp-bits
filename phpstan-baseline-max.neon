@@ -6139,18 +6139,6 @@ parameters:
 			path: app/Repositories/SiteLogRepository.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/StaffDirectoryRepository.php
-
-		-
-			message: '#^Parameter \#1 \$rows of method App\\Repositories\\StaffDirectoryRepository\:\:normalizePanelRows\(\) expects array\<int, array\<string, mixed\>\>, array\<int, array\> given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Repositories/StaffDirectoryRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2

@@ -24,7 +24,10 @@ final class ComplainRepository implements ComplainRepositoryInterface
             ->where('answered', 0)
             ->orderByDesc('id')
             ->get(['added', 'uuid', 'email'])
-            ->map(fn ($r): array => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all());
     }
 
@@ -42,7 +45,10 @@ final class ComplainRepository implements ComplainRepositoryInterface
             ->offset($offset)
             ->limit($limit)
             ->get(['added', 'uuid', 'email'])
-            ->map(fn ($r): array => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all());
     }
 
@@ -51,6 +57,7 @@ final class ComplainRepository implements ComplainRepositoryInterface
     {
         $row = DB::table('complains')->where('uuid', $uuid)->first();
 
+        /** @var array<string, mixed>|null */
         return $row === null ? null : (array) $row;
     }
 
@@ -61,7 +68,10 @@ final class ComplainRepository implements ComplainRepositoryInterface
             ->where('complain', $complainId)
             ->orderByDesc('id')
             ->get()
-            ->map(fn ($r): array => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all());
     }
 
@@ -101,6 +111,7 @@ final class ComplainRepository implements ComplainRepositoryInterface
         /** @var array<string, mixed>|null */
         $row = DB::table('complains')->where('id', $id)->first();
 
+        /** @var array<string, mixed>|null */
         return $row === null ? null : (array) $row;
     }
 }

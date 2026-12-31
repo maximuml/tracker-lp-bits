@@ -26,6 +26,16 @@ class UserPasskeyRepository extends BaseRepository
         return is_scalar($value) ? (string) $value : '';
     }
 
+    /**
+     * Dangling FK is invisible to relation type inference — larastan assumes
+     * referential integrity, but the users row may be gone — hence the
+     * mixed-param indirection.
+     */
+    private static function modelMissing(mixed $model): bool
+    {
+        return $model === null;
+    }
+
     public function __construct(
         private readonly RequestContext $requestContext,
         private readonly UserRepository $userRepository,
@@ -197,7 +207,7 @@ class UserPasskeyRepository extends BaseRepository
         }
 
         $user = $passkey->user;
-        if (! $user) { // @phpstan-ignore booleanNot.alwaysFalse (dangling FK: the users row may be gone — relation inference assumes referential integrity)
+        if (self::modelMissing($user)) {
             throw new RuntimeException(Locale::trans('passkey.passkey_user_not_found', [], null));
         }
         $user->checkIsNormal();

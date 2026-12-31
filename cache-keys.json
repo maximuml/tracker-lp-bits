@@ -482,25 +482,25 @@
         },
         {
             "file": "app/Repositories/TorrentDetailRepository.php",
-            "line": 109,
+            "line": 111,
             "op": "write",
             "family": "helper:magicCacheKey"
         },
         {
             "file": "app/Repositories/TorrentDetailRepository.php",
-            "line": 148,
+            "line": 151,
             "op": "invalidate",
             "family": "helper:magicCacheKey"
         },
         {
             "file": "app/Repositories/TorrentDetailRepository.php",
-            "line": 174,
+            "line": 177,
             "op": "write",
             "family": "helper:thanksCacheKey"
         },
         {
             "file": "app/Repositories/TorrentDetailRepository.php",
-            "line": 311,
+            "line": 316,
             "op": "invalidate",
             "family": "helper:thanksCacheKey"
         },

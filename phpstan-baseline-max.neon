@@ -6220,24 +6220,6 @@ parameters:
 			message: '#^Cannot call method where\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
-			path: app/Repositories/UserCleanupRepository.php
-
-		-
-			message: '#^Cannot call method whereRaw\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/UserCleanupRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\UserCleanupRepository\:\:deleteStaleUnconfirmedAccounts\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UserCleanupRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
 			path: app/Repositories/UserDetailRepository.php
 
 		-

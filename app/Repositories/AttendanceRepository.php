@@ -308,7 +308,8 @@ class AttendanceRepository extends BaseRepository
         $end = $today->clone()->endOfMonth();
         $start = $today->clone()->subMonths(2);
 
-        $hasAttendedToday = $attendance !== null && $attendance->added->isSameDay($today);
+        // @phpstan-ignore-next-line — null-check looks redundant to phpstan (cast inference) but the controller passes unsaved instances with null added
+        $hasAttendedToday = $attendance !== null && $attendance->added !== null && $attendance->added->isSameDay($today);
 
         $todayCounts = 0;
         $myRanking = 0;

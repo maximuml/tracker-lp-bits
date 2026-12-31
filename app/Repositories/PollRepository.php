@@ -24,8 +24,12 @@ class PollRepository
             return null;
         }
         $row = DB::table('polls')->where('id', $id)->first();
+        if (! $row) {
+            return null;
+        }
 
-        return $row ? (array) $row : null;
+        /** @var array<string, mixed> */
+        return (array) $row;
     }
 
     /**
@@ -34,8 +38,12 @@ class PollRepository
     public function lastPoll(): ?array
     {
         $row = DB::table('polls')->orderByDesc('added')->first(['question', 'added']);
+        if (! $row) {
+            return null;
+        }
 
-        return $row ? (array) $row : null;
+        /** @var array<string, mixed> */
+        return (array) $row;
     }
 
     /**
@@ -125,7 +133,10 @@ class PollRepository
         return DB::table('polls')
             ->orderByDesc('id')
             ->get(['id', 'added', 'question'])
-            ->map(fn ($row) => (array) $row)
+            ->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> */
+                return (array) $row;
+            })
             ->all();
     }
 
@@ -135,8 +146,12 @@ class PollRepository
     public function findWithOptions(int $id): ?array
     {
         $row = DB::table('polls')->where('id', $id)->first();
+        if (! $row) {
+            return null;
+        }
 
-        return $row ? (array) $row : null;
+        /** @var array<string, mixed> */
+        return (array) $row;
     }
 
     public function countAnswers(int $pollId): int
@@ -160,7 +175,10 @@ class PollRepository
             ->offset($offset)
             ->limit($perPage)
             ->get(['pollanswers.*', 'users.username'])
-            ->map(fn ($row) => (array) $row)
+            ->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> */
+                return (array) $row;
+            })
             ->all();
     }
 
@@ -170,11 +188,11 @@ class PollRepository
      */
     public function userDisplayMap(array $answers): array
     {
-        $ids = array_filter(array_unique(array_column($answers, 'userid')));
-        UserDisplay::preload(array_map('intval', $ids));
+        /** @var list<int> $intIds */
+        $intIds = array_values(array_filter(array_unique(array_map(fn (mixed $v): int => is_numeric($v) ? (int) $v : 0, array_column($answers, 'userid')))));
+        UserDisplay::preload($intIds);
         $map = [];
-        foreach ($ids as $id) {
-            $uid = (int) $id;
+        foreach ($intIds as $uid) {
             if ($uid > 0) {
                 $map[$uid] = UserDisplay::username($uid);
             }

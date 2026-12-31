@@ -6859,42 +6859,6 @@ parameters:
 			path: app/Repositories/TopicReadStateRepository.php
 
 		-
-			message: '#^Cannot call method on\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicRepository\:\:getLastTopicsByForums\(\) should return array\<int, App\\Models\\Topic\> but returns array\<App\\Models\\Topic\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicRepository\:\:getTopicForumId\(\) should return int\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicRepository\:\:getTopicSubject\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\Topten\\SectionQueries\:\:toArray\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
 			identifier: return.type
 			count: 1

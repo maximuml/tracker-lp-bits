@@ -404,19 +404,19 @@
         },
         {
             "file": "app/Repositories/MeiliSearchRepository.php",
-            "line": 408,
+            "line": 446,
             "op": "write",
             "family": "meilisearch:prev_index"
         },
         {
             "file": "app/Repositories/MeiliSearchRepository.php",
-            "line": 455,
+            "line": 493,
             "op": "write",
             "family": "meilisearch:rebuild_index"
         },
         {
             "file": "app/Repositories/MeiliSearchRepository.php",
-            "line": 463,
+            "line": 501,
             "op": "invalidate",
             "family": "meilisearch:rebuild_index"
         },

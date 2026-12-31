@@ -110,7 +110,6 @@ final class MeiliSearchRepositoryTest extends TestCase
     {
         $fields = $this->repository->getRequiredFields();
 
-        $this->assertIsArray($fields);
         $this->assertNotEmpty($fields);
         $this->assertContains('id', $fields);
         $this->assertContains('category', $fields);

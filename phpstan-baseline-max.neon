@@ -6511,30 +6511,6 @@ parameters:
 			path: app/Repositories/UserModerationRepository.php
 
 		-
-			message: '#^Cannot call method orWhere\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Cannot call method orWhereNull\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\UserStatRepository\:\:listActiveUserIdsByClasses\(\) should return Illuminate\\Support\\Collection\<int, int\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UserStatRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1

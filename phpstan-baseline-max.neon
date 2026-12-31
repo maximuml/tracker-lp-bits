@@ -5877,30 +5877,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 2
-			path: app/Repositories/AuthRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\AuthRepository\:\:deleteRegImages\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/AuthRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\AuthRepository\:\:deleteStaleLoginAttempts\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/AuthRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\AuthRepository\:\:findUserArrayForCookie\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/AuthRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 1
 			path: app/Repositories/AvpRepository.php
 

@@ -32,8 +32,9 @@ class AgentAllowRepository extends BaseRepository
     public function getList(array $params)
     {
         $query = AgentAllow::query();
-        if (! empty($params['family'])) {
-            $query->where('family', 'like', "%{$params['family']}%");
+        $family = $params['family'] ?? null;
+        if (is_string($family) && $family !== '') {
+            $query->where('family', 'like', "%{$family}%");
         }
         [$sortField, $sortType] = $this->getSortFieldAndType($params);
         $query->orderBy($sortField, $sortType);
@@ -47,8 +48,8 @@ class AgentAllowRepository extends BaseRepository
      */
     public function store(array $params)
     {
-        $this->getPatternMatches($params['peer_id_pattern'], $params['peer_id_start'], $params['peer_id_match_num']);
-        $this->getPatternMatches($params['agent_pattern'], $params['agent_start'], $params['agent_match_num']);
+        $this->getPatternMatches(self::scalarString($params, 'peer_id_pattern'), self::scalarString($params, 'peer_id_start'), self::scalarInt($params, 'peer_id_match_num'));
+        $this->getPatternMatches(self::scalarString($params, 'agent_pattern'), self::scalarString($params, 'agent_start'), self::scalarInt($params, 'agent_match_num'));
         /** @var array<string, mixed> $data */
         $data = $params;
         $model = AgentAllow::query()->create($data);
@@ -62,8 +63,8 @@ class AgentAllowRepository extends BaseRepository
      */
     public function update(array $params, int $id)
     {
-        $this->getPatternMatches($params['peer_id_pattern'], $params['peer_id_start'], $params['peer_id_match_num']);
-        $this->getPatternMatches($params['agent_pattern'], $params['agent_start'], $params['agent_match_num']);
+        $this->getPatternMatches(self::scalarString($params, 'peer_id_pattern'), self::scalarString($params, 'peer_id_start'), self::scalarInt($params, 'peer_id_match_num'));
+        $this->getPatternMatches(self::scalarString($params, 'agent_pattern'), self::scalarString($params, 'agent_start'), self::scalarInt($params, 'agent_match_num'));
         $model = AgentAllow::query()->findOrFail($id);
         /** @var array<string, mixed> $data */
         $data = $params;
@@ -95,12 +96,29 @@ class AgentAllowRepository extends BaseRepository
     }
 
     /**
-     * @param  mixed  $pattern
-     * @param  mixed  $start
-     * @param  mixed  $matchNum
-     * @return mixed
+     * @param  array<int|string, mixed>  $params
      */
-    public function getPatternMatches($pattern, $start, $matchNum)
+    private static function scalarString(array $params, string $key): string
+    {
+        $value = $params[$key] ?? '';
+
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $params
+     */
+    private static function scalarInt(array $params, string $key): int
+    {
+        $value = $params[$key] ?? 0;
+
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getPatternMatches(string $pattern, string $start, int $matchNum): array
     {
         if (! preg_match($pattern, $start, $matches)) {
             throw new ClientNotAllowedException(sprintf('pattern: %s can not match start: %s', $pattern, $start));
@@ -108,7 +126,7 @@ class AgentAllowRepository extends BaseRepository
         $matchCount = count($matches) - 1;
 
         // due to old data may be matchNum > matchCount
-        return array_slice($matches, 1, $matchNum);
+        return array_values(array_slice($matches, 1, $matchNum));
     }
 
     /**
@@ -121,12 +139,16 @@ class AgentAllowRepository extends BaseRepository
      */
     public function checkClient($peerId, $agent, $debug = false)
     {
+        $peerId = is_string($peerId) ? $peerId : null;
+        $agent = is_scalar($agent) ? (string) $agent : '';
+        $debug = (bool) $debug;
         // check from high version to low version, if high version allow, stop!
-        $cacheKey = Env::get('CACHE_KEY_AGENT_ALLOW', 'all_agent_allows').':php';
+        $cacheKey = Env::getString('CACHE_KEY_AGENT_ALLOW', 'all_agent_allows').':php';
         $lookupAllows = static fn () => AgentAllow::query()
             ->orderBy('peer_id_start', 'desc')
             ->orderBy('agent_start', 'desc')
             ->get();
+        /** @var \Illuminate\Database\Eloquent\Collection<int, AgentAllow> $allows */
         $allows = RedisGuard::attempt(
             static fn () => Cache::remember($cacheKey, 3600, $lookupAllows),
         ) ?? $lookupAllows();
@@ -217,7 +239,10 @@ class AgentAllowRepository extends BaseRepository
                 }
                 throw new ClientNotAllowedException(sprintf(
                     '[%s-%s]Client: %s is banned due to: %s',
-                    $agentAllowPassed->id, $agentDeny->id, $agentDeny->name, $agentDeny->comment
+                    $agentAllowPassed->id,
+                    $agentDeny->id,
+                    $agentDeny->name,
+                    $agentDeny->comment
                 ));
             }
         }
@@ -232,17 +257,11 @@ class AgentAllowRepository extends BaseRepository
 
     }
 
-    /**
-     * @param  mixed  $peerId
-     * @param  mixed  $agent
-     * @param  mixed  $familyId
-     * @return mixed
-     */
-    private function checkIsDenied($peerId, $agent, $familyId)
+    private function checkIsDenied(?string $peerId, string $agent, int $familyId): ?AgentDeny
     {
-        $cacheKey = Env::get('CACHE_KEY_AGENT_DENY', 'all_agent_denies').':php';
+        $cacheKey = Env::getString('CACHE_KEY_AGENT_DENY', 'all_agent_denies').':php';
         $lookupDenies = static fn () => AgentDeny::query()->get()->groupBy('family_id');
-        /** @var Collection<int, mixed> $allDenies */
+        /** @var Collection<int, list<AgentDeny>> $allDenies */
         $allDenies = RedisGuard::attempt(
             static fn () => Cache::remember($cacheKey, 3600, $lookupDenies),
         ) ?? $lookupDenies();
@@ -252,6 +271,8 @@ class AgentAllowRepository extends BaseRepository
                 return $agentDeny;
             }
         }
+
+        return null;
     }
 
     /**
@@ -260,17 +281,9 @@ class AgentAllowRepository extends BaseRepository
      * 1: allowed
      * 2: version too low
      *
-     * @param  mixed  $pattern
-     * @param  mixed  $start
-     * @param  mixed  $matchNum
-     * @param  mixed  $matchType
-     * @param  mixed  $value
-     * @param  mixed  $debug
-     * @param  mixed  $logPrefix
-     *
      * @throws ClientNotAllowedException
      */
-    private function isAllowed($pattern, $start, $matchNum, $matchType, $value, $debug = false, $logPrefix = ''): int
+    private function isAllowed(string $pattern, string $start, int $matchNum, mixed $matchType, string $value, bool $debug = false, string $logPrefix = ''): int
     {
         $matchBench = $this->getPatternMatches($pattern, $start, $matchNum);
         if ($debug) {
@@ -294,7 +307,7 @@ class AgentAllowRepository extends BaseRepository
             if (! isset($matchBench[$i]) || ! isset($matchTarget[$i])) {
                 break;
             }
-            $matchTypeValue = $matchType instanceof AgentAllowMatchType ? $matchType->stringValue() : (string) $matchType;
+            $matchTypeValue = $matchType instanceof AgentAllowMatchType ? $matchType->stringValue() : (is_scalar($matchType) ? (string) $matchType : '');
             if ($matchTypeValue === AgentAllowMatchType::DEC->stringValue()) {
                 $matchBench[$i] = intval($matchBench[$i]);
                 $matchTarget[$i] = intval($matchTarget[$i]);
@@ -302,7 +315,7 @@ class AgentAllowRepository extends BaseRepository
                 $matchBench[$i] = hexdec((string) $matchBench[$i]);
                 $matchTarget[$i] = hexdec((string) $matchTarget[$i]);
             } else {
-                throw new ClientNotAllowedException(sprintf('Invalid match type: %s', $matchType));
+                throw new ClientNotAllowedException(sprintf('Invalid match type: %s', is_scalar($matchType) || $matchType instanceof \Stringable ? (string) $matchType : 'object'));
             }
             if ($matchTarget[$i] > $matchBench[$i]) {
                 // higher, pass directly
@@ -330,7 +343,7 @@ class AgentAllowRepository extends BaseRepository
      */
     public function listClientIds(): Collection
     {
-        return AgentAllow::query()->pluck('id');
+        return AgentAllow::query()->pluck('id')->map(fn ($id): int => is_numeric($id) ? (int) $id : 0)->values();
     }
 
     public function setHits(int $id, int $hits): int

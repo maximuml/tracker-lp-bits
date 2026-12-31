@@ -230,13 +230,13 @@
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 131,
+            "line": 153,
             "op": "write",
             "family": "all_agent_allows"
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 247,
+            "line": 266,
             "op": "write",
             "family": "all_agent_denies"
         },

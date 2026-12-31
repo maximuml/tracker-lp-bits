@@ -49,9 +49,10 @@ final class StyleRepository implements StyleRepositoryInterface
     private static function queryAll(): array
     {
         $rows = [];
-        foreach (DB::table('stylesheets')->orderBy('id')->get() as $row) {
-            $row = (array) $row;
-            $rows[(int) $row['id']] = $row;
+        foreach (DB::table('stylesheets')->orderBy('id')->get() as $rawRow) {
+            /** @var array<string, mixed> $row */
+            $row = (array) $rawRow;
+            $rows[is_numeric($row['id'] ?? null) ? (int) $row['id'] : 0] = $row;
         }
 
         return $rows;
@@ -69,14 +70,14 @@ final class StyleRepository implements StyleRepositoryInterface
     {
         $row = $this->row($id);
 
-        return $row !== null ? (string) ($row['uri'] ?? '') : null;
+        return $row !== null ? (is_scalar($row['uri'] ?? null) ? (string) $row['uri'] : '') : null;
     }
 
     public function highlightColor(int|string $id): ?string
     {
         $row = $this->row($id);
 
-        return $row !== null ? ($row['hltr'] ?? null) : null;
+        return $row !== null && is_scalar($row['hltr'] ?? null) ? (string) $row['hltr'] : null;
     }
 
     public function firstId(): ?int

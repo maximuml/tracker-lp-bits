@@ -6229,36 +6229,6 @@ parameters:
 			path: app/Repositories/FriendsRepository.php
 
 		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/IndexRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/IndexRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/IndexRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\IndexRepository\:\:getLatestForumPosts\(\) should return array\<int, array\<string, mixed\>\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/IndexRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\IndexRepository\:\:getTodayActiveUsers\(\) should return array\{count\: int, ids\: array\<int\>\} but returns array\{count\: int\<0, max\>, ids\: array\<mixed\>\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/IndexRepository.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2

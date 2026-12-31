@@ -19,6 +19,7 @@ use App\Models\Torrent;
 use App\Models\User;
 use App\Support\UserPartitionSync;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -63,12 +64,12 @@ class IndexRepository
 
         return Cache::remember($cacheKey, 300, function () use ($limit, $days) {
             $query = User::query()
-                ->whereHas('torrents', function ($query) use ($days) {
+                ->whereHas('torrents', function (Builder $query) use ($days) {
                     if ($days !== null) {
                         $query->where('added', '>=', Carbon::today()->subDays($days));
                     }
                 })
-                ->withCount(['torrents as count' => function ($query) use ($days) {
+                ->withCount(['torrents as count' => function (Builder $query) use ($days) {
                     if ($days !== null) {
                         $query->where('added', '>=', Carbon::today()->subDays($days));
                     }
@@ -96,12 +97,15 @@ class IndexRepository
                 ->where('enabled', true)
                 ->where('privacy', '!=', UserPrivacy::STRONG->value);
 
-            $ids = (clone $query)
-                ->orderByDesc('class')
-                ->orderBy('username')
-                ->limit($limit)
-                ->pluck('id')
-                ->all();
+            $ids = array_map(
+                fn (mixed $v): int => is_numeric($v) ? (int) $v : 0,
+                (clone $query)
+                    ->orderByDesc('class')
+                    ->orderBy('username')
+                    ->limit($limit)
+                    ->pluck('id')
+                    ->all()
+            );
 
             return ['count' => (int) (clone $query)->count(), 'ids' => $ids];
         });
@@ -204,11 +208,11 @@ class IndexRepository
             function () use ($pollId, $userId) {
                 $selection = PollAnswer::where('pollid', $pollId)->where('userid', $userId)->value('selection');
 
-                return $selection === null ? null : (int) $selection;
+                return is_numeric($selection) ? (int) $selection : null;
             }
         );
 
-        return $result === null ? null : (int) $result;
+        return is_numeric($result) ? (int) $result : null;
     }
 
     public function recordPollVote(int $pollId, int $userId, int $choice): bool
@@ -247,7 +251,7 @@ class IndexRepository
                     ->selectRaw('selection, count(*) as cnt')
                     ->groupBy('selection')
                     ->pluck('cnt', 'selection')
-                    ->map(fn ($cnt) => (int) $cnt)
+                    ->map(fn (mixed $cnt): int => is_numeric($cnt) ? (int) $cnt : 0)
                     ->all();
 
                 $poll = Poll::find($pollId);
@@ -259,7 +263,7 @@ class IndexRepository
                     if ($option !== null && $option !== '') {
                         $items[] = [
                             'count' => $counts[$i] ?? 0,
-                            'option' => (string) $option,
+                            'option' => is_scalar($option) ? (string) $option : '',
                             'index' => $i,
                         ];
                     }
@@ -317,6 +321,7 @@ class IndexRepository
      */
     public function getLatestForumPosts(int $limit, int $minClassRead): array
     {
+        /** @var array<int, array<string, mixed>> */
         return Cache::remember(
             $this->cacheKey('latest_forum_posts', [(string) $limit, (string) $minClassRead]),
             60,

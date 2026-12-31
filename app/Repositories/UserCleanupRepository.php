@@ -11,6 +11,7 @@ use App\Models\UserBanLog;
 use App\Support\Cache;
 use App\Support\UserPartitionSync;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -40,7 +41,7 @@ final class UserCleanupRepository extends BaseRepository
             ->update($fields);
         // The constraint column is itself mirrored in user_seed_stats,
         // so the mass update can be replayed there as-is.
-        UserPartitionSync::syncMassUpdate($fields, function ($query) use ($cutoff): void {
+        UserPartitionSync::syncMassUpdate($fields, function (Builder $query) use ($cutoff): void {
             $query->where('seed_points_updated_at', '<', $cutoff);
         });
 
@@ -52,12 +53,14 @@ final class UserCleanupRepository extends BaseRepository
         // Audit5 N25: NULL comparison never matches — accounts that never
         // logged in (the common case for stale pending) escaped cleanup.
         // Fall back to the registration date for NULL activity columns.
-        return User::query()
+        $deleted = User::query()
             ->where('status', UserStatus::PENDING->value)
             ->whereRaw('added < FROM_UNIXTIME(?)', [$deadlineTs])
             ->whereRaw('COALESCE(last_login, added) < FROM_UNIXTIME(?)', [$deadlineTs])
             ->whereRaw('COALESCE(last_access, added) < FROM_UNIXTIME(?)', [$deadlineTs])
             ->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     public function countByClientselect(int $clientId): int
@@ -103,9 +106,9 @@ final class UserCleanupRepository extends BaseRepository
         // active accounts (NULL last_login/last_access) are the most
         // inactive of all, yet never matched the comparison.
         if (in_array($dateColumn, ['last_login', 'last_access'], true)) {
-            $dateCondition = fn ($query) => $query->whereRaw("COALESCE({$dateColumn}, added) < ?", [$before]);
+            $dateCondition = fn (\Illuminate\Database\Eloquent\Builder $query) => $query->whereRaw("COALESCE({$dateColumn}, added) < ?", [$before]);
         } else {
-            $dateCondition = fn ($query) => $query->where($dateColumn, '<', $before);
+            $dateCondition = fn (\Illuminate\Database\Eloquent\Builder $query) => $query->where($dateColumn, '<', $before);
         }
 
         return User::query()

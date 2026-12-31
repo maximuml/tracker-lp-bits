@@ -44,6 +44,7 @@ class ForumRepository extends BaseRepository implements ForumRepositoryInterface
     /** @return  array<string, mixed>|null */
     public function getForumRow(int $id): ?array
     {
+        /** @var array<string, mixed> $row */
         $row = (array) DB::table('forums')->where('id', $id)->first();
 
         return empty($row) ? null : $row;
@@ -67,12 +68,15 @@ class ForumRepository extends BaseRepository implements ForumRepositoryInterface
      */
     public function getForumsList(): array
     {
+        /** @var array<int, array<string, mixed>> */
         return Forum::query()->orderBy('forid')->orderBy('sort')->get()->keyBy('id')->map(fn ($f) => $f->toArray())->all();
     }
 
     public function getForumName(int $id): ?string
     {
-        return Forum::query()->where('id', $id)->value('name');
+        $name = Forum::query()->where('id', $id)->value('name');
+
+        return is_scalar($name) ? (string) $name : null;
     }
 
     public function incrementForumTopicCount(int $forumid): bool
@@ -136,6 +140,7 @@ class ForumRepository extends BaseRepository implements ForumRepositoryInterface
      */
     public function listIds(): Collection
     {
+        /** @var Collection<int, int> */
         return Forum::query()->pluck('id');
     }
 

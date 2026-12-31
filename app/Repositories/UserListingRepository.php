@@ -51,10 +51,10 @@ class UserListingRepository
      */
     private function buildUserQuery(array $filters): Builder
     {
-        $search = trim($filters['search'] ?? '');
+        $search = is_scalar($filters['search'] ?? null) ? trim((string) $filters['search']) : '';
         $class = $filters['class'] ?? '-';
-        $country = (int) ($filters['country'] ?? 0);
-        $letter = trim($filters['letter'] ?? '');
+        $country = is_numeric($filters['country'] ?? null) ? (int) $filters['country'] : 0;
+        $letter = is_scalar($filters['letter'] ?? null) ? trim((string) $filters['letter']) : '';
 
         $query = DB::table('users as u')->where('u.status', UserStatus::CONFIRMED->value);
 
@@ -93,7 +93,7 @@ class UserListingRepository
             ->selectRaw('userid, SUM(uploaded) AS pul, SUM(downloaded) AS pdl')
             ->groupBy('userid')
             ->get()
-            ->mapWithKeys(fn ($row) => [(int) $row->userid => ['pul' => (float) ($row->pul ?? 0), 'pdl' => (float) ($row->pdl ?? 0)]])
+            ->mapWithKeys(fn ($row) => [is_numeric($row->userid ?? null) ? (int) $row->userid : 0 => ['pul' => is_numeric($row->pul ?? null) ? (float) $row->pul : 0.0, 'pdl' => is_numeric($row->pdl ?? null) ? (float) $row->pdl : 0.0]])
             ->all();
 
         $posts = DB::table('posts as p')
@@ -104,7 +104,7 @@ class UserListingRepository
             ->selectRaw('p.userid, COUNT(DISTINCT p.id) AS count')
             ->groupBy('p.userid')
             ->get()
-            ->mapWithKeys(fn ($row) => [(int) $row->userid => (int) $row->count])
+            ->mapWithKeys(fn ($row) => [is_numeric($row->userid ?? null) ? (int) $row->userid : 0 => is_numeric($row->count ?? null) ? (int) $row->count : 0])
             ->all();
 
         $comments = DB::table('comments')
@@ -112,7 +112,7 @@ class UserListingRepository
             ->selectRaw('user, COUNT(id) AS count')
             ->groupBy('user')
             ->get()
-            ->mapWithKeys(fn ($row) => [(int) $row->user => (int) $row->count])
+            ->mapWithKeys(fn ($row) => [is_numeric($row->user ?? null) ? (int) $row->user : 0 => is_numeric($row->count ?? null) ? (int) $row->count : 0])
             ->all();
 
         $bannedIps = [];
@@ -128,8 +128,8 @@ class UserListingRepository
             $bans = DB::table('bans')->get(['first', 'last'])->all();
             foreach ($ipLongs as $ip => $nip) {
                 foreach ($bans as $ban) {
-                    $first = (int) $ban->first;
-                    $last = (int) $ban->last;
+                    $first = is_numeric($ban->first ?? null) ? (int) $ban->first : 0;
+                    $last = is_numeric($ban->last ?? null) ? (int) $ban->last : 0;
                     if ($nip >= $first && $nip <= $last) {
                         $bannedIps[$ip] = true;
                         break;
@@ -154,7 +154,7 @@ class UserListingRepository
             ->where('enabled', true)
             ->where('status', UserStatus::CONFIRMED->value)
             ->pluck('id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0)
             ->all();
     }
 

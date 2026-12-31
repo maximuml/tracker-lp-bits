@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\DB;
 
 class LogRepository
 {
+    private static function strVal(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /** @param  array<int|string, mixed>  $filters */
     public function countSiteLog(array $filters): int
     {
@@ -55,7 +60,7 @@ class LogRepository
         }
 
         if (! empty($filters['query'])) {
-            $query->where('txt', 'like', "%{$filters['query']}%");
+            $query->where('txt', 'like', '%'.self::strVal($filters['query']).'%');
         }
 
         return $query;
@@ -128,15 +133,15 @@ class LogRepository
         if (! empty($filters['query'])) {
             switch ($filters['search'] ?? '') {
                 case 'title':
-                    $query->where('title', 'like', "%{$filters['query']}%");
+                    $query->where('title', 'like', '%'.self::strVal($filters['query']).'%');
                     break;
                 case 'body':
-                    $query->where('body', 'like', "%{$filters['query']}%");
+                    $query->where('body', 'like', '%'.self::strVal($filters['query']).'%');
                     break;
                 case 'both':
                     $query->where(function ($q) use ($filters) {
-                        $q->where('body', 'like', "%{$filters['query']}%")
-                            ->orWhere('title', 'like', "%{$filters['query']}%");
+                        $q->where('body', 'like', '%'.self::strVal($filters['query']).'%')
+                            ->orWhere('title', 'like', '%'.self::strVal($filters['query']).'%');
                     });
                     break;
             }
@@ -156,15 +161,15 @@ class LogRepository
         if (! empty($filters['query'])) {
             switch ($filters['search'] ?? '') {
                 case 'title':
-                    $query->where('title', 'like', "%{$filters['query']}%");
+                    $query->where('title', 'like', '%'.self::strVal($filters['query']).'%');
                     break;
                 case 'body':
-                    $query->where('body', 'like', "%{$filters['query']}%");
+                    $query->where('body', 'like', '%'.self::strVal($filters['query']).'%');
                     break;
                 case 'both':
                     $query->where(function ($q) use ($filters) {
-                        $q->where('body', 'like', "%{$filters['query']}%")
-                            ->orWhere('title', 'like', "%{$filters['query']}%");
+                        $q->where('body', 'like', '%'.self::strVal($filters['query']).'%')
+                            ->orWhere('title', 'like', '%'.self::strVal($filters['query']).'%');
                     });
                     break;
             }
@@ -217,7 +222,7 @@ class LogRepository
             ->where('pollid', $pollId)
             ->where('selection', '<', 20)
             ->pluck('selection')
-            ->map(fn ($s) => (int) $s);
+            ->map(fn (mixed $s): int => is_numeric($s) ? (int) $s : 0);
 
         $counts = [];
         foreach ($selections as $selection) {
@@ -229,7 +234,9 @@ class LogRepository
 
     public function deleteOldCheaters(string $before): int
     {
-        return Cheater::query()->where('added', '<', $before)->delete();
+        $deleted = Cheater::query()->where('added', '<', $before)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     /**
@@ -245,11 +252,13 @@ class LogRepository
      */
     public function findRecentCheaterId(int $userId, int $torrentId, string $after): int|string|null
     {
-        return Cheater::query()
+        $id = Cheater::query()
             ->where('userid', $userId)
             ->where('torrentid', $torrentId)
             ->where('added', '>', $after)
             ->value('id');
+
+        return is_int($id) || is_string($id) || $id === null ? $id : null;
     }
 
     /**

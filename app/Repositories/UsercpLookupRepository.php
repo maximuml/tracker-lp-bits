@@ -47,12 +47,13 @@ final class UsercpLookupRepository extends BaseRepository implements UsercpLooku
             return [];
         }
 
+        /** @var array<int, int> */
         return Post::query()
             ->whereIn('topicid', $topicIds)
             ->selectRaw('topicid, COUNT(*) as cnt')
             ->groupBy('topicid')
             ->pluck('cnt', 'topicid')
-            ->map(fn ($cnt) => (int) $cnt)
+            ->map(fn (mixed $cnt): int => is_numeric($cnt) ? (int) $cnt : 0)
             ->all();
     }
 
@@ -67,7 +68,10 @@ final class UsercpLookupRepository extends BaseRepository implements UsercpLooku
             ->orderByDesc('readposts.id')
             ->limit($limit)
             ->get(['topics.id as id', 'topics.userid', 'topics.subject', 'topics.lastpost', 'topics.views'])
-            ->map(fn ($row) => (array) $row)
+            ->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> */
+                return (array) $row;
+            })
             ->all();
     }
 

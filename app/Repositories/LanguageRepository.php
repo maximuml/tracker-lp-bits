@@ -23,7 +23,7 @@ class LanguageRepository extends BaseRepository
             ->where('users.id', $userId)
             ->value('site_lang_folder');
 
-        return $folder ?? 'en';
+        return is_scalar($folder) ? (string) $folder : 'en';
     }
 
     /**
@@ -31,10 +31,12 @@ class LanguageRepository extends BaseRepository
      */
     public function getFolderForId(int $langId, string $default = 'en'): string
     {
-        return Language::query()
+        $folder = Language::query()
             ->where('site_lang', 1)
             ->where('id', $langId)
-            ->value('site_lang_folder') ?? $default;
+            ->value('site_lang_folder');
+
+        return is_scalar($folder) ? (string) $folder : $default;
     }
 
     /**
@@ -48,7 +50,7 @@ class LanguageRepository extends BaseRepository
             ->orderBy('id')
             ->first();
 
-        return (int) ($row->id ?? 0);
+        return $row->id ?? 0;
     }
 
     /**
@@ -68,6 +70,7 @@ class LanguageRepository extends BaseRepository
                 $query->whereIn('site_lang_folder', Language::listEnabled(true));
             }
 
+            /** @var array<int, array<string, mixed>> */
             return $query->get()->toArray();
         });
     }
@@ -77,10 +80,12 @@ class LanguageRepository extends BaseRepository
      */
     public function getGuestId(string $langFolder): int
     {
-        return (int) (Language::query()
+        $id = Language::query()
             ->where('site_lang_folder', $langFolder)
             ->where('site_lang', 1)
-            ->value('id') ?? 6);
+            ->value('id');
+
+        return is_numeric($id) ? (int) $id : 6;
     }
 
     /**

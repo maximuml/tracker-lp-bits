@@ -46,7 +46,7 @@ interface TagRepositoryInterface
     /**
      * @return Builder<Tag>
      */
-    public function createBasicQuery();
+    public function createBasicQuery(): Builder;
 
     /**
      * @param  array<int|string, mixed>  $checked

@@ -20,6 +20,16 @@ use Illuminate\Support\Facades\DB;
  */
 class AttendanceMigrationRepository
 {
+    private static function intVal(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function strVal(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /**
      * 将旧的 1 人 1 天 1 条迁移到新版 1 人一条
      */
@@ -38,15 +48,17 @@ class AttendanceMigrationRepository
                 ->selectRaw('uid, max(id) as id, count(*) as counts')
                 ->forPage($page, $size)
                 ->get();
-            Logger::writeWithContext((string) ("{$logPrefix}, ".QueryLog::last().', count: '.$result->count()), (string) 'info', (bool) false);
+            Logger::writeWithContext((string) ("{$logPrefix}, ".self::strVal(QueryLog::last()).', count: '.$result->count()), (string) 'info', (bool) false);
             if ($result->isEmpty()) {
                 Logger::writeWithContext((string) "{$logPrefix}, no more data...", (string) 'info', (bool) false);
                 break;
             }
             foreach ($result as $row) {
-                $caseWhens[] = sprintf('when %d then %d', (int) $row->id, (int) $row->counts);
-                $idArr[] = (int) $row->id;
-                Logger::writeWithContext((string) sprintf("{$logPrefix}, update user: %s(ID: %s) => %s", $row->uid, $row->id, $row->counts), (string) 'info', (bool) false);
+                $rowId = self::intVal($row->id ?? null);
+                $rowCounts = self::intVal($row->counts ?? null);
+                $caseWhens[] = sprintf('when %d then %d', $rowId, $rowCounts);
+                $idArr[] = $rowId;
+                Logger::writeWithContext((string) sprintf("{$logPrefix}, update user: %s(ID: %s) => %s", self::intVal($row->uid ?? null), $rowId, $rowCounts), (string) 'info', (bool) false);
             }
             $page++;
         }
@@ -76,7 +88,7 @@ class AttendanceMigrationRepository
         $deleteCounts = 0;
         while (true) {
             $rows = $query->forPage($page, $size)->get();
-            $log = 'sql: '.QueryLog::last().', count: '.$rows->count();
+            $log = 'sql: '.self::strVal(QueryLog::last()).', count: '.$rows->count();
             Logger::writeWithContext((string) $log, (string) 'info', (bool) Environment::isConsole());
             if ($rows->isEmpty()) {
                 $log = 'no more data....';
@@ -90,7 +102,8 @@ class AttendanceMigrationRepository
                         ->where('id', '<', $row->max_id)
                         ->limit(10000)
                         ->delete();
-                    $log = "delete: $deleted by sql: ".QueryLog::last();
+                    $deleted = is_int($deleted) ? $deleted : 0;
+                    $log = "delete: $deleted by sql: ".self::strVal(QueryLog::last());
                     $deleteCounts += $deleted;
                     Logger::writeWithContext((string) $log, (string) 'info', (bool) Environment::isConsole());
                 } while ($deleted > 0);
@@ -124,7 +137,7 @@ class AttendanceMigrationRepository
                 $query->where('uid', $uid);
             }
             $result = $query->get();
-            Logger::writeWithContext((string) ("{$logPrefix}, ".QueryLog::last().', count: '.$result->count()), (string) 'info', (bool) Environment::isConsole());
+            Logger::writeWithContext((string) ("{$logPrefix}, ".self::strVal(QueryLog::last()).', count: '.$result->count()), (string) 'info', (bool) Environment::isConsole());
             if ($result->isEmpty()) {
                 Logger::writeWithContext((string) "{$logPrefix}, no more data...", (string) 'info', (bool) false);
                 break;

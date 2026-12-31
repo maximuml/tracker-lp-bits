@@ -38,7 +38,9 @@ final class UserModerationCommentCommand
     {
         $user = User::query()->findOrFail((int) $id);
 
-        return (string) $user->modifyLogs()->orderByDesc('id')->value('content');
+        $content = $user->modifyLogs()->orderByDesc('id')->value('content');
+
+        return is_scalar($content) ? (string) $content : '';
     }
 
     /**
@@ -49,6 +51,10 @@ final class UserModerationCommentCommand
      */
     public function incrementDecrement(User $operator, User $targetUser, $action, $field, $value, $reason = ''): bool
     {
+        $field = is_scalar($field) ? (string) $field : '';
+        $action = is_scalar($action) ? (string) $action : '';
+        $reason = is_scalar($reason) ? (string) $reason : '';
+        $valueAtomic = is_numeric($value) ? (float) $value : 0.0;
         $fieldMap = [
             'uploaded' => 'uploaded',
             'downloaded' => 'downloaded',
@@ -61,15 +67,15 @@ final class UserModerationCommentCommand
         }
         $sourceField = $fieldMap[$field];
         $uid = (int) $targetUser->id;
-        $old = (float) $targetUser->{$sourceField};
-        $valueAtomic = (float) $value;
+        $oldRaw = $targetUser->{$sourceField};
+        $old = is_numeric($oldRaw) ? (float) $oldRaw : 0.0;
         $formatSize = false;
         if (in_array($field, ['uploaded', 'downloaded'])) {
             // Frontend unit: GB
             $valueAtomic = $valueAtomic * 1024 * 1024 * 1024;
             $formatSize = true;
         }
-        $actionEnum = ModerationAction::tryFrom((string) $action);
+        $actionEnum = ModerationAction::tryFrom($action);
         if ($actionEnum === null) {
             throw new \InvalidArgumentException("Invalid action: $action.");
         }

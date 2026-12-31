@@ -36,7 +36,7 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
     {
         $value = Post::query()->orderByDesc('id')->value('id');
 
-        return $value === null ? null : (int) $value;
+        return is_numeric($value) ? (int) $value : null;
     }
 
     public function updateLastCatchup(int $userId, int $lastPostId): bool
@@ -90,12 +90,13 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
             return [];
         }
 
+        /** @var array<int, int> */
         return Post::query()
             ->whereIn('topicid', $topicIds)
             ->selectRaw('topicid, COUNT(*) as cnt')
             ->groupBy('topicid')
             ->pluck('cnt', 'topicid')
-            ->map(fn ($cnt) => (int) $cnt)
+            ->map(fn (mixed $cnt): int => is_numeric($cnt) ? (int) $cnt : 0)
             ->all();
     }
 
@@ -109,6 +110,7 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
             $query->where('userid', $authorId);
         }
 
+        /** @var array<int> */
         return $query->pluck('id')->all();
     }
 
@@ -141,12 +143,13 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
             return [];
         }
 
+        /** @var array<int, int> */
         return Post::query()
             ->whereIn('userid', $userIds)
             ->selectRaw('userid, COUNT(*) as cnt')
             ->groupBy('userid')
             ->pluck('cnt', 'userid')
-            ->map(fn ($cnt) => (int) $cnt)
+            ->map(fn (mixed $cnt): int => is_numeric($cnt) ? (int) $cnt : 0)
             ->all();
     }
 
@@ -210,8 +213,8 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
             ->leftJoin('topics', 'posts.topicid', '=', 'topics.id')
             ->leftJoin('forums', 'topics.forumid', '=', 'forums.id')
             ->where('forums.minclassread', '<=', $minClass)
-            ->where(function ($q) use ($term) {
-                $q->where(function ($sub) use ($term) {
+            ->where(function (Builder $q) use ($term) {
+                $q->where(function (Builder $sub) use ($term) {
                     $sub->where('topics.subject', 'like', $term)->whereColumn('posts.id', 'topics.firstpost');
                 })->orWhere('posts.body', 'like', $term);
             });
@@ -230,7 +233,7 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
             ->groupBy('topics.forumid')
             ->selectRaw('topics.forumid, COUNT(posts.id) AS cnt')
             ->get()
-            ->mapWithKeys(static fn ($row): array => [(int) $row->forumid => (int) $row->cnt])
+            ->mapWithKeys(static fn ($row): array => [(is_numeric($row->forumid ?? null) ? (int) $row->forumid : 0) => (is_numeric($row->cnt ?? null) ? (int) $row->cnt : 0)])
             ->all();
     }
 
@@ -246,6 +249,6 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
             ->orderBy('added', 'desc')
             ->value('id');
 
-        return $postId === null ? null : (int) $postId;
+        return is_numeric($postId) ? (int) $postId : null;
     }
 }

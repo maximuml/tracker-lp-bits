@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\Redis;
  */
 class TorrentPurchaseRepository extends BaseRepository
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
     public const BOUGHT_USER_CACHE_KEY_PREFIX = 'torrent_purchasers';
 
     public const BUY_FAIL_CACHE_KEY_PREFIX = 'torrent_purchase_fails';
@@ -32,8 +37,10 @@ class TorrentPurchaseRepository extends BaseRepository
     /** @param  mixed  $torrentId */
     public function loadBoughtUser($torrentId): int
     {
+        $torrentId = self::toInt($torrentId);
         $size = 500;
         $page = 1;
+        /** @var \Redis $redis */
         $redis = Redis::connection()->client();
         $total = 0;
         while (true) {
@@ -66,7 +73,15 @@ class TorrentPurchaseRepository extends BaseRepository
      */
     public function addBuySuccessCache($uid, $torrentId, $buyLogId): void
     {
-        RedisGuard::attempt(fn () => Redis::connection()->client()->set($this->getBoughtUserCacheKey($torrentId, $uid), 1, ['NX', 'EX' => 86400 * 30]));
+        $uid = self::toInt($uid);
+        $torrentId = self::toInt($torrentId);
+        $buyLogId = self::toInt($buyLogId);
+        RedisGuard::attempt(function () use ($torrentId, $uid) {
+            /** @var \Redis $client */
+            $client = Redis::connection()->client();
+
+            return $client->set($this->getBoughtUserCacheKey($torrentId, $uid), 1, ['NX', 'EX' => 86400 * 30]);
+        });
         $record = Snatch::query()
             ->where('torrentid', $torrentId)
             ->where('userid', $uid)
@@ -88,7 +103,13 @@ class TorrentPurchaseRepository extends BaseRepository
     public function hasBuySuccessCache($uid, $torrentId): bool
     {
         $key = $this->getBoughtUserCacheKey($torrentId, $uid);
-        if (RedisGuard::attempt(static fn () => Redis::connection()->client()->exists($key))) {
+        $exists = RedisGuard::attempt(static function () use ($key) {
+            /** @var \Redis $client */
+            $client = Redis::connection()->client();
+
+            return $client->exists($key);
+        });
+        if ($exists) {
             return true;
         }
 
@@ -140,10 +161,20 @@ class TorrentPurchaseRepository extends BaseRepository
      */
     public function addBuyFailCache($uid, $torrentId): void
     {
-        $key = $this->getBuyFailCacheKey((int) $uid, (int) $torrentId);
-        $result = RedisGuard::attempt(static fn () => Redis::connection()->client()->incr($key));
+        $key = $this->getBuyFailCacheKey(self::toInt($uid), self::toInt($torrentId));
+        $result = RedisGuard::attempt(static function () use ($key) {
+            /** @var \Redis $client */
+            $client = Redis::connection()->client();
+
+            return $client->incr($key);
+        });
         if ($result == 1) {
-            RedisGuard::attempt(static fn () => Redis::connection()->client()->expire($key, 3600));
+            RedisGuard::attempt(static function () use ($key) {
+                /** @var \Redis $client */
+                $client = Redis::connection()->client();
+
+                return $client->expire($key, 3600);
+            });
         }
     }
 
@@ -155,10 +186,18 @@ class TorrentPurchaseRepository extends BaseRepository
      */
     public function getBuyFailCache($uid, $torrentId): int
     {
-        return intval(RedisGuard::attempt(
-            fn () => Redis::connection()->client()->get($this->getBuyFailCacheKey((int) $uid, (int) $torrentId)),
+        $failKey = $this->getBuyFailCacheKey(self::toInt($uid), self::toInt($torrentId));
+        $count = RedisGuard::attempt(
+            static function () use ($failKey) {
+                /** @var \Redis $client */
+                $client = Redis::connection()->client();
+
+                return $client->get($failKey);
+            },
             0,
-        ));
+        );
+
+        return is_numeric($count) ? (int) $count : 0;
     }
 
     /**
@@ -167,7 +206,7 @@ class TorrentPurchaseRepository extends BaseRepository
      */
     public function getBoughtUserCacheKey($torrentId, $userId): string
     {
-        return sprintf('%s:%s:%s', self::BOUGHT_USER_CACHE_KEY_PREFIX, $torrentId, $userId);
+        return sprintf('%s:%s:%s', self::BOUGHT_USER_CACHE_KEY_PREFIX, self::toInt($torrentId), self::toInt($userId));
     }
 
     public function getBuyFailCacheKey(int $userId, int $torrentId): string

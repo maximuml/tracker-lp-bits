@@ -6703,36 +6703,6 @@ parameters:
 			path: app/Repositories/SearchBoxRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\SettingRepository\:\:getAll\(\) should return array\<string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/SettingRepository.php
-
-		-
-			message: '#^Parameter \#1 \$settings of static method App\\Repositories\\SettingRepository\:\:redactSensitive\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/SettingRepository.php
-
-		-
-			message: '#^Parameter \#2 \$key of static method Illuminate\\Support\\Arr\:\:get\(\) expects int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/SettingRepository.php
-
-		-
-			message: '#^Parameter \#2 \$nameAndValue of method App\\Repositories\\SettingRepository\:\:saveBatch\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/SettingRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: array.invalidKey
-			count: 1
-			path: app/Repositories/SettingRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1

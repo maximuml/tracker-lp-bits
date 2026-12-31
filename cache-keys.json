@@ -230,15 +230,15 @@
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 131,
+            "line": 154,
             "op": "write",
-            "family": "all_agent_allows"
+            "family": "var:AgentAllowRepository.php:$cacheKey"
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 247,
+            "line": 268,
             "op": "write",
-            "family": "all_agent_denies"
+            "family": "var:AgentAllowRepository.php:$cacheKey"
         },
         {
             "file": "app/Repositories/BookmarkRepository.php",

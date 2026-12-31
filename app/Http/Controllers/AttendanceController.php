@@ -57,7 +57,7 @@ class AttendanceController extends BasePageController
             );
         }
         $attendance = $repository->attend($uid);
-        if (! $attendance->is_updated) {
+        if (! $attendance->getAttribute('is_updated')) {
             PageResponses::abort(__('attendance.sorry'), __('attendance.already_attended'));
         }
 
@@ -220,7 +220,7 @@ EOP;
             'points' => $attendance->points,
             'days' => $attendance->days,
             'total_days' => $attendance->total_days,
-            'is_updated' => $attendance->is_updated,
+            'is_updated' => $attendance->getAttribute('is_updated'),
         ], 'Attendance recorded');
     }
 }

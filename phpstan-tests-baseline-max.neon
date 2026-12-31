@@ -3649,12 +3649,6 @@ parameters:
 			path: tests/Integration/Repositories/AttachmentRepositoryTest.php
 
 		-
-			message: '#^Cannot call method getAttribute\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Repositories/AttendanceRepositoryTest.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 3

@@ -2533,36 +2533,6 @@ parameters:
 			path: app/Http/Controllers/AttachmentController.php
 
 		-
-			message: '#^Cannot access property \$days on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Cannot access property \$is_updated on mixed\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Cannot access property \$points on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Cannot access property \$total_days on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Cannot access property \$uid on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
@@ -2572,12 +2542,6 @@ parameters:
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Parameter \#5 \$attendance of method App\\Http\\Controllers\\AttendanceController\:\:renderAttendance\(\) expects App\\Models\\Attendance\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
 			path: app/Http/Controllers/AttendanceController.php
 
 		-
@@ -5969,108 +5933,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Binary operation "\+" between mixed and 1 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Binary operation "\-" between mixed and 1 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Binary operation "\." between ''Decrement user…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Binary operation "\." between ''\[ORIGINAL_DATA\]\: '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot access property \$added on mixed\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot access property \$total_days on mixed\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot call method copy\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot call method gte\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot call method startOfDay\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot call method toJson\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot call method update\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Parameter \#1 \$attendance of method App\\Repositories\\AttendanceRepository\:\:getContinuousDays\(\) expects App\\Models\\Attendance, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Parameter \#1 \$date of method Carbon\\Carbon\:\:diffInDays\(\) expects DateTimeInterface\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/AttendanceRepository.php
-
-		-
-			message: '#^Part \$points \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Repositories/AttendanceRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -13507,12 +13369,6 @@ parameters:
 			path: app/ViewModels/Chrome/ChromeNav.php
 
 		-
-			message: '#^Cannot access property \$points on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/ViewModels/Chrome/ChromeUserBar.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 1
@@ -13521,7 +13377,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 15
+			count: 14
 			path: app/ViewModels/Chrome/ChromeUserBar.php
 
 		-

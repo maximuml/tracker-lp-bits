@@ -40,9 +40,11 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
      */
     public function getDownloadUrl($id, array|User $user): string
     {
+        $uid = is_array($user) ? ($user['id'] ?? null) : $user->id;
+
         return sprintf(
             '%s/download?downhash=%s.%s',
-            Url::schemeAndHost(false), is_array($user) ? $user['id'] : $user->id, $this->encryptDownHash($id, $user)
+            Url::schemeAndHost(false), is_scalar($uid) ? (string) $uid : '', $this->encryptDownHash($id, $user)
         );
     }
 
@@ -69,6 +71,7 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
      */
     public function decryptDownHash($downHash, $user)
     {
+        $downHash = is_string($downHash) ? $downHash : '';
         $userInfo = $this->getUserForDownHash($user);
         $keys = $this->buildDownHashVerificationKeys($userInfo['id'], $userInfo['passkey']);
 
@@ -98,8 +101,10 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
             $passkey = $user->passkey;
             $id = (int) $user->id;
         } elseif (is_array($user) && ! empty($user['passkey'])) {
-            $passkey = $user['passkey'];
-            $id = (int) $user['id'];
+            $rawPasskey = $user['passkey'];
+            $passkey = is_scalar($rawPasskey) ? (string) $rawPasskey : '';
+            $rawId = $user['id'] ?? 0;
+            $id = is_numeric($rawId) ? (int) $rawId : 0;
         } elseif (is_scalar($user)) {
             $user = User::query()->findOrFail(intval($user), ['id', 'passkey']);
             $passkey = $user->passkey;
@@ -112,7 +117,7 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
             throw new \InvalidArgumentException('Invalid user: '.json_encode($user));
         }
 
-        return ['id' => $id, 'passkey' => (string) $passkey];
+        return ['id' => $id, 'passkey' => $passkey];
     }
 
     /**
@@ -144,7 +149,8 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
             return TorrentDownloadState::instance()->downHashKeys[$cacheKey];
         }
 
-        $appKey = (string) Env::get('APP_KEY', '');
+        $appKeyEnv = Env::get('APP_KEY', '');
+        $appKey = is_string($appKeyEnv) ? $appKeyEnv : '';
         if ($appKey === '') {
             throw new \RuntimeException('APP_KEY is not configured for downhash');
         }
@@ -171,7 +177,7 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
      */
     public function checkTrackerReportAuthKey($authKey)
     {
-        $arr = explode('|', $authKey);
+        $arr = explode('|', is_string($authKey) ? $authKey : '');
         if (count($arr) != 3) {
             throw new NexusException('Invalid authkey');
         }
@@ -187,10 +193,11 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
      * @param  mixed  $id
      * @param  mixed  $uid
      * @param  mixed  $initializeIfNotExists
-     * @return mixed
      */
-    private function getTrackerReportAuthKeySecret($id, $uid, $initializeIfNotExists = false)
+    private function getTrackerReportAuthKeySecret($id, $uid, $initializeIfNotExists = false): string
     {
+        $id = is_scalar($id) ? (string) $id : '';
+        $uid = is_scalar($uid) ? (string) $uid : '';
         $secret = Cache::remember("torrent_secret_{$uid}_{$id}", 3600, function () use ($id, $uid) {
             return TorrentSecret::query()
                 ->where('uid', $uid)
@@ -247,8 +254,11 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
     {
         $value = $this->buildPiecesHashCacheValue($torrentId, $piecesHash);
 
+        /** @var \Redis $client */
+        $client = Redis::connection()->client();
+
         return RedisGuard::attempt(
-            static fn () => Redis::connection()->client()->hSet(self::PIECES_HASH_CACHE_KEY, $piecesHash, $value),
+            static fn () => $client->hSet(self::PIECES_HASH_CACHE_KEY, $piecesHash, $value),
             false
         );
     }
@@ -260,8 +270,11 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
 
     public function delPiecesHashCache(string $piecesHash): bool|int|\Redis
     {
+        /** @var \Redis $client */
+        $client = Redis::connection()->client();
+
         return RedisGuard::attempt(
-            static fn () => Redis::connection()->client()->hDel(self::PIECES_HASH_CACHE_KEY, $piecesHash),
+            static fn () => $client->hDel(self::PIECES_HASH_CACHE_KEY, $piecesHash),
             false
         );
     }
@@ -279,10 +292,13 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
         if (count($piecesHash) > $maxCount) {
             throw new \InvalidArgumentException("too many pieces hash, must less then $maxCount");
         }
-        $results = RedisGuard::attempt(static function () use ($piecesHash) {
-            $pipe = Redis::connection()->client()->multi(\Redis::PIPELINE);
+        /** @var \Redis $client */
+        $client = Redis::connection()->client();
+        /** @var array<int, mixed> $results */
+        $results = RedisGuard::attempt(static function () use ($piecesHash, $client) {
+            $pipe = $client->multi(\Redis::PIPELINE);
             foreach ($piecesHash as $hash) {
-                $pipe->hGet(self::PIECES_HASH_CACHE_KEY, $hash);
+                $pipe->hGet(self::PIECES_HASH_CACHE_KEY, is_scalar($hash) ? (string) $hash : '');
             }
 
             return $pipe->exec();
@@ -294,7 +310,7 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
                 continue;
             }
             $arr = json_decode($item, true);
-            if (is_array($arr) && isset($arr['torrent_id'], $arr['pieces_hash'])) {
+            if (is_array($arr) && isset($arr['torrent_id'], $arr['pieces_hash']) && (is_string($arr['pieces_hash']) || is_int($arr['pieces_hash']))) {
                 $out[$arr['pieces_hash']] = $arr['torrent_id'];
             } else {
                 Logger::writeWithContext((string) sprintf('%s, invalid item: %s(%s)', $logPrefix, var_export($item, true), gettype($item)), (string) 'info', (bool) false);
@@ -328,7 +344,9 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
                 Logger::writeWithContext((string) "page: {$page}, size: {$size}, no more data...", (string) 'info', (bool) false);
                 break;
             }
-            $pipe = Redis::connection()->client()->multi(\Redis::PIPELINE);
+            /** @var \Redis $pipeClient */
+            $pipeClient = Redis::connection()->client();
+            $pipe = $pipeClient->multi(\Redis::PIPELINE);
             $piecesHashRows = [];
             $currentCount = 0;
             foreach ($list as $item) {
@@ -338,7 +356,9 @@ class TorrentDownloadRepository extends BaseRepository implements TorrentDownloa
                     if (! $piecesHash) {
                         $torrentFile = $torrentDir.$item->id.'.torrent';
                         $loadResult = Bencode::load($torrentFile);
-                        $piecesHash = sha1($loadResult['info']['pieces']);
+                        $info = is_array($loadResult) && is_array($loadResult['info'] ?? null) ? $loadResult['info'] : [];
+                        $piecesRaw = $info['pieces'] ?? '';
+                        $piecesHash = sha1(is_string($piecesRaw) ? $piecesRaw : '');
                         $piecesHashRows[] = [
                             'id' => (int) $item->id,
                             'pieces_hash' => $piecesHash,

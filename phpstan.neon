@@ -1,9 +1,14 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - phpstan-baseline-8.neon
+    - phpstan-baseline-max.neon
 
 parameters:
-    level: 8
+    level: max
+    parallel:
+        # Full-repo analysis at level max exceeds the default 600s worker
+        # timeout on dev boxes; scoped runs don't need this.
+        processTimeout: 3600.0
     paths:
         - app/Auth
         - app/Console

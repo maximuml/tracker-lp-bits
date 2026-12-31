@@ -6235,18 +6235,6 @@ parameters:
 			path: app/Repositories/UserModerationRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\UsercpRepository\:\:getTableIds\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UsercpRepository.php
-
-		-
-			message: '#^Part \$ability \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UsercpRepository.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 7

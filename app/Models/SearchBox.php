@@ -258,8 +258,7 @@ class SearchBox extends NexusModel
         return $result;
     }
 
-    /** @return  mixed */
-    public static function getBrowseMode()
+    public static function getBrowseMode(): int
     {
         return SiteConfig::current()->main->browseCat();
     }

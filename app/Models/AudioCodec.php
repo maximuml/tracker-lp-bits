@@ -26,8 +26,7 @@ class AudioCodec extends NexusModel
     /** @var list<string> */
     protected $fillable = ['name', 'sort_index', 'mode'];
 
-    /** @return  mixed */
-    public static function getLabelName()
+    public static function getLabelName(): string
     {
         return Locale::trans('searchbox.sub_category_audio_codec_label', [], null);
     }

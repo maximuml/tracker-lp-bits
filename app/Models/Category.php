@@ -37,8 +37,7 @@ class Category extends NexusModel
     /** @var list<string> */
     protected $fillable = ['mode', 'name', 'class_name', 'image', 'sort_index', 'icon_id'];
 
-    /** @return  mixed */
-    public static function getLabelName()
+    public static function getLabelName(): string
     {
         return Locale::trans('searchbox.category_label', [], null);
     }

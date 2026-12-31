@@ -536,19 +536,19 @@
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 46,
+            "line": 56,
             "op": "write",
             "family": "passkey_challenge_{\u2026}"
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 62,
+            "line": 72,
             "op": "invalidate",
             "family": "passkey_challenge_{\u2026}"
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 250,
+            "line": 260,
             "op": "write",
             "family": "aaguids"
         },

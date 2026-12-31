@@ -85,9 +85,9 @@ class TorrentApprovalRepository extends BaseRepository
         if (! $user instanceof User) {
             throw new InsufficientPermissionException;
         }
-        $torrentId = (int) $params['torrent_id'];
-        $approvalStatus = (int) $params['approval_status'];
-        $comment = (string) ($params['comment'] ?? '');
+        $torrentId = is_numeric($params['torrent_id'] ?? null) ? (int) $params['torrent_id'] : 0;
+        $approvalStatus = is_numeric($params['approval_status'] ?? null) ? (int) $params['approval_status'] : 0;
+        $comment = is_scalar($params['comment'] ?? null) ? (string) $params['comment'] : '';
         $torrent = Torrent::query()->findOrFail($torrentId, Torrent::$commentFields);
         $lastLog = TorrentOperationLog::query()
             ->where('torrent_id', $torrentId)

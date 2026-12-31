@@ -47,7 +47,7 @@ class UserMetaRepository extends BaseRepository
             });
         }
 
-        return $query->get()->groupBy('meta_key'); // @phpstan-ignore return.type — larastan invariant generics: grouped Eloquent Collection is truthfully a keyed Support Collection of per-key collections
+        return $query->get()->groupBy('meta_key'); // @phpstan-ignore return.type (larastan invariant generics: grouped Eloquent Collection truthfully is a keyed collection of per-key collections)
     }
 
     /**

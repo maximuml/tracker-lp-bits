@@ -57,19 +57,19 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
     /** Swap is a metadata operation — anything longer means trouble. */
     private const SWAP_TIMEOUT = 120;
 
-    /** @var array<int|string, mixed> */
+    /** @var list<string> */
     private static array $filterableAttributes = [
         'id', 'category', 'source', 'medium', 'codec', 'standard', 'processing', 'audiocodec', 'owner',
         'sp_state', 'visible', 'banned', 'approval_status', 'size', 'leechers', 'seeders', 'times_completed', 'added',
     ];
 
-    /** @var array<int|string, mixed> */
+    /** @var list<string> */
     private static array $sortableAttributes = [
         'id', 'name', 'comments', 'added', 'size', 'leechers', 'seeders', 'times_completed', 'owner',
         'pos_state', 'anonymous',
     ];
 
-    /** @var array<int|string, mixed> */
+    /** @var list<string> */
     private static array $intFields = [
         'id', 'category', 'source', 'medium', 'codec', 'standard', 'processing', 'audiocodec', 'owner',
         'sp_state', 'approval_status', 'size', 'leechers', 'seeders', 'times_completed', 'url', 'comments',
@@ -89,9 +89,16 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
     {
         if ($this->client === null) {
             $config = Config::get('nexus.meilisearch', null);
-            $url = sprintf('%s://%s:%s', $config['scheme'], $config['host'], $config['port']);
+            if (! is_array($config)) {
+                throw new NexusException('nexus.meilisearch config is missing or not an array');
+            }
+            $scheme = is_string($config['scheme'] ?? null) ? $config['scheme'] : 'http';
+            $host = is_string($config['host'] ?? null) ? $config['host'] : 'meilisearch';
+            $port = is_int($config['port'] ?? null) ? $config['port'] : 7700;
+            $masterKey = isset($config['master_key']) && is_string($config['master_key']) ? $config['master_key'] : null;
+            $url = sprintf('%s://%s:%s', $scheme, $host, $port);
             Logger::writeWithContext((string) ("get client with url: {$url}"), (string) 'info', (bool) false);
-            $this->client = new Client($url, $config['master_key']);
+            $this->client = new Client($url, $masterKey);
         }
 
         return $this->client;
@@ -102,15 +109,15 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
         return SiteConfig::current()->meiliSearch->enabled();
     }
 
-    /** @return  mixed */
-    public function import()
+    public function import(): int|false
     {
         if (! $this->isEnabled()) {
             return 0;
         }
         $client = $this->getClient();
         $stats = $client->stats();
-        $doSwap = isset($stats['indexes'][self::INDEX_NAME]);
+        $indexes = $stats['indexes'] ?? null;
+        $doSwap = is_array($indexes) && isset($indexes[self::INDEX_NAME]);
         $indexName = $doSwap
             ? self::INDEX_NAME.'_rebuild_'.date('Ymd_His')
             : self::INDEX_NAME;
@@ -126,6 +133,9 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
                 $this->setRebuildIndex($indexName);
             }
             $total = $this->doImportFromDatabase(null, $index);
+            if (! is_int($total)) {
+                throw new NexusException('import returned no document count over an enabled index');
+            }
             if (! $doSwap) {
                 $this->recordRebuildMetrics($startedAt, $total);
 
@@ -152,18 +162,14 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
         }
     }
 
-    /**
-     * @param  mixed  $indexName
-     * @return mixed
-     */
-    private function createIndex($indexName)
+    private function createIndex(string $indexName): Indexes
     {
         $client = $this->getClient();
         $params = [
             'primaryKey' => 'id',
         ];
         $task = $client->createIndex($indexName, $params);
-        $this->assertTaskSucceeded($client, (int) $task['taskUid'], 'createIndex');
+        $this->assertTaskSucceeded($client, self::taskUid($task), 'createIndex');
 
         $index = $client->index($indexName);
         $settings = [
@@ -182,9 +188,35 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
             ],
         ];
         $task = $index->updateSettings($settings);
-        $this->assertTaskSucceeded($client, (int) $task['taskUid'], 'updateSettings');
+        $this->assertTaskSucceeded($client, self::taskUid($task), 'updateSettings');
 
         return $index;
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $task
+     */
+    private static function taskUid(array $task): int
+    {
+        $uid = $task['taskUid'] ?? null;
+        if (! is_int($uid)) {
+            throw new NexusException('meilisearch task response carries no integer taskUid');
+        }
+
+        return $uid;
+    }
+
+    /**
+     * Meilisearch task/status arrays carry mixed values; scalars are
+     * stringified, everything else collapses to the empty string.
+     *
+     * @param  array<int|string, mixed>  $task
+     */
+    private static function scalarString(array $task, string $key): string
+    {
+        $value = $task[$key] ?? '';
+
+        return is_scalar($value) ? (string) $value : '';
     }
 
     /**
@@ -194,21 +226,22 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
     private function assertTaskSucceeded(Client $client, int $taskUid, string $what): void
     {
         $task = $client->waitForTask($taskUid, 120000, 100);
-        $status = (string) ($task['status'] ?? '');
+        $status = self::scalarString($task, 'status');
         if ($status !== 'succeeded') {
             $error = $task['error'] ?? [];
+            $error = is_array($error) ? $error : [];
             throw new NexusException(sprintf(
                 '%s task %d ended %s: %s %s',
                 $what,
                 $taskUid,
                 $status !== '' ? $status : 'unknown',
-                (string) ($error['code'] ?? ''),
-                (string) ($error['message'] ?? ''),
+                self::scalarString($error, 'code'),
+                self::scalarString($error, 'message'),
             ));
         }
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return  list<string> */
     public function getRequiredFields(): array
     {
         return array_values(array_unique(array_merge(
@@ -217,11 +250,9 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
     }
 
     /**
-     * @param  mixed  $id
-     * @param  mixed  $index
-     * @return mixed
+     * @param  int|list<int>|null  $id
      */
-    public function doImportFromDatabase($id = null, $index = null)
+    public function doImportFromDatabase(int|array|null $id = null, ?Indexes $index = null): int|false
     {
         if (! $this->isEnabled() && $index === null) {
             Logger::writeWithContext('Not enabled!', 'info');
@@ -243,7 +274,8 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
             Torrent::query()->select($fields)->whereIn('id', Arr::wrap($id))->orderBy('id')
                 ->chunkById($size, function ($torrents) use ($index, &$total, &$tasks, $id) {
                     $total += $torrents->count();
-                    $this->importBatch($index, $torrents, $tasks, (string) $id);
+                    $label = is_int($id) ? (string) $id : 'ids';
+                    $this->importBatch($index, $torrents, $tasks, $label);
                 });
         } else {
             // Rebuild path: keyset pagination — OFFSET on a live table
@@ -283,8 +315,9 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
         Logger::writeWithContext(sprintf('importing %d records (%s)...', $torrents->count(), $context), 'info');
         $data = $torrents->map->toSearchableArray()->all();
         $result = $index->updateDocuments($data);
-        if (is_array($result) && isset($result['taskUid'])) {
-            $tasks[] = (int) $result['taskUid'];
+        $uid = is_array($result) ? ($result['taskUid'] ?? null) : null;
+        if (is_int($uid)) {
+            $tasks[] = $uid;
         }
     }
 
@@ -306,16 +339,19 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
         $finished = $client->waitForTasks($tasks, $timeoutMs, 100);
 
         $failed = [];
+        /** @var array<int|string, mixed> $task */
         foreach ($finished as $task) {
-            $status = (string) ($task['status'] ?? '');
+            $status = self::scalarString($task, 'status');
             if ($status !== 'succeeded') {
                 $error = $task['error'] ?? [];
+                $error = is_array($error) ? $error : [];
+                $uidValue = $task['uid'] ?? 0;
                 $failed[] = sprintf(
                     'task %d %s (%s %s)',
-                    (int) ($task['uid'] ?? 0),
+                    is_int($uidValue) ? $uidValue : 0,
                     $status !== '' ? $status : 'unknown',
-                    (string) ($error['code'] ?? ''),
-                    (string) ($error['message'] ?? ''),
+                    self::scalarString($error, 'code'),
+                    self::scalarString($error, 'message'),
                 );
             }
         }
@@ -332,7 +368,8 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
     private function assertIndexReady(Indexes $index, int $sent): void
     {
         $stats = $index->stats();
-        $documents = (int) ($stats['numberOfDocuments'] ?? 0);
+        $documentsRaw = $stats['numberOfDocuments'] ?? 0;
+        $documents = is_int($documentsRaw) ? $documentsRaw : 0;
         if ($documents < $sent) {
             throw new NexusException(sprintf(
                 'import incomplete: sent %d documents but index holds %d',
@@ -365,23 +402,24 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
     private function swapAndWait(Client $client, string $indexName): void
     {
         $swapResult = $client->swapIndexes([[self::INDEX_NAME, $indexName]]);
-        $taskUid = (int) $swapResult['taskUid'];
+        $taskUid = self::taskUid($swapResult);
         $deadline = time() + self::SWAP_TIMEOUT;
         while (true) {
             sleep(self::SWAP_POLL_INTERVAL);
             $task = $client->getTask($taskUid);
-            $status = (string) ($task['status'] ?? '');
+            $status = self::scalarString($task, 'status');
             if ($status === 'succeeded') {
                 return;
             }
             if ($status === 'failed' || $status === 'canceled') {
                 $error = $task['error'] ?? [];
+                $error = is_array($error) ? $error : [];
                 throw new NexusException(sprintf(
                     'swap task %d %s: %s %s',
                     $taskUid,
                     $status,
-                    (string) ($error['code'] ?? ''),
-                    (string) ($error['message'] ?? ''),
+                    self::scalarString($error, 'code'),
+                    self::scalarString($error, 'message'),
                 ));
             }
             if (time() > $deadline) {
@@ -553,12 +591,7 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
         return $this->getClient()->index(self::INDEX_NAME);
     }
 
-    /**
-     * @param  mixed  $field
-     * @param  mixed  $value
-     * @return mixed
-     */
-    public function formatValueForMeili($field, $value)
+    public function formatValueForMeili(string $field, mixed $value): int|string|false
     {
         // Yes/no enums must be resolved before any numeric cast so that a value
         // like 'yes' is not accidentally run through intval() and stored as 0.
@@ -570,20 +603,20 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
             return $value == 'yes' || $value == 1 ? 1 : 0;
         }
         if (in_array($field, self::$intFields)) {
-            return intval($value);
+            return is_scalar($value) ? intval($value) : 0;
         }
         if (in_array($field, self::$timestampFields)) {
-            return strtotime((string) $value);
+            return strtotime(is_scalar($value) ? (string) $value : '');
         }
 
-        return strval($value);
+        return is_scalar($value) ? strval($value) : '';
     }
 
     /**
-     * @param  mixed  $id
+     * @param  int|list<int>  $id
      * @return mixed
      */
-    public function deleteDocuments($id)
+    public function deleteDocuments(int|array $id)
     {
         if ($this->isEnabled()) {
             $this->mirrorDeleteToRebuildIndex(Arr::wrap($id));

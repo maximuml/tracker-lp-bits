@@ -5947,24 +5947,6 @@ parameters:
 			path: app/Repositories/ForumModRepository.php
 
 		-
-			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Query\\Builder\:\:where\(\) expects array\<int\|string, mixed\>\|Closure\|Illuminate\\Contracts\\Database\\Query\\Expression\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/FriendsRepository.php
-
-		-
-			message: '#^Parameter \#1 \$table of static method Illuminate\\Database\\Connection\:\:table\(\) expects Closure\|Illuminate\\Contracts\\Database\\Query\\Expression\|Illuminate\\Database\\Query\\Builder\|string\|UnitEnum, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Repositories/FriendsRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: array.invalidKey
-			count: 1
-			path: app/Repositories/FriendsRepository.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2

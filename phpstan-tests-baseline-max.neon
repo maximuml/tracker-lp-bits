@@ -1363,12 +1363,6 @@ parameters:
 			path: tests/Feature/CoreTrackerTest.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: tests/Feature/CoreTrackerTest.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
@@ -1720,12 +1714,6 @@ parameters:
 			message: '#^Binary operation "\." between ''/web/sendmessage…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
-			path: tests/Feature/ModernPagesChromeTest.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
 			path: tests/Feature/ModernPagesChromeTest.php
 
 		-
@@ -2206,12 +2194,6 @@ parameters:
 			message: '#^Cannot access offset 0 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
-			path: tests/Feature/TorrentApiPrivacyTest.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
 			path: tests/Feature/TorrentApiPrivacyTest.php
 
 		-
@@ -4091,12 +4073,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: tests/Integration/Repositories/MeiliSearchRebuildTest.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_unique expects an array of values castable to string, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Repositories/MeiliSearchRepositoryTest.php
 
 		-
 			message: '#^Binary operation "\." between ''user_'' and mixed results in an error\.$#'

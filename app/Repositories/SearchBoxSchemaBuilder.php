@@ -20,6 +20,16 @@ use Illuminate\Support\Facades\DB;
  */
 class SearchBoxSchemaBuilder
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     public function __construct(
         private readonly TagRepositoryInterface $tagRepository,
     ) {}
@@ -31,16 +41,18 @@ class SearchBoxSchemaBuilder
     public function renderTaxonomySelect($searchBox, array $torrentInfo = []): SafeHtml
     {
         if (! $searchBox instanceof SearchBox) {
-            $searchBox = SearchBox::get(intval($searchBox));
+            $searchBox = SearchBox::get(self::toInt($searchBox));
         }
         if (! $searchBox instanceof SearchBox) {
             return SafeHtml::fromPlainText('');
         }
         $results = [];
         // Keep the order
-        if (! empty($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS])) {
-            foreach ($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] as $taxonomy) {
-                $select = $this->buildTaxonomySelect($searchBox, $taxonomy['torrent_field'], $torrentInfo);
+        $taxonomyLabels = $searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] ?? null;
+        if (is_array($taxonomyLabels) && $taxonomyLabels !== []) {
+            foreach ($taxonomyLabels as $taxonomy) {
+                $torrentField = is_array($taxonomy) ? self::toStr($taxonomy['torrent_field'] ?? null) : '';
+                $select = $this->buildTaxonomySelect($searchBox, $torrentField, $torrentInfo);
                 if ($select) {
                     $results[] = $select;
                 }
@@ -65,16 +77,18 @@ class SearchBoxSchemaBuilder
     public function listTaxonomyInfo($searchBox, array $torrentWithTaxonomy): array
     {
         if (! $searchBox instanceof SearchBox) {
-            $searchBox = SearchBox::get(intval($searchBox));
+            $searchBox = SearchBox::get(self::toInt($searchBox));
         }
         if (! $searchBox instanceof SearchBox) {
             return [];
         }
         $results = [];
         // Keep the order
-        if (! empty($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS])) {
-            foreach ($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] as $item) {
-                $taxonomy = $this->getTaxonomyInfo($searchBox, $torrentWithTaxonomy, $item['torrent_field']);
+        $taxonomyLabels = $searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] ?? null;
+        if (is_array($taxonomyLabels) && $taxonomyLabels !== []) {
+            foreach ($taxonomyLabels as $item) {
+                $torrentField = is_array($item) ? self::toStr($item['torrent_field'] ?? null) : '';
+                $taxonomy = $this->getTaxonomyInfo($searchBox, $torrentWithTaxonomy, $torrentField);
                 if ($taxonomy) {
                     $results[] = $taxonomy;
                 }
@@ -93,10 +107,9 @@ class SearchBoxSchemaBuilder
 
     /**
      * @param  array<int|string, mixed>  $torrentWithTaxonomy
-     * @param  mixed  $torrentField
      * @return array<int|string, mixed>|null
      */
-    private function getTaxonomyInfo(SearchBox $searchBox, array $torrentWithTaxonomy, $torrentField)
+    private function getTaxonomyInfo(SearchBox $searchBox, array $torrentWithTaxonomy, string $torrentField)
     {
         if (! isset(SearchBox::$taxonomies[$torrentField])) {
             return null;
@@ -115,11 +128,9 @@ class SearchBoxSchemaBuilder
     }
 
     /**
-     * @param  mixed  $torrentField
      * @param  array<int|string, mixed>  $torrentInfo
-     * @return mixed
      */
-    private function buildTaxonomySelect(SearchBox $searchBox, $torrentField, array $torrentInfo)
+    private function buildTaxonomySelect(SearchBox $searchBox, string $torrentField, array $torrentInfo): SafeHtml|string
     {
         if (! isset(SearchBox::$taxonomies[$torrentField])) {
             return '';
@@ -139,7 +150,7 @@ class SearchBoxSchemaBuilder
             foreach ($list as $item) {
                 $options[] = [
                     'value' => $item->id,
-                    'label' => (string) $item->name,
+                    'label' => self::toStr($item->name ?? null),
                     'selected' => isset($torrentInfo[$torrentField]) && $torrentInfo[$torrentField] == $item->id,
                 ];
             }
@@ -151,6 +162,8 @@ class SearchBoxSchemaBuilder
                 'options' => $options,
             ]);
         }
+
+        return '';
     }
 
     /**
@@ -160,16 +173,18 @@ class SearchBoxSchemaBuilder
     public function listTaxonomyFormSchema($searchBox): array
     {
         if (! $searchBox instanceof SearchBox) {
-            $searchBox = SearchBox::get(intval($searchBox));
+            $searchBox = SearchBox::get(self::toInt($searchBox));
         }
         if (! $searchBox instanceof SearchBox) {
             return [];
         }
         $results = [];
         // Keep the order
-        if (! empty($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS])) {
-            foreach ($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] as $taxonomy) {
-                $select = $this->buildTaxonomyFormSchema($searchBox, $taxonomy['torrent_field']);
+        $taxonomyLabels = $searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] ?? null;
+        if (is_array($taxonomyLabels) && $taxonomyLabels !== []) {
+            foreach ($taxonomyLabels as $taxonomy) {
+                $torrentField = is_array($taxonomy) ? self::toStr($taxonomy['torrent_field'] ?? null) : '';
+                $select = $this->buildTaxonomyFormSchema($searchBox, $torrentField);
                 if ($select) {
                     $results[] = $select;
                 }
@@ -186,24 +201,25 @@ class SearchBoxSchemaBuilder
         return $results;
     }
 
-    /**
-     * @param  mixed  $torrentField
-     * @return mixed
-     */
-    private function buildTaxonomyFormSchema(SearchBox $searchBox, $torrentField)
+    private function buildTaxonomyFormSchema(SearchBox $searchBox, string $torrentField): ?Forms\Components\Select
     {
         if (! isset(SearchBox::$taxonomies[$torrentField])) {
             return null;
         }
         $searchBoxId = $searchBox->id;
         $searchBoxField = 'show'.$torrentField;
-        $name = sprintf('%s.%s', $torrentField, $searchBoxId);
+        $name = sprintf('%s.%s', $torrentField, self::toStr($searchBoxId));
         if ($searchBox->showsubcat && $searchBox->{$searchBoxField}) {
             $items = SearchBox::listTaxonomyItems($searchBox, $torrentField);
 
+            /** @var array<int|string, string> $taxonomyOptions */
+            $taxonomyOptions = $items->pluck('name', 'id')->all();
+
             return Forms\Components\Select::make($name)
-                ->options($items->pluck('name', 'id')->all())
-                ->label($searchBox->getTaxonomyLabel($torrentField));
+                ->options($taxonomyOptions)
+                ->label(self::toStr($searchBox->getTaxonomyLabel($torrentField)));
         }
+
+        return null;
     }
 }

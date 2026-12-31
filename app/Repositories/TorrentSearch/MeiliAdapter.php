@@ -25,9 +25,9 @@ final class MeiliAdapter
      * Execute a MeiliSearch query.
      *
      * @param  array<string, mixed>  $searchParams
-     * @return mixed Result with `total` and `list` keys (mirrors MeiliSearchRepository::search)
+     * @return array{total: int, list: list<array<string, mixed>>} Result with `total` and `list` keys (mirrors MeiliSearchRepository::search)
      */
-    public function search(array $searchParams, mixed $userId): mixed
+    public function search(array $searchParams, mixed $userId): array
     {
         return $this->meiliSearchRepository->search($searchParams, $userId);
     }

@@ -8623,12 +8623,6 @@ parameters:
 			path: app/Repositories/UserListingRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\UserMetaRepository\:\:listMetas\(\) should return Illuminate\\Support\\Collection\<\(int\|string\), mixed\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\UserMeta\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UserMetaRepository.php
-
-		-
 			message: '#^Cannot call method from\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1

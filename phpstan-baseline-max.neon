@@ -6142,30 +6142,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
-			path: app/Repositories/LogRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\LogRepository\:\:deleteOldCheaters\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/LogRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\LogRepository\:\:findRecentCheaterId\(\) should return int\|string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/LogRepository.php
-
-		-
-			message: '#^Part \$filters\[''query''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 9
-			path: app/Repositories/LogRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
 			path: app/Repositories/MailboxRepository.php
 
 		-

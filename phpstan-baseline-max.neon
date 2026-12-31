@@ -6427,36 +6427,6 @@ parameters:
 			path: app/Repositories/RuleRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/SearchBoxRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\SearchBoxRepository\:\:getAllRows\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/SearchBoxRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\SearchBoxRepository\:\:getTaxonomyList\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/SearchBoxRepository.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/SearchBoxRepository.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/SearchBoxRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1

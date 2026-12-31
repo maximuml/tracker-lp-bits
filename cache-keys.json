@@ -458,7 +458,7 @@
         },
         {
             "file": "app/Repositories/SearchBoxRepository.php",
-            "line": 151,
+            "line": 155,
             "op": "invalidate",
             "family": "category_list_mode_{\u2026}"
         },

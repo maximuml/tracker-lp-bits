@@ -46,15 +46,16 @@ class SearchBoxRepository extends BaseRepository implements SearchBoxRepositoryI
     public function getAllRows(): array
     {
         $rows = [];
-        foreach (DB::table('searchbox')->orderBy('id')->get() as $row) {
-            $row = (array) $row;
-            if (isset($row['extra'])) {
+        foreach (DB::table('searchbox')->orderBy('id')->get() as $rawRow) {
+            /** @var array<string, mixed> $row */
+            $row = (array) $rawRow;
+            if (isset($row['extra']) && is_string($row['extra'])) {
                 $row['extra'] = json_decode($row['extra'], true);
             }
-            if (isset($row['section_name'])) {
+            if (isset($row['section_name']) && is_string($row['section_name'])) {
                 $row['section_name'] = json_decode($row['section_name'], true);
             }
-            $rows[(int) $row['id']] = $row;
+            $rows[is_numeric($row['id'] ?? null) ? (int) $row['id'] : 0] = $row;
         }
 
         return $rows;
@@ -82,7 +83,10 @@ class SearchBoxRepository extends BaseRepository implements SearchBoxRepositoryI
      */
     public function getTaxonomyList(string $tableName, int $mode): array
     {
-        return $this->getTaxonomyRows($tableName, $mode)->map(fn ($row) => (array) $row)->all();
+        return $this->getTaxonomyRows($tableName, $mode)->map(function (\stdClass $row): array {
+            /** @var array<string, mixed> */
+            return (array) $row;
+        })->all();
     }
 
     /**
@@ -254,7 +258,7 @@ class SearchBoxRepository extends BaseRepository implements SearchBoxRepositoryI
      */
     public function getOrderedIds(): array
     {
-        return array_values(array_map('intval', SearchBox::query()->orderBy('id')->pluck('id')->all()));
+        return array_values(array_map(fn (mixed $v): int => is_numeric($v) ? (int) $v : 0, SearchBox::query()->orderBy('id')->pluck('id')->all()));
     }
 
     public function findForCategoryTable(int|string $mode): SearchBox

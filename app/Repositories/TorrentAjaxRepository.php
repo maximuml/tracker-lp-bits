@@ -27,6 +27,16 @@ use Meilisearch\Exceptions\CommunicationException;
 
 final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     public function __construct(
         private readonly MeiliSearchRepositoryInterface $meiliSearchRepository,
         private readonly TorrentModerationRepository $torrentModerationRepository,
@@ -71,7 +81,8 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
             ->limit($rpp)
             ->get();
 
-        $snatchUserIds = $snatchedRows->pluck('userid')->filter()->unique()->map('intval')->all();
+        /** @var array<int, int> $snatchUserIds */
+        $snatchUserIds = array_values($snatchedRows->pluck('userid')->filter()->unique()->map(fn (mixed $v): int => self::toInt($v))->all());
         if ($snatchUserIds !== []) {
             UserDisplay::preload($snatchUserIds);
         }
@@ -82,7 +93,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
             'count' => $count,
             'pagertop' => $pager[0],
             'pagerbottom' => $pager[1],
-            'pager' => $pager[6] ?? [],
+            'pager' => $pager[6],
             'snatchedRows' => $snatchedRows,
         ];
     }
@@ -102,9 +113,9 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
         $cached = Cache::get($cacheKey);
         if (is_array($cached) && count($cached) === 3) {
             return [
-                (string) ($cached[0] ?? $searchstr),
-                array_values((array) ($cached[1] ?? [])),
-                array_values(array_map('intval', (array) ($cached[2] ?? []))),
+                isset($cached[0]) && is_scalar($cached[0]) ? (string) $cached[0] : $searchstr,
+                array_values(array_map(fn (mixed $v): string => self::toStr($v), is_array($cached[1] ?? null) ? $cached[1] : [])),
+                array_values(array_map(fn (mixed $v): int => self::toInt($v), is_array($cached[2] ?? null) ? $cached[2] : [])),
             ];
         }
 
@@ -118,8 +129,8 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
             ->get();
 
         foreach ($rows as $row) {
-            $result[1][] = (string) $row->suggest;
-            $result[2][] = (int) $row->count;
+            $result[1][] = self::toStr($row->suggest ?? null);
+            $result[2][] = self::toInt($row->count ?? null);
         }
 
         Cache::put($cacheKey, $result, now()->addMinutes(10));
@@ -165,7 +176,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
         $seeders = [];
         $leechers = [];
         foreach ($peerRows as $subrow) {
-            if ((int) $subrow['seeder'] === 1) {
+            if (self::toInt($subrow['seeder'] ?? null) === 1) {
                 $seeders[] = $subrow;
             } else {
                 $leechers[] = $subrow;
@@ -185,7 +196,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
         $torrentArr['leechers'] = $leechersCount;
 
         $allPeers = array_merge($seeders, $leechers);
-        $userIds = array_unique(array_filter(array_column($allPeers, 'userid')));
+        $userIds = array_unique(array_map(fn (mixed $v): int => self::toInt($v), array_filter(array_column($allPeers, 'userid'))));
 
         if ($userIds !== []) {
             UserDisplay::preload($userIds);
@@ -193,15 +204,15 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
 
         $privacyData = [];
         foreach ($userIds as $uid) {
-            $row = UserDisplay::row((int) $uid);
-            $privacyData[$uid] = is_array($row) ? (string) ($row['privacy'] ?? '') : '';
+            $row = UserDisplay::row($uid);
+            $privacyData[$uid] = is_array($row) ? self::toStr($row['privacy'] ?? null) : '';
         }
 
         $peerIpInfo = [];
         $locationMap = [];
         foreach (array_merge($seeders, $leechers) as $peer) {
-            $peerId = (int) $peer['id'];
-            $ips = array_filter([$peer['ipv4'] ?? '', $peer['ipv6'] ?? '']);
+            $peerId = self::toInt($peer['id'] ?? null);
+            $ips = array_filter(array_map(fn (mixed $v): string => self::toStr($v), [$peer['ipv4'] ?? '', $peer['ipv6'] ?? '']));
             $peerIpInfo[$peerId] = [];
             foreach ($ips as $ip) {
                 if (! isset($locationMap[$ip])) {
@@ -218,7 +229,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
 
         $usernameHtmlMap = [];
         foreach ($userIds as $uid) {
-            $usernameHtmlMap[(int) $uid] = UserDisplay::username((int) $uid, false, true, true, true);
+            $usernameHtmlMap[$uid] = UserDisplay::username($uid, false, true, true, true);
         }
 
         $enablelocationTweak = SiteConfig::current()->tweak->enableLocation();
@@ -290,7 +301,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
             'total_size' => $totalSize,
             'pagertop' => $pager[0],
             'pagerbottom' => $pager[1],
-            'pager' => $pager[6] ?? [],
+            'pager' => $pager[6],
             'torrentRep' => $this->torrentModerationRepository,
             'seedTimeAndUploaded' => $seedTimeAndUploaded,
         ];
@@ -394,6 +405,7 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
      */
     public function listFinishedSnatchersForReseed(int $torrentId): array
     {
+        /** @var list<array<string, mixed>> */
         return array_values(DB::table('snatched')
             ->join('users', 'snatched.userid', '=', 'users.id')
             ->join('torrents', 'snatched.torrentid', '=', 'torrents.id')
@@ -417,6 +429,11 @@ final class TorrentAjaxRepository implements TorrentAjaxRepositoryInterface
             ->orderBy('id', 'desc')
             ->first();
 
-        return $row === null ? null : (array) $row;
+        if ($row === null) {
+            return null;
+        }
+
+        /** @var array<string, mixed> */
+        return (array) $row;
     }
 }

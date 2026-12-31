@@ -6328,30 +6328,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\StyleRepository\:\:highlightColor\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\StyleRepository\:\:queryAll\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
 			path: app/Repositories/TokenRepository.php
 
 		-

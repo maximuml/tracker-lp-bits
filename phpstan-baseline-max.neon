@@ -5875,54 +5875,6 @@ parameters:
 			path: app/Repositories/AttachmentRepository.php
 
 		-
-			message: '#^Binary operation "\+\=" between \(float\|int\) and mixed results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Binary operation "\." between ''sql\: '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
-			message: '#^Part \$deleted \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/AttendanceMigrationRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
@@ -6397,54 +6349,6 @@ parameters:
 			path: app/Repositories/NewsRepository.php
 
 		-
-			message: '#^Cannot access property \$comment on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
-			message: '#^Cannot access property \$pm on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
-			message: '#^Cannot access property \$shout on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
-			message: '#^Cannot access property \$staff on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
-			message: '#^Cannot access property \$topic_reply on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 10
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\NotificationFeedRepository\:\:newCommentsOnOwnTorrents\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\NotificationFeedRepository\:\:newPostsInOwnTopics\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/NotificationFeedRepository.php
-
-		-
 			message: '#^Cannot call method from\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -6473,54 +6377,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/OfferCommentRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:deleteMany\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:getLegacyList\(\) should return array\{count\: int, rows\: Illuminate\\Support\\Collection\<int, stdClass\>\} but returns array\{count\: int, rows\: Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:getOfferName\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:getUsername\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:pluckAllowedBefore\(\) should return array\<string, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:pluckNotAllowedAddedBefore\(\) should return array\<string, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforums\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
@@ -6599,48 +6455,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/PostLookupRepository.php
-
-		-
-			message: '#^Cannot call method orWhere\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/PostRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/PostRepository.php
-
-		-
-			message: '#^Cannot call method whereColumn\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/PostRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 6
-			path: app/Repositories/PostRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\PostRepository\:\:countTopicPostsBatch\(\) should return array\<int, int\> but returns array\<int\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/PostRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\PostRepository\:\:countUserPostsBatch\(\) should return array\<int, int\> but returns array\<int\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/PostRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\PostRepository\:\:getTopicPostIds\(\) should return array\<int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/PostRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
@@ -6829,42 +6643,6 @@ parameters:
 			path: app/Repositories/TopicReadStateRepository.php
 
 		-
-			message: '#^Cannot call method on\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicRepository\:\:getLastTopicsByForums\(\) should return array\<int, App\\Models\\Topic\> but returns array\<App\\Models\\Topic\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicRepository\:\:getTopicForumId\(\) should return int\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicRepository\:\:getTopicSubject\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\Topten\\SectionQueries\:\:toArray\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6887,126 +6665,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Repositories/TorrentApprovalRepository.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Repositories/TorrentListingRepository.php
-
-		-
-			message: '#^Cannot call method on\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TorrentListingRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TorrentListingRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/TorrentListingRepository.php
-
-		-
-			message: '#^Parameter \#1 \$value of method Illuminate\\Database\\Query\\Builder\:\:limit\(\) expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/TorrentListingRepository.php
-
-		-
-			message: '#^Parameter \#1 \$value of method Illuminate\\Database\\Query\\Builder\:\:offset\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/TorrentListingRepository.php
-
-		-
-			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/TorrentListingRepository.php
-
-		-
-			message: '#^Cannot call method exists\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Cannot call method expire\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Cannot call method incr\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Part \$buyLogId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Part \$torrentId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Part \$uid \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
-
-		-
-			message: '#^Property App\\Models\\Snatch\:\:\$buy_log_id \(int\) does not accept mixed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Repositories/TorrentPurchaseRepository.php
 
 		-
 			message: '#^Binary operation "\." between ''User '' and mixed results in an error\.$#'
@@ -7043,42 +6701,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Repositories/TorrentSearch/SortingBuilder.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Repositories/TorrentSearch/TaxonomySelectionParser.php
-
-		-
-			message: '#^Binary operation "\." between string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Repositories/TorrentSearch/TaxonomySelectionParser.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/TorrentSearch/TaxonomySelectionParser.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/TorrentSearch/TaxonomySelectionParser.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 8
-			path: app/Repositories/TorrentSearch/TaxonomySelectionParser.php
-
-		-
-			message: '#^Part \$item\[''id''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Repositories/TorrentSearch/TaxonomySelectionParser.php
 
 		-
 			message: '#^Method App\\Repositories\\UserAccountRepository\:\:pluckIdsByUsernameLike\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
@@ -7169,42 +6791,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: app/Repositories/UserModerationAccountCommand.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Part \$field \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Part \$reason \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
 
 		-
 			message: '#^Part \$deleted \(mixed\) of encapsed string cannot be cast to string\.$#'

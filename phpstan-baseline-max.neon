@@ -6349,24 +6349,6 @@ parameters:
 			path: app/Repositories/StyleRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/TokenRepository.php
-
-		-
-			message: '#^Part \$permission \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/TokenRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Repositories/TokenRepository.php
-
-		-
 			message: '#^Cannot call method from\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1

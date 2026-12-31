@@ -20,6 +20,16 @@ use App\Support\Time;
  */
 final class QueryBuilder
 {
+    private static function strVal(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    private static function intVal(mixed $value): int
+    {
+        return is_scalar($value) || $value === null ? intval($value) : 0;
+    }
+
     /**
      * Assemble the final SQL where string, bindings, and listing options.
      *
@@ -82,7 +92,7 @@ final class QueryBuilder
             // require limit in some category
             $wherecatina = $allCategoryId;
         }
-        $wherecatina = is_array($wherecatina) ? $wherecatina : [];
+        $wherecatina = is_array($wherecatina) ? array_map(fn (mixed $v): int => self::intVal($v), array_values($wherecatina)) : [];
 
         if (count($wherecatina) > 1) {
             $wherecatin = implode(',', $wherecatina);
@@ -148,7 +158,7 @@ final class QueryBuilder
             } else {
                 $notnewword = 'notnewword=1&';
             }
-            $search_mode = intval($searchParams['search_mode'] ?? SearchBox::getDefaultSearchMode());
+            $search_mode = self::intVal($searchParams['search_mode'] ?? SearchBox::getDefaultSearchMode());
             /**
              * Deprecated search mode: 1(OR)
              *
@@ -156,10 +166,10 @@ final class QueryBuilder
              */
             if (! in_array($search_mode, [0, 2])) {
                 $search_mode = 0;
-                Log::writeWithContext('User '.($CURUSER['username'] ?? '').','.($CURUSER['ip'] ?? '').' is hacking search_mode field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
+                Log::writeWithContext('User '.self::strVal($CURUSER['username'] ?? '').','.self::strVal($CURUSER['ip'] ?? '').' is hacking search_mode field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
             }
 
-            $search_area = intval($searchParams['search_area'] ?? 0);
+            $search_area = self::intVal($searchParams['search_area'] ?? 0);
 
             $likePatterns = [];
             $searchTerm = addcslashes(trim($searchstr_raw), '%_\\');
@@ -210,7 +220,7 @@ final class QueryBuilder
                 } else {
                     // only show normal torrents and anonymous torrents from himself
                     $sql = "(({$likeSql} AND torrents.anonymous = 0) OR ({$likeSql} AND torrents.anonymous = 1 AND users.id = ?))";
-                    $this->pushWhere($wherea, $whereBindings, $sql, array_merge($likePatterns, $likePatterns, [(int) $CURUSER['id']]));
+                    $this->pushWhere($wherea, $whereBindings, $sql, array_merge($likePatterns, $likePatterns, [self::intVal($CURUSER['id'])]));
                 }
             } else {
                 if (empty($likePatterns)) {
@@ -220,7 +230,7 @@ final class QueryBuilder
 
                 if ($search_area !== 0 && $search_area !== 1) {
                     $search_area = 0;
-                    Log::writeWithContext('User '.($CURUSER['username'] ?? '').','.($CURUSER['ip'] ?? '').' is hacking search_area field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
+                    Log::writeWithContext('User '.self::strVal($CURUSER['username'] ?? '').','.self::strVal($CURUSER['ip'] ?? '').' is hacking search_area field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
                 }
 
                 $this->pushWhere($wherea, $whereBindings, '('.implode($ANDOR, $likeClauses).')', $likePatterns);
@@ -277,15 +287,16 @@ final class QueryBuilder
         $this->addNumericRange($wherea, $whereBindings, $searchParams, $addparam, 'times_completed');
 
         if (isset($searchParams['added_begin']) && ! empty($searchParams['added_begin'])) {
-            $this->pushWhere($wherea, $whereBindings, 'torrents.added >= ?', [(string) $searchParams['added_begin']]);
-            $addparam .= 'added_begin='.$searchParams['added_begin'].'&';
+            $addedBegin = self::strVal($searchParams['added_begin']);
+            $this->pushWhere($wherea, $whereBindings, 'torrents.added >= ?', [$addedBegin]);
+            $addparam .= 'added_begin='.$addedBegin.'&';
         }
         if (isset($searchParams['added_end']) && ! empty($searchParams['added_end'])) {
             $addedEnd = Time::tryParse($searchParams['added_end']);
             if ($addedEnd !== null) {
                 $this->pushWhere($wherea, $whereBindings, 'torrents.added <= ?', [$addedEnd->endOfDay()->toDateTimeString()]);
             }
-            $addparam .= 'added_end='.$searchParams['added_end'].'&';
+            $addparam .= 'added_end='.self::strVal($searchParams['added_end']).'&';
         }
 
         $where = implode(' AND ', $wherea);
@@ -318,7 +329,7 @@ final class QueryBuilder
             $where .= ($where ? ' AND ' : '').implode(' AND ', $whereothera);
         }
 
-        $tagId = intval($searchParams['tag_id'] ?? 0);
+        $tagId = self::intVal($searchParams['tag_id'] ?? 0);
         if ($tagId > 0) {
             $addparam .= "tag_id={$tagId}&";
         }

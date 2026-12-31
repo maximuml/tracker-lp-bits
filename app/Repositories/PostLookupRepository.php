@@ -50,8 +50,9 @@ class PostLookupRepository extends BaseRepository
         if (! $post) {
             return null;
         }
-        $topicid = (int) $post->topicid;
-        $firstpost = (int) Post::query()->where('topicid', $topicid)->min('id');
+        $topicid = is_numeric($post->topicid ?? null) ? (int) $post->topicid : 0;
+        $minId = Post::query()->where('topicid', $topicid)->min('id');
+        $firstpost = is_numeric($minId) ? (int) $minId : 0;
         $topic = Topic::query()->where('id', $topicid)->first(['subject']);
 
         return [
@@ -90,9 +91,10 @@ class PostLookupRepository extends BaseRepository
         if (! $post) {
             return null;
         }
-        $topicid = (int) $post->topicid;
+        $topicid = is_numeric($post->topicid ?? null) ? (int) $post->topicid : 0;
         $topic = Topic::query()->where('id', $topicid)->first(['forumid']);
-        $firstpost = (int) Post::query()->where('topicid', $topicid)->min('id');
+        $minId = Post::query()->where('topicid', $topicid)->min('id');
+        $firstpost = is_numeric($minId) ? (int) $minId : 0;
 
         return [
             'topicid' => $topicid,
@@ -113,11 +115,13 @@ class PostLookupRepository extends BaseRepository
 
     public function getPreviousPostId(int $topicid, int $postid): ?int
     {
-        return Post::query()
+        $id = Post::query()
             ->where('topicid', $topicid)
             ->where('id', '<', $postid)
             ->orderByDesc('id')
             ->value('id');
+
+        return is_numeric($id) ? (int) $id : null;
     }
 
     public function getPostOrFail(int $id): Post
@@ -147,6 +151,7 @@ class PostLookupRepository extends BaseRepository
             return [];
         }
 
+        /** @var array<int, array<string, mixed>> */
         return Post::query()
             ->whereIn('id', $ids)
             ->get()

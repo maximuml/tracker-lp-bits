@@ -3979,6 +3979,12 @@ parameters:
 			path: tests/Integration/Repositories/InfoRepositoryTest.php
 
 		-
+			message: '#^Cannot access offset 1 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Integration/Repositories/InfoRepositoryTest.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 5
@@ -3987,7 +3993,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
 			identifier: argument.type
-			count: 1
+			count: 3
 			path: tests/Integration/Repositories/InfoRepositoryTest.php
 
 		-

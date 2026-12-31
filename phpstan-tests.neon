@@ -5,9 +5,12 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - phpstan-tests-baseline.neon
+    - phpstan-tests-baseline-max.neon
 
 parameters:
-    level: 8
+    level: max
+    parallel:
+        processTimeout: 3600.0
     paths:
         - tests
     excludePaths:

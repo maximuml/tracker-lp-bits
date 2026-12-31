@@ -6079,30 +6079,6 @@ parameters:
 			path: app/Repositories/ForumModRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\ForumRepository\:\:getForumName\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ForumRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ForumRepository\:\:getForumRow\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ForumRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ForumRepository\:\:getForumsList\(\) should return array\<int, array\<string, mixed\>\> but returns array\<array\<string, mixed\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ForumRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ForumRepository\:\:listIds\(\) should return Illuminate\\Support\\Collection\<int, int\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ForumRepository.php
-
-		-
 			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Query\\Builder\:\:where\(\) expects array\<int\|string, mixed\>\|Closure\|Illuminate\\Contracts\\Database\\Query\\Expression\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 2

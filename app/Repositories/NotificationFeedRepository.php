@@ -16,6 +16,11 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
 {
     public const CHANNELS = ['pm', 'shout', 'comment', 'topic_reply', 'staff'];
 
+    private static function intVal(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
     /**
      * @return array<string, int> channel => last read id (missing channels => 0)
      */
@@ -27,7 +32,7 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
 
         $cursors = [];
         foreach (self::CHANNELS as $channel) {
-            $cursors[$channel] = (int) ($rows[$channel] ?? 0);
+            $cursors[$channel] = self::intVal($rows[$channel] ?? 0);
         }
 
         return $cursors;
@@ -54,16 +59,16 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
     public function channelMaxes(int $userId): array
     {
         return [
-            'pm' => (int) (DB::table('messages')->where('receiver', $userId)->max('id') ?? 0),
-            'shout' => (int) (DB::table('shoutbox')->max('id') ?? 0),
-            'comment' => (int) DB::table('comments')
+            'pm' => self::intVal(DB::table('messages')->where('receiver', $userId)->max('id') ?? 0),
+            'shout' => self::intVal(DB::table('shoutbox')->max('id') ?? 0),
+            'comment' => self::intVal(DB::table('comments')
                 ->join('torrents', 'comments.torrent', '=', 'torrents.id')
                 ->where('torrents.owner', $userId)
-                ->max('comments.id'),
-            'topic_reply' => (int) DB::table('posts')
+                ->max('comments.id')),
+            'topic_reply' => self::intVal(DB::table('posts')
                 ->join('topics', 'posts.topicid', '=', 'topics.id')
                 ->where('topics.userid', $userId)
-                ->max('posts.id'),
+                ->max('posts.id')),
         ];
     }
 
@@ -87,14 +92,15 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
             .'(SELECT MAX(id) FROM staffmessages) AS staff',
             [$userId]
         );
+        /** @var object{pm: int|string|null, shout: int|string|null, comment: int|string|null, topic_reply: int|string|null, staff: int|string|null}|null $row */
         $row = $rows[0] ?? null;
 
         return [
-            'pm' => (int) ($row->pm ?? 0),
-            'shout' => (int) ($row->shout ?? 0),
-            'comment' => (int) ($row->comment ?? 0),
-            'topic_reply' => (int) ($row->topic_reply ?? 0),
-            'staff' => (int) ($row->staff ?? 0),
+            'pm' => self::intVal($row->pm ?? 0),
+            'shout' => self::intVal($row->shout ?? 0),
+            'comment' => self::intVal($row->comment ?? 0),
+            'topic_reply' => self::intVal($row->topic_reply ?? 0),
+            'staff' => self::intVal($row->staff ?? 0),
         ];
     }
 
@@ -130,8 +136,8 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
      */
     public function unreadCounts(int $userId, array $cursors, int $userClass = 0): array
     {
-        $commentCursor = (int) ($cursors['comment'] ?? 0);
-        $replyCursor = (int) ($cursors['topic_reply'] ?? 0);
+        $commentCursor = self::intVal($cursors['comment'] ?? 0);
+        $replyCursor = self::intVal($cursors['topic_reply'] ?? 0);
 
         return [
             'pm' => DB::table('messages')
@@ -140,7 +146,7 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
                 // the menu counter already excludes them, the feed must too.
                 ->where('location', '<>', 0)
                 ->where('unread', 1)
-                ->where('id', '>', (int) ($cursors['pm'] ?? 0))
+                ->where('id', '>', self::intVal($cursors['pm'] ?? 0))
                 ->count(),
             'comment' => DB::table('comments')
                 ->join('torrents', 'comments.torrent', '=', 'torrents.id')
@@ -188,7 +194,10 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
                 'users.username as author_name',
                 DB::raw('UNIX_TIMESTAMP(comments.added) as ts'),
             ])
-            ->map(fn ($row) => (array) $row)
+            ->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> */
+                return (array) $row;
+            })
             ->all());
     }
 
@@ -219,7 +228,10 @@ final class NotificationFeedRepository extends BaseRepository implements Notific
                 'users.username as author_name',
                 DB::raw('UNIX_TIMESTAMP(posts.added) as ts'),
             ])
-            ->map(fn ($row) => (array) $row)
+            ->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> */
+                return (array) $row;
+            })
             ->all());
     }
 }

@@ -1,158 +1,158 @@
 {
-    "_meta": {
-        "description": "Registry of all DB::select/DB::statement/DB::unprepared and DB::table(DB::raw(...)) call sites in app/,. Source of truth for the CI 'Raw SQL ratchet' job and tests/Architecture/RawQueriesRegistryTest.php. Entries are matched by file+line: if a registered call site moves, update the 'line' field — drift fails the test loudly. To add a new raw query: get it reviewed and add an entry here.",
-        "schema_version": 1
+  "_meta": {
+    "description": "Registry of all DB::select/DB::statement/DB::unprepared and DB::table(DB::raw(...)) call sites in app/,. Source of truth for the CI 'Raw SQL ratchet' job and tests/Architecture/RawQueriesRegistryTest.php. Entries are matched by file+line: if a registered call site moves, update the 'line' field — drift fails the test loudly. To add a new raw query: get it reviewed and add an entry here.",
+    "schema_version": 1
+  },
+  "queries": [
+    {
+      "file": "app/Console/Commands/Upgrade/MigrateSnatchedHitAndRunId.php",
+      "line": 33,
+      "method": "handle",
+      "pattern": "DB::statement",
+      "purpose": "One-off upgrade: backfill snatched.hit_and_run_id from hit_and_runs via UPDATE ... INNER JOIN",
+      "bindings": false,
+      "expected_index": "hit_and_runs (uid, torrent_id) join lookup",
+      "reason": "Multi-table UPDATE ... INNER JOIN kept verbatim from the legacy upgrade script; rewriting it as a builder join-update would re-derive an already audited statement for a command that runs once"
     },
-    "queries": [
-        {
-            "file": "app/Console/Commands/Upgrade/MigrateSnatchedHitAndRunId.php",
-            "line": 33,
-            "method": "handle",
-            "pattern": "DB::statement",
-            "purpose": "One-off upgrade: backfill snatched.hit_and_run_id from hit_and_runs via UPDATE ... INNER JOIN",
-            "bindings": false,
-            "expected_index": "hit_and_runs (uid, torrent_id) join lookup",
-            "reason": "Multi-table UPDATE ... INNER JOIN kept verbatim from the legacy upgrade script; rewriting it as a builder join-update would re-derive an already audited statement for a command that runs once"
-        },
-        {
-            "file": "app/Console/Commands/Upgrade/MigrateTorrentsTableTextColumn.php",
-            "line": 36,
-            "method": "handle",
-            "pattern": "DB::statement",
-            "purpose": "One-off upgrade: copy torrents descr/technical_info/nfo into torrent_extras via INSERT ... SELECT with an ON DUPLICATE KEY upsert clause",
-            "bindings": false,
-            "expected_index": "torrent_extras key on torrent_id used by the upsert",
-            "reason": "INSERT ... SELECT ... ON DUPLICATE KEY UPDATE with a generated upsert clause (Database::upsertField) has no query-builder equivalent"
-        },
-        {
-            "file": "app/Console/Commands/Upgrade/MigrateTorrentsTableTextColumn.php",
-            "line": 48,
-            "method": "handle",
-            "pattern": "DB::statement",
-            "purpose": "One-off upgrade: ALTER TABLE torrents dropping the legacy text columns that were migrated to torrent_extras",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "DDL; the DROP COLUMN list is built dynamically from Schema::hasColumn() checks and issued as a single ALTER TABLE, which the schema builder cannot express conditionally in one statement"
-        },
-        {
-            "file": "app/Console/Commands/Upgrade/UpdateSnatchedBuyLogId.php",
-            "line": 33,
-            "method": "handle",
-            "pattern": "DB::statement",
-            "purpose": "One-off upgrade: backfill snatched.buy_log_id from torrent_buy_logs via UPDATE ... INNER JOIN",
-            "bindings": false,
-            "expected_index": "torrent_buy_logs (uid, torrent_id) join lookup",
-            "reason": "Multi-table UPDATE ... INNER JOIN kept verbatim from the legacy upgrade script; rewriting it as a builder join-update would re-derive an already audited statement for a command that runs once"
-        },
-        {
-            "file": "app/Console/Commands/UserResetIdAutoIncrement.php",
-            "line": 72,
-            "method": "handle",
-            "pattern": "DB::statement",
-            "purpose": "Disable foreign key checks before truncating all data tables (fresh-install/seed reset command)",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "Session-level SET statement, not table DML; the explicit off/on pair around the try/finally truncate loop is intentional for auditability"
-        },
-        {
-            "file": "app/Console/Commands/UserResetIdAutoIncrement.php",
-            "line": 81,
-            "method": "handle",
-            "pattern": "DB::statement",
-            "purpose": "Re-enable foreign key checks in the finally block after the truncate loop",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "Session-level SET statement, not table DML; must run unconditionally in finally even when truncation fails"
-        },
-        {
-            "file": "app/Console/Commands/UserResetIdAutoIncrement.php",
-            "line": 90,
-            "method": "handle",
-            "pattern": "DB::statement",
-            "purpose": "ALTER TABLE users AUTO_INCREMENT = <option> to reset the primary key counter for a fresh install",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "ALTER TABLE ... AUTO_INCREMENT is DDL with no schema-builder equivalent; the interpolated CLI option is validated as numeric and cast to int before use"
-        },
-        {
-            "file": "app/Jobs/PruneActivityLogJob.php",
-            "line": 89,
-            "method": "archiveRecords",
-            "pattern": "DB::statement",
-            "purpose": "Archive expired iplog/login_logs rows into *_archive tables via INSERT ... SELECT with an added archived_at timestamp",
-            "bindings": true,
-            "expected_index": "Range scan on the retention date column (iplog.access / login_logs.created_at)",
-            "reason": "INSERT ... SELECT with a literal NOW() column appended cannot be expressed by the query builder (insertUsing cannot append expressions)"
-        },
-        {
-            "file": "app/Services/Installer/UpgradeService.php",
-            "line": 75,
-            "method": "runLegacyFixups",
-            "pattern": "DB::statement",
-            "purpose": "Upgrade fixup (since 1.7.13): widen adminpanel/modpanel/sysoppanel.id to int unsigned AUTO_INCREMENT",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "Conditional DDL on a legacy column shape — no Blueprint equivalent for MODIFY AUTO_INCREMENT; runs at most once per old database"
-        },
-        {
-            "file": "app/Services/Installer/UpgradeService.php",
-            "line": 112,
-            "method": "runLegacyFixups",
-            "pattern": "DB::statement",
-            "purpose": "Upgrade fixup: convert torrents.pos_state from enum to varchar(32)",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "Conditional DDL issued only when the column is still an enum; no Blueprint equivalent for MODIFY preserving values"
-        },
-        {
-            "file": "app/Services/Installer/UpgradeService.php",
-            "line": 205,
-            "method": "runLegacyFixups",
-            "pattern": "DB::statement",
-            "purpose": "Upgrade fixup (since 1.8.x): append missing notification option markers to users.notifs via UPDATE concat/instr",
-            "bindings": false,
-            "expected_index": "users PK scan; one-off UPDATE",
-            "reason": "Set-based string UPDATE kept verbatim from the legacy upgrader; runs only when users.seed_points_updated_at is missing"
-        },
-        {
-            "file": "app/Services/Installer/UpgradeService.php",
-            "line": 287,
-            "method": "runExtraMigrate",
-            "pattern": "DB::statement",
-            "purpose": "Drop legacy torrents.tags column after the tag-pivot migration",
-            "bindings": false,
-            "expected_index": "n/a",
-            "reason": "Conditional DDL (drop column) guarded by Schema::hasColumn; one-off upgrade step"
-        },
-        {
-            "file": "app/Repositories/NotificationFeedRepository.php",
-            "line": 114,
-            "method": "saveCursors",
-            "pattern": "DB::statement",
-            "purpose": "Monotonic cursor upsert: INSERT ... ON DUPLICATE KEY UPDATE last_id = GREATEST(last_id, VALUES(last_id)) per channel",
-            "bindings": true,
-            "expected_index": "notification_cursors (user_id, channel) primary key upsert",
-            "reason": "GREATEST()-guarded upsert has no query-builder equivalent — updateOrInsert cannot express the monotonic 'never move last_id backwards' semantics in one atomic statement"
-        },
-        {
-            "file": "app/Repositories/NotificationFeedRepository.php",
-            "line": 81,
-            "method": "sourceMaxima",
-            "pattern": "DB::select",
-            "purpose": "Cheap SSE idle probe: five scalar MAX(id) subselects (pm filtered by receiver, rest raw source maxima) in one round trip",
-            "bindings": true,
-            "expected_index": "messages(receiver,id) for pm; PK-only maxima for shoutbox/comments/posts/staffmessages",
-            "reason": "Called every poll interval per open notification stream; must stay a single indexed round trip — five separate max() queries would multiply idle-stream cost"
-        },
-        {
-            "file": "app/Support/UserPartitionSync.php",
-            "line": 142,
-            "method": "syncDelta",
-            "pattern": "DB::statement",
-            "purpose": "Mirror atomic delta writes (SET col = col + delta on users) into user partition tables as an upsert-delta — the insert branch seeds a missing mirror row with the delta itself",
-            "bindings": true,
-            "expected_index": "partition tables primary key on user_id",
-            "reason": "INSERT ... ON DUPLICATE KEY UPDATE with col = col + delta in the update branch has no query-builder equivalent: upsert() accepts only literal update values"
-        }
-    ]
+    {
+      "file": "app/Console/Commands/Upgrade/MigrateTorrentsTableTextColumn.php",
+      "line": 36,
+      "method": "handle",
+      "pattern": "DB::statement",
+      "purpose": "One-off upgrade: copy torrents descr/technical_info/nfo into torrent_extras via INSERT ... SELECT with an ON DUPLICATE KEY upsert clause",
+      "bindings": false,
+      "expected_index": "torrent_extras key on torrent_id used by the upsert",
+      "reason": "INSERT ... SELECT ... ON DUPLICATE KEY UPDATE with a generated upsert clause (Database::upsertField) has no query-builder equivalent"
+    },
+    {
+      "file": "app/Console/Commands/Upgrade/MigrateTorrentsTableTextColumn.php",
+      "line": 48,
+      "method": "handle",
+      "pattern": "DB::statement",
+      "purpose": "One-off upgrade: ALTER TABLE torrents dropping the legacy text columns that were migrated to torrent_extras",
+      "bindings": false,
+      "expected_index": "n/a",
+      "reason": "DDL; the DROP COLUMN list is built dynamically from Schema::hasColumn() checks and issued as a single ALTER TABLE, which the schema builder cannot express conditionally in one statement"
+    },
+    {
+      "file": "app/Console/Commands/Upgrade/UpdateSnatchedBuyLogId.php",
+      "line": 33,
+      "method": "handle",
+      "pattern": "DB::statement",
+      "purpose": "One-off upgrade: backfill snatched.buy_log_id from torrent_buy_logs via UPDATE ... INNER JOIN",
+      "bindings": false,
+      "expected_index": "torrent_buy_logs (uid, torrent_id) join lookup",
+      "reason": "Multi-table UPDATE ... INNER JOIN kept verbatim from the legacy upgrade script; rewriting it as a builder join-update would re-derive an already audited statement for a command that runs once"
+    },
+    {
+      "file": "app/Console/Commands/UserResetIdAutoIncrement.php",
+      "line": 72,
+      "method": "handle",
+      "pattern": "DB::statement",
+      "purpose": "Disable foreign key checks before truncating all data tables (fresh-install/seed reset command)",
+      "bindings": false,
+      "expected_index": "n/a",
+      "reason": "Session-level SET statement, not table DML; the explicit off/on pair around the try/finally truncate loop is intentional for auditability"
+    },
+    {
+      "file": "app/Console/Commands/UserResetIdAutoIncrement.php",
+      "line": 81,
+      "method": "handle",
+      "pattern": "DB::statement",
+      "purpose": "Re-enable foreign key checks in the finally block after the truncate loop",
+      "bindings": false,
+      "expected_index": "n/a",
+      "reason": "Session-level SET statement, not table DML; must run unconditionally in finally even when truncation fails"
+    },
+    {
+      "file": "app/Console/Commands/UserResetIdAutoIncrement.php",
+      "line": 90,
+      "method": "handle",
+      "pattern": "DB::statement",
+      "purpose": "ALTER TABLE users AUTO_INCREMENT = <option> to reset the primary key counter for a fresh install",
+      "bindings": false,
+      "expected_index": "n/a",
+      "reason": "ALTER TABLE ... AUTO_INCREMENT is DDL with no schema-builder equivalent; the interpolated CLI option is validated as numeric and cast to int before use"
+    },
+    {
+      "file": "app/Jobs/PruneActivityLogJob.php",
+      "line": 89,
+      "method": "archiveRecords",
+      "pattern": "DB::statement",
+      "purpose": "Archive expired iplog/login_logs rows into *_archive tables via INSERT ... SELECT with an added archived_at timestamp",
+      "bindings": true,
+      "expected_index": "Range scan on the retention date column (iplog.access / login_logs.created_at)",
+      "reason": "INSERT ... SELECT with a literal NOW() column appended cannot be expressed by the query builder (insertUsing cannot append expressions)"
+    },
+    {
+      "file": "app/Services/Installer/UpgradeService.php",
+      "line": 75,
+      "method": "runLegacyFixups",
+      "pattern": "DB::statement",
+      "purpose": "Upgrade fixup (since 1.7.13): widen adminpanel/modpanel/sysoppanel.id to int unsigned AUTO_INCREMENT",
+      "bindings": false,
+      "expected_index": "n/a",
+      "reason": "Conditional DDL on a legacy column shape — no Blueprint equivalent for MODIFY AUTO_INCREMENT; runs at most once per old database"
+    },
+    {
+      "file": "app/Services/Installer/UpgradeService.php",
+      "line": 112,
+      "method": "runLegacyFixups",
+      "pattern": "DB::statement",
+      "purpose": "Upgrade fixup: convert torrents.pos_state from enum to varchar(32)",
+      "bindings": false,
+      "expected_index": "n/a",
+      "reason": "Conditional DDL issued only when the column is still an enum; no Blueprint equivalent for MODIFY preserving values"
+    },
+    {
+      "file": "app/Services/Installer/UpgradeService.php",
+      "line": 205,
+      "method": "runLegacyFixups",
+      "pattern": "DB::statement",
+      "purpose": "Upgrade fixup (since 1.8.x): append missing notification option markers to users.notifs via UPDATE concat/instr",
+      "bindings": false,
+      "expected_index": "users PK scan; one-off UPDATE",
+      "reason": "Set-based string UPDATE kept verbatim from the legacy upgrader; runs only when users.seed_points_updated_at is missing"
+    },
+    {
+      "file": "app/Services/Installer/UpgradeService.php",
+      "line": 287,
+      "method": "runExtraMigrate",
+      "pattern": "DB::statement",
+      "purpose": "Drop legacy torrents.tags column after the tag-pivot migration",
+      "bindings": false,
+      "expected_index": "n/a",
+      "reason": "Conditional DDL (drop column) guarded by Schema::hasColumn; one-off upgrade step"
+    },
+    {
+      "file": "app/Repositories/NotificationFeedRepository.php",
+      "line": 120,
+      "method": "saveCursors",
+      "pattern": "DB::statement",
+      "purpose": "Monotonic cursor upsert: INSERT ... ON DUPLICATE KEY UPDATE last_id = GREATEST(last_id, VALUES(last_id)) per channel",
+      "bindings": true,
+      "expected_index": "notification_cursors (user_id, channel) primary key upsert",
+      "reason": "GREATEST()-guarded upsert has no query-builder equivalent — updateOrInsert cannot express the monotonic 'never move last_id backwards' semantics in one atomic statement"
+    },
+    {
+      "file": "app/Repositories/NotificationFeedRepository.php",
+      "line": 86,
+      "method": "sourceMaxima",
+      "pattern": "DB::select",
+      "purpose": "Cheap SSE idle probe: five scalar MAX(id) subselects (pm filtered by receiver, rest raw source maxima) in one round trip",
+      "bindings": true,
+      "expected_index": "messages(receiver,id) for pm; PK-only maxima for shoutbox/comments/posts/staffmessages",
+      "reason": "Called every poll interval per open notification stream; must stay a single indexed round trip — five separate max() queries would multiply idle-stream cost"
+    },
+    {
+      "file": "app/Support/UserPartitionSync.php",
+      "line": 142,
+      "method": "syncDelta",
+      "pattern": "DB::statement",
+      "purpose": "Mirror atomic delta writes (SET col = col + delta on users) into user partition tables as an upsert-delta — the insert branch seeds a missing mirror row with the delta itself",
+      "bindings": true,
+      "expected_index": "partition tables primary key on user_id",
+      "reason": "INSERT ... ON DUPLICATE KEY UPDATE with col = col + delta in the update branch has no query-builder equivalent: upsert() accepts only literal update values"
+    }
+  ]
 }

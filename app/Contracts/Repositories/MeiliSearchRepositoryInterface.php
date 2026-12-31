@@ -15,22 +15,17 @@ interface MeiliSearchRepositoryInterface
 
     public function isEnabled(): bool;
 
-    /**
-     * @return mixed
-     */
-    public function import();
+    public function import(): int|false;
 
     /**
-     * @return array<int|string, mixed>
+     * @return list<string>
      */
     public function getRequiredFields(): array;
 
     /**
-     * @param  mixed  $id
-     * @param  mixed  $index
-     * @return mixed
+     * @param  int|list<int>|null  $id
      */
-    public function doImportFromDatabase($id = null, $index = null);
+    public function doImportFromDatabase(int|array|null $id = null, ?Indexes $index = null): int|false;
 
     /**
      * @param  array<int|string, mixed>  $params
@@ -46,18 +41,13 @@ interface MeiliSearchRepositoryInterface
 
     public function getIndex(): Indexes;
 
-    /**
-     * @param  mixed  $field
-     * @param  mixed  $value
-     * @return mixed
-     */
-    public function formatValueForMeili($field, $value);
+    public function formatValueForMeili(string $field, mixed $value): int|string|false;
 
     /**
-     * @param  mixed  $id
+     * @param  int|list<int>  $id
      * @return mixed
      */
-    public function deleteDocuments($id);
+    public function deleteDocuments(int|array $id);
 
     /**
      * Name of the temp index currently being rebuilt, or null outside

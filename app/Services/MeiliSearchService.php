@@ -172,7 +172,7 @@ class MeiliSearchService
         return $torrents;
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return  list<string> */
     public function getAttributesToRetrieve(): array
     {
         if (Env::get('APP_ENV', null) == 'production') {
@@ -182,7 +182,7 @@ class MeiliSearchService
         return ['*'];
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return  list<string> */
     public function getSearchableAttributes(): array
     {
         $attributes = ['name', 'url'];

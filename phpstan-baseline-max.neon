@@ -6247,18 +6247,6 @@ parameters:
 			path: app/Repositories/UsercpRepository.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 7
-			path: app/Repositories/UsercpSecurityCommand.php
-
-		-
-			message: '#^Method App\\Repositories\\UsercpSecurityCommand\:\:getChallenge\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UsercpSecurityCommand.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 5

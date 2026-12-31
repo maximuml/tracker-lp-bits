@@ -17,21 +17,31 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
 {
     private const DEFAULT_PER_PAGE = 50;
 
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function history(Request $request): array
     {
-        $page = max(1, (int) $request->input('page', 1));
+        $page = max(1, self::toInt($request->input('page', 1)));
         $perPage = (int) ($this->getPerPageFromRequest($request) ?: self::DEFAULT_PER_PAGE);
         $perPage = max(1, min($perPage, 100));
         $offset = ($page - 1) * $perPage;
 
         $filters = [
-            'user' => trim((string) $request->input('user', '')),
-            'from' => trim((string) $request->input('from', '')),
-            'to' => trim((string) $request->input('to', '')),
-            'search' => trim((string) $request->input('search', '')),
+            'user' => trim(self::toStr($request->input('user', ''))),
+            'from' => trim(self::toStr($request->input('from', ''))),
+            'to' => trim(self::toStr($request->input('to', ''))),
+            'search' => trim(self::toStr($request->input('search', ''))),
         ];
 
         $query = DB::table('shoutbox')
@@ -43,8 +53,8 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
         if ($filters['user'] !== '') {
             $userId = User::query()->whereRaw('LOWER(username) = LOWER(?)', [$filters['user']])->value('id');
             if ($userId) {
-                $query->where('userid', (int) $userId);
-                $countQuery->where('userid', (int) $userId);
+                $query->where('userid', self::toInt($userId));
+                $countQuery->where('userid', self::toInt($userId));
             } else {
                 $query->where('userid', -1);
                 $countQuery->where('userid', -1);
@@ -106,9 +116,9 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
             ->groupBy('shoutbox_id', 'reaction')
             ->get();
         foreach ($rawCounts as $row) {
-            $id = (int) $row->shoutbox_id;
-            $emoji = (string) $row->reaction;
-            $counts[$id][$emoji] = (int) $row->cnt;
+            $id = self::toInt($row->shoutbox_id);
+            $emoji = self::toStr($row->reaction);
+            $counts[$id][$emoji] = self::toInt($row->cnt);
         }
 
         /** @var array<int, list<string>> $mine */
@@ -118,8 +128,8 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
             ->where('user_id', $currentUserId)
             ->get(['shoutbox_id', 'reaction']);
         foreach ($rawMine as $row) {
-            $id = (int) $row->shoutbox_id;
-            $mine[$id][] = (string) $row->reaction;
+            $id = self::toInt($row->shoutbox_id);
+            $mine[$id][] = self::toStr($row->reaction);
         }
 
         /** @var array<int, array<string, list<string>>> $users */
@@ -133,9 +143,9 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
             ->limit(100 * count($ids))
             ->get();
         foreach ($rawUsers as $row) {
-            $id = (int) $row->shoutbox_id;
-            $emoji = (string) $row->reaction;
-            $name = (string) $row->username;
+            $id = self::toInt($row->shoutbox_id);
+            $emoji = self::toStr($row->reaction);
+            $name = self::toStr($row->username);
             if (! isset($users[$id][$emoji])) {
                 $users[$id][$emoji] = [];
             }
@@ -152,12 +162,15 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
      */
     public function getReactionCounts(int $shoutId): array
     {
-        return DB::table('shoutbox_reactions')
+        /** @var array<string, int> $counts */
+        $counts = DB::table('shoutbox_reactions')
             ->select('reaction', DB::raw('COUNT(*) as cnt'))
             ->where('shoutbox_id', $shoutId)
             ->groupBy('reaction')
             ->pluck('cnt', 'reaction')
             ->all();
+
+        return $counts;
     }
 
     /**
@@ -171,7 +184,7 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
             ->pluck('reaction')
             ->all();
 
-        return array_values(array_map('strval', $values));
+        return array_values(array_map(fn ($v): string => self::toStr($v), $values));
     }
 
     /**
@@ -255,16 +268,16 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
             }
 
             foreach ($rows as $row) {
-                $boundary = (int) $row->id;
-                $text = (string) ($row->text ?? '');
+                $boundary = self::toInt($row->id);
+                $text = self::toStr($row->text ?? '');
                 if (! preg_match($pattern, $text)) {
                     continue;
                 }
                 yield [
-                    'id' => (int) $row->id,
-                    'date' => (int) $row->date,
+                    'id' => self::toInt($row->id),
+                    'date' => self::toInt($row->date),
                     'text' => $text,
-                    'author_name' => (string) ($row->author_name ?? 'System'),
+                    'author_name' => self::toStr($row->author_name ?? 'System'),
                 ];
             }
 
@@ -305,7 +318,7 @@ final class ShoutboxRepository extends BaseRepository implements ShoutboxReposit
         $query = DB::table('shoutbox');
         $this->applyTypeFilter($query);
 
-        return (int) $query->max('id');
+        return self::toInt($query->max('id'));
     }
 
     /**

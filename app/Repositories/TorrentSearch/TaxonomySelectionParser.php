@@ -15,6 +15,16 @@ use App\Support\PageResponses;
  */
 final class TaxonomySelectionParser
 {
+    private static function intVal(mixed $value): int
+    {
+        return is_scalar($value) || $value === null ? intval($value) : 0;
+    }
+
+    private static function strVal(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /**
      * Resolve taxonomy selections (category + optional sub-taxonomies) from
      * explicit params, a single taxonomy click, or user notif preferences.
@@ -68,35 +78,35 @@ final class TaxonomySelectionParser
         $whereprocessingina = [];
         $whereaudiocodecina = [];
 
-        $category_get = intval($searchParams['cat'] ?? 0);
+        $category_get = self::intVal($searchParams['cat'] ?? 0);
         $source_get = $medium_get = $codec_get = $standard_get = $processing_get = $audiocodec_get = 0;
         if ($showsubcat) {
             if ($showsource) {
-                $source_get = intval($searchParams['source'] ?? 0);
+                $source_get = self::intVal($searchParams['source'] ?? 0);
             }
             if ($showmedium) {
-                $medium_get = intval($searchParams['medium'] ?? 0);
+                $medium_get = self::intVal($searchParams['medium'] ?? 0);
             }
             if ($showcodec) {
-                $codec_get = intval($searchParams['codec'] ?? 0);
+                $codec_get = self::intVal($searchParams['codec'] ?? 0);
             }
             if ($showstandard) {
-                $standard_get = intval($searchParams['standard'] ?? 0);
+                $standard_get = self::intVal($searchParams['standard'] ?? 0);
             }
             if ($showprocessing) {
-                $processing_get = intval($searchParams['processing'] ?? 0);
+                $processing_get = self::intVal($searchParams['processing'] ?? 0);
             }
             if ($showaudiocodec) {
-                $audiocodec_get = intval($searchParams['audiocodec'] ?? 0);
+                $audiocodec_get = self::intVal($searchParams['audiocodec'] ?? 0);
             }
         }
 
-        $all = intval($searchParams['all'] ?? 0);
+        $all = self::intVal($searchParams['all'] ?? 0);
 
         if (! $all) {
             if (! $hasSearchParams && $CURUSER['notifs']) {
                 $all = true;
-                $notifs = (string) $CURUSER['notifs'];
+                $notifs = self::strVal($CURUSER['notifs']);
                 $catResult = $this->collectFromNotifs($cats, 'cat', 'cat', $notifs, $all, $addparam);
                 $all = $catResult['all'];
                 $wherecatina = $catResult['ina'];
@@ -225,12 +235,13 @@ final class TaxonomySelectionParser
     {
         $ina = [];
         foreach ($items as $item) {
-            $findme = '['.$prefix.$item['id'].']';
+            $itemId = self::intVal($item['id'] ?? null);
+            $findme = '['.$prefix.$itemId.']';
             $check = strpos($notifs, $findme) !== false;
             $all = $all && $check;
             if ($check) {
-                $ina[] = (int) $item['id'];
-                $addparam .= "{$paramKey}{$item['id']}=1&";
+                $ina[] = $itemId;
+                $addparam .= "{$paramKey}{$itemId}=1&";
             }
         }
 
@@ -248,11 +259,12 @@ final class TaxonomySelectionParser
     {
         $ina = [];
         foreach ($items as $item) {
-            $__is = (isset($searchParams[$paramKey.$item['id']]) && $searchParams[$paramKey.$item['id']]);
+            $itemId = self::intVal($item['id'] ?? null);
+            $__is = (isset($searchParams[$paramKey.$itemId]) && $searchParams[$paramKey.$itemId]);
             $all &= $__is;
             if ($__is) {
-                $ina[] = (int) $item['id'];
-                $addparam .= "{$paramKey}{$item['id']}=1&";
+                $ina[] = $itemId;
+                $addparam .= "{$paramKey}{$itemId}=1&";
             }
         }
 

@@ -48,10 +48,7 @@ class BaseRepository
         return [$field, $type];
     }
 
-    /**
-     * @return mixed
-     */
-    protected function getPerPageFromRequest(Request $request)
+    protected function getPerPageFromRequest(Request $request): ?int
     {
         $perPage = $request->get('per_page');
         if ($perPage !== null && (! is_numeric($perPage) || (int) $perPage < 1)) {
@@ -62,7 +59,7 @@ class BaseRepository
             $perPage = 100;
         }
 
-        return $perPage;
+        return $perPage === null ? null : (int) $perPage;
     }
 
     /**

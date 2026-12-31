@@ -32,6 +32,7 @@ use App\Utils\ApiQueryBuilder;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -108,8 +109,8 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
             ->allowFilters(self::$allowFilters)
             ->allowSorts(self::$allowSorts)
             ->registerCustomFilter('title', function (Builder $query, Request $request) {
-                $title = $request->input(ApiQueryBuilder::PARAM_NAME_FILTER.'.title');
-                $title = trim(str_replace('.', ' ', (string) $title));
+                $titleRaw = $request->input(ApiQueryBuilder::PARAM_NAME_FILTER.'.title');
+                $title = trim(str_replace('.', ' ', is_scalar($titleRaw) ? (string) $titleRaw : ''));
                 if ($title) {
                     $titleParts = explode(' ', $title);
                     $keywordCount = 1;
@@ -151,6 +152,7 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
             $query->orderBy('id', 'desc');
         }
         Logger::writeWithContext((string) 'before query torrent list', (string) 'info', (bool) false);
+        /** @var LengthAwarePaginator<int, Torrent> $torrents */
         $torrents = $query->paginate($this->getPerPageFromRequest($request));
         Logger::writeWithContext((string) 'after query torrent list', (string) 'info', (bool) false);
 
@@ -172,7 +174,12 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
         $torrent = $apiQueryBuilder->build()->findOrFail($id);
         Gate::forUser($user)->authorize('view', $torrent);
         Logger::writeWithContext((string) 'after query torrent detail', (string) 'info', (bool) false);
-        $torrentList = $this->appendIncludeFields($apiQueryBuilder, $user, [$torrent]);
+        /** @var array<int, Torrent> $torrents */
+        $torrents = [$torrent];
+        $torrentList = $this->appendIncludeFields($apiQueryBuilder, $user, $torrents);
+        if (! is_array($torrentList)) {
+            throw new NexusException('appendIncludeFields returned no array for a single torrent');
+        }
 
         return $torrentList[0];
     }
@@ -210,14 +217,14 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
     }
 
     /**
-     * @param  mixed  $torrentList
+     * @param  iterable<int, Torrent>  $torrentList
      * @return mixed
      */
     private function appendIncludeFields(ApiQueryBuilder $apiQueryBuilder, User $user, $torrentList)
     {
         $torrentIdArr = $bookmarkData = $thankData = $rewardData = $activeData = [];
         foreach ($torrentList as $torrent) {
-            $torrentIdArr[] = $torrent->id;
+            $torrentIdArr[] = (int) $torrent->id;
         }
         unset($torrent);
         if ($hasFieldHasBookmarked = $apiQueryBuilder->hasIncludeField('has_bookmarked')) {
@@ -238,25 +245,25 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
         foreach ($torrentList as $torrent) {
             $id = $torrent->id;
             if ($hasFieldHasBookmarked) {
-                $torrent->has_bookmarked = $bookmarkData->has($id);
+                $torrent->setAttribute('has_bookmarked', $bookmarkData->has($id));
             }
             if ($hasFieldHasThanked) {
-                $torrent->has_thanked = $thankData->has($id);
+                $torrent->setAttribute('has_thanked', $thankData->has($id));
             }
             if ($hasFieldHasRewarded) {
-                $torrent->has_rewarded = $rewardData->has($id);
+                $torrent->setAttribute('has_rewarded', $rewardData->has($id));
             }
             if ($hasFieldActiveStatus) {
-                $torrent->active_status = $activeData[$id] ?? null;
+                $torrent->setAttribute('active_status', $activeData[$id] ?? null);
             }
 
             if ($apiQueryBuilder->hasIncludeField('description') && $apiQueryBuilder->hasInclude('extra')) {
                 $descriptionArr = Description::parse($torrent->extra->descr ?? '');
-                $torrent->description = $descriptionArr;
-                $torrent->images = Description::imageFromDescription($descriptionArr);
+                $torrent->setAttribute('description', $descriptionArr);
+                $torrent->setAttribute('images', Description::imageFromDescription($descriptionArr));
             }
             if ($apiQueryBuilder->hasIncludeField('download_url')) {
-                $torrent->download_url = $downloadRepo->getDownloadUrl($id, $user);
+                $torrent->setAttribute('download_url', $downloadRepo->getDownloadUrl($id, $user));
             }
         }
         Logger::writeWithContext((string) 'after fill has data', (string) 'info', (bool) false);
@@ -310,19 +317,19 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
     }
 
     /**
-     * @param  mixed  $header
-     * @param  mixed  $items
-     * @param  mixed  $name
-     * @return mixed
+     * @param  iterable<int, Category|Source|Media|Codec|Standard|Processing|AudioCodec>  $items
+     * @return array{header: string, rows: list<array{label: string, value: int, name: string, active: int}>}
      */
-    private function formatRow($header, $items, $name)
+    private function formatRow(string $header, iterable $items, string $name)
     {
-        $result['header'] = $header;
-        $result['rows'][] = [
-            'label' => 'All',
-            'value' => 0,
-            'name' => $name,
-            'active' => 1,
+        $result = [
+            'header' => $header,
+            'rows' => [[
+                'label' => 'All',
+                'value' => 0,
+                'name' => $name,
+                'active' => 1,
+            ]],
         ];
         foreach ($items as $value) {
             $item = [
@@ -367,7 +374,8 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
      */
     public function pluckIdsByPosStates(array $posStates): Collection
     {
-        return Torrent::query()->whereIn('pos_state', $posStates)->pluck('id');
+        return Torrent::query()->whereIn('pos_state', $posStates)->pluck('id')
+            ->map(fn ($id): int => is_numeric($id) ? (int) $id : 0)->values();
     }
 
     /**
@@ -386,14 +394,14 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
     {
         $name = Torrent::query()->where('id', $id)->value('name');
 
-        return $name === null ? null : (string) $name;
+        return is_scalar($name) ? (string) $name : null;
     }
 
     public function getOwnerId(int $id): ?int
     {
         $owner = Torrent::query()->where('id', $id)->value('owner');
 
-        return $owner === null ? null : (int) $owner;
+        return is_numeric($owner) ? (int) $owner : null;
     }
 
     /**
@@ -427,7 +435,7 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
     public function listLastTorrentsForOwners(array $ownerIds): Collection
     {
         return DB::table('torrents')
-            ->whereIn('id', function ($q) use ($ownerIds) {
+            ->whereIn('id', function (\Illuminate\Database\Query\Builder $q) use ($ownerIds) {
                 $q->selectRaw('MAX(id)')->from('torrents')->whereIn('owner', $ownerIds)->groupBy('owner');
             })
             ->get(['id', 'name', 'added', 'owner'])
@@ -488,8 +496,9 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
     {
         // upsert can INSERT a phantom torrent row when a queued peer row
         // references a since-deleted torrent id — restrict to existing ids.
-        $ids = array_map('intval', array_column($rows, 'id'));
-        $existingIds = Torrent::query()->whereIn('id', $ids)->pluck('id')->map('intval')->all();
+        $rows = array_values(array_filter($rows, fn ($row) => is_numeric($row['id'] ?? null)));
+        $ids = array_map(fn ($id): int => (int) $id, array_column($rows, 'id'));
+        $existingIds = Torrent::query()->whereIn('id', $ids)->pluck('id')->map(fn ($id): int => is_numeric($id) ? (int) $id : 0)->all();
         $rows = array_values(array_filter($rows, fn ($row) => in_array((int) $row['id'], $existingIds, true)));
         if ($rows === []) {
             return 0;

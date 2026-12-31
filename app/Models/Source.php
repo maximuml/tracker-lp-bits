@@ -22,8 +22,7 @@ class Source extends NexusModel
     /** @var list<string> */
     protected $fillable = ['name', 'sort_index', 'mode'];
 
-    /** @return  mixed */
-    public static function getLabelName()
+    public static function getLabelName(): string
     {
         return Locale::trans('searchbox.sub_category_source_label', [], null);
     }

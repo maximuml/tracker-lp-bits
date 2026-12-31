@@ -7171,36 +7171,6 @@ parameters:
 			path: app/Repositories/UserListingRepository.php
 
 		-
-			message: '#^Cannot call method from\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/UserModerationAccountCommand.php
-
-		-
-			message: '#^Cannot call method selectRaw\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/UserModerationAccountCommand.php
-
-		-
-			message: '#^Cannot call method whereColumn\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/UserModerationAccountCommand.php
-
-		-
-			message: '#^Parameter \#1 \$key of static method App\\Support\\Locale\:\:trans\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/UserModerationAccountCommand.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/UserModerationAccountCommand.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 1

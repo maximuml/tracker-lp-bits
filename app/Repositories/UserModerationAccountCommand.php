@@ -16,6 +16,7 @@ use App\Services\OutboxService;
 use App\Support\Environment;
 use App\Support\Locale;
 use App\Support\Logger;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -41,8 +42,9 @@ final class UserModerationAccountCommand
             'reason' => $reason,
             'operator' => $operator->id,
         ];
-        $modCommentText = sprintf('%s - Disable by %s, reason: %s.', now()->format('Y-m-d'), $operator->username, $reason);
-        DB::transaction(function () use ($targetUser, $banLog, $modCommentText, $operator, $reason) {
+        $reasonText = is_scalar($reason) ? (string) $reason : '';
+        $modCommentText = sprintf('%s - Disable by %s, reason: %s.', now()->format('Y-m-d'), $operator->username, $reasonText);
+        DB::transaction(function () use ($targetUser, $banLog, $modCommentText, $operator, $reasonText) {
             $targetUser->updateWithModComment(['enabled' => false], $modCommentText);
             UserBanLog::query()->create($banLog);
 
@@ -51,7 +53,7 @@ final class UserModerationAccountCommand
                 moderatorId: (int) $operator->id,
                 action: 'disable',
                 targetUserId: (int) $targetUser->id,
-                actionData: ['reason' => $reason],
+                actionData: ['reason' => $reasonText],
             );
         });
         Logger::writeWithContext((string) "user: {$uid}, {$modCommentText}", (string) 'info', (bool) false);
@@ -76,7 +78,8 @@ final class UserModerationAccountCommand
             $update['leechwarn'] = false;
             $update['leechwarnuntil'] = null;
         }
-        $modCommentText = sprintf('%s - Enable by %s, reason: %s', now()->format('Y-m-d'), $operator->username, $reason);
+        $reasonText = is_scalar($reason) ? (string) $reason : '';
+        $modCommentText = sprintf('%s - Enable by %s, reason: %s', now()->format('Y-m-d'), $operator->username, $reasonText);
         $targetUser->updateWithModComment($update, $modCommentText);
         Logger::writeWithContext((string) ("user: {$targetUser->id}, {$modCommentText}, update: ".json_encode($update)), (string) 'info', (bool) false);
 
@@ -129,14 +132,14 @@ final class UserModerationAccountCommand
             $userBanLogs[] = [
                 'uid' => $user->id,
                 'username' => $user->username,
-                'reason' => Locale::trans($reasonKey, [], $user->locale),
+                'reason' => Locale::trans(is_string($reasonKey) ? $reasonKey : 'user.destroy_by_admin', [], $user->locale),
             ];
         }
         UserBanLog::query()->insert($userBanLogs);
         // delete by user, make sure torrent is deleted
         DB::table('snatched')
             ->whereIn('userid', $uidArr)
-            ->whereNotExists(function ($query) {
+            ->whereNotExists(function (Builder $query) {
                 $query->selectRaw('1')->from('torrents')->whereColumn('torrents.id', '=', 'snatched.torrentid');
             })
             ->delete();

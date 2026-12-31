@@ -65,6 +65,16 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     /** @var array<int, string> */
     private static array $allowIncludeCounts = [];
 
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /**
      * @param  array<int|string, mixed>  $params
      * @return mixed
@@ -76,10 +86,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             $query->where('id', $params['id']);
         }
         if (! empty($params['username'])) {
-            $query->where('username', 'like', "%{$params['username']}%");
+            $query->where('username', 'like', '%'.self::toStr($params['username']).'%');
         }
         if (! empty($params['email'])) {
-            $query->where('email', 'like', "%{$params['email']}%");
+            $query->where('email', 'like', '%'.self::toStr($params['email']).'%');
         }
         if (isset($params['class']) && $params['class'] !== '') {
             $query->where('class', $params['class']);
@@ -96,7 +106,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function getBase($id)
     {
-        $user = User::query()->findOrFail((int) $id, ['id', 'username', 'email', 'avatar']);
+        $user = User::query()->findOrFail(self::toInt($id), ['id', 'username', 'email', 'avatar']);
 
         return $user;
     }
@@ -114,7 +124,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->allowIncludeCounts(self::$allowIncludeCounts)
             ->allowIncludeFields(self::$allowIncludeFields);
         $query = $apiQueryBuilder->build();
-        $user = $query->findOrFail((int) $id);
+        /** @var User $user */
+        $user = $query->findOrFail(self::toInt($id));
         Gate::authorize('view', $user);
         $userList = $this->appendIncludeFields($apiQueryBuilder, $currentUser, [$user]);
 
@@ -122,10 +133,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     }
 
     /**
-     * @param  mixed  $userList
-     * @return mixed
+     * @param  array<int, User>  $userList
+     * @return array<int, User>
      */
-    private function appendIncludeFields(ApiQueryBuilder $apiQueryBuilder, Authenticatable $currentUser, $userList)
+    private function appendIncludeFields(ApiQueryBuilder $apiQueryBuilder, Authenticatable $currentUser, array $userList): array
     {
         $idArr = [];
         foreach ($userList as $user) {
@@ -137,7 +148,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         foreach ($userList as $user) {
             $id = $user->id;
             if ($hasFieldSeedingData && isset($seedingData[$id])) {
-                $user->seeding_leeching_data = $seedingData[$id];
+                $user->setAttribute('seeding_leeching_data', $seedingData[$id]);
             }
         }
 
@@ -152,15 +163,15 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function store(array $params)
     {
-        $password = $params['password'];
+        $password = self::toStr($params['password'] ?? '');
         if ($password != $params['password_confirmation']) {
             throw new \InvalidArgumentException('password confirmation != password');
         }
-        $username = $params['username'];
+        $username = self::toStr($params['username'] ?? '');
         if (! Validators::isUsername($username)) {
             throw new \InvalidArgumentException("Invalid username: $username");
         }
-        $email = Email::sanitizeForDisplay(trim((string) $params['email']));
+        $email = Email::sanitizeForDisplay(trim(self::toStr($params['email'] ?? '')));
         if (! Email::isWellFormed((string) $email)) {
             throw new \InvalidArgumentException("Invalid email: $email");
         }
@@ -174,7 +185,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             throw new \InvalidArgumentException("Invalid password: $password, it should be more than 6 character and less than 40 character");
         }
         if (! empty($params['class'])) {
-            $class = intval($params['class']);
+            $class = self::toInt($params['class']);
             $authUser = ActorContext::current()->user;
             if ($authUser && $class >= $authUser->class) {
                 throw new InsufficientPermissionException('No permission');
@@ -204,11 +215,12 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         ];
         $user = new User($data);
         if (! empty($params['id'])) {
-            if (User::query()->where('id', $params['id'])->exists()) {
-                throw new \InvalidArgumentException("uid: {$params['id']} already exists.");
+            $specificId = self::toInt($params['id']);
+            if (User::query()->where('id', $specificId)->exists()) {
+                throw new \InvalidArgumentException("uid: {$specificId} already exists.");
             }
-            Logger::writeWithContext((string) ('[CREATE_USER], specific id: '.$params['id']), (string) 'info', (bool) false);
-            $user->id = $params['id'];
+            Logger::writeWithContext((string) ('[CREATE_USER], specific id: '.$specificId), (string) 'info', (bool) false);
+            $user->id = $specificId;
         }
         $user->save();
         event(new UserCreated($user));
@@ -227,13 +239,13 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         if ($password != $passwordConfirmation) {
             throw new \InvalidArgumentException('password confirmation != password');
         }
-        $user = User::query()->findOrFail((int) $id, ['id', 'username', 'class']);
+        $user = User::query()->findOrFail(self::toInt($id), ['id', 'username', 'class']);
         $operator = UserDisplay::currentId();
         if ($operator) {
             $this->checkPermission($operator, $user);
         }
         $secret = Token::randomHex((int) 20);
-        $passhash = PasswordHasher::hash($password);
+        $passhash = PasswordHasher::hash(self::toStr($password));
         $update = [
             'secret' => $secret,
             'passhash' => $passhash,
@@ -256,7 +268,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function getInviteInfo($id)
     {
-        $user = User::query()->findOrFail((int) $id, ['id']);
+        $user = User::query()->findOrFail(self::toInt($id), ['id']);
 
         return $user->invitee_code()->with('inviter_user')->first();
     }

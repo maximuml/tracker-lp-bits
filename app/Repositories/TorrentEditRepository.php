@@ -18,6 +18,7 @@ use App\Models\File;
 use App\Models\SearchBox;
 use App\Models\StaffMessage;
 use App\Models\Torrent;
+use App\Models\User;
 use App\Policies\TorrentPolicy;
 use App\Services\UploadFileService;
 use App\Support\Cache;
@@ -34,6 +35,16 @@ use Rhilip\Bencode\Bencode;
 
 class TorrentEditRepository extends BaseRepository
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     public function __construct(
         private UploadRepository $uploadRepository,
         private TorrentPolicy $policy,
@@ -54,7 +65,7 @@ class TorrentEditRepository extends BaseRepository
             throw new NexusException(Locale::trans('takeedit.missing_form_data', [], null));
         }
 
-        $id = (int) $request->input('id', 0);
+        $id = self::toInt($request->input('id', 0));
         if ($id <= 0) {
             throw new NexusException(Locale::trans('takeedit.missing_form_data', [], null));
         }
@@ -68,9 +79,9 @@ class TorrentEditRepository extends BaseRepository
             throw new NexusException(Locale::trans('takeedit.not_owner', [], null));
         }
 
-        $name = trim((string) $request->input('name', ''));
-        $descr = (string) $request->input('descr', '');
-        $categoryId = (int) $request->input('type', 0);
+        $name = trim(self::toStr($request->input('name', '')));
+        $descr = self::toStr($request->input('descr', ''));
+        $categoryId = self::toInt($request->input('type', 0));
 
         if (empty($name) || empty($descr) || $categoryId <= 0) {
             throw new NexusException(Locale::trans('takeedit.missing_form_data', [], null));
@@ -81,8 +92,8 @@ class TorrentEditRepository extends BaseRepository
             throw new NexusException(Locale::trans('upload.invalid_category', [], null));
         }
 
-        $oldMode = (int) Category::query()->where('id', $torrentOld->category)->value('mode');
-        $newMode = (int) $category->mode;
+        $oldMode = self::toInt(Category::query()->where('id', $torrentOld->category)->value('mode'));
+        $newMode = self::toInt($category->mode);
         if ($oldMode != $newMode && ! $this->policy->move($user)) {
             throw new NexusException(Locale::trans('takeedit.cannot_move_torrent', [], null));
         }
@@ -91,7 +102,7 @@ class TorrentEditRepository extends BaseRepository
         $maxPrice = $siteConfig->torrent->maxPrice();
         $paidTorrentEnabled = $siteConfig->torrent->paidTorrentEnabled();
         if ($maxPrice > 0 && $paidTorrentEnabled) {
-            $price = (int) $request->input('price', 0);
+            $price = self::toInt($request->input('price', 0));
             if ($price > $maxPrice) {
                 throw new NexusException(Locale::trans('upload.price_too_much', [], null));
             }
@@ -105,7 +116,7 @@ class TorrentEditRepository extends BaseRepository
         $updateset['anonymous'] = $request->input('anonymous') ? 1 : 0;
         $updateset['name'] = $name;
         $extraUpdate['descr'] = $descr;
-        $extraUpdate['media_info'] = (string) $request->input('technical_info', '');
+        $extraUpdate['media_info'] = self::toStr($request->input('technical_info', ''));
         $updateset['url'] = null;
         $updateset['category'] = $categoryId;
 
@@ -127,7 +138,7 @@ class TorrentEditRepository extends BaseRepository
         if ($this->policy->setPromotion($user)) {
             $spState = TorrentPromotion::NORMAL->value;
             if ($request->has('sel_spstate')) {
-                $selSpState = (int) $request->input('sel_spstate');
+                $selSpState = self::toInt($request->input('sel_spstate'));
                 if (in_array($selSpState, [2, 3, 4, 5, 6, 7])) {
                     $spState = $selSpState;
                 }
@@ -142,7 +153,7 @@ class TorrentEditRepository extends BaseRepository
             } elseif ($request->input('promotion_time_type') == 2) {
                 $promotionUntil = $request->input('promotionuntil');
                 $addedTime = $torrentOld->added instanceof Carbon ? strtotime($torrentOld->added->toDateTimeString()) : 0;
-                if (! empty($promotionUntil) && $addedTime !== false && $addedTime <= strtotime((string) $promotionUntil)) {
+                if (! empty($promotionUntil) && $addedTime !== false && $addedTime <= strtotime(self::toStr($promotionUntil))) {
                     $promotionTimeType = 2;
                 } else {
                     $promotionTimeType = 0;
@@ -154,7 +165,7 @@ class TorrentEditRepository extends BaseRepository
         }
 
         if ($this->policy->setPosState($user) && $request->has('pos_state')) {
-            $posState = $request->input('pos_state');
+            $posState = self::toStr($request->input('pos_state'));
             if (isset(Torrent::$posStates[$posState])) {
                 $posStateUntil = $request->input('pos_state_until') ?: null;
                 if ($posState == TorrentPosState::NONE->value) {
@@ -216,7 +227,9 @@ class TorrentEditRepository extends BaseRepository
             $torrentNew->extra()->updateOrCreate(['torrent_id' => $id], $extraUpdate);
 
             $this->uploadRepository->saveCustomFields($request, $category, $id);
-            TorrentTags::insert($id, $tagIdArr, (bool) true);
+            /** @var array<int, int> $tagIds */
+            $tagIds = array_map(fn (mixed $t): int => self::toInt($t), $tagIdArr);
+            TorrentTags::insert($id, $tagIds, (bool) true);
 
             if ($replacement !== null) {
                 // A byte-identical re-upload produces the same normalized
@@ -330,7 +343,7 @@ class TorrentEditRepository extends BaseRepository
      * rejection (excluding this torrent itself, so re-uploading the
      * identical file is a harmless no-op rather than a fake conflict).
      *
-     * @return array{dict: array<int|string, mixed>, dname: string, infoHash: string, piecesHash: string, fileListInfo: array<int|string, mixed>, fileRows: list<array<string, mixed>>, finalPath: string, clientName: string}
+     * @return array{dict: array<int|string, mixed>, dname: string, infoHash: string, piecesHash: string, fileListInfo: array{type: string, totalLength: int, fileList: list<array{0: string, 1: int}>}, fileRows: list<array<string, mixed>>, finalPath: string, clientName: string}
      */
     private function prepareReplacement(Request $request, int $torrentId): array
     {
@@ -366,10 +379,7 @@ class TorrentEditRepository extends BaseRepository
         ];
     }
 
-    /**
-     * @param  mixed  $user
-     */
-    private function writeEditLog(Torrent $torrentOld, Torrent $torrentNew, $user): void
+    private function writeEditLog(Torrent $torrentOld, Torrent $torrentNew, User $user): void
     {
         $name = $torrentNew->name;
         $id = $torrentOld->id;

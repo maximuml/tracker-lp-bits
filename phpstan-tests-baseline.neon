@@ -2624,18 +2624,6 @@ parameters:
 			path: tests/Integration/Repositories/HitAndRunRepositoryTest.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with null will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 2
-			path: tests/Integration/Repositories/InfoRepositoryTest.php
-
-		-
-			message: '#^Offset int on array\<string, mixed\> on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: tests/Integration/Repositories/InfoRepositoryTest.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 2

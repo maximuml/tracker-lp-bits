@@ -19,6 +19,7 @@ use App\Support\Logger;
 use App\Support\Path;
 use App\Support\Time;
 use App\Support\UserDisplay;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -30,6 +31,16 @@ use Illuminate\Support\Facades\DB;
  */
 class TorrentModerationRepository extends BaseRepository
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     public function __construct(
         private readonly TorrentDownloadRepository $downloadRepository,
         private readonly MeiliSearchRepository $meiliSearchRepository,
@@ -135,13 +146,14 @@ class TorrentModerationRepository extends BaseRepository
     public function setHr($id, $hrStatus): int
     {
         Permission::assertCan(PermissionEnum::TORRENT_MANAGE);
+        $hrStatus = self::toInt($hrStatus);
         if (! isset(Torrent::$hrStatus[$hrStatus])) {
             throw new \InvalidArgumentException("Invalid hrStatus: $hrStatus");
         }
         $update = [
             'hr' => $hrStatus,
         ];
-        $idArr = Arr::wrap($id);
+        $idArr = array_map(fn (mixed $v): int => self::toInt($v), Arr::wrap($id));
         Logger::writeWithContext((string) sprintf('set torrent: %s hr: %s', implode(',', $idArr), $hrStatus), (string) 'info', (bool) false);
 
         return Torrent::query()->whereIn('id', $idArr)->update($update);
@@ -156,18 +168,20 @@ class TorrentModerationRepository extends BaseRepository
     public function setSpState($id, $spState, $promotionTimeType, $promotionUntil = null): int
     {
         Permission::assertCan(PermissionEnum::TORRENT_ON_PROMOTION);
-        if (TorrentPromotion::tryFrom((int) $spState) === null) {
+        $spState = self::toInt($spState);
+        $promotionTimeType = self::toInt($promotionTimeType);
+        if (TorrentPromotion::tryFrom($spState) === null) {
             throw new \InvalidArgumentException("Invalid spState: $spState");
         }
-        if (PromotionTimeType::tryFrom((int) $promotionTimeType) === null) {
+        if (PromotionTimeType::tryFrom($promotionTimeType) === null) {
             throw new \InvalidArgumentException("Invalid promotionTimeType: $promotionTimeType");
         }
-        if (in_array((int) $promotionTimeType, [PromotionTimeType::GLOBAL->value, PromotionTimeType::PERMANENT->value])) {
+        if (in_array($promotionTimeType, [PromotionTimeType::GLOBAL->value, PromotionTimeType::PERMANENT->value])) {
             $promotionUntil = null;
         } else {
             $promotionUntilParsed = $promotionUntil ? Time::tryParse($promotionUntil) : null;
             if ($promotionUntilParsed === null || $promotionUntilParsed->lte(now())) {
-                throw new \InvalidArgumentException("Invalid promotionUntil: $promotionUntil");
+                throw new \InvalidArgumentException('Invalid promotionUntil: '.self::toStr($promotionUntil));
             }
         }
         $update = [
@@ -219,7 +233,8 @@ class TorrentModerationRepository extends BaseRepository
                 /** @var Torrent $torrent */
                 $torrent = $torrentInfo->get($_id);
 
-                $downloadRepo->delPiecesHashCache((string) $torrent->getAttribute('pieces_hash'));
+                $piecesHash = $torrent->getAttribute('pieces_hash');
+                $downloadRepo->delPiecesHashCache(is_scalar($piecesHash) ? (string) $piecesHash : '');
 
                 Logger::writeWithContext("delete torrent: $_id", 'error');
                 @unlink(Path::resolve("$torrentDir/$_id.torrent", defined('ROOT_PATH') ? (string) ROOT_PATH : ''));
@@ -238,7 +253,7 @@ class TorrentModerationRepository extends BaseRepository
             DB::table('torrent_extras')->whereIn('torrent_id', $deletedIds)->delete();
             DB::table('snatched')
                 ->whereIn('torrentid', $deletedIds)
-                ->whereNotExists(function ($query) {
+                ->whereNotExists(function (Builder $query) {
                     $query->selectRaw('1')->from('users')->whereColumn('users.id', '=', 'snatched.userid');
                 })
                 ->delete();

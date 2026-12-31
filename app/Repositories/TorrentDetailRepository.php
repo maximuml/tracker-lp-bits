@@ -14,6 +14,7 @@ use App\Models\TorrentState;
 use App\Models\TorrentTag;
 use App\Support\Cache\NexusCache;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,7 @@ class TorrentDetailRepository
             return null;
         }
 
+        /** @var array<string, mixed> */
         return (array) $torrent;
     }
 
@@ -94,8 +96,8 @@ class TorrentDetailRepository
             $giverIds = [];
             $sharedGivers = [];
             foreach ($givers as $giver) {
-                $uid = (int) $giver->userid;
-                $val = (int) $giver->value;
+                $uid = is_numeric($giver->userid ?? null) ? (int) $giver->userid : 0;
+                $val = is_numeric($giver->value ?? null) ? (int) $giver->value : 0;
                 $sumValue += $val;
                 $giverIds[$uid] = true;
                 $sharedGivers[] = ['userid' => $uid, 'value' => $val];
@@ -109,6 +111,7 @@ class TorrentDetailRepository
             $cache?->put(self::magicCacheKey($torrentId), $shared, self::MAGIC_CACHE_TTL);
         }
 
+        /** @var array{givers: list<array{userid: int, value: int}>, count_user_number: int, sum_value: int} $shared */
         $whetherHaveGiveValue = 0;
         $addValue = '';
         foreach ($shared['givers'] as $giver) {
@@ -167,13 +170,14 @@ class TorrentDetailRepository
 
             $shared = [
                 'thanks' => $thanksRows
-                    ->map(static fn (object $t): array => ['userid' => (int) $t->userid])
+                    ->map(static fn (object $t): array => ['userid' => is_numeric($t->userid ?? null) ? (int) $t->userid : 0])
                     ->all(),
                 'count' => DB::table('thanks')->where('torrentid', $torrentId)->count(),
             ];
             $cache?->put(self::thanksCacheKey($torrentId), $shared, self::THANKS_CACHE_TTL);
         }
 
+        /** @var array{thanks: list<array{userid: int}>, count: int} $shared */
         $hasThanked = false;
         foreach ($shared['thanks'] as $t) {
             if ($t['userid'] === $currentUserId) {
@@ -224,8 +228,9 @@ class TorrentDetailRepository
      */
     public function getTagIds(int $torrentId): array
     {
+        /** @var array<int, int> */
         return array_map(
-            fn ($id) => (int) $id,
+            fn (mixed $id): int => is_numeric($id) ? (int) $id : 0,
             TorrentTag::query()
                 ->where('torrent_id', $torrentId)
                 ->pluck('tag_id')
@@ -282,7 +287,7 @@ class TorrentDetailRepository
     public function listLastCommentsForTorrents(array $torrentIds): SupportCollection
     {
         return DB::table('comments')
-            ->whereIn('id', function ($q) use ($torrentIds) {
+            ->whereIn('id', function (Builder $q) use ($torrentIds) {
                 $q->selectRaw('MAX(id)')->from('comments')->whereIn('torrent', $torrentIds)->groupBy('torrent');
             })
             ->get()
@@ -338,7 +343,7 @@ class TorrentDetailRepository
     {
         $value = Torrent::query()->where('id', $id)->value('info_hash');
 
-        return $value === null ? null : (string) $value;
+        return is_scalar($value) ? (string) $value : null;
     }
 
     /**

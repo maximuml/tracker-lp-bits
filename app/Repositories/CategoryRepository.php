@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Models\Category;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -36,8 +37,12 @@ final class CategoryRepository implements CategoryRepositoryInterface
     public function getRecord(string $table, int $id): ?array
     {
         $row = DB::table($table)->where('id', $id)->first();
+        if (! $row) {
+            return null;
+        }
 
-        return $row ? (array) $row : null;
+        /** @var array<string, mixed> */
+        return (array) $row;
     }
 
     /**
@@ -47,8 +52,9 @@ final class CategoryRepository implements CategoryRepositoryInterface
     {
         $rows = [];
         foreach (DB::table('caticons')->orderBy('id')->get() as $row) {
+            /** @var array<string, mixed> $row */
             $row = (array) $row;
-            $rows[(int) $row['id']] = $row;
+            $rows[is_numeric($row['id'] ?? null) ? (int) $row['id'] : 0] = $row;
         }
 
         return $rows;
@@ -61,8 +67,9 @@ final class CategoryRepository implements CategoryRepositoryInterface
     {
         $rows = [];
         foreach (DB::table('categories')->leftJoin('searchbox', 'categories.mode', '=', 'searchbox.id')->select('categories.*', 'searchbox.name as catmodename')->get() as $row) {
+            /** @var array<string, mixed> $row */
             $row = (array) $row;
-            $rows[(int) $row['id']] = $row;
+            $rows[is_numeric($row['id'] ?? null) ? (int) $row['id'] : 0] = $row;
         }
 
         return $rows;
@@ -83,30 +90,35 @@ final class CategoryRepository implements CategoryRepositoryInterface
         $mode = $row['search_box_id'] ?? 0;
 
         $sirow = DB::table('secondicons')
-            ->where(function ($query) use ($mode) {
+            ->where(function (Builder $query) use ($mode) {
                 $query->where('mode', $mode)->orWhere('mode', 0);
             })
-            ->where(function ($query) use ($source) {
+            ->where(function (Builder $query) use ($source) {
                 $query->where('source', $source)->orWhere('source', 0);
             })
-            ->where(function ($query) use ($medium) {
+            ->where(function (Builder $query) use ($medium) {
                 $query->where('medium', $medium)->orWhere('medium', 0);
             })
-            ->where(function ($query) use ($codec) {
+            ->where(function (Builder $query) use ($codec) {
                 $query->where('codec', $codec)->orWhere('codec', 0);
             })
-            ->where(function ($query) use ($standard) {
+            ->where(function (Builder $query) use ($standard) {
                 $query->where('standard', $standard)->orWhere('standard', 0);
             })
-            ->where(function ($query) use ($processing) {
+            ->where(function (Builder $query) use ($processing) {
                 $query->where('processing', $processing)->orWhere('processing', 0);
             })
-            ->where(function ($query) use ($audiocodec) {
+            ->where(function (Builder $query) use ($audiocodec) {
                 $query->where('audiocodec', $audiocodec)->orWhere('audiocodec', 0);
             })
             ->first();
 
-        return $sirow ? (array) $sirow : null;
+        if (! $sirow) {
+            return null;
+        }
+
+        /** @var array<string, mixed> */
+        return (array) $sirow;
     }
 
     /**
@@ -114,6 +126,7 @@ final class CategoryRepository implements CategoryRepositoryInterface
      */
     public function getCategoriesByMode(int $catmode): array
     {
+        /** @var array<int, array<string, mixed>> */
         return DB::table('categories')
             ->where('mode', $catmode)
             ->orderBy('sort_index', 'desc')
@@ -133,6 +146,7 @@ final class CategoryRepository implements CategoryRepositoryInterface
      */
     public function pluckIdsByModes(array $modes): array
     {
+        /** @var array<int, int|string> */
         return Category::query()->whereIn('mode', $modes)->pluck('id')->all();
     }
 }

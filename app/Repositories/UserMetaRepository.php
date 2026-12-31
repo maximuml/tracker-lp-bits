@@ -15,6 +15,7 @@ use App\Support\UserDisplay;
 use App\Support\Validators;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,9 +33,9 @@ class UserMetaRepository extends BaseRepository
      * @param  mixed  $uid
      * @param  mixed  $metaKeys
      * @param  mixed  $valid
-     * @return mixed
+     * @return Collection<array-key, mixed>
      */
-    public function listMetas($uid, $metaKeys = [], $valid = true)
+    public function listMetas($uid, $metaKeys = [], $valid = true): Collection
     {
         $query = UserMeta::query()->where('uid', $uid);
         if (! empty($metaKeys)) {
@@ -46,7 +47,7 @@ class UserMetaRepository extends BaseRepository
             });
         }
 
-        return $query->get()->groupBy('meta_key');
+        return $query->get()->groupBy('meta_key'); // @phpstan-ignore return.type (larastan invariant generics: grouped Eloquent Collection truthfully is a keyed collection of per-key collections)
     }
 
     /**
@@ -55,14 +56,17 @@ class UserMetaRepository extends BaseRepository
      */
     public function consumeBenefit($uid, array $params): bool
     {
-        $metaKey = $params['meta_key'];
+        $metaKeyRaw = $params['meta_key'] ?? '';
+        $metaKey = is_scalar($metaKeyRaw) ? (string) $metaKeyRaw : '';
         $records = $this->listMetas($uid, $metaKey);
         if (! $records->has($metaKey)) {
             throw new \RuntimeException("User do not has this metaKey: $metaKey");
         }
+        /** @var \Illuminate\Database\Eloquent\Collection<int, UserMeta> $metaGroup */
+        $metaGroup = $records->get($metaKey);
         /** @var UserMeta $meta */
-        $meta = $records->get($metaKey)->first();
-        $user = User::query()->findOrFail((int) $uid, User::$commonFields);
+        $meta = $metaGroup->first();
+        $user = User::query()->findOrFail(is_numeric($uid) ? (int) $uid : 0, User::$commonFields);
         if ($metaKey == UserMeta::META_KEY_CHANGE_USERNAME) {
             $changeLog = $user->usernameChangeLogs()->orderBy('id', 'desc')->first();
             if ($changeLog && $changeLog->created_at !== null) {
@@ -109,6 +113,7 @@ class UserMetaRepository extends BaseRepository
      */
     private function changeUsername($operator, $changeType, $targetUser, $newUsername, $allowOutsideAlphabets = false): bool
     {
+        $newUsername = is_scalar($newUsername) ? (string) $newUsername : '';
         $operator = $this->getUser($operator);
         $targetUser = $this->getUser($targetUser);
         if ($operator === null || $targetUser === null) {
@@ -159,7 +164,8 @@ class UserMetaRepository extends BaseRepository
             throw new \InvalidArgumentException('User not found');
         }
         $locale = $user->locale;
-        $metaKey = $metaData['meta_key'];
+        $metaKeyRaw = $metaData['meta_key'] ?? '';
+        $metaKey = is_scalar($metaKeyRaw) ? (string) $metaKeyRaw : '';
         if (! isset(UserMeta::$metaKeys[$metaKey])) {
             throw new \InvalidArgumentException("Unknown meta_key: {$metaKey}");
         }
@@ -172,16 +178,19 @@ class UserMetaRepository extends BaseRepository
             'subject' => Locale::trans('user.grant_props_notification.subject', ['name' => $metaName], $locale),
         ];
         if (! empty($keyExistsUpdates['duration']) && $metaKey != UserMeta::META_KEY_CHANGE_USERNAME) {
-            $durationText = $keyExistsUpdates['duration'].' Days';
+            $durationValue = $keyExistsUpdates['duration'];
+            $durationText = (is_scalar($durationValue) ? (string) $durationValue : '').' Days';
         } else {
             $durationText = Locale::trans('label.permanent', [], $locale);
         }
         $operatorId = UserDisplay::currentId();
         $operatorInfo = UserDisplay::row($operatorId);
-        $operatorName = is_array($operatorInfo) ? (string) ($operatorInfo['username'] ?? '') : '';
+        $operatorNameRaw = is_array($operatorInfo) ? ($operatorInfo['username'] ?? '') : '';
+        $operatorName = is_scalar($operatorNameRaw) ? (string) $operatorNameRaw : '';
         $message['msg'] = Locale::trans('user.grant_props_notification.body', ['name' => $metaName, 'operator' => $operatorName, 'duration' => $durationText], $locale);
         if (! empty($metaData['duration'])) {
-            $metaData['deadline'] = now()->addDays((int) $metaData['duration']);
+            $durationRaw = $metaData['duration'];
+            $metaData['deadline'] = now()->addDays(is_numeric($durationRaw) ? (int) $durationRaw : 0);
         }
         if ($allowMultiple) {
             // Allow multiple, just insert
@@ -208,13 +217,15 @@ class UserMetaRepository extends BaseRepository
                     if ($metaExists->deadline === null) {
                         throw new \RuntimeException(Locale::trans('user.metas.already_valid_forever', ['meta_key_text' => $metaExists->metaKeyText], null));
                     }
-                    $log .= ", has duration: {$keyExistsUpdates['duration']}";
-                    if ($metaExists->deadline && $metaExists->deadline->gte(now())) {
+                    $durationRaw = $keyExistsUpdates['duration'];
+                    $durationDays = is_numeric($durationRaw) ? (int) $durationRaw : 0;
+                    $log .= ", has duration: {$durationDays}";
+                    if ($metaExists->deadline->gte(now())) {
                         $log .= ', not expire';
-                        $keyExistsUpdates['deadline'] = $metaExists->deadline->addDays((int) $keyExistsUpdates['duration']);
+                        $keyExistsUpdates['deadline'] = $metaExists->deadline->addDays($durationDays);
                     } else {
                         $log .= ', expired or not set';
-                        $keyExistsUpdates['deadline'] = now()->addDays((int) $keyExistsUpdates['duration']);
+                        $keyExistsUpdates['deadline'] = now()->addDays($durationDays);
                     }
                     unset($keyExistsUpdates['duration']);
                 } else {
@@ -253,7 +264,8 @@ class UserMetaRepository extends BaseRepository
      */
     public function pluckActiveMetaUids(array $uids, string $metaKey): array
     {
-        return UserMeta::query()
+        /** @var array<int, int> $result */
+        $result = UserMeta::query()
             ->whereIn('uid', $uids)
             ->where('meta_key', $metaKey)
             ->where('status', 0)
@@ -262,5 +274,7 @@ class UserMetaRepository extends BaseRepository
             })
             ->pluck('uid')
             ->all();
+
+        return $result;
     }
 }

@@ -19,16 +19,27 @@ use chillerlan\QRCode\Common\EccLevel;
 use chillerlan\QRCode\Output\QROutputInterface;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 final class InfoRepository implements InfoRepositoryInterface
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function aboutNexus(): array
     {
-        $siteName = (string) Settings::get('basic.SITENAME', '');
+        $siteName = self::toStr(Settings::get('basic.SITENAME', ''));
 
         return [
             'languages' => Language::query()
@@ -117,12 +128,15 @@ final class InfoRepository implements InfoRepositoryInterface
      */
     public function rules(int $langId): array
     {
-        return DB::table('rules')
+        /** @var array<int, array<string, mixed>> $rows */
+        $rows = DB::table('rules')
             ->where('lang_id', $langId)
             ->orderBy('id')
             ->get(['title', 'text'])
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     /**
@@ -131,14 +145,14 @@ final class InfoRepository implements InfoRepositoryInterface
     public function donationPageData(): array
     {
         $enabled = Settings::get('main.donation', 'no') === 'yes';
-        $paypal = Email::sanitizeForDisplay((string) Settings::get('main.PAYPALACCOUNT', ''));
+        $paypal = Email::sanitizeForDisplay(self::toStr(Settings::get('main.PAYPALACCOUNT', '')));
         $showPaypal = $paypal !== '' && Email::isWellFormed($paypal);
 
-        $accountantId = (int) Settings::get('main.ACCOUNTANTID', 1);
+        $accountantId = self::toInt(Settings::get('main.ACCOUNTANTID', 1));
 
         $crypto = [];
         foreach (['BITCOINADDRESS' => 'BTC', 'ETHEREUMADDRESS' => 'ETH', 'USDTADDRESS' => 'USDT (BEP20)'] as $key => $coin) {
-            $address = trim((string) Settings::get('main.'.$key, ''));
+            $address = trim(self::toStr(Settings::get('main.'.$key, '')));
             if ($address !== '') {
                 $crypto[] = [
                     'coin' => $coin,
@@ -167,11 +181,13 @@ final class InfoRepository implements InfoRepositoryInterface
             default => $address,
         };
 
-        return (new QRCode(new QROptions([
+        $rendered = (new QRCode(new QROptions([
             'outputType' => QROutputInterface::MARKUP_SVG,
             'outputBase64' => true,
             'eccLevel' => EccLevel::M,
         ])))->render($payload);
+
+        return is_string($rendered) ? $rendered : '';
     }
 
     /**
@@ -192,7 +208,7 @@ final class InfoRepository implements InfoRepositoryInterface
         $posts = DB::table('posts as p')
             ->leftJoin('topics as t', 'p.topicid', '=', 't.id')
             ->leftJoin('forums as f', 't.forumid', '=', 'f.id')
-            ->leftJoin('readposts as r', function ($join) {
+            ->leftJoin('readposts as r', function (JoinClause $join) {
                 $join->on('p.topicid', '=', 'r.topicid')->on('p.userid', '=', 'r.userid');
             })
             ->where('p.userid', $userId)
@@ -204,7 +220,7 @@ final class InfoRepository implements InfoRepositoryInterface
             ->map(fn ($row) => (array) $row)
             ->all();
 
-        $editorIds = array_filter(array_unique(array_column($posts, 'editedby')));
+        $editorIds = array_filter(array_unique(array_map(fn ($v): int => self::toInt($v), array_column($posts, 'editedby'))));
         $editorNames = ! empty($editorIds)
             ? User::query()->whereIn('id', $editorIds)->pluck('username', 'id')->all()
             : [];
@@ -242,12 +258,12 @@ final class InfoRepository implements InfoRepositoryInterface
             ->map(fn ($row) => (array) $row)
             ->all();
 
-        $torrentIds = array_filter(array_unique(array_column($comments, 't_id')));
+        $torrentIds = array_filter(array_unique(array_map(fn ($v): int => self::toInt($v), array_column($comments, 't_id'))));
         $countsBefore = [];
         if (! empty($comments)) {
             $commentIds = array_column($comments, 'id');
             $counts = DB::table('comments as c1')
-                ->leftJoin('comments as c2', function ($join) {
+                ->leftJoin('comments as c2', function (JoinClause $join) {
                     $join->on('c1.torrent', '=', 'c2.torrent')
                         ->on('c2.id', '<', 'c1.id');
                 })
@@ -257,7 +273,7 @@ final class InfoRepository implements InfoRepositoryInterface
                 ->pluck('count_before', 'comment_id')
                 ->all();
             foreach ($counts as $commentId => $count) {
-                $countsBefore[(int) $commentId] = (int) $count;
+                $countsBefore[self::toInt($commentId)] = self::toInt($count);
             }
         }
 
@@ -273,7 +289,7 @@ final class InfoRepository implements InfoRepositoryInterface
     }
 
     /**
-     * @return array{faqCateg: array<string, mixed>, faqOrphaned: array<string, mixed>}
+     * @return array{faqCateg: array<int|string, mixed>, faqOrphaned: array<int|string, mixed>}
      */
     public function faqManageData(): array
     {
@@ -287,13 +303,15 @@ final class InfoRepository implements InfoRepositoryInterface
         $faqCateg = [];
         foreach ($categRows as $row) {
             $arr = (array) $row;
-            $faqCateg[$arr['lang_id']][$arr['link_id']] = [
+            $langKey = self::toInt($arr['lang_id'] ?? 0);
+            $linkKey = self::toInt($arr['link_id'] ?? 0);
+            $faqCateg[$langKey][$linkKey] = [
                 'title' => $arr['question'],
                 'flag' => $arr['flag'],
                 'order' => $arr['order'],
                 'id' => $arr['id'],
                 'lang_name' => $arr['lang_name'],
-                'items' => $faqCateg[$arr['lang_id']][$arr['link_id']]['items'] ?? [],
+                'items' => $faqCateg[$langKey][$linkKey]['items'] ?? [],
             ];
         }
 
@@ -304,7 +322,7 @@ final class InfoRepository implements InfoRepositoryInterface
 
         foreach ($itemRows as $row) {
             $arr = (array) $row;
-            $faqCateg[$arr['lang_id']][$arr['categ']]['items'][$arr['id']] = [
+            $faqCateg[self::toInt($arr['lang_id'] ?? 0)][self::toInt($arr['categ'] ?? 0)]['items'][self::toInt($arr['id'] ?? 0)] = [
                 'question' => $arr['question'],
                 'flag' => $arr['flag'],
                 'order' => $arr['order'],
@@ -323,10 +341,13 @@ final class InfoRepository implements InfoRepositoryInterface
             }
         }
 
-        return [
+        /** @var array{faqCateg: array<int|string, mixed>, faqOrphaned: array<int|string, mixed>} $result */
+        $result = [
             'faqCateg' => $faqCateg,
             'faqOrphaned' => $faqOrphaned,
         ];
+
+        return $result;
     }
 
     /**
@@ -358,6 +379,7 @@ final class InfoRepository implements InfoRepositoryInterface
      */
     public function getFaqById(int $id): ?array
     {
+        /** @var array<string, mixed> $arr */
         $arr = (array) DB::table('faq')->where('id', $id)->first();
 
         return empty($arr) ? null : $arr;
@@ -368,18 +390,21 @@ final class InfoRepository implements InfoRepositoryInterface
      */
     public function getFaqCategoriesByLang(int $langId): array
     {
-        return DB::table('faq')
+        /** @var array<int, array<string, mixed>> $rows */
+        $rows = DB::table('faq')
             ->where('type', FaqType::CATEG->value)
             ->where('lang_id', $langId)
             ->orderBy('order')
             ->get(['id', 'question', 'link_id'])
             ->map(fn ($r) => (array) $r)
             ->all();
+
+        return $rows;
     }
 
     public function getLanguageName(int $langId): string
     {
-        return (string) (DB::table('language')->where('id', $langId)->value('lang_name') ?? '');
+        return self::toStr(DB::table('language')->where('id', $langId)->value('lang_name') ?? '');
     }
 
     /**
@@ -394,8 +419,8 @@ final class InfoRepository implements InfoRepositoryInterface
             ->first();
 
         return [
-            'maxorder' => (int) ($maxRow['maxorder'] ?? 0),
-            'maxlinkid' => (int) ($maxRow['maxlinkid'] ?? 0),
+            'maxorder' => self::toInt($maxRow['maxorder'] ?? 0),
+            'maxlinkid' => self::toInt($maxRow['maxlinkid'] ?? 0),
         ];
     }
 

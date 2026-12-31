@@ -14,6 +14,16 @@ use Illuminate\Support\Facades\Redis;
 
 class RequireSeedTorrentRepository extends BaseRepository
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     public function autoAddToListCronjob(): void
     {
         $logPrefix = '[RequireSeedTorrentRepository.autoAddToListCronjob]';
@@ -39,7 +49,7 @@ class RequireSeedTorrentRepository extends BaseRepository
             ->where('seeders', '>=', $seederMin);
         $tags = Setting::getRequireSeedSectionTags();
         if (! empty($tags)) {
-            $logPrefix .= ', tags: '.implode(',', $tags);
+            $logPrefix .= ', tags: '.implode(',', array_map(fn (mixed $t): string => self::toStr($t), $tags));
             $query->whereHas('torrent_tags', function ($query) use ($tags) {
                 $query->whereIn('tag_id', $tags);
             });
@@ -53,6 +63,7 @@ class RequireSeedTorrentRepository extends BaseRepository
             ->get(['torrents.id']);
         $data = [];
         $nowStr = now()->toDateTimeString();
+        /** @var \Redis $redis */
         $redis = Redis::connection()->client();
         $cacheKey = $this->getTorrentCacheKey();
         foreach ($list as $item) {
@@ -61,7 +72,7 @@ class RequireSeedTorrentRepository extends BaseRepository
                 'created_at' => $nowStr,
                 'updated_at' => $nowStr,
             ];
-            $redis->hset($cacheKey, $item->id, $nowStr);
+            $redis->hset($cacheKey, self::toStr($item->id ?? null), $nowStr);
         }
         RequireSeedTorrent::query()->insert($data);
         Logger::writeWithContext((string) ("{$logPrefix}, success inserted: ".count($data)), (string) 'info', (bool) false);
@@ -71,17 +82,19 @@ class RequireSeedTorrentRepository extends BaseRepository
     public function doRemove(Collection $torrents): void
     {
         $idArr = [];
+        /** @var \Redis $redis */
         $redis = Redis::connection()->client();
         $promotionState = Setting::getRequireSeedSectionPromotionState();
         $ttlInSeconds = 24 * 3600;
         foreach ($torrents as $torrent) {
-            $idArr[] = $torrent->id;
-            $promotionStateCacheKey = sprintf('%s:%s', Torrent::REQUIRE_SEED_SECTION_PROMOTION_STATE_CACHE_KEY, $torrent->id);
-            $redis->setex($promotionStateCacheKey, $ttlInSeconds, $promotionState);
+            $torrentId = is_object($torrent) ? self::toInt($torrent->id ?? null) : 0;
+            $idArr[] = $torrentId;
+            $promotionStateCacheKey = sprintf('%s:%s', Torrent::REQUIRE_SEED_SECTION_PROMOTION_STATE_CACHE_KEY, $torrentId);
+            $redis->setex($promotionStateCacheKey, $ttlInSeconds, self::toStr($promotionState));
             // remove torrent from list
-            $redis->hDel($this->getTorrentCacheKey(), $torrent->id);
+            $redis->hDel($this->getTorrentCacheKey(), (string) $torrentId);
             // remove all users under torrent
-            $redis->unlink($this->getTorrentUserCacheKey($torrent->id));
+            $redis->unlink($this->getTorrentUserCacheKey($torrentId));
         }
         RequireSeedTorrent::query()->whereIn('torrent_id', $idArr)->delete();
         UserRequireSeedTorrent::query()->whereIn('torrent_id', $idArr)->delete();
@@ -96,7 +109,7 @@ class RequireSeedTorrentRepository extends BaseRepository
     /** @param  mixed  $torrentId */
     private function getTorrentUserCacheKey($torrentId): string
     {
-        return sprintf('%s:%s', Torrent::REQUIRE_SEED_SECTION_TORRENT_USER_CACHE_KEY, $torrentId);
+        return sprintf('%s:%s', Torrent::REQUIRE_SEED_SECTION_TORRENT_USER_CACHE_KEY, self::toInt($torrentId));
     }
 
     /**
@@ -105,6 +118,8 @@ class RequireSeedTorrentRepository extends BaseRepository
      */
     public function shouldRecordUser(\Redis $redis, $userId, $torrentId): bool
     {
+        $userId = self::toInt($userId);
+        $torrentId = self::toInt($torrentId);
         $logPrefix = "userId: $userId, torrentId: $torrentId";
         // check enabled or not
         if (! Setting::getIsRequireSeedSectionEnabled()) {
@@ -114,14 +129,14 @@ class RequireSeedTorrentRepository extends BaseRepository
         }
         // first, torrent on list
         $onListCacheKey = $this->getTorrentCacheKey();
-        if (! $redis->hExists($onListCacheKey, $torrentId)) {
+        if (! $redis->hExists($onListCacheKey, (string) $torrentId)) {
             Logger::writeWithContext((string) "{$logPrefix}, torrent not on list: {$onListCacheKey}", (string) 'debug', (bool) false);
 
             return false;
         }
         // second, torrent user not exists
         $torrentUserCacheKey = $this->getTorrentUserCacheKey($torrentId);
-        if ($redis->hExists($torrentUserCacheKey, $userId)) {
+        if ($redis->hExists($torrentUserCacheKey, (string) $userId)) {
             Logger::writeWithContext((string) "{$logPrefix}, user already exists: {$torrentUserCacheKey}", (string) 'debug', (bool) false);
 
             return false;
@@ -137,19 +152,21 @@ class RequireSeedTorrentRepository extends BaseRepository
      */
     public function recordUser(\Redis $redis, $userId, $torrentId, array $snatchedInfo): void
     {
+        $userId = self::toInt($userId);
+        $torrentId = self::toInt($torrentId);
         $torrentUserCacheKey = $this->getTorrentUserCacheKey($torrentId);
         $nowStr = now()->toDateTimeString();
         $values = [
             'user_id' => $userId,
             'torrent_id' => $torrentId,
-            'seed_time_begin' => $snatchedInfo['seedtime'],
-            'uploaded_begin' => $snatchedInfo['uploaded'],
+            'seed_time_begin' => self::toInt($snatchedInfo['seedtime'] ?? null),
+            'uploaded_begin' => self::toInt($snatchedInfo['uploaded'] ?? null),
             'created_at' => $nowStr,
         ];
         $uniqueBy = ['user_id', 'torrent_id'];
         $update = ['updated_at'];
         UserRequireSeedTorrent::query()->upsert($values, $uniqueBy, $update);
-        $redis->hset($torrentUserCacheKey, $userId, $nowStr);
+        $redis->hset($torrentUserCacheKey, (string) $userId, $nowStr);
         Logger::writeWithContext((string) "success insert user: {$userId}, torrent: {$torrentId}", (string) 'info', (bool) false);
     }
 }

@@ -6328,49 +6328,19 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
-			path: app/Repositories/StyleRepository.php
+			path: app/Repositories/TokenRepository.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
+			message: '#^Part \$permission \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
 			count: 1
-			path: app/Repositories/StyleRepository.php
+			path: app/Repositories/TokenRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\StyleRepository\:\:highlightColor\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
 			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\StyleRepository\:\:queryAll\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Cannot call method from\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
-
-		-
-			message: '#^Cannot call method select\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
-
-		-
-			message: '#^Cannot call method whereRaw\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicMaintenanceRepository\:\:listForumIdById\(\) should return Illuminate\\Support\\Collection\<int, int\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
+			path: app/Repositories/TokenRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6491,30 +6461,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Repositories/UserModerationRepository.php
-
-		-
-			message: '#^Cannot call method orWhere\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Cannot call method orWhereNull\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\UserStatRepository\:\:listActiveUserIdsByClasses\(\) should return Illuminate\\Support\\Collection\<int, int\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UserStatRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

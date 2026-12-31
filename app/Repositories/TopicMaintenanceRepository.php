@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Models\Topic;
 use App\Support\Database;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,6 +24,7 @@ final class TopicMaintenanceRepository extends BaseRepository
      */
     public function listForumIdById(Collection|array $forumIds): Collection
     {
+        /** @var Collection<int, int> */
         return Topic::query()->whereIn('forumid', $forumIds)->pluck('forumid', 'id');
     }
 
@@ -32,8 +34,8 @@ final class TopicMaintenanceRepository extends BaseRepository
 
         return Topic::query()
             ->where('sticky', false)
-            ->whereIn('lastpost', function ($query) use ($postAddedField, $unixTimestampBefore): void {
-                $query->select('id')->from('posts')->whereRaw("{$postAddedField} < ?", [$unixTimestampBefore]);
+            ->whereIn('lastpost', function (Builder $query) use ($postAddedField, $unixTimestampBefore): void {
+                $query->select('id')->from('posts')->whereRaw("{$postAddedField} < ?", [$unixTimestampBefore]); // @phpstan-ignore argument.type
             })
             ->update(['locked' => true]);
     }

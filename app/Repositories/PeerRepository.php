@@ -11,10 +11,12 @@ class PeerRepository
 {
     public function deleteInactiveForUser(int $userId, string $lastAction): int
     {
-        return Peer::query()
+        $deleted = Peer::query()
             ->where('last_action', '<', $lastAction)
             ->where('userid', $userId)
             ->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     public function countForTorrent(int $torrentId): int
@@ -24,7 +26,9 @@ class PeerRepository
 
     public function deleteInactiveBefore(string $deadline): int
     {
-        return Peer::query()->where('last_action', '<', $deadline)->delete();
+        $deleted = Peer::query()->where('last_action', '<', $deadline)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     /**
@@ -35,11 +39,12 @@ class PeerRepository
      */
     public function listTorrentIdsInactiveBefore(string $deadline): array
     {
+        /** @var array<int, int> */
         return Peer::query()
             ->where('last_action', '<', $deadline)
             ->distinct()
             ->pluck('torrent')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0)
             ->all();
     }
 
@@ -101,6 +106,7 @@ class PeerRepository
      */
     public function pluckToGoByUserTorrents(int $uid, array $torrentIds): array
     {
+        /** @var array<int, mixed> */
         return Peer::query()
             ->where('userid', $uid)
             ->whereIn('torrent', $torrentIds)

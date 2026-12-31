@@ -68,7 +68,7 @@ class AuthRepository extends BaseRepository implements AuthRepositoryInterface
             ->whereRaw('LOWER(username) = LOWER(?)', [$username])
             ->value('id');
 
-        return $id === null ? null : (int) $id;
+        return is_numeric($id) ? (int) $id : null;
     }
 
     public function isIpBanned(int $nip): bool
@@ -96,7 +96,7 @@ class AuthRepository extends BaseRepository implements AuthRepositoryInterface
     {
         $version = User::query()->where('id', $userId)->value('auth_version');
 
-        return $version === null ? null : (int) $version;
+        return is_numeric($version) ? (int) $version : null;
     }
 
     public function getPasskeyByUserId(int $userId): ?string
@@ -119,6 +119,7 @@ class AuthRepository extends BaseRepository implements AuthRepositoryInterface
         }
         $result = $query->first();
 
+        /** @var array<string, mixed>|null */
         return $result ? array_merge((array) $result, array_values((array) $result)) : null;
     }
 
@@ -139,14 +140,18 @@ class AuthRepository extends BaseRepository implements AuthRepositoryInterface
 
     public function deleteStaleLoginAttempts(string $before): int
     {
-        return LoginAttempt::query()
+        $deleted = LoginAttempt::query()
             ->where('banned', false)
             ->where('added', '<', $before)
             ->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     public function deleteRegImages(): int
     {
-        return RegImage::query()->delete();
+        $deleted = RegImage::query()->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 }

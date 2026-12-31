@@ -24,6 +24,11 @@ use Illuminate\Support\Facades\DB;
 
 class HitAndRunRepository extends BaseRepository
 {
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
     public function __construct(
         private HitAndRunCronjobService $cronjobService,
     ) {}
@@ -110,9 +115,6 @@ class HitAndRunRepository extends BaseRepository
         Logger::writeWithContext((string) sprintf('user: %s bulk delete by filter: %s, result: %s', $user->id, json_encode($params), json_encode($result)), (string) 'alert', (bool) false);
         if ($result) {
             foreach ($list as $record) {
-                if (! $record instanceof HitAndRun) {
-                    continue;
-                }
                 HitAndRun::clearCache($record, ModelEvent::HitAndRunDeleted);
             }
         }
@@ -156,7 +158,7 @@ class HitAndRunRepository extends BaseRepository
     /**
      * @param  mixed  $uid
      * @param  mixed  $formatted
-     * @return mixed
+     * @return array<int, array<string, mixed>>|string
      */
     public function getStatusStats($uid, $formatted = true)
     {
@@ -164,21 +166,31 @@ class HitAndRunRepository extends BaseRepository
             ->where('uid', $uid)
             ->select('status', DB::raw('count(*) as counts'))
             ->groupBy('status');
-        $results = $query->get()->map(fn ($row) => (array) $row)->all();
-        Logger::writeWithContext((string) ("user: {$uid}, sql: ".$query->toSql().', results: '.json_encode($results)), (string) 'info', (bool) false);
+        $results = $query->get()->map(function (\stdClass $row): array {
+            /** @var array<string, mixed> */
+            return (array) $row;
+        })->all();
+        $uidDebug = is_scalar($uid) ? (string) $uid : gettype($uid);
+        Logger::writeWithContext((string) ("user: {$uidDebug}, sql: ".$query->toSql().', results: '.json_encode($results)), (string) 'info', (bool) false);
         if (! $formatted) {
             return $results;
         }
+        /** @var array<int|string, int> $grouped */
         $grouped = [];
         foreach ($results as $item) {
-            $grouped[$item['status']] = $item['counts'];
+            $statusKey = $item['status'] ?? null;
+            if (! is_int($statusKey) && ! is_string($statusKey)) {
+                continue;
+            }
+            $grouped[$statusKey] = self::toInt($item['counts'] ?? null);
         }
+        $banThreshold = HitAndRun::getConfig('ban_user_when_counts_reach');
 
         return sprintf(
             '%s/<span class="nx-color-red">%s</span>/%s',
             $grouped[HitAndRunStatus::INSPECTING->value] ?? 0,
             $grouped[HitAndRunStatus::UNREACHED->value] ?? 0,
-            HitAndRun::getConfig('ban_user_when_counts_reach')
+            is_scalar($banThreshold) ? (string) $banThreshold : ''
         );
     }
 
@@ -190,7 +202,9 @@ class HitAndRunRepository extends BaseRepository
      */
     public function getStatusStatsHtml(int $uid): SafeHtml
     {
-        return SafeHtml::fromTrustedHtml((string) $this->getStatusStats($uid, true));
+        $stats = $this->getStatusStats($uid, true);
+
+        return SafeHtml::fromTrustedHtml(is_string($stats) ? $stats : '');
     }
 
     /** @return  array<int|string, mixed> */
@@ -208,7 +222,8 @@ class HitAndRunRepository extends BaseRepository
     {
         $model = HitAndRun::query()->findOrFail($id);
         if (! in_array($model->status, $this->getCanPardonStatus())) {
-            throw new \LogicException("Can't be pardoned due to status is: ".$model->status_text.' !');
+            $statusText = is_scalar($model->status_text ?? null) ? (string) $model->status_text : '';
+            throw new \LogicException("Can't be pardoned due to status is: ".$statusText.' !');
         }
         $model->status = HitAndRunStatus::PARDONED->value;
         $prefix = date('Y-m-d').' - Pardon by '.$user->username;
@@ -230,7 +245,7 @@ class HitAndRunRepository extends BaseRepository
             return 0;
         }
         $prefix = 'Pardon by '.$user->username;
-        $ids = $list->pluck('id')->map('intval')->all();
+        $ids = $list->pluck('id')->map(fn (mixed $v): int => self::toInt($v))->all();
         $affected = DB::table('hit_and_runs')
             ->whereIn('id', $ids)
             ->update([
@@ -241,9 +256,6 @@ class HitAndRunRepository extends BaseRepository
         Logger::writeWithContext((string) sprintf('user: %s bulk pardon by filter: %s, affected: %s', $user->id, json_encode($params), $affected), (string) 'alert', (bool) false);
         if ($affected) {
             foreach ($list as $item) {
-                if (! $item instanceof HitAndRun) {
-                    continue;
-                }
                 HitAndRun::clearCache($item);
             }
         }
@@ -267,8 +279,9 @@ class HitAndRunRepository extends BaseRepository
             is_string($mode = HitAndRun::getConfig('mode')) ? $mode : null
         ) === HitAndRunMode::MANUAL && Permission::canSetTorrentHitAndRun()) {
             $hrRadio = view('components.upload.hr_radios', ['searchBoxId' => $searchBoxId, 'value' => $value])->render();
+            $searchBoxIdStr = is_scalar($searchBoxId) ? (string) $searchBoxId : '';
 
-            return Tag::settingsFrow('H&R', $hrRadio, false, "mode_$searchBoxId");
+            return Tag::settingsFrow('H&R', $hrRadio, false, "mode_$searchBoxIdStr");
         }
 
         return SafeHtml::fromPlainText('');
@@ -300,9 +313,9 @@ class HitAndRunRepository extends BaseRepository
             ->get();
 
         foreach ($results as $result) {
-            $status = (int) $result->status;
+            $status = self::toInt($result->status ?? null);
             if (array_key_exists($status, $counts)) {
-                $counts[$status] = (int) $result->counts;
+                $counts[$status] = self::toInt($result->counts ?? null);
             }
         }
 

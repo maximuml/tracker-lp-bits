@@ -29,9 +29,8 @@ class AttendanceRepository extends BaseRepository
 
     /**
      * @param  mixed  $uid
-     * @return mixed
      */
-    public function attend($uid)
+    public function attend($uid): Attendance
     {
         $attendance = $this->getAttendance($uid);
         $now = Carbon::now();
@@ -97,7 +96,7 @@ class AttendanceRepository extends BaseRepository
                 }
                 if ($update['points'] > 0) {
                     $this->bonusLedger->credit(
-                        (int) $uid,
+                        is_numeric($uid) ? (int) $uid : 0,
                         (float) $update['points'],
                         BusinessType::ATTENDANCE,
                         "attendance {$now->format('Y-m-d')}"
@@ -132,9 +131,8 @@ class AttendanceRepository extends BaseRepository
     /**
      * @param  mixed  $uid
      * @param  mixed  $date
-     * @return mixed
      */
-    public function getAttendance($uid, $date = '')
+    public function getAttendance($uid, $date = ''): ?Attendance
     {
         $query = Attendance::query()
             ->where('uid', $uid)
@@ -152,10 +150,10 @@ class AttendanceRepository extends BaseRepository
 
     /**
      * @param  mixed  $days
-     * @return mixed
      */
-    public function getContinuousPoints($days)
+    public function getContinuousPoints($days): float
     {
+        $days = is_numeric($days) ? (int) $days : 0;
         $config = SiteConfig::current()->bonus;
         $initial = $config->attendanceInitial(Attendance::INITIAL_BONUS);
         $step = $config->attendanceStep(Attendance::STEP_BONUS);
@@ -185,7 +183,8 @@ class AttendanceRepository extends BaseRepository
         $logQuery = $attendance->logs()->where('date', '<=', $start->format('Y-m-d'))->orderBy('date', 'desc');
         $attendanceLogs = $logQuery->get(['date'])->keyBy(fn ($log) => $log->date->format('Y-m-d'));
         $counts = $attendanceLogs->count();
-        Logger::writeWithContext((string) sprintf('user: %s, log counts: %s from query: %s', $attendance->uid, $counts, QueryLog::last()), (string) 'info', (bool) false);
+        $lastQuery = QueryLog::last();
+        Logger::writeWithContext((string) sprintf('user: %s, log counts: %s from query: %s', $attendance->uid, $counts, is_scalar($lastQuery) ? (string) $lastQuery : ''), (string) 'info', (bool) false);
         if ($counts == 0) {
             return 0;
         }
@@ -215,7 +214,7 @@ class AttendanceRepository extends BaseRepository
     public function retroactive($user, $dateStr)
     {
         if (! $user instanceof User) {
-            $user = User::query()->findOrFail((int) $user);
+            $user = User::query()->findOrFail(is_numeric($user) ? (int) $user : 0);
         }
         $attendance = $this->getAttendance($user->id);
         if (! $attendance) {
@@ -261,14 +260,16 @@ class AttendanceRepository extends BaseRepository
                 ->update($userUpdates);
             $msg = 'Decrement user attendance_card and increment bonus';
             if ($affectedRows != 1) {
-                Logger::writeWithContext((string) ("{$msg} fail, query: ".QueryLog::last()), (string) 'info', (bool) false);
+                $lastQuery = QueryLog::last();
+                Logger::writeWithContext((string) ("{$msg} fail, query: ".(is_scalar($lastQuery) ? (string) $lastQuery : '')), (string) 'info', (bool) false);
                 throw new \RuntimeException("$msg fail");
             }
             // Mirrored only after the conditional users update succeeded —
             // otherwise a lost race would double-decrement the partition.
             UserPartitionSync::syncDelta((int) $user->id, 'attendance_card', -1);
             $this->bonusLedger->credit((int) $user->id, (float) $points, BusinessType::ATTENDANCE, 'Retroactive attendance '.$date->format('Y-m-d'));
-            Logger::writeWithContext((string) ("{$msg} success, query: ".QueryLog::last()), (string) 'info', (bool) false);
+            $lastQuery = QueryLog::last();
+            Logger::writeWithContext((string) ("{$msg} success, query: ".(is_scalar($lastQuery) ? (string) $lastQuery : '')), (string) 'info', (bool) false);
             $insert = [
                 'uid' => $user->id,
                 'points' => $points,
@@ -307,7 +308,7 @@ class AttendanceRepository extends BaseRepository
         $end = $today->clone()->endOfMonth();
         $start = $today->clone()->subMonths(2);
 
-        $hasAttendedToday = $attendance !== null && $attendance->added && $attendance->added->isSameDay($today);
+        $hasAttendedToday = $attendance !== null && $attendance->added->isSameDay($today);
 
         $todayCounts = 0;
         $myRanking = 0;

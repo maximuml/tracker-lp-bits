@@ -6019,30 +6019,6 @@ parameters:
 			path: app/Repositories/CleanupMonitorRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\ComplainRepository\:\:findByUuid\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ComplainRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ComplainRepository\:\:listAnswered\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ComplainRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ComplainRepository\:\:listPending\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ComplainRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ComplainRepository\:\:listReplies\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ComplainRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1

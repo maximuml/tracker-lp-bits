@@ -48,6 +48,17 @@ final class Env
     }
 
     /**
+     * Typed string access — env values are strings by nature; non-scalar
+     * adapter values collapse to the default rather than leaking mixed.
+     */
+    public static function getString(string $key, string $default = ''): string
+    {
+        $value = self::get($key, $default);
+
+        return is_scalar($value) ? (string) $value : $default;
+    }
+
+    /**
      * @return array<string, string>
      */
     public static function load(string $envFile): array

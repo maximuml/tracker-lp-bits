@@ -29,7 +29,7 @@ final class CleanupMonitorRepository implements CleanupMonitorRepositoryInterfac
     /** @param  mixed  $level */
     private function getInterval($level): int
     {
-        return SiteConfig::current()->main->autocleanInterval((string) $level);
+        return SiteConfig::current()->main->autocleanInterval(is_scalar($level) ? (string) $level : '');
     }
 
     public function checkCleanup(): void
@@ -69,7 +69,7 @@ final class CleanupMonitorRepository implements CleanupMonitorRepositoryInterfac
                 $locale = Locale::getDefault();
                 $subject = $this->getAlarmEmailSubjectForCleanup($locale);
                 $msg = $this->getAlarmEmailBodyForCleanup($now, $level, $lastTime, $interval, $locale);
-                Logger::writeWithContext((string) sprintf('%s - %s', $subject, $msg), (string) 'error', (bool) false);
+                Logger::writeWithContext((string) sprintf('%s - %s', is_scalar($subject) ? (string) $subject : '', is_scalar($msg) ? (string) $msg : ''), (string) 'error', (bool) false);
             } else {
                 $receiverUidArr = preg_split("/\s+/", $receiverUid);
                 $users = User::query()->whereIn('id', $receiverUidArr)->get(User::$commonFields);
@@ -78,7 +78,7 @@ final class CleanupMonitorRepository implements CleanupMonitorRepositoryInterfac
                     $subject = $this->getAlarmEmailSubjectForCleanup($locale);
                     $msg = $this->getAlarmEmailBodyForCleanup($now, $level, $lastTime, $interval, $locale);
                     $result = $toolRep->sendMail($user->email, $subject, $msg);
-                    Logger::writeWithContext((string) sprintf('send msg: %s result: %s', $msg, var_export($result, true)), (string) ($result ? 'info' : 'error'), (bool) false);
+                    Logger::writeWithContext((string) sprintf('send msg: %s result: %s', is_scalar($msg) ? (string) $msg : '', var_export($result, true)), (string) ($result ? 'info' : 'error'), (bool) false);
                 }
             }
 
@@ -106,7 +106,8 @@ final class CleanupMonitorRepository implements CleanupMonitorRepositoryInterfac
     {
         $now = Carbon::now();
         $since = $now->subHours(6)->toDateTimeString();
-        $failedJobsTable = Config::get('queue.failed.table', null);
+        $failedJobsTableRaw = Config::get('queue.failed.table', null);
+        $failedJobsTable = is_string($failedJobsTableRaw) ? $failedJobsTableRaw : 'failed_jobs';
         $failedJobsCount = DB::table($failedJobsTable)->where('failed_at', '>=', $since)->count();
         if ($failedJobsCount == 0) {
             Logger::writeWithContext((string) sprintf('no failed jobs since: %s', $since), (string) 'info', (bool) false);
@@ -120,7 +121,7 @@ final class CleanupMonitorRepository implements CleanupMonitorRepositoryInterfac
             $locale = Locale::getDefault();
             $subject = $this->getAlarmEmailSubjectForQueueFailedJobs($locale);
             $msg = $this->getAlarmEmailBodyForQueueFailedJobs($since, $failedJobsCount, $failedJobsTable, $locale);
-            Logger::writeWithContext((string) sprintf('%s - %s', $subject, $msg), (string) 'error', (bool) false);
+            Logger::writeWithContext((string) sprintf('%s - %s', is_scalar($subject) ? (string) $subject : '', is_scalar($msg) ? (string) $msg : ''), (string) 'error', (bool) false);
         } else {
             $receiverUidArr = preg_split("/\s+/", $receiverUid);
             $users = User::query()->whereIn('id', $receiverUidArr)->get(User::$commonFields);
@@ -129,7 +130,7 @@ final class CleanupMonitorRepository implements CleanupMonitorRepositoryInterfac
                 $subject = $this->getAlarmEmailSubjectForQueueFailedJobs($locale);
                 $msg = $this->getAlarmEmailBodyForQueueFailedJobs($since, $failedJobsCount, $failedJobsTable, $locale);
                 $result = $toolRep->sendMail($user->email, $subject, $msg);
-                Logger::writeWithContext((string) sprintf('send msg: %s result: %s', $msg, var_export($result, true)), (string) ($result ? 'info' : 'error'), (bool) false);
+                Logger::writeWithContext((string) sprintf('send msg: %s result: %s', is_scalar($msg) ? (string) $msg : '', var_export($result, true)), (string) ($result ? 'info' : 'error'), (bool) false);
             }
         }
     }

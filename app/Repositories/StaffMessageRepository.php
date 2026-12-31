@@ -70,8 +70,8 @@ class StaffMessageRepository extends BaseRepository
             Cache::forgetWithLocales(self::STAFF_MESSAGE_TOTAL_CACHE_KEY);
         } else {
             RedisGuard::attempt(static function () use ($uid, $type, $value) {
+                /** @var \Redis|\RedisCluster $redis */
                 $redis = Redis::connection()->client();
-                \assert($redis instanceof \Redis || $redis instanceof \RedisCluster);
                 match ($type) {
                     'total' => $redis->hSet(self::STAFF_MESSAGE_TOTAL_CACHE_KEY, is_scalar($uid) ? (string) $uid : '', is_scalar($value) ? (string) $value : ''),
                     'new' => $redis->hSet(self::STAFF_MESSAGE_NEW_CACHE_KEY, is_scalar($uid) ? (string) $uid : '', is_scalar($value) ? (string) $value : ''),
@@ -90,8 +90,8 @@ class StaffMessageRepository extends BaseRepository
     {
         return RedisGuard::attempt(
             static function () use ($uid, $type) {
+                /** @var \Redis|\RedisCluster $redis */
                 $redis = Redis::connection()->client();
-                \assert($redis instanceof \Redis || $redis instanceof \RedisCluster);
 
                 return match ($type) {
                     'total' => $redis->hGet(self::STAFF_MESSAGE_TOTAL_CACHE_KEY, (is_scalar($uid) ? (string) $uid : '')),

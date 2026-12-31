@@ -96,7 +96,7 @@ docker compose exec -T php composer audit
 
 ## Coding conventions
 
-- **PHPStan:** level 8 must pass — all code is strictly typed
+- **PHPStan:** level max must pass — all code is strictly typed. The legacy `mixed` surface is frozen in `phpstan-baseline-8.neon` + `phpstan-baseline-max.neon`; phpstan itself enforces shrinkage (`reportUnmatchedIgnoredErrors`): fixing a baselined error without regenerating fails CI. Regenerate after fixes with `vendor/bin/phpstan analyse --memory-limit=3G -b phpstan-baseline-max.neon` — the baseline may only shrink
 - **Pint:** Laravel preset — run `vendor/bin/pint --test` before pushing
 - **Return types:** all public methods should have return type declarations
 - **Class cohesion:** `RepositorySizeTest` gates `app/Repositories` and `app/Services` by `MAX_PUBLIC_METHODS = 20` and `MAX_CONSTRUCTOR_DEPS = 8` — file length is intentionally not gated (a cohesive class may be long); don't split classes just to satisfy a line counter

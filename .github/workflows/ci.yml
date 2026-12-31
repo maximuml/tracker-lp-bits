@@ -76,7 +76,7 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
 
-      - name: Run PHPStan level 8
+      - name: Run PHPStan level max
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G && vendor/bin/phpstan analyse -c phpstan-tests.neon --no-progress --memory-limit=2G
 
   ratchets:

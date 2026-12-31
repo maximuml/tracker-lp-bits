@@ -31,5 +31,5 @@ This project implements the following security measures:
 - **XSS**: Blade's `{{ }}` escaping by default; `{!! !!}` only for audited helpers
 - **Rate Limiting**: Laravel's throttle middleware on auth endpoints
 - **Dependency Audit**: `composer audit` and `npm audit` run in CI on every push
-- **Static Analysis**: PHPStan level 8 catches type-safety issues
+- **Static Analysis**: PHPStan level max catches type-safety issues
 - **Code Style**: Laravel Pint enforces consistent, readable code

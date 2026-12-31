@@ -6349,36 +6349,6 @@ parameters:
 			path: app/Repositories/NewsRepository.php
 
 		-
-			message: '#^Cannot call method from\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/OfferCommentRepository.php
-
-		-
-			message: '#^Cannot call method groupBy\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/OfferCommentRepository.php
-
-		-
-			message: '#^Cannot call method selectRaw\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/OfferCommentRepository.php
-
-		-
-			message: '#^Cannot call method whereIn\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/OfferCommentRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferCommentRepository\:\:deleteOfferComments\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferCommentRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforums\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
 			identifier: return.type
 			count: 1

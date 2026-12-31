@@ -6019,36 +6019,6 @@ parameters:
 			path: app/Repositories/CleanupMonitorRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/CommentRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\CommentRepository\:\:deleteForOffers\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/CommentRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\CommentRepository\:\:getLatest\(\) should return array\<int, array\<string, mixed\>\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/CommentRepository.php
-
-		-
-			message: '#^Parameter \#2 \$columns of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Comment\>\:\:find\(\) expects array\<int, Illuminate\\Contracts\\Database\\Query\\Expression\|string\>\|Illuminate\\Contracts\\Database\\Query\\Expression\|string, array\<string\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/CommentRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Repositories/CommentRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\ComplainRepository\:\:findByUuid\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1

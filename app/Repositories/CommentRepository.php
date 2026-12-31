@@ -52,7 +52,11 @@ class CommentRepository
             ->limit($limit)
             ->selectRaw('c.*, u.username, u.avatar, COALESCE(t.name, o.name) as parent_name, CASE WHEN c.torrent > 0 THEN "torrent" WHEN c.offer > 0 THEN "offer" ELSE NULL END as parent_type, COALESCE(c.torrent, c.offer) as parent_id')
             ->get()
-            ->toArray();
+            ->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> */
+                return (array) $row;
+            })
+            ->all();
     }
 
     public function countLatest(): int
@@ -152,8 +156,10 @@ class CommentRepository
      */
     public function getList(Request $request, User $user)
     {
-        $type = $request->input('type', CommentType::TORRENT->value);
-        $parentId = (int) $request->input('parent_id', 0);
+        $typeRaw = $request->input('type', CommentType::TORRENT->value);
+        $type = is_scalar($typeRaw) ? (string) $typeRaw : CommentType::TORRENT->value;
+        $parentIdRaw = $request->input('parent_id', 0);
+        $parentId = is_numeric($parentIdRaw) ? (int) $parentIdRaw : 0;
 
         $query = Comment::query()->with(['create_user', 'update_user']);
 
@@ -170,7 +176,7 @@ class CommentRepository
             $query->where('torrent', 0)->where('offer', 0);
         }
 
-        return $query->orderBy('id', 'desc')->paginate((int) $request->input('per_page', 20));
+        return $query->orderBy('id', 'desc')->paginate(is_numeric($perPage = $request->input('per_page', 20)) ? (int) $perPage : 20);
     }
 
     public function create(int $parentId, string $type, string $text, int $userId, bool $anonymous = false): int
@@ -254,7 +260,7 @@ class CommentRepository
     }
 
     /**
-     * @param  array<string>  $columns
+     * @param  array<int, string>  $columns
      */
     public function findById(int $id, array $columns = ['*']): ?Comment
     {
@@ -266,7 +272,9 @@ class CommentRepository
      */
     public function deleteForOffers(array $offerIds): int
     {
-        return Comment::query()->whereIn('offer', $offerIds)->delete();
+        $deleted = Comment::query()->whereIn('offer', $offerIds)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     /**

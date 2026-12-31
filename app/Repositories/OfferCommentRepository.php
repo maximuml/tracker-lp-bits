@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Contracts\Repositories\OfferCommentRepositoryInterface;
 use App\Models\Comment;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Offer comments: the comments table rows linked via the offer column.
@@ -15,7 +16,9 @@ final class OfferCommentRepository extends BaseRepository implements OfferCommen
 {
     public function deleteOfferComments(int $offerId): int
     {
-        return Comment::query()->where('offer', $offerId)->delete();
+        $deleted = Comment::query()->where('offer', $offerId)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     public function getLastComment(int $offerId): ?Comment
@@ -37,7 +40,7 @@ final class OfferCommentRepository extends BaseRepository implements OfferCommen
         }
 
         $rows = Comment::query()
-            ->whereIn('id', function ($q) use ($offerIds) {
+            ->whereIn('id', function (Builder $q) use ($offerIds) {
                 $q->selectRaw('MAX(id)')->from('comments')->whereIn('offer', $offerIds)->groupBy('offer');
             })
             ->get(['id', 'offer', 'user', 'added', 'text']);

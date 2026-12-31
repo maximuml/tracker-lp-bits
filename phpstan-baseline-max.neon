@@ -6895,42 +6895,6 @@ parameters:
 			path: app/Repositories/UserModerationAccountCommand.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Part \$field \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Part \$reason \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Repositories/UserModerationCommentCommand.php
-
-		-
 			message: '#^Part \$deleted \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1

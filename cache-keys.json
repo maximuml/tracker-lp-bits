@@ -476,7 +476,7 @@
         },
         {
             "file": "app/Repositories/TorrentAjaxRepository.php",
-            "line": 125,
+            "line": 136,
             "op": "write",
             "family": "searchsuggest_{\u2026}"
         },

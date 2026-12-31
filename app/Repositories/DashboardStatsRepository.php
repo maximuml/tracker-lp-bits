@@ -26,6 +26,16 @@ use Illuminate\Support\Facades\DB;
  */
 class DashboardStatsRepository
 {
+    private static function floatVal(mixed $value): float
+    {
+        return is_numeric($value) ? (float) $value : 0.0;
+    }
+
+    private static function strVal(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /** @return  array<int|string, array<string, mixed>> */
     public function statUserClass(): array
     {
@@ -42,7 +52,7 @@ class DashboardStatsRepository
             $result[$class] = [
                 'name' => $class,
                 'text' => $value['text'],
-                'value' => $userClasses->has($class) ? number_format($userClasses->get($class)) : 0,
+                'value' => $userClasses->has($class) ? number_format(self::floatVal($userClasses->get($class))) : 0,
             ];
         }
 
@@ -120,7 +130,7 @@ class DashboardStatsRepository
             $result[$name] = [
                 'name' => $name,
                 'text' => Locale::trans("dashboard.user.{$name}", [], null),
-                'value' => $statGender->has($gender) ? number_format($statGender->get($gender)) : 0,
+                'value' => $statGender->has($gender) ? number_format(self::floatVal($statGender->get($gender))) : 0,
             ];
         }
 
@@ -188,7 +198,7 @@ class DashboardStatsRepository
         $result[$name] = [
             'name' => $name,
             'text' => Locale::trans("dashboard.torrent.{$name}", [], null),
-            'value' => Format::size((float) (Torrent::query()->sum('size') ?? 0)),
+            'value' => Format::size((float) Torrent::query()->sum('size')),
         ];
 
         $total_uploaded_byte = User::query()->sum('uploaded');
@@ -293,7 +303,7 @@ class DashboardStatsRepository
             $result[] = [
                 'name' => 'uploader',
                 'text' => $row->name,
-                'value' => sprintf('%s torrents / %s peers / %s', $row->n_t, $row->n_p, $row->last ?? '—'),
+                'value' => sprintf('%s torrents / %s peers / %s', self::strVal($row->n_t ?? null), self::strVal($row->n_p ?? null), self::strVal($row->last ?? '—')),
             ];
         }
 
@@ -320,7 +330,7 @@ class DashboardStatsRepository
             $result[] = [
                 'name' => 'category',
                 'text' => $row->name,
-                'value' => sprintf('%s torrents / %s peers / %s', $row->n_t, $row->n_p, $row->last ?? '—'),
+                'value' => sprintf('%s torrents / %s peers / %s', self::strVal($row->n_t ?? null), self::strVal($row->n_p ?? null), self::strVal($row->last ?? '—')),
             ];
         }
 
@@ -345,7 +355,7 @@ class DashboardStatsRepository
             $result[] = [
                 'name' => 'agent',
                 'text' => $row->agent ?: '(unknown)',
-                'value' => number_format((int) $row->counts),
+                'value' => number_format(is_numeric($row->counts ?? null) ? (int) $row->counts : 0),
             ];
         }
 

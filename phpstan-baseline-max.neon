@@ -6097,36 +6097,6 @@ parameters:
 			path: app/Repositories/DashboardRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/DashboardStatsRepository.php
-
-		-
-			message: '#^Parameter \#1 \$num of function number_format expects float, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/DashboardStatsRepository.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/DashboardStatsRepository.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/DashboardStatsRepository.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/DashboardStatsRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\ForumModRepository\:\:getModeratorArray\(\) should return array\<int, array\<int\>\> but returns array\<list\>\.$#'
 			identifier: return.type
 			count: 1

@@ -143,8 +143,7 @@ class AgentAllowRepository extends BaseRepository
         $agent = is_scalar($agent) ? (string) $agent : '';
         $debug = (bool) $debug;
         // check from high version to low version, if high version allow, stop!
-        $cacheKeyEnv = Env::get('CACHE_KEY_AGENT_ALLOW', 'all_agent_allows');
-        $cacheKey = (is_string($cacheKeyEnv) ? $cacheKeyEnv : 'all_agent_allows').':php';
+        $cacheKey = Env::getString('CACHE_KEY_AGENT_ALLOW', 'all_agent_allows').':php';
         $lookupAllows = static fn () => AgentAllow::query()
             ->orderBy('peer_id_start', 'desc')
             ->orderBy('agent_start', 'desc')
@@ -260,8 +259,7 @@ class AgentAllowRepository extends BaseRepository
 
     private function checkIsDenied(?string $peerId, string $agent, int $familyId): ?AgentDeny
     {
-        $cacheKeyEnv = Env::get('CACHE_KEY_AGENT_DENY', 'all_agent_denies');
-        $cacheKey = (is_string($cacheKeyEnv) ? $cacheKeyEnv : 'all_agent_denies').':php';
+        $cacheKey = Env::getString('CACHE_KEY_AGENT_DENY', 'all_agent_denies').':php';
         $lookupDenies = static fn () => AgentDeny::query()->get()->groupBy('family_id');
         /** @var Collection<int, list<AgentDeny>> $allDenies */
         $allDenies = RedisGuard::attempt(

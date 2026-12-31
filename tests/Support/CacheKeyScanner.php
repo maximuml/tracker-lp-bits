@@ -229,7 +229,7 @@ final class CacheKeyScanner
 
                     return [$family, false];
                 }
-                if (preg_match('/'.preg_quote($var, '/')."\s*=\s*Env::get\('[^']*',\s*'([^']+)'\)/", $assignLine, $am)) {
+                if (preg_match('/'.preg_quote($var, '/')."\s*=\s*Env::(?:get|getString)\('[^']*',\s*'([^']+)'\)/", $assignLine, $am)) {
                     return [$am[1], false];
                 }
                 if (preg_match('/'.preg_quote($var, '/').'\s*=\s*(self::[A-Z_]+)/', $assignLine, $am)) {

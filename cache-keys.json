@@ -428,31 +428,31 @@
         },
         {
             "file": "app/Repositories/PollRepository.php",
-            "line": 51,
+            "line": 59,
             "op": "invalidate",
             "family": "current_poll_content"
         },
         {
             "file": "app/Repositories/PollRepository.php",
-            "line": 52,
+            "line": 60,
             "op": "invalidate",
             "family": "index_repo:current_poll:"
         },
         {
             "file": "app/Repositories/PollRepository.php",
-            "line": 58,
+            "line": 66,
             "op": "invalidate",
             "family": "current_poll_result"
         },
         {
             "file": "app/Repositories/PollRepository.php",
-            "line": 59,
+            "line": 67,
             "op": "invalidate",
             "family": "current_poll_result_"
         },
         {
             "file": "app/Repositories/PollRepository.php",
-            "line": 60,
+            "line": 68,
             "op": "invalidate",
             "family": "index_repo:poll_results:"
         },
@@ -524,7 +524,7 @@
         },
         {
             "file": "app/Repositories/TorrentSearchRepository.php",
-            "line": 304,
+            "line": 311,
             "op": "write",
             "family": "hot_search_keywords"
         },
@@ -536,19 +536,19 @@
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 41,
+            "line": 56,
             "op": "write",
             "family": "passkey_challenge_{\u2026}"
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 56,
+            "line": 72,
             "op": "invalidate",
             "family": "passkey_challenge_{\u2026}"
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 242,
+            "line": 260,
             "op": "write",
             "family": "aaguids"
         },

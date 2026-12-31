@@ -15,18 +15,33 @@ use Exception;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use lbuchs\WebAuthn\Binary\ByteBuffer;
 use lbuchs\WebAuthn\WebAuthn;
 use RuntimeException;
 
 class UserPasskeyRepository extends BaseRepository
 {
+    private static function toStr(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /**
+     * Dangling FK is invisible to relation type inference — larastan assumes
+     * referential integrity, but the users row may be gone — hence the
+     * mixed-param indirection.
+     */
+    private static function modelMissing(mixed $model): bool
+    {
+        return $model === null;
+    }
+
     public function __construct(
         private readonly RequestContext $requestContext,
         private readonly UserRepository $userRepository,
     ) {}
 
-    /** @return  mixed */
-    public function createWebAuthn()
+    public function createWebAuthn(): WebAuthn
     {
         $formats = ['android-key', 'android-safetynet', 'apple', 'fido-u2f', 'packed', 'tpm', 'none'];
         $rpId = explode(':', $this->requestContext->getRequestHost())[0];
@@ -45,10 +60,11 @@ class UserPasskeyRepository extends BaseRepository
 
     /**
      * @param  mixed  $challengeId
-     * @return mixed
      */
-    private function getChallenge($challengeId)
+    private function getChallenge($challengeId): ByteBuffer
     {
+        $challengeId = self::toStr($challengeId);
+        /** @var ByteBuffer|null $challenge */
         $challenge = Cache::get("passkey_challenge_{$challengeId}") ?? null;
         if ($challenge == null) {
             throw new RuntimeException(Locale::trans('passkey.passkey_timeout', [], null));
@@ -69,12 +85,13 @@ class UserPasskeyRepository extends BaseRepository
 
         $passkey = Passkey::query()->where('user_id', '=', $userId)->get();
 
-        $credentialIds = $passkey->pluck('credential_id')->map(fn (string $id) => hex2bin($id))->all();
+        $credentialIds = $passkey->pluck('credential_id')->map(fn (mixed $id) => hex2bin(self::toStr($id)))->all();
 
         // ActorContext supplies an int id; processGet() validates the
         // assertion userHandle against bin2hex((string) user_id), so the
         // registration handle must use the same decimal-string hex form.
-        $createArgs = $WebAuthn->getCreateArgs(bin2hex((string) $userId), $userName, $userName, 120, true, 'preferred', null, $credentialIds);
+        $userNameStr = self::toStr($userName);
+        $createArgs = $WebAuthn->getCreateArgs(bin2hex(self::toStr($userId)), $userNameStr, $userNameStr, 120, true, 'preferred', null, $credentialIds);
         $challengeId = $this->putChallenge($WebAuthn->getChallenge());
 
         return [
@@ -93,19 +110,20 @@ class UserPasskeyRepository extends BaseRepository
     public function processCreate($userId, $challengeId, $clientDataJSON, $attestationObject)
     {
         $challenge = $this->getChallenge($challengeId);
-        $clientDataJSON = ! empty($clientDataJSON) ? base64_decode($clientDataJSON) : null;
-        $attestationObject = ! empty($attestationObject) ? base64_decode($attestationObject) : null;
+        $clientDataJSON = (! empty($clientDataJSON) ? base64_decode(self::toStr($clientDataJSON)) : null) ?: '';
+        $attestationObject = (! empty($attestationObject) ? base64_decode(self::toStr($attestationObject)) : null) ?: '';
 
         $WebAuthn = $this->createWebAuthn();
 
+        /** @var \stdClass $data */
         $data = $WebAuthn->processCreate($clientDataJSON, $attestationObject, $challenge, false, true, false);
 
         $this->insertUserPasskey(
             $userId,
-            bin2hex($data->AAGUID),
-            bin2hex($data->credentialId),
-            $data->credentialPublicKey,
-            $data->signatureCounter
+            bin2hex(self::toStr($data->AAGUID ?? null)),
+            bin2hex(self::toStr($data->credentialId ?? null)),
+            $data->credentialPublicKey ?? null,
+            $data->signatureCounter ?? null
         );
 
         return true;
@@ -116,7 +134,7 @@ class UserPasskeyRepository extends BaseRepository
     {
         $WebAuthn = $this->createWebAuthn();
 
-        $getArgs = $WebAuthn->getGetArgs(null, 120, true, true, true, true, true, 'preferred');
+        $getArgs = $WebAuthn->getGetArgs([], 120, true, true, true, true, true, 'preferred');
         $challengeId = $this->putChallenge($WebAuthn->getChallenge());
 
         return [
@@ -157,14 +175,14 @@ class UserPasskeyRepository extends BaseRepository
     public function processGet($challengeId, $id, $clientDataJSON, $authenticatorData, $signature, $userHandle)
     {
         $challenge = $this->getChallenge($challengeId);
-        $clientDataJSON = ! empty($clientDataJSON) ? base64_decode($clientDataJSON) : null;
-        $id = ! empty($id) ? base64_decode($id) : null;
-        if (! is_string($id) || $id === '') {
+        $clientDataJSON = (! empty($clientDataJSON) ? base64_decode(self::toStr($clientDataJSON)) : null) ?: '';
+        $id = (! empty($id) ? base64_decode(self::toStr($id)) : null) ?: '';
+        if ($id === '') {
             throw new RuntimeException(Locale::trans('passkey.passkey_invalid', [], null));
         }
-        $authenticatorData = ! empty($authenticatorData) ? base64_decode($authenticatorData) : null;
-        $signature = ! empty($signature) ? base64_decode($signature) : null;
-        $userHandle = ! empty($userHandle) ? base64_decode($userHandle) : null;
+        $authenticatorData = (! empty($authenticatorData) ? base64_decode(self::toStr($authenticatorData)) : null) ?: '';
+        $signature = (! empty($signature) ? base64_decode(self::toStr($signature)) : null) ?: '';
+        $userHandle = (! empty($userHandle) ? base64_decode(self::toStr($userHandle)) : null) ?: '';
 
         $WebAuthn = $this->createWebAuthn();
 
@@ -184,12 +202,12 @@ class UserPasskeyRepository extends BaseRepository
         }
 
         $signatureCounter = $WebAuthn->getSignatureCounter();
-        if ($signatureCounter !== null && $signatureCounter !== (int) $passkey->counter) {
+        if ($signatureCounter !== null && $signatureCounter !== (is_numeric($passkey->counter) ? (int) $passkey->counter : 0)) {
             $passkey->update(['counter' => $signatureCounter]);
         }
 
         $user = $passkey->user;
-        if (! $user) {
+        if (self::modelMissing($user)) {
             throw new RuntimeException(Locale::trans('passkey.passkey_user_not_found', [], null));
         }
         $user->checkIsNormal();

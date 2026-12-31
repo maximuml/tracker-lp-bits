@@ -569,7 +569,7 @@ class MeiliSearchRepository extends BaseRepository implements MeiliSearchReposit
     /**
      * @param  array<int|string, mixed>  $params
      * @param  mixed  $user
-     * @return mixed
+     * @return array{total: int, list: list<array<string, mixed>>}
      */
     public function search(array $params, $user)
     {

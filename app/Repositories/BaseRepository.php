@@ -14,6 +14,7 @@ use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Logger;
 use App\Support\Query\SortDirection;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Http\Request;
 
 class BaseRepository
@@ -38,11 +39,13 @@ class BaseRepository
      */
     protected function getSortFieldAndType(array $params): array
     {
-        $requested = (string) ($params['sort_field'] ?? '');
+        $sortFieldRaw = $params['sort_field'] ?? '';
+        $requested = is_scalar($sortFieldRaw) ? (string) $sortFieldRaw : '';
         $allowed = $this->allowedSortColumns();
         $field = in_array($requested, $allowed, true) ? $requested : 'id';
+        $sortTypeRaw = $params['sort_type'] ?? null;
         $type = SortDirection::fromInput(
-            isset($params['sort_type']) ? (string) $params['sort_type'] : null
+            is_scalar($sortTypeRaw) ? (string) $sortTypeRaw : null
         )->value;
 
         return [$field, $type];
@@ -72,12 +75,15 @@ class BaseRepository
         if (! $user) {
             return '';
         }
+        if (! $user instanceof User) {
+            return is_scalar($username) ? (string) $username : '';
+        }
         if ($user->privacy === UserPrivacy::STRONG || ($torrent && $torrent->anonymous == 1 && $user->id == $torrent->owner)) {
             // 用户强私密，或者种子作者匿名而当前项作者刚好为种子作者
             $anonymousText = Locale::trans('label.anonymous', [], null);
             if (Permission::can(PermissionEnum::VIEW_ANONYMOUS, $authenticator) || $user->id == $authenticator->id) {
                 // 但当前用户权限可以查看匿名者，或当前用户查看自己的数据，显示个匿名，后边加真实用户名
-                return sprintf('%s(%s)', $anonymousText, $username);
+                return sprintf('%s(%s)', $anonymousText, is_scalar($username) ? (string) $username : '');
             } else {
                 return $anonymousText;
             }
@@ -102,7 +108,11 @@ class BaseRepository
             $fields = User::$commonFields;
         }
 
-        return User::query()->findOrFail(intval($user), $fields);
+        $userId = is_scalar($user) ? intval($user) : 0;
+        $columns = is_array($fields) || is_string($fields) ? $fields : User::$commonFields;
+        /** @var array<int, Expression|string>|string $columns */
+
+        return User::query()->findOrFail($userId, $columns);
     }
 
     /**
@@ -119,9 +129,10 @@ class BaseRepository
         if ($operator->id == $user->id) {
             return;
         }
-        $permissionName = str_starts_with($minAuthClass, 'authority.')
-            ? substr($minAuthClass, strlen('authority.'))
-            : $minAuthClass;
+        $minAuthClassStr = is_string($minAuthClass) ? $minAuthClass : '';
+        $permissionName = str_starts_with($minAuthClassStr, 'authority.')
+            ? substr($minAuthClassStr, strlen('authority.'))
+            : $minAuthClassStr;
         $classRequire = SiteConfig::current()->authority->permission($permissionName);
         if ($classRequire === null || $operator->class < $classRequire || $operator->class <= $user->class) {
             throw new InsufficientPermissionException;

@@ -18,6 +18,11 @@ use App\Support\UserUpdateBatch;
 
 class TorrentSearchRepository
 {
+    private static function castInt(mixed $value): int
+    {
+        return is_scalar($value) || $value === null ? (int) $value : 0;
+    }
+
     public function __construct(
         private readonly ActorContext $actor,
         private readonly TagRepository $tagRepository,
@@ -61,18 +66,19 @@ class TorrentSearchRepository
         $tagRep = $this->tagRepository;
         $allTags = $tagRep->listAll($sectiontype);
         $filterInputWidth = 62;
+        /** @var array<string, mixed> $searchParams */
         $searchParams = $query ?: request()->query();
         $hasSearchParams = ! empty($searchParams);
         $filterInput = $searchParams;
         $searchParams['mode'] = $sectiontype;
 
-        $showsubcat = (int) SearchBox::valueWithContext($sectiontype, 'showsubcat'); // whether show subcategory (i.e. sources, codecs) or not
-        $showsource = (int) SearchBox::valueWithContext($sectiontype, 'showsource'); // whether show sources or not
-        $showmedium = (int) SearchBox::valueWithContext($sectiontype, 'showmedium'); // whether show media or not
-        $showcodec = (int) SearchBox::valueWithContext($sectiontype, 'showcodec'); // whether show codecs or not
-        $showstandard = (int) SearchBox::valueWithContext($sectiontype, 'showstandard'); // whether show standards or not
-        $showprocessing = (int) SearchBox::valueWithContext($sectiontype, 'showprocessing'); // whether show processings or not
-        $showaudiocodec = (int) SearchBox::valueWithContext($sectiontype, 'showaudiocodec'); // whether show audio codec or not
+        $showsubcat = self::castInt(SearchBox::valueWithContext($sectiontype, 'showsubcat')); // whether show subcategory (i.e. sources, codecs) or not
+        $showsource = self::castInt(SearchBox::valueWithContext($sectiontype, 'showsource')); // whether show sources or not
+        $showmedium = self::castInt(SearchBox::valueWithContext($sectiontype, 'showmedium')); // whether show media or not
+        $showcodec = self::castInt(SearchBox::valueWithContext($sectiontype, 'showcodec')); // whether show codecs or not
+        $showstandard = self::castInt(SearchBox::valueWithContext($sectiontype, 'showstandard')); // whether show standards or not
+        $showprocessing = self::castInt(SearchBox::valueWithContext($sectiontype, 'showprocessing')); // whether show processings or not
+        $showaudiocodec = self::castInt(SearchBox::valueWithContext($sectiontype, 'showaudiocodec')); // whether show audio codec or not
         $catsperrow = SearchBox::valueWithContext($sectiontype, 'catsperrow'); // show how many cats per line in search box
         $catpadding = SearchBox::valueWithContext($sectiontype, 'catpadding'); // padding space between categories in pixel
 
@@ -108,7 +114,7 @@ class TorrentSearchRepository
 
         $meilisearchEnabled = SiteConfig::current()->meiliSearch->enabled();
         // Tags are not in the MeiliSearch index, so a tag filter needs the SQL path.
-        $shouldUseMeili = $meilisearchEnabled && $searchstr !== null && (int) ($searchParams['tag_id'] ?? 0) <= 0;
+        $shouldUseMeili = $meilisearchEnabled && $searchstr !== null && self::castInt($searchParams['tag_id'] ?? 0) <= 0;
         // sorting by MarkoStamcar
         $allCategoryId = \App\Models\SearchBox::listCategoryId($sectiontype);
 
@@ -212,9 +218,9 @@ class TorrentSearchRepository
         }
         $maxPageSize = 100;
         if (! empty($searchParams['pageSize'])) {
-            $torrentsperpage = (int) $searchParams['pageSize'];
+            $torrentsperpage = self::castInt($searchParams['pageSize']);
         } elseif ($this->actor->value('torrentsperpage')) {
-            $torrentsperpage = (int) $this->actor->value('torrentsperpage');
+            $torrentsperpage = self::castInt($this->actor->value('torrentsperpage'));
         } elseif ($torrentsperpage_main) {
             $torrentsperpage = $torrentsperpage_main;
         } else {
@@ -285,13 +291,14 @@ class TorrentSearchRepository
     {
         $cached = $this->cache->get('hot_search_keywords');
         if (is_array($cached)) {
-            return array_values(array_map('strval', $cached));
+            return array_values(array_map(fn (mixed $v): string => is_scalar($v) ? (string) $v : '', $cached));
         }
         $this->listingRepository->cleanupSuggest();
         $keywords = [];
         $hotcount = 0;
         foreach ($this->listingRepository->getHotSearch() as $searchrow) {
-            $keyword = (string) ($searchrow['keywords'] ?? '');
+            $keywordRaw = is_array($searchrow) ? ($searchrow['keywords'] ?? '') : '';
+            $keyword = is_scalar($keywordRaw) ? (string) $keywordRaw : '';
             if ($keyword === '') {
                 continue;
             }

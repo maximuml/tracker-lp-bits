@@ -4525,19 +4525,7 @@ parameters:
 			path: tests/Integration/Repositories/StyleRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset 0 on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/TagRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset 1 on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/TagRepositoryTest.php
-
-		-
-			message: '#^Cannot access property \$id on mixed\.$#'
+			message: '#^Cannot access property \$id on App\\Models\\Tag\|null\.$#'
 			identifier: property.nonObject
 			count: 2
 			path: tests/Integration/Repositories/TagRepositoryTest.php
@@ -4545,12 +4533,6 @@ parameters:
 		-
 			message: '#^Cannot access property \$name on mixed\.$#'
 			identifier: property.nonObject
-			count: 1
-			path: tests/Integration/Repositories/TagRepositoryTest.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: tests/Integration/Repositories/TagRepositoryTest.php
 

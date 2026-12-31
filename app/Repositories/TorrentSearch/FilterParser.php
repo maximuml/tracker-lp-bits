@@ -17,6 +17,16 @@ use App\Support\RequestValues;
  */
 final class FilterParser
 {
+    private static function intVal(mixed $value): int
+    {
+        return is_scalar($value) || $value === null ? intval($value) : 0;
+    }
+
+    private static function strVal(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     public function __construct(
         private readonly TaxonomySelectionParser $taxonomySelection = new TaxonomySelectionParser,
     ) {}
@@ -88,7 +98,7 @@ final class FilterParser
 
         // ----------------- start whether show torrents from all sections---------------------//
         if ($hasSearchParams) {
-            $allsec = intval($searchParams['allsec'] ?? 0);
+            $allsec = self::intVal($searchParams['allsec'] ?? 0);
         } else {
             $allsec = 0;
         }
@@ -99,42 +109,42 @@ final class FilterParser
         // ----------------- start bookmarked ---------------------//
         $inclbookmarked = 0;
         if ($hasSearchParams) {
-            $inclbookmarked = intval($searchParams['inclbookmarked'] ?? 0);
+            $inclbookmarked = self::intVal($searchParams['inclbookmarked'] ?? 0);
         } elseif ($CURUSER['notifs']) {
-            $inclbookmarked = $this->matchNotifState((string) $CURUSER['notifs'], 'inclbookmarked', 0, 2) ?? 0;
+            $inclbookmarked = $this->matchNotifState(self::strVal($CURUSER['notifs']), 'inclbookmarked', 0, 2) ?? 0;
         }
 
         if (! in_array($inclbookmarked, [0, 1, 2])) {
             $inclbookmarked = 0;
-            Log::writeWithContext('User '.($CURUSER['username'] ?? '').','.($CURUSER['ip'] ?? '').' is hacking inclbookmarked field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
+            Log::writeWithContext('User '.self::strVal($CURUSER['username'] ?? '').','.self::strVal($CURUSER['ip'] ?? '').' is hacking inclbookmarked field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
         }
         if ($inclbookmarked == 0) {  // all(bookmarked,not)
             $addparam .= 'inclbookmarked=0&';
         } elseif ($inclbookmarked == 1) {		// bookmarked
             $addparam .= 'inclbookmarked=1&';
             if (! empty($CURUSER['id'])) {
-                $this->pushWhere($wherea, $whereBindings, 'torrents.id IN (SELECT torrentid FROM bookmarks WHERE userid = ?)', [(int) $CURUSER['id']]);
+                $this->pushWhere($wherea, $whereBindings, 'torrents.id IN (SELECT torrentid FROM bookmarks WHERE userid = ?)', [self::intVal($CURUSER['id'])]);
             }
         } elseif ($inclbookmarked == 2) {		// not bookmarked
             $addparam .= 'inclbookmarked=2&';
             if (! empty($CURUSER['id'])) {
-                $this->pushWhere($wherea, $whereBindings, 'torrents.id NOT IN (SELECT torrentid FROM bookmarks WHERE userid = ?)', [(int) $CURUSER['id']]);
+                $this->pushWhere($wherea, $whereBindings, 'torrents.id NOT IN (SELECT torrentid FROM bookmarks WHERE userid = ?)', [self::intVal($CURUSER['id'])]);
             }
         }
         // ----------------- end bookmarked ---------------------//
 
         // ----------------- start include dead ---------------------//
         if (isset($searchParams['incldead'])) {
-            $include_dead = intval($searchParams['incldead'] ?? 0);
+            $include_dead = self::intVal($searchParams['incldead']);
         } elseif ($CURUSER['notifs']) {
-            $include_dead = $this->matchNotifState((string) $CURUSER['notifs'], 'incldead', 0, 2) ?? 1;
+            $include_dead = $this->matchNotifState(self::strVal($CURUSER['notifs']), 'incldead', 0, 2) ?? 1;
         } else {
             $include_dead = 1;
         }
 
         if (! in_array($include_dead, [0, 1, 2])) {
             $include_dead = 0;
-            Log::writeWithContext('User '.($CURUSER['username'] ?? '').','.($CURUSER['ip'] ?? '').' is hacking incldead field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
+            Log::writeWithContext('User '.self::strVal($CURUSER['username'] ?? '').','.self::strVal($CURUSER['ip'] ?? '').' is hacking incldead field in'.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
         }
         if ($include_dead == 0) {  // all(active,dead)
             $addparam .= 'incldead=0&';
@@ -154,14 +164,14 @@ final class FilterParser
 
         $special_state = 0;
         if ($hasSearchParams) {
-            $special_state = intval($searchParams['spstate'] ?? 0);
+            $special_state = self::intVal($searchParams['spstate'] ?? 0);
         } elseif ($CURUSER['notifs']) {
-            $special_state = $this->matchNotifState((string) $CURUSER['notifs'], 'spstate', 0, 7) ?? 0;
+            $special_state = $this->matchNotifState(self::strVal($CURUSER['notifs']), 'spstate', 0, 7) ?? 0;
         }
 
         if (! in_array($special_state, [0, 1, 2, 3, 4, 5, 6, 7])) {
             $special_state = 0;
-            Log::writeWithContext('User '.($CURUSER['username'] ?? '').','.($CURUSER['ip'] ?? '').' is hacking spstate field in '.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
+            Log::writeWithContext('User '.self::strVal($CURUSER['username'] ?? '').','.self::strVal($CURUSER['ip'] ?? '').' is hacking spstate field in '.RequestValues::serverValue('SCRIPT_NAME', ''), 'mod');
         }
         $globalSpecialState = Promotion::globalSpecialState();
         // Pass globalSpecialState to MeiliSearch so it can apply the same

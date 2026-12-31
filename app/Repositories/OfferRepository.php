@@ -23,6 +23,16 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
 {
     private const DEFAULT_PER_PAGE = 25;
 
+    private static function intVal(mixed $value): int
+    {
+        return is_scalar($value) || $value === null ? intval($value) : 0;
+    }
+
+    private static function strVal(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     /** @var list<string> */
     private const ALLOWED_SORT_COLUMNS = ['category', 'name', 'added', 'comments', 'yeah', 'against', 'v_res'];
 
@@ -64,12 +74,14 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
     {
         $value = Offer::query()->where('id', $id)->value('userid');
 
-        return $value === null ? null : (int) $value;
+        return $value === null ? null : self::intVal($value);
     }
 
     public function getOfferName(int $id): ?string
     {
-        return Offer::query()->where('id', $id)->value('name');
+        $value = Offer::query()->where('id', $id)->value('name');
+
+        return is_scalar($value) ? (string) $value : null;
     }
 
     public function allowOffer(int $offerId, string $allowedTime): bool
@@ -114,7 +126,9 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
 
     public function getUsername(int $userId): ?string
     {
-        return User::query()->where('id', $userId)->value('username');
+        $value = User::query()->where('id', $userId)->value('username');
+
+        return is_scalar($value) ? (string) $value : null;
     }
 
     /**
@@ -143,7 +157,10 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
         $count = $knownCount ?? (int) $query->count('offers.id');
 
         if ($perPage <= 0) {
-            return ['count' => $count, 'rows' => collect()];
+            /** @var Collection<int, \stdClass> $empty */
+            $empty = collect();
+
+            return ['count' => $count, 'rows' => $empty];
         }
 
         $selectColumns = [
@@ -186,16 +203,16 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
      */
     public function list(Request $request): array
     {
-        $page = max(1, (int) $request->input('page', 1));
-        $perPage = (int) ($this->getPerPageFromRequest($request) ?: self::DEFAULT_PER_PAGE);
+        $page = max(1, self::intVal($request->input('page', 1)));
+        $perPage = ($this->getPerPageFromRequest($request) ?: self::DEFAULT_PER_PAGE);
         $perPage = max(1, min($perPage, 100));
         $offset = ($page - 1) * $perPage;
 
-        $category = (int) $request->input('category', 0);
-        $offerorId = (int) $request->input('offerorid', 0);
-        $search = trim((string) $request->input('search', ''));
-        $sort = (string) $request->input('sort', '');
-        $direction = strtolower((string) $request->input('type', 'desc')) === 'asc' ? 'asc' : 'desc';
+        $category = self::intVal($request->input('category', 0));
+        $offerorId = self::intVal($request->input('offerorid', 0));
+        $search = trim(self::strVal($request->input('search', '')));
+        $sort = self::strVal($request->input('sort', ''));
+        $direction = strtolower(self::strVal($request->input('type', 'desc'))) === 'asc' ? 'asc' : 'desc';
 
         $query = DB::table('offers')
             ->join('categories', 'offers.category', '=', 'categories.id')
@@ -286,6 +303,7 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
      */
     public function pluckNotAllowedAddedBefore(string $before): array
     {
+        /** @var array<string, int> */
         return Offer::query()
             ->where('added', '<', $before)
             ->where('allowed', '<>', OfferAllowed::ALLOWED->value)
@@ -301,6 +319,7 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
      */
     public function pluckAllowedBefore(string $before): array
     {
+        /** @var array<string, int> */
         return Offer::query()
             ->where('allowedtime', '<', $before)
             ->where('allowed', OfferAllowed::ALLOWED->value)
@@ -313,7 +332,9 @@ final class OfferRepository extends BaseRepository implements OfferRepositoryInt
      */
     public function deleteMany(array $ids): int
     {
-        return Offer::query()->whereIn('id', $ids)->delete();
+        $deleted = Offer::query()->whereIn('id', $ids)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     public function findOrFailById(int $id): Offer

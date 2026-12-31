@@ -6475,54 +6475,6 @@ parameters:
 			path: app/Repositories/OfferCommentRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:deleteMany\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:getLegacyList\(\) should return array\{count\: int, rows\: Illuminate\\Support\\Collection\<int, stdClass\>\} but returns array\{count\: int, rows\: Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:getOfferName\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:getUsername\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:pluckAllowedBefore\(\) should return array\<string, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OfferRepository\:\:pluckNotAllowedAddedBefore\(\) should return array\<string, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OfferRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforums\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
 			identifier: return.type
 			count: 1

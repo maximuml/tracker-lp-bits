@@ -77,7 +77,8 @@ class BonusConsumptionRepository extends BaseRepository
                 throw new \InvalidArgumentException('User not found');
             }
 
-            $oldUserBonus = (float) ($lockedUser->seedbonus ?? 0);
+            $seedbonusRaw = $lockedUser->seedbonus ?? 0;
+            $oldUserBonus = is_numeric($seedbonusRaw) ? (float) $seedbonusRaw : 0.0;
             if ($oldUserBonus < $requireBonus) {
                 Logger::writeWithContext((string) "user: {$userId}, bonus: {$oldUserBonus} < requireBonus: {$requireBonus}", (string) 'error', (bool) false);
                 throw new \LogicException('User bonus not enough.');
@@ -95,7 +96,7 @@ class BonusConsumptionRepository extends BaseRepository
                 ->where('seedbonus', $oldUserBonus)
                 ->update($userUpdates);
             if ($affectedRows != 1) {
-                Logger::writeWithContext((string) ('update user seedbonus affected rows: '.$affectedRows.' != 1, query: '.QueryLog::last()), (string) 'error', (bool) false);
+                Logger::writeWithContext((string) ('update user seedbonus affected rows: '.$affectedRows.' != 1, query: '.(is_scalar($lq = QueryLog::last()) ? (string) $lq : '')), (string) 'error', (bool) false);
                 throw new \RuntimeException('Update user seedbonus fail.');
             }
             // Mirrored only after the CAS row check passed — seedbonus
@@ -174,14 +175,14 @@ class BonusConsumptionRepository extends BaseRepository
                     'uid' => $user->id,
                     'old_total_value' => $user->seedbonus,
                     'value' => $amount,
-                    'new_total_value' => Decimal::add(Decimal::of((float) $user->seedbonus), Decimal::of($amount)),
+                    'new_total_value' => Decimal::add(Decimal::of(is_numeric($user->seedbonus ?? null) ? (float) $user->seedbonus : 0.0), Decimal::of($amount)),
                     'comment' => sprintf('[%s] %s', $type->label(), $comment),
                     'created_at' => $now,
                     'updated_at' => $now,
                 ])->all());
                 DB::afterCommit(function () use ($users): void {
                     foreach ($users as $user) {
-                        Cache::clearUser((int) $user->id, (string) $user->passkey);
+                        Cache::clearUser(is_numeric($user->id ?? null) ? (int) $user->id : 0, is_scalar($user->passkey ?? null) ? (string) $user->passkey : '');
                     }
                 });
             }

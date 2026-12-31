@@ -6,6 +6,8 @@ namespace App\Repositories;
 
 use App\Models\Post;
 use App\Models\Topic;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -22,17 +24,19 @@ class TopicRepository extends BaseRepository
     {
         $topicId = Post::query()->where('id', $postId)->value('topicid');
 
-        return $topicId === null ? null : (int) $topicId;
+        return is_numeric($topicId) ? (int) $topicId : null;
     }
 
     public function isModeratorOfTopic(int $topicId, int $userId): bool
     {
-        return (int) DB::table('forummods')
+        $count = DB::table('forummods')
             ->selectRaw('COUNT(forummods.userid) AS count')
             ->leftJoin('topics', 'forummods.forumid', '=', 'topics.forumid')
             ->where('topics.id', $topicId)
             ->where('forummods.userid', $userId)
-            ->value('count') > 0;
+            ->value('count');
+
+        return is_numeric($count) && (int) $count > 0;
     }
 
     public function getTotalTopicsCount(): int
@@ -60,12 +64,16 @@ class TopicRepository extends BaseRepository
 
     public function getTopicSubject(int $id): ?string
     {
-        return Topic::query()->where('id', $id)->value('subject');
+        $subject = Topic::query()->where('id', $id)->value('subject');
+
+        return is_scalar($subject) ? (string) $subject : null;
     }
 
     public function getTopicForumId(int $topicid): ?int
     {
-        return Topic::query()->where('id', $topicid)->value('forumid');
+        $forumId = Topic::query()->where('id', $topicid)->value('forumid');
+
+        return is_numeric($forumId) ? (int) $forumId : null;
     }
 
     public function getTopic(int $id): ?Topic
@@ -161,11 +169,11 @@ class TopicRepository extends BaseRepository
     {
         $query = Topic::query()
             ->where('lastpost', '>', $lastCatchup)
-            ->leftJoin('readposts', function ($join) use ($userId) {
+            ->leftJoin('readposts', function (JoinClause $join) use ($userId) {
                 $join->on('readposts.topicid', '=', 'topics.id')
                     ->where('readposts.userid', '=', $userId);
             })
-            ->where(function ($query) {
+            ->where(function (Builder $query) {
                 $query->whereNull('readposts.lastpostread')
                     ->orWhereColumn('readposts.lastpostread', '<', 'topics.lastpost');
             })
@@ -218,14 +226,16 @@ class TopicRepository extends BaseRepository
             ->whereIn('forumid', $forumids)
             ->groupBy('forumid');
 
-        return Topic::query()
-            ->joinSub($maxLastpost, 'm', static function ($join): void {
+        $result = Topic::query()
+            ->joinSub($maxLastpost, 'm', static function (JoinClause $join): void {
                 $join->on('topics.forumid', '=', 'm.forumid')
                     ->on('topics.lastpost', '=', 'm.max_lastpost');
             })
             ->select('topics.*')
             ->get()
-            ->keyBy('forumid')
-            ->all();
+            ->keyBy('forumid');
+
+        /** @var array<int, Topic> */
+        return $result->all();
     }
 }

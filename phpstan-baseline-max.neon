@@ -6487,34 +6487,34 @@ parameters:
 			path: app/Repositories/RuleRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\SettingRepository\:\:getAll\(\) should return array\<string, mixed\> but returns mixed\.$#'
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Repositories/SearchBoxRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\SearchBoxRepository\:\:getAllRows\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Repositories/SettingRepository.php
+			path: app/Repositories/SearchBoxRepository.php
 
 		-
-			message: '#^Parameter \#1 \$settings of static method App\\Repositories\\SettingRepository\:\:redactSensitive\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
+			message: '#^Method App\\Repositories\\SearchBoxRepository\:\:getTaxonomyList\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/SearchBoxRepository.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Repositories/SettingRepository.php
+			path: app/Repositories/SearchBoxRepository.php
 
 		-
-			message: '#^Parameter \#2 \$key of static method Illuminate\\Support\\Arr\:\:get\(\) expects int\|string\|null, mixed given\.$#'
+			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: app/Repositories/SettingRepository.php
-
-		-
-			message: '#^Parameter \#2 \$nameAndValue of method App\\Repositories\\SettingRepository\:\:saveBatch\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/SettingRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: array.invalidKey
-			count: 1
-			path: app/Repositories/SettingRepository.php
+			count: 2
+			path: app/Repositories/SearchBoxRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
@@ -6533,36 +6533,6 @@ parameters:
 			identifier: argument.type
 			count: 3
 			path: app/Repositories/StaffDirectoryRepository.php
-
-		-
-			message: '#^Cannot call method hGet\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Cannot call method hSet\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Part \$type \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

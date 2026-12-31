@@ -22,7 +22,13 @@ class SettingRepository extends BaseRepository
      */
     public function getAll(): array
     {
-        return Setting::getFromDb();
+        $all = Setting::getFromDb();
+        if (! is_array($all)) {
+            return [];
+        }
+
+        /** @var array<string, mixed> $all */
+        return $all;
     }
 
     public function getByName(string $name, mixed $default = null): mixed
@@ -52,9 +58,10 @@ class SettingRepository extends BaseRepository
      */
     public function getList(array $params)
     {
-        $results = self::redactSensitive(Setting::getFromDb());
+        $raw = Setting::getFromDb();
+        $results = self::redactSensitive(is_array($raw) ? $raw : []);
         $prefix = $params['prefix'] ?? null;
-        if ($prefix) {
+        if ((is_string($prefix) || is_int($prefix)) && $prefix) {
             return [$prefix => Arr::get($results, $prefix, [])];
         }
 
@@ -81,6 +88,7 @@ class SettingRepository extends BaseRepository
             if (! is_array($nameValues)) {
                 throw new \InvalidArgumentException('Unsupported parameter format.');
             }
+            /** @var array<string, mixed> $nameValues */
             $prefix = strtolower((string) $prefix);
             if (! $this->schemaValidator->hasSchema($prefix)) {
                 throw new \InvalidArgumentException("Unsupported settings prefix: $prefix");

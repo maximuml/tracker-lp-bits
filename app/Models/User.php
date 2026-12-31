@@ -59,7 +59,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int|null $last_music
  * @property int|null $last_catchup
  * @property string|null $editsecret
- * @property int|null $privacy
+ * @property UserPrivacy|null $privacy
  * @property int|null $stylesheet
  * @property string $theme
  * @property string $torrents_view

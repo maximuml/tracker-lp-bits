@@ -27,13 +27,15 @@ class IpLogRepository extends BaseRepository
     public function saveToCache($userId, $uri = null, $ipArr = null): void
     {
         if (! is_numeric($userId) || $userId <= 0) {
-            Logger::writeWithContext((string) "invalid userId: {$userId}", (string) 'error', (bool) false);
+            $userIdDebug = is_scalar($userId) ? (string) $userId : gettype($userId);
+            Logger::writeWithContext((string) "invalid userId: {$userIdDebug}", (string) 'error', (bool) false);
 
             return;
         }
         if (Environment::isTesting()) {
             return;
         }
+        /** @var \Redis|null $redis */
         $redis = RedisGuard::attempt(static fn () => Redis::connection()->client());
         if ($redis === null) {
             return;
@@ -45,14 +47,19 @@ class IpLogRepository extends BaseRepository
         if ($ipArr === null) {
             $ipArr = [Network::clientIp()];
         }
+        if (! is_array($ipArr)) {
+            return;
+        }
         $key = sprintf('%s:%s', self::CACHE_KEY_PREFIX, date('Y-m-d-H'));
         foreach ($ipArr as $ip) {
             // The raw URI carries arbitrary query strings — an unbounded
             // field namespace in a 72 h hash. Hashing it bounds the
             // cardinality to distinct paths actually hit per user+ip.
-            $field = sprintf('%s|%s|%s', $userId, $ip, hash('xxh128', (string) $uri));
+            $ip = is_scalar($ip) ? (string) $ip : '';
+            $field = sprintf('%s|%s|%s', (int) $userId, $ip, hash('xxh128', is_scalar($uri) ? (string) $uri : ''));
             $result = RedisGuard::attempt(static fn () => $redis->hincrby($key, $field, 1));
-            Logger::writeWithContext((string) "success hincrby {$key} {$field}, result: {$result}", (string) 'debug', (bool) false);
+            $resultDebug = is_scalar($result) ? (string) $result : gettype($result);
+            Logger::writeWithContext((string) "success hincrby {$key} {$field}, result: {$resultDebug}", (string) 'debug', (bool) false);
             if ($result === 1) {
                 RedisGuard::attempt(static fn () => $redis->expire($key, self::CACHE_TIME));
             }
@@ -62,6 +69,7 @@ class IpLogRepository extends BaseRepository
     public function saveToDB(): void
     {
         $beginTimestamp = microtime(true);
+        /** @var \Redis $redis */
         $redis = Redis::connection()->client();
         $begin = Carbon::now()->subSeconds(self::CACHE_TIME);
         $end = Carbon::now()->subHours(1);
@@ -93,13 +101,12 @@ class IpLogRepository extends BaseRepository
                         'ip' => $ip,
                         'uri' => $uri,
                         'access' => date('Y-m-d H:i:s'),
-                        'count' => intval($value),
+                        'count' => is_numeric($value) ? (int) $value : 0,
                     ];
                 }
-                if (! empty($insert)) {
-                    IpLog::query()->insert($insert);
-                }
-                Logger::writeWithContext((string) ("key: {$key}, it: {$it}, count: ".count($insert)), (string) 'info', (bool) false);
+                IpLog::query()->insert($insert);
+                $itDebug = is_scalar($it) ? (string) $it : gettype($it);
+                Logger::writeWithContext((string) ("key: {$key}, it: {$itDebug}, count: ".count($insert)), (string) 'info', (bool) false);
             }
             $redis->unlink($key);
             Logger::writeWithContext((string) "handle key: {$key} done!", (string) 'info', (bool) false);
@@ -109,6 +116,8 @@ class IpLogRepository extends BaseRepository
 
     public function deleteBefore(string $before): int
     {
-        return IpLog::query()->where('access', '<', $before)->delete();
+        $deleted = IpLog::query()->where('access', '<', $before)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 }

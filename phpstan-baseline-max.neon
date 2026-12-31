@@ -5899,36 +5899,6 @@ parameters:
 			path: app/Repositories/AuthRepository.php
 
 		-
-			message: '#^Cannot access offset ''data'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Repositories/AuthenticateRepository.php
-
-		-
-			message: '#^Cannot access offset ''password_change_required'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Repositories/AuthenticateRepository.php
-
-		-
-			message: '#^Cannot access offset ''token'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Repositories/AuthenticateRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/AuthenticateRepository.php
-
-		-
-			message: '#^Parameter \#2 \$password of method App\\Services\\WebAuthService\:\:validatePassword\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/AuthenticateRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -5989,34 +5959,28 @@ parameters:
 			path: app/Repositories/BookmarkRepository.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
+			message: '#^Method App\\Repositories\\ComplainRepository\:\:findByUuid\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
+			identifier: return.type
 			count: 1
-			path: app/Repositories/CleanupMonitorRepository.php
+			path: app/Repositories/ComplainRepository.php
 
 		-
-			message: '#^Parameter \#1 \$table of static method Illuminate\\Database\\Connection\:\:table\(\) expects Closure\|Illuminate\\Contracts\\Database\\Query\\Expression\|Illuminate\\Database\\Query\\Builder\|string\|UnitEnum, mixed given\.$#'
-			identifier: argument.type
+			message: '#^Method App\\Repositories\\ComplainRepository\:\:listAnswered\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
+			identifier: return.type
 			count: 1
-			path: app/Repositories/CleanupMonitorRepository.php
+			path: app/Repositories/ComplainRepository.php
 
 		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 4
-			path: app/Repositories/CleanupMonitorRepository.php
+			message: '#^Method App\\Repositories\\ComplainRepository\:\:listPending\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/ComplainRepository.php
 
 		-
-			message: '#^Parameter \#3 \$failedJobTable of method App\\Repositories\\CleanupMonitorRepository\:\:getAlarmEmailBodyForQueueFailedJobs\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/CleanupMonitorRepository.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/CleanupMonitorRepository.php
+			message: '#^Method App\\Repositories\\ComplainRepository\:\:listReplies\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/ComplainRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
@@ -6143,30 +6107,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/LocationRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/LogRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\LogRepository\:\:deleteOldCheaters\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/LogRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\LogRepository\:\:findRecentCheaterId\(\) should return int\|string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/LogRepository.php
-
-		-
-			message: '#^Part \$filters\[''query''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 9
-			path: app/Repositories/LogRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6334,30 +6274,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\StyleRepository\:\:highlightColor\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\StyleRepository\:\:queryAll\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/StyleRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
 			path: app/Repositories/TokenRepository.php
 
 		-
@@ -6371,30 +6287,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: app/Repositories/TokenRepository.php
-
-		-
-			message: '#^Cannot call method from\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
-
-		-
-			message: '#^Cannot call method select\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
-
-		-
-			message: '#^Cannot call method whereRaw\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\TopicMaintenanceRepository\:\:listForumIdById\(\) should return Illuminate\\Support\\Collection\<int, int\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/TopicMaintenanceRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6515,30 +6407,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Repositories/UserModerationRepository.php
-
-		-
-			message: '#^Cannot call method orWhere\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Cannot call method orWhereNull\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserStatRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\UserStatRepository\:\:listActiveUserIdsByClasses\(\) should return Illuminate\\Support\\Collection\<int, int\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UserStatRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

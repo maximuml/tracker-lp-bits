@@ -8,6 +8,7 @@ use App\Enums\UserStatus;
 use App\Models\User;
 use App\Support\PasswordHasher;
 use App\Support\UserPartitionSync;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
@@ -135,13 +136,13 @@ final class UserStatRepository
     {
         $query = User::query()->toBase()->select(['id', 'username', 'last_login'])->orderBy('id');
         if ($algo === PasswordHasher::ALGO_SHA256) {
-            $query->where(fn ($q) => $q->where('passhash_algo', $algo)->orWhereNull('passhash_algo')->orWhere('passhash_algo', ''));
+            $query->where(fn (Builder $q) => $q->where('passhash_algo', $algo)->orWhereNull('passhash_algo')->orWhere('passhash_algo', ''));
         } else {
             $query->where('passhash_algo', $algo);
         }
 
         /** @var Collection<int, array{id: int, username: string, last_login: string|null}> */
-        return $query->limit($limit)->get()->map(fn ($row) => (array) $row);
+        return $query->limit($limit)->get()->map(fn (\stdClass $row): array => (array) $row);
     }
 
     /**
@@ -151,7 +152,7 @@ final class UserStatRepository
     {
         $query = User::query()->toBase();
         if ($algo === PasswordHasher::ALGO_SHA256) {
-            $query->where(fn ($q) => $q->where('passhash_algo', $algo)->orWhereNull('passhash_algo')->orWhere('passhash_algo', ''));
+            $query->where(fn (Builder $q) => $q->where('passhash_algo', $algo)->orWhereNull('passhash_algo')->orWhere('passhash_algo', ''));
         } else {
             $query->where('passhash_algo', $algo);
         }
@@ -192,7 +193,9 @@ final class UserStatRepository
             ->where('id', '>', $afterId)
             ->orderBy('id')
             ->limit($limit)
-            ->pluck('id');
+            ->pluck('id')
+            ->map(fn (mixed $v): int => is_numeric($v) ? (int) $v : 0)
+            ->values();
     }
 
     /**

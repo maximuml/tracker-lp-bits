@@ -33,10 +33,12 @@ class AuthenticateRepository extends BaseRepository
         // attempts must not keep guessing passwords through the API.
         $this->webAuthService->assertNotBanned($ip);
 
+        $usernameStr = is_scalar($username) ? (string) $username : '';
+        $passwordStr = is_scalar($password) ? (string) $password : '';
         $user = User::query()
-            ->where('username', (string) $username)
+            ->where('username', $usernameStr)
             ->first(array_merge(User::$commonFields, ['class', 'secret', 'passhash', 'auth_key', 'passhash_algo', 'two_step_secret', 'must_change_password']));
-        if (! $user instanceof User || ! $this->webAuthService->validatePassword($user, $password)) {
+        if (! $user instanceof User || ! $this->webAuthService->validatePassword($user, $passwordStr)) {
             $this->webAuthService->recordFailedAttempt($ip);
             throw new \InvalidArgumentException('Username or password invalid.');
         }
@@ -63,7 +65,8 @@ class AuthenticateRepository extends BaseRepository
         // Audit row always; notify=false like the passkey flow — API
         // clients re-login on every restart and would spam notifications.
         $this->userRepository->saveLoginLog((int) $user->id, $ip, 'API', false);
-        $result = (new UserResource($user))->response()->getData(true)['data'];
+        $data = (new UserResource($user))->response()->getData(true);
+        $result = is_array($data) && isset($data['data']) && is_array($data['data']) ? $data['data'] : [];
         $result['token'] = $token;
         if ($abilities !== ['*']) {
             $result['password_change_required'] = true;

@@ -6751,36 +6751,6 @@ parameters:
 			path: app/Repositories/StaffDirectoryRepository.php
 
 		-
-			message: '#^Cannot call method hGet\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Cannot call method hSet\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
-			message: '#^Part \$type \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Repositories/StaffMessageRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1

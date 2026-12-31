@@ -48,7 +48,7 @@ class StaffMessageRepository extends BaseRepository
         if ($answered !== null) {
             $query->where('answered', $answered);
         }
-        if (! $this->permissionChecker->userCan(PermissionEnum::STAFF_MEMBER->value, false, (int) $uid)) {
+        if (! $this->permissionChecker->userCan(PermissionEnum::STAFF_MEMBER->value, false, (is_numeric($uid) ? (int) $uid : 0))) {
             // Not staff member only can see authorized
             $permissions = $this->toolRepository->listUserAllPermissions($uid);
             $query->whereIn('permission', $permissions);
@@ -71,10 +71,11 @@ class StaffMessageRepository extends BaseRepository
         } else {
             RedisGuard::attempt(static function () use ($uid, $type, $value) {
                 $redis = Redis::connection()->client();
+                \assert($redis instanceof \Redis || $redis instanceof \RedisCluster);
                 match ($type) {
-                    'total' => $redis->hSet(self::STAFF_MESSAGE_TOTAL_CACHE_KEY, $uid, $value),
-                    'new' => $redis->hSet(self::STAFF_MESSAGE_NEW_CACHE_KEY, $uid, $value),
-                    default => throw new \InvalidArgumentException("Invalid type: $type")
+                    'total' => $redis->hSet(self::STAFF_MESSAGE_TOTAL_CACHE_KEY, is_scalar($uid) ? (string) $uid : '', is_scalar($value) ? (string) $value : ''),
+                    'new' => $redis->hSet(self::STAFF_MESSAGE_NEW_CACHE_KEY, is_scalar($uid) ? (string) $uid : '', is_scalar($value) ? (string) $value : ''),
+                    default => throw new \InvalidArgumentException('Invalid type: '.(is_scalar($type) ? (string) $type : gettype($type)))
                 };
             });
         }
@@ -90,11 +91,12 @@ class StaffMessageRepository extends BaseRepository
         return RedisGuard::attempt(
             static function () use ($uid, $type) {
                 $redis = Redis::connection()->client();
+                \assert($redis instanceof \Redis || $redis instanceof \RedisCluster);
 
                 return match ($type) {
-                    'total' => $redis->hGet(self::STAFF_MESSAGE_TOTAL_CACHE_KEY, (string) $uid),
-                    'new' => $redis->hGet(self::STAFF_MESSAGE_NEW_CACHE_KEY, (string) $uid),
-                    default => throw new \InvalidArgumentException("Invalid type: $type")
+                    'total' => $redis->hGet(self::STAFF_MESSAGE_TOTAL_CACHE_KEY, (is_scalar($uid) ? (string) $uid : '')),
+                    'new' => $redis->hGet(self::STAFF_MESSAGE_NEW_CACHE_KEY, (is_scalar($uid) ? (string) $uid : '')),
+                    default => throw new \InvalidArgumentException('Invalid type: '.(is_scalar($type) ? (string) $type : gettype($type)))
                 };
             },
             false

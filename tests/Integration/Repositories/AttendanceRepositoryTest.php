@@ -164,7 +164,6 @@ final class AttendanceRepositoryTest extends TestCase
     {
         $points = $this->repository->getContinuousPoints(1);
 
-        $this->assertIsNumeric($points);
         $this->assertGreaterThan(0, $points);
     }
 

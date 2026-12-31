@@ -26,7 +26,7 @@ class CleanupRepository extends BaseRepository
 
     const IDS_KEY_PREFIX = 'cleanup_batch_job_ids:';
 
-    /** @var array<int|string, mixed> */
+    /** @var array<string, array{action: string, task_index: int}> */
     private static array $batchKeyActionsMap = [
         self::USER_SEED_BONUS_BATCH_KEY => [
             'action' => 'seed_bonus',
@@ -100,13 +100,9 @@ class CleanupRepository extends BaseRepository
         $this->runBatchJob(self::TORRENT_SEEDERS_ETC_BATCH_KEY, $requestId);
     }
 
-    /**
-     * @param  mixed  $batchKey
-     * @param  mixed  $requestId
-     * @return mixed
-     */
-    private function runBatchJob($batchKey, $requestId)
+    private function runBatchJob(string $batchKey, string $requestId): void
     {
+        /** @var \Redis $redis */
         $redis = Redis::connection()->client();
         $logPrefix = sprintf("[$batchKey], commonRequestId: %s", $requestId);
         $beginTimestamp = time();
@@ -186,14 +182,10 @@ class CleanupRepository extends BaseRepository
         Logger::writeWithContext((string) sprintf("{$logPrefix}, [DONE], batch: {$batch}, count: {$count}, cost time: %d seconds", $endTimestamp - $beginTimestamp), (string) 'info', (bool) false);
     }
 
-    /**
-     * @param  mixed  $batchKey
-     * @return mixed
-     */
-    private function getBatch(\Redis $redis, $batchKey)
+    private function getBatch(\Redis $redis, string $batchKey): string|false
     {
         $batch = $redis->get($batchKey);
-        if ($batch === false) {
+        if (! is_string($batch)) {
             Logger::writeWithContext((string) "batchKey: {$batchKey}, no batch...", (string) 'error', (bool) false);
 
             return false;
@@ -261,8 +253,7 @@ LUA;
         return $this->cleanupState->oneTaskSeconds;
     }
 
-    /** @param  mixed  $taskIndex */
-    private function getDelayBase($taskIndex): float|int
+    private function getDelayBase(int $taskIndex): float|int
     {
         return $this->getOneTaskSeconds() * $taskIndex;
     }
@@ -295,10 +286,9 @@ LUA;
         return intval($four) + intval($three) + intval($one);
     }
 
-    /** @param  mixed  $level */
-    private function getInterval($level): int
+    private function getInterval(string $level): int
     {
-        return SiteConfig::current()->main->autocleanInterval((string) $level);
+        return SiteConfig::current()->main->autocleanInterval($level);
     }
 
     public function checkCleanup(): void

@@ -39,7 +39,7 @@ interface InfoRepositoryInterface
     public function getUserHistoryComments(int $userId, int $perpage, string $phpSelf): array;
 
     /**
-     * @return array{faqCateg: array<string, mixed>, faqOrphaned: array<string, mixed>}
+     * @return array{faqCateg: array<int|string, mixed>, faqOrphaned: array<int|string, mixed>}
      */
     public function faqManageData(): array;
 

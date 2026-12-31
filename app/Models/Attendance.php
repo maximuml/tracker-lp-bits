@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * @property int $id
  * @property int $uid
- * @property string $added
+ * @property \Carbon\Carbon $added
  * @property int $points
  * @property int $days
  * @property int $total_days

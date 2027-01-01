@@ -5545,42 +5545,6 @@ parameters:
 			path: app/Models/TorrentState.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Cannot access property \$is_default on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Cannot access property \$url on mixed\.$#'
-			identifier: property.nonObject
-			count: 4
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Cannot call method first\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Cannot call method firstWhere\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/TrackerUrl.php
-
-		-
 			message: '#^Cannot call method hset\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -5987,36 +5951,6 @@ parameters:
 			identifier: cast.string
 			count: 2
 			path: app/Services/Announce/ResponseBuilder.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Announce/TorrentGate.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/Announce/TorrentGate.php
-
-		-
-			message: '#^Parameter \#1 \$torrent of method App\\DTOs\\Announce\\AnnounceContext\:\:withTorrent\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/TorrentGate.php
-
-		-
-			message: '#^Parameter \#1 \$torrent of method App\\Services\\Announce\\ResponseBuilder\:\:withTorrent\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/TorrentGate.php
-
-		-
-			message: '#^Parameter \#5 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/TorrentGate.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6521,36 +6455,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Services/BonusLedgerService.php
-
-		-
-			message: '#^Binary operation "\*" between mixed and 100 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BonusPageService.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 7
-			path: app/Services/BonusPageService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 6
-			path: app/Services/BonusPageService.php
-
-		-
-			message: '#^Parameter \$giftTax of class App\\ViewModels\\Bonus\\BonusShopItem constructor expects array\{charges\: App\\Support\\Html\\SafeHtml\|Illuminate\\Contracts\\View\\View, amounts\: string, rest\: string\}\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BonusPageService.php
-
-		-
-			message: '#^Parameter \$summaryTable of class App\\ViewModels\\Bonus\\BonusInfoViewModel constructor expects App\\Support\\Html\\SafeHtml, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BonusPageService.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -7847,36 +7751,6 @@ parameters:
 			identifier: cast.string
 			count: 13
 			path: app/Services/Usercp/UsercpHomeBuilder.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Services/Usercp/UsercpPersonalBuilder.php
-
-		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Services/Usercp/UsercpPersonalBuilder.php
-
-		-
-			message: '#^Cannot access property \$url on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Services/Usercp/UsercpPersonalBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/Usercp/UsercpPersonalBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 11
-			path: app/Services/Usercp/UsercpPersonalBuilder.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'

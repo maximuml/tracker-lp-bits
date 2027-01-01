@@ -578,7 +578,7 @@
         },
         {
             "file": "app/Services/Announce/TorrentGate.php",
-            "line": 53,
+            "line": 54,
             "op": "write",
             "family": "var:TorrentGate.php:$torrentCacheKey"
         },

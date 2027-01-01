@@ -142,7 +142,6 @@ final class UsercpLookupRepositoryTest extends TestCase
 
         $options = $this->repository->getCountryOptions();
 
-        $this->assertIsArray($options);
         $this->assertNotEmpty($options);
     }
 }

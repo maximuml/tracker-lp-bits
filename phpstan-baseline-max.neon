@@ -5875,12 +5875,6 @@ parameters:
 			path: app/Repositories/CountryRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\CustomFieldRepository\:\:deleteValuesForTorrent\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/CustomFieldRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\ForumModRepository\:\:getModeratorArray\(\) should return array\<int, array\<int\>\> but returns array\<list\>\.$#'
 			identifier: return.type
 			count: 1

@@ -6379,18 +6379,6 @@ parameters:
 			path: app/Services/ComplainService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/EmailConfirmation.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/EmailConfirmation.php
-
-		-
 			message: '#^Binary operation "\." between ''/forums\?action…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -6663,18 +6651,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 4
-			path: app/Services/MessageService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 7
-			path: app/Services/MessageService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 1
 			path: app/Services/Offer/OfferAddBuilder.php
 
@@ -6739,24 +6715,6 @@ parameters:
 			path: app/Services/OfferModerationService.php
 
 		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: app/Services/OfferService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 8
-			path: app/Services/OfferService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 8
-			path: app/Services/OfferService.php
-
-		-
 			message: '#^Cannot call method del\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -6767,30 +6725,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Services/PasskeyUserLookup.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/Services/PasswordRecoveryService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/PasswordRecoveryService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/RegistrationService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 7
-			path: app/Services/RegistrationService.php
 
 		-
 			message: '#^Cannot call method set\(\) on mixed\.$#'

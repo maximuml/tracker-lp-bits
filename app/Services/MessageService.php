@@ -15,6 +15,7 @@ use App\Repositories\MessageLookupRepository;
 use App\Repositories\MessageRepository;
 use App\Repositories\UserAccountRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\Locale;
@@ -54,12 +55,12 @@ class MessageService
             PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_permission_denied'));
         }
 
-        $origmsg = (int) $request->input('origmsg', 0);
-        $body = trim((string) $request->input('body', ''));
+        $origmsg = Cast::toInt($request->input('origmsg'));
+        $body = trim(Cast::toStr($request->input('body')));
         $isForward = $request->input('forward') === '1';
         $save = $request->input('save') === 'yes';
-        $returnto = (string) $request->input('returnto', '');
-        $subject = trim((string) $request->input('subject', ''));
+        $returnto = Cast::toStr($request->input('returnto'));
+        $subject = trim(Cast::toStr($request->input('subject')));
         $delete = $request->input('delete') === 'yes';
 
         if ($isForward) {
@@ -73,7 +74,7 @@ class MessageService
                 PageResponses::abort(__('takemessage.std_error'), __('takemessage.std_no_permission_forwarding'));
             }
 
-            $to = trim((string) $request->input('to', ''));
+            $to = trim(Cast::toStr($request->input('to')));
             if ($to === '') {
                 throw ValidationException::withMessages(['to' => __('takemessage.std_must_enter_username')]);
             }
@@ -92,7 +93,7 @@ class MessageService
                 .$origmsgRecord->msg."\n\n"
                 .($body ? '-------- [url=/userdetails?id='.$sender->id.']'.$sender->username.'[/url][i] Wrote at '.date('Y-m-d H:i:s').":[/i] --------\n".$body : '');
         } else {
-            $receiver = (int) $request->input('receiver', 0);
+            $receiver = Cast::toInt($request->input('receiver'));
             if ($receiver <= 0 || ($origmsg > 0 && ! Validators::isId($origmsg))) {
                 throw ValidationException::withMessages(['receiver' => __('takemessage.std_invalid_id')]);
             }
@@ -180,12 +181,12 @@ class MessageService
             PageResponses::abort(__('functions.std_error'), __('deletemessage.std_bad_message_id'));
         }
 
-        $id = (int) $request->input('id', 0);
+        $id = Cast::toInt($request->input('id'));
         if ($id <= 0) {
             throw ValidationException::withMessages(['id' => __('deletemessage.std_bad_message_id')]);
         }
 
-        $type = (string) $request->input('type', '');
+        $type = Cast::toStr($request->input('type'));
 
         if ($type === 'in') {
             $msg = $this->messageLookupRepository->findByIdFields($id, ['id', 'receiver', 'sender', 'location', 'saved', 'unread']);
@@ -290,13 +291,13 @@ class MessageService
 
     private function handleMessagesAction(Request $request): ?RedirectResponse
     {
-        $action = (string) $request->input('action', '');
+        $action = Cast::toStr($request->input('action'));
         if ($action === '') {
-            $action = (string) $request->input('action', 'viewmailbox');
+            $action = Cast::toStr($request->input('action', 'viewmailbox'));
         }
 
         if ($action === 'viewmessage') {
-            $id = (int) $request->input('id', 0);
+            $id = Cast::toInt($request->input('id'));
             $user = ActorContext::current()->user;
             if ($id <= 0 || ! $user instanceof User) {
                 return redirect('/web/messages');

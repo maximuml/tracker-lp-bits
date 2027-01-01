@@ -168,7 +168,9 @@ class MessageRepository extends BaseRepository
 
     public function getUsername(int $userId): ?string
     {
-        return User::query()->where('id', $userId)->value('username');
+        $username = User::query()->where('id', $userId)->value('username');
+
+        return is_scalar($username) ? (string) $username : null;
     }
 
     public function store(StoreMessageDto $dto): Message
@@ -179,7 +181,7 @@ class MessageRepository extends BaseRepository
         $message = Message::query()->create($data);
         // Audit5 K5: invalidating before the insert lets a parallel read
         // re-cache the stale count — clear only after the write lands.
-        Cache::clearInboxCount((int) $data['receiver']);
+        Cache::clearInboxCount(is_numeric($data['receiver'] ?? null) ? (int) $data['receiver'] : 0);
         event(new MessageCreated($message));
 
         return $message;
@@ -192,7 +194,7 @@ class MessageRepository extends BaseRepository
      */
     public function update(array $params, $id)
     {
-        $model = Message::query()->findOrFail((int) $id);
+        $model = Message::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         /** @var array<string, mixed> $params */
         $model->update($params);
 
@@ -205,7 +207,7 @@ class MessageRepository extends BaseRepository
      */
     public function delete($id)
     {
-        $model = Message::query()->findOrFail((int) $id);
+        $model = Message::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         $result = $model->delete();
 
         return $result;
@@ -262,7 +264,7 @@ class MessageRepository extends BaseRepository
                 'body' => $row->subject,
                 'from' => (string) ($row->send_user->username ?? 'System'),
                 'url' => '/web/messages?action=viewmessage&id='.$row->id,
-                'timestamp' => (int) $row->getAttribute('ts'),
+                'timestamp' => is_numeric($ts = $row->getAttribute('ts')) ? (int) $ts : 0,
             ];
         }
 
@@ -277,7 +279,7 @@ class MessageRepository extends BaseRepository
      */
     public function add(array $data): Message
     {
-        Cache::clearInboxCount((int) $data['receiver']);
+        Cache::clearInboxCount(is_numeric($data['receiver'] ?? null) ? (int) $data['receiver'] : 0);
         $message = Message::query()->create($data);
         event(new MessageCreated($message));
 
@@ -304,6 +306,8 @@ class MessageRepository extends BaseRepository
      */
     public function deleteOldSystemMessages(string $before): int
     {
-        return Message::query()->whereNull('sender')->where('added', '<', $before)->delete();
+        $deleted = Message::query()->whereNull('sender')->where('added', '<', $before)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 }

@@ -6415,18 +6415,6 @@ parameters:
 			path: app/Services/ForumLookupService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/Services/ForumModerationService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/ForumModerationService.php
-
-		-
 			message: '#^Anonymous function should return App\\Support\\Html\\SafeHtml but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -6581,18 +6569,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Services/Installer/InstallRequirements.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/Installer/InstallService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/Installer/InstallService.php
 
 		-
 			message: '#^Binary operation "\." between ''has section_name,…'' and mixed results in an error\.$#'

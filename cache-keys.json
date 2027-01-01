@@ -884,7 +884,7 @@
         },
         {
             "file": "app/Services/PollVoteService.php",
-            "line": 73,
+            "line": 75,
             "op": "invalidate",
             "family": "current_poll_content"
         },

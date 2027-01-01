@@ -7575,42 +7575,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#1 \$pollId of method App\\Repositories\\IndexRepository\:\:hasVoted\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#1 \$pollId of method App\\Repositories\\IndexRepository\:\:recordPollVote\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#1 \$pollId of static method App\\Repositories\\PollRepository\:\:clearPollResultCaches\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#2 \$userId of method App\\Repositories\\IndexRepository\:\:hasVoted\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#2 \$userId of method App\\Repositories\\IndexRepository\:\:recordPollVote\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 2
 			path: app/Services/RegistrationService.php
 

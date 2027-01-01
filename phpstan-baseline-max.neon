@@ -5989,24 +5989,6 @@ parameters:
 			path: app/Repositories/MessageRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\ModerationRepository\:\:findMatchingBans\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ModerationRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ModerationRepository\:\:getForumPost\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ModerationRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ModerationRepository\:\:getReports\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ModerationRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2

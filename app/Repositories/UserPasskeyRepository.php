@@ -12,6 +12,7 @@ use App\Support\Locale;
 use App\Support\Network;
 use App\Support\RequestContext;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -233,18 +234,19 @@ class UserPasskeyRepository extends BaseRepository
 
     /**
      * @param  mixed  $userId
-     * @return mixed
+     * @return Collection<int, Passkey>
      */
     public function getList($userId)
     {
         return Passkey::query()->where('user_id', '=', $userId)->get();
     }
 
-    /** @return  mixed */
+    /** @return array<string, mixed>|false */
     public function getAaguids()
     {
         $cached = Cache::get('aaguids');
         if ($cached !== null) {
+            /** @var array<string, mixed>|false $cached */
             return $cached;
         }
 
@@ -256,6 +258,7 @@ class UserPasskeyRepository extends BaseRepository
         if (! $response->successful()) {
             return false;
         }
+        /** @var array<string, mixed> $json */
         $json = $response->json();
         Cache::put('aaguids', $json, 60 * 60 * 24 * 14);
 

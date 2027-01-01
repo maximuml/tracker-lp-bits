@@ -11,6 +11,7 @@ use App\Repositories\BonusCalculationRepository;
 use App\Repositories\BonusConsumptionRepository;
 use App\Repositories\MessageRepository;
 use App\Services\Bonus\Exchanges\MybonusRedirect;
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\PageResponses;
 use App\Support\RowLocks;
@@ -92,7 +93,7 @@ final class GiftExchangeService
             PageResponses::abort(__('mybonus.text_error'), view('components.my.sections.abort-receiver-not-exists')->render(), false);
         }
         $useridgift = (int) $giftReceiver->id;
-        if ($points < (float) $bonusarray['points']) {
+        if ($points < Cast::toFloat($bonusarray['points'])) {
             throw ValidationException::withMessages(['bonusgift' => __('mybonus.bonus_amount_not_allowed')]);
         }
         if ($actor->seedbonus() < $points) {

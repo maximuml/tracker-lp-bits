@@ -9,6 +9,7 @@ use App\Enums\UserClass as UserClassEnum;
 use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\UserCleanupRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Logger;
@@ -123,7 +124,7 @@ final class UserClassPromotion
                 SiteConfig::current()->account->promotionDl($target->value, 0),
                 SiteConfig::current()->account->promotionRatio($target->value, 0.0),
                 SiteConfig::current()->account->promotionTime($target->value, 0),
-                (int) ($getInvitesByPromotion[$target->value] ?? 0),
+                Cast::toInt($getInvitesByPromotion[$target->value] ?? null),
             );
         }
     }

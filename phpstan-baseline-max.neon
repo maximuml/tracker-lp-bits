@@ -6217,12 +6217,6 @@ parameters:
 			path: app/Services/BitbucketService.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Services/Bonus/GiftExchangeService.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -6283,6 +6277,54 @@ parameters:
 			path: app/Services/BonusService.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Services/Captcha/CaptchaManager.php
+
+		-
+			message: '#^Parameter \#1 \$class of function class_exists expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Captcha/CaptchaManager.php
+
+		-
+			message: '#^Property App\\Services\\Captcha\\CaptchaManager\:\:\$config \(array\<string, mixed\>\|null\) does not accept array\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/Captcha/CaptchaManager.php
+
+		-
+			message: '#^Property App\\Services\\Captcha\\CaptchaManager\:\:\$config \(array\<string, mixed\>\|null\) does not accept array\<mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/Captcha/CaptchaManager.php
+
+		-
+			message: '#^Cannot access offset ''code'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
+
+		-
+			message: '#^Cannot access offset ''image'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
+
+		-
+			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
+
+		-
 			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\UserModerationRepositoryInterface\:\:destroy\(\) expects Illuminate\\Support\\Collection\<int, mixed\>\|int, Illuminate\\Support\\Collection\<int, App\\Models\\User\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -6293,12 +6335,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Cleanup/Tasks/InactiveUserCleanupTask.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/Cleanup/UserClassPromotion.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -6323,12 +6359,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Services/CommentService.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/ComplainService.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6395,18 +6425,6 @@ parameters:
 			identifier: cast.string
 			count: 3
 			path: app/Services/ForumModerationService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/ForumPageService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/ForumService.php
 
 		-
 			message: '#^Anonymous function should return App\\Support\\Html\\SafeHtml but returns mixed\.$#'
@@ -6627,8 +6645,62 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
-			path: app/Services/Offer/OfferVoteListBuilder.php
+			count: 1
+			path: app/Services/Offer/OfferAddBuilder.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Services/Offer/OfferAddBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Offer/OfferAddBuilder.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Services/Offer/OfferEditBuilder.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Services/Offer/OfferEditBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Offer/OfferEditBuilder.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' allowed offer '' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/OfferModerationService.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' closed poll '' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/OfferModerationService.php
+
+		-
+			message: '#^Binary operation "\." between mixed and string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/OfferModerationService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Services/OfferModerationService.php
 
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
@@ -6683,18 +6755,6 @@ parameters:
 			identifier: cast.string
 			count: 7
 			path: app/Services/RegistrationService.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/ScrapeService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Services/ShoutboxService.php
 
 		-
 			message: '#^Parameter \#1 \$body of method Symfony\\Component\\Mime\\Email\:\:text\(\) expects resource\|string\|null, mixed given\.$#'
@@ -6767,12 +6827,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 3
 			path: app/Services/ToolMaintenanceService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/TorrentBookmarkService.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -6911,72 +6965,6 @@ parameters:
 			identifier: cast.string
 			count: 13
 			path: app/Services/Usercp/UsercpHomeBuilder.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot access offset ''icon_dark'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot access property \$created_at on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot access property \$credential_id on mixed\.$#'
-			identifier: property.nonObject
-			count: 3
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot call method getAaguidFormatted\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot call method isEmpty\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 9
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 5
-			path: app/Services/WebAuthService.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

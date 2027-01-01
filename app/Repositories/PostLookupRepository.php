@@ -21,7 +21,7 @@ class PostLookupRepository extends BaseRepository
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @return array{topicid: int, body: string, userid: int, username: string, topic_subject: string|null}|null
      */
     public function getPostForQuote(int $id): ?array
     {
@@ -36,13 +36,13 @@ class PostLookupRepository extends BaseRepository
             'topicid' => (int) $post->topicid,
             'body' => (string) $post->body,
             'userid' => (int) $post->userid,
-            'username' => $username,
-            'topic_subject' => $topic ? $topic->subject : null,
+            'username' => is_string($username) ? $username : '',
+            'topic_subject' => $topic !== null && is_string($topic->subject) ? $topic->subject : null,
         ];
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @return array{topicid: int, body: string, firstpost: int, topic_subject: string|null, is_first_post: bool}|null
      */
     public function getPostForEdit(int $id): ?array
     {
@@ -59,7 +59,7 @@ class PostLookupRepository extends BaseRepository
             'topicid' => $topicid,
             'body' => (string) $post->body,
             'firstpost' => $firstpost,
-            'topic_subject' => $topic ? $topic->subject : null,
+            'topic_subject' => $topic !== null && is_string($topic->subject) ? $topic->subject : null,
             'is_first_post' => $firstpost == $id,
         ];
     }

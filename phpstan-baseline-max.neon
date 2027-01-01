@@ -6199,24 +6199,6 @@ parameters:
 			path: app/Services/BackupTransferService.php
 
 		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BitbucketService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/BitbucketService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/BitbucketService.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 1
@@ -6233,42 +6215,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Services/Bonus/PerkExchangeService.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 2
-			path: app/Services/Bonus/TrafficExchangeService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/Services/Bonus/TrafficExchangeService.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Bonus/TrafficExchangeService.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BonusLedgerService.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Services/BonusLedgerService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/BonusLedgerService.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
@@ -6389,24 +6335,6 @@ parameters:
 			identifier: cast.string
 			count: 3
 			path: app/Services/EmailConfirmation.php
-
-		-
-			message: '#^Binary operation "\." between ''/forums\?action…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/ForumComposeService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/ForumComposeService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 4
-			path: app/Services/ForumComposeService.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6995,18 +6923,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 6
 			path: app/Services/UserStatsService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/Usercp/UsercpForumBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Usercp/UsercpForumBuilder.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

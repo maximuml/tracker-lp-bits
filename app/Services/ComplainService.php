@@ -8,6 +8,7 @@ use App\Contracts\Repositories\ComplainRepositoryInterface;
 use App\Contracts\Repositories\ToolRepositoryInterface;
 use App\Repositories\UserAccountRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Lock;
 use App\Support\Logger;
@@ -91,7 +92,7 @@ final class ComplainService
                     __('complains.reply_notify_subject'),
                     view('emails.complain-reply', [
                         'siteName' => SiteConfig::current()->basic->siteName(),
-                        'url' => Url::schemeAndHost(false).'/web/complains?action=view&id='.$complain['uuid'],
+                        'url' => Url::schemeAndHost(false).'/web/complains?action=view&id='.Cast::toStr($complain['uuid']),
                     ])->render()
                 );
             } catch (\Throwable $exception) {

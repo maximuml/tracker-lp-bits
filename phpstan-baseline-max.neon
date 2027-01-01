@@ -2167,12 +2167,6 @@ parameters:
 			path: app/Filament/Resources/User/UserResource/Pages/ListUsers.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Filament/Resources/User/UserResource/Pages/UserProfile.php
-
-		-
 			message: '#^Cannot access offset ''action'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
@@ -2221,12 +2215,6 @@ parameters:
 			path: app/Filament/Resources/User/UserResource/Pages/UserProfile.php
 
 		-
-			message: '#^Cannot call method first\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Filament/Resources/User/UserResource/Pages/UserProfile.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -2259,7 +2247,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: app/Filament/Resources/User/UserResource/Pages/UserProfile.php
 
 		-
@@ -8221,162 +8209,6 @@ parameters:
 			path: app/Services/UploadService.php
 
 		-
-			message: '#^Binary operation "/" between mixed and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot access offset ''agent'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot access offset ''ipv4'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot access offset ''ipv6'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot access offset ''port'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot access property \$metaKeyText on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot access property \$meta_key_text on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot call method count\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot call method first\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot call method getDeadlineText\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot call method has\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot call method isValid\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 4
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 8
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \#1 \$agent of static method App\\Support\\Strings\:\:userAgentClient\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \#1 \$id of static method App\\Support\\Country\:\:rowWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \#1 \$id of static method App\\Support\\UserDisplay\:\:username\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \#1 \$ip of static method App\\Support\\Network\:\:ipLocationWithContext\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \#1 \$value of function e expects BackedEnum\|float\|Illuminate\\Contracts\\Support\\DeferringDisplayableValue\|Illuminate\\Contracts\\Support\\Htmlable\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Parameter \$bonusTableHtml of class App\\ViewModels\\UserDetailPageViewModel constructor expects App\\Support\\Html\\SafeHtml, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Part \$cardName \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
-			message: '#^Part \$user\[''id''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/UserDetailPageService.php
-
-		-
 			message: '#^Binary operation "\+\=" between \(float\|int\) and mixed results in an error\.$#'
 			identifier: assignOp.invalid
 			count: 2
@@ -10043,12 +9875,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Support/UserClass.php
-
-		-
-			message: '#^Cannot call method isNotEmpty\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Support/UserDisplay.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

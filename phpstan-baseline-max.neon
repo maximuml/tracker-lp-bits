@@ -6637,36 +6637,6 @@ parameters:
 			path: app/Services/BonusPageService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Parameter \#2 \$total of method App\\Repositories\\ToolRepository\:\:generateUniqueInviteHash\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Parameter \#3 \$left of method App\\Repositories\\ToolRepository\:\:generateUniqueInviteHash\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Part \$hitAndRunId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 4
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Part \$uid \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Services/BonusPurchaseService.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 1

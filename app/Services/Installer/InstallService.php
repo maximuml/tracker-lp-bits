@@ -10,6 +10,7 @@ use App\Enums\UserClass as UserClassEnum;
 use App\Models\Setting;
 use App\Models\TrackerUrl;
 use App\Models\User;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Env;
 use App\Support\Path;
@@ -85,6 +86,7 @@ final class InstallService
         }
         foreach ($settings as $prefix => &$group) {
             $prefixUpperCase = strtoupper((string) $prefix);
+            /** @var array<string, mixed>|null $oldGroupValues */
             $oldGroupValues = $definedVars[$prefixUpperCase] ?? null;
             foreach ($group as $key => &$value) {
                 // merge original config or db config to default setting, exclude code part
@@ -99,7 +101,7 @@ final class InstallService
                     $value = '';
                 }
                 if (isset($requireDirs[$prefix]) && in_array($key, $requireDirs[$prefix], true)) {
-                    $dir = Path::resolve((string) $value, base_path());
+                    $dir = Path::resolve(Cast::toStr($value), base_path());
                     $symbolicLinks[] = $dir;
                 }
             }
@@ -177,9 +179,9 @@ final class InstallService
             }
         }
         if (empty($announceUrl)) {
-            $host = parse_url((string) config('app.url'), PHP_URL_HOST)
-                ?: (string) Env::get('APP_URL', 'localhost');
-            $announceUrl = sprintf('%s/%s', trim((string) $host, '/'), trim(DEFAULT_TRACKER_URI, '/'));
+            $host = parse_url(Cast::toStr(config('app.url')), PHP_URL_HOST)
+                ?: Cast::toStr(Env::get('APP_URL', 'localhost'));
+            $announceUrl = sprintf('%s/%s', trim(Cast::toStr($host), '/'), trim(DEFAULT_TRACKER_URI, '/'));
         }
         $announceUrl = Url::normalize($announceUrl) ?? $announceUrl;
         TrackerUrl::query()->create([

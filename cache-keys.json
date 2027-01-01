@@ -572,7 +572,7 @@
         },
         {
             "file": "app/Services/Announce/HitAndRunHandler.php",
-            "line": 75,
+            "line": 78,
             "op": "write",
             "family": "var:HitAndRunHandler.php:$hrCacheKey"
         },

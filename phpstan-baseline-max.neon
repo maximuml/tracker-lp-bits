@@ -5211,7 +5211,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''text'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
+			count: 1
 			path: app/Models/SearchBox.php
 
 		-
@@ -5342,12 +5342,6 @@ parameters:
 
 		-
 			message: '#^Part \$torrentField \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Part \$value\[''text''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Models/SearchBox.php
@@ -5839,18 +5833,6 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/CountryRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\LocationRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/LocationRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\Topten\\SectionQueries\:\:toArray\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6101,78 +6083,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function getimagesize expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function imagecreatefromgif expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function imagecreatefromjpeg expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function imagecreatefrompng expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function md5_file expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of method App\\Support\\Attachment\\AttachmentService\:\:is_gif_ani\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$filepath of method App\\Support\\AttachmentDriver\:\:uploadGetLocation\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$from of function move_uploaded_file expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#1 \$tmpName of static method App\\Services\\AttachmentMutationService\:\:isDangerousMimeType\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
-
-		-
-			message: '#^Parameter \#2 \$originalName of method App\\Support\\AttachmentDriver\:\:uploadGetLocation\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AttachmentMutationService.php
 
 		-
 			message: '#^Cannot access offset ''driver'' on mixed\.$#'
@@ -6907,108 +6817,6 @@ parameters:
 			path: app/Services/ForumPageService.php
 
 		-
-			message: '#^Binary operation "\." between ''/forums\?action…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Binary operation "\." between ''forum_'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 7
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$datetime of function strtotime expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$forumId of method App\\Services\\ForumCounters\:\:invalidate\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$forumid of method App\\Contracts\\Repositories\\ForumRepositoryInterface\:\:incrementForumPostCount\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$forumid of method App\\Contracts\\Repositories\\ForumRepositoryInterface\:\:incrementForumTopicCount\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\ForumRepositoryInterface\:\:getForumRow\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Repositories\\TopicRepository\:\:getTopicWithUser\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$rows of static method App\\Support\\RowLocks\:\:acquire\(\) expects array\<''forums''\|''offers''\|''requests''\|''topics''\|''torrents''\|''users'', int\|list\<int\>\>, array\{users\: int, forums\: mixed, topics\: mixed\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$topicId of method App\\Contracts\\Repositories\\PostRepositoryInterface\:\:createPost\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$topicid of method App\\Repositories\\TopicRepository\:\:setTopicLastPost\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#1 \$topicid of method App\\Repositories\\TopicRepository\:\:updateTopicSubject\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#2 \$forumId of method App\\Repositories\\TopicRepository\:\:createTopic\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#2 \$topicId of method App\\Services\\ForumCounters\:\:invalidate\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumPostingService.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/ForumPostingService.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
@@ -7325,108 +7133,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 3
 			path: app/Services/MeiliSearchFilterService.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Binary operation "\." between ''search mode\: '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Binary operation "/" between int and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Cannot access offset ''hits'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Parameter \#1 \$items of class Illuminate\\Database\\Eloquent\\Collection constructor expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), TModel of Illuminate\\Database\\Eloquent\\Model\>\|iterable\<\(int\|string\), TModel of Illuminate\\Database\\Eloquent\\Model\>\|null, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Parameter \#1 \$perPage of method Laravel\\Scout\\Builder\<App\\Models\\Torrent\>\:\:paginate\(\) expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Part \$perPage \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Part \$sortField \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Part \$sortType \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/MeiliSearchService.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 3
-			path: app/Services/MeiliSearchService.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

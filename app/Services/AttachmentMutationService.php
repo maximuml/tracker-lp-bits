@@ -8,6 +8,7 @@ use App\Models\Attachment;
 use App\Repositories\AttachmentRepository;
 use App\Support\Attachment\AttachmentService;
 use App\Support\AttachmentStorage;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\ImageLimits;
@@ -69,6 +70,10 @@ class AttachmentMutationService
         $db_file_location = '';
 
         /* $file passed as parameter */
+        $file['size'] = Cast::toInt($file['size']);
+        $file['type'] = Cast::toStr($file['type']);
+        $file['name'] = Cast::toStr($file['name']);
+        $file['tmp_name'] = Cast::toStr($file['tmp_name']);
         $filesize = (int) $file['size'];
         $filetype = (string) $file['type'];
         $origfilename = (string) $file['name'];
@@ -244,13 +249,13 @@ class AttachmentMutationService
                     // through the app — emit the dlkey-gated inline route.
                     $inserted = $this->attachmentRepository->findByDlkey($dlkey);
                     if ($inserted !== null) {
-                        $url = sprintf('/web/getattachment?id=%d&dlkey=%s&inline=1', (int) ($inserted['id'] ?? 0), $dlkey);
+                        $url = sprintf('/web/getattachment?id=%d&dlkey=%s&inline=1', Cast::toInt($inserted['id'] ?? null), $dlkey);
                         if (($inserted['thumb'] ?? 0) == 1) {
                             $url .= '&thumb=1';
                         }
                     }
                 }
-                $nonce = (string) request()->attributes->get('csp_nonce', '');
+                $nonce = Cast::toStr(request()->attributes->get('csp_nonce', ''));
                 $callback = ! empty($callbackFunc) && preg_match('/^preview_custom_field_image_\d+$/', $callbackFunc)
                     ? (string) $callbackFunc
                     : '';

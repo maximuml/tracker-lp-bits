@@ -76,10 +76,11 @@ final class UsercpLookupRepository extends BaseRepository implements UsercpLooku
     }
 
     /**
-     * @return array<int, \stdClass>
+     * @return array<int, object{id: int|string, name: string}>
      */
     public function getCountryOptions(): array
     {
+        /** @var array<int, object{id: int|string, name: string}> */
         return DB::table('countries')
             ->orderBy('name')
             ->get(['id', 'name'])
@@ -105,10 +106,11 @@ final class UsercpLookupRepository extends BaseRepository implements UsercpLooku
     }
 
     /**
-     * @return array<int, \stdClass>
+     * @return array<int, object{id: int|string, name: string}>
      */
     public function getBitbucketOptions(): array
     {
+        /** @var array<int, object{id: int|string, name: string}> */
         return DB::table('bitbucket')
             ->where('public', BitbucketPublic::YES->value)
             ->get()

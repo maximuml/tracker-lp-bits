@@ -11,6 +11,7 @@ use App\Enums\UserAcceptPms;
 use App\Enums\UserGender;
 use App\Models\TrackerUrl;
 use App\Models\User;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\RequestValues;
 use App\Support\Strings;
@@ -45,7 +46,7 @@ final class UsercpPersonalBuilder implements UsercpPersonalBuilderInterface
             $bitbucketOptions[$baseUrl.'/bitbucket/'.(string) $sor->name] = (string) $sor->name;
         }
 
-        $notifs = (string) $actor->value('notifs', '');
+        $notifs = Cast::toStr($actor->value('notifs', ''));
         $notifCheckboxes = [];
         foreach (User::$notificationOptions as $option) {
             $notifCheckboxes[] = [
@@ -55,24 +56,27 @@ final class UsercpPersonalBuilder implements UsercpPersonalBuilderInterface
             ];
         }
 
+        /** @var array<string, string> $countryOptions */
+        /** @var array<string, string> $trackerUrlOptions */
+        /** @var array<string, string> $bitbucketOptions */
         return new UsercpPersonalSection(
             formId: 'form'.Strings::randomCode(6),
             parked: $actor->yes('parked'),
-            acceptpms: UserAcceptPms::tryFrom((int) $actor->value('acceptpms', 0))?->stringValue() ?? 'yes',
+            acceptpms: UserAcceptPms::tryFrom(Cast::toInt($actor->value('acceptpms', 0)))?->stringValue() ?? 'yes',
             deletepms: $actor->yes('deletepms'),
             savepms: $actor->yes('savepms'),
             commentpm: $actor->yes('commentpm'),
             notifCheckboxes: $notifCheckboxes,
-            gender: UserGender::tryFrom((int) $actor->value('gender', 2))?->stringValue() ?? 'N/A',
-            trackerUrlId: (string) $actor->value('tracker_url_id', ''),
+            gender: UserGender::tryFrom(Cast::toInt($actor->value('gender', 2)))?->stringValue() ?? 'N/A',
+            trackerUrlId: Cast::toStr($actor->value('tracker_url_id', '')),
             trackerUrlOptions: $trackerUrlOptions,
-            country: (string) $actor->value('country', ''),
+            country: Cast::toStr($actor->value('country', '')),
             countryOptions: $countryOptions,
-            avatar: (string) $actor->value('avatar', ''),
+            avatar: Cast::toStr($actor->value('avatar', '')),
             defaultAvatarUrl: $defaultAvatarUrl,
             bitbucketOptions: $bitbucketOptions,
             enableBitbucket: SiteConfig::current()->main->enableBitbucket(),
-            info: (string) $actor->value('info', ''),
+            info: Cast::toStr($actor->value('info', '')),
         );
     }
 }

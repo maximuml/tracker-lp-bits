@@ -6553,36 +6553,6 @@ parameters:
 			path: app/Services/BonusPageService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Parameter \#2 \$total of method App\\Repositories\\ToolRepository\:\:generateUniqueInviteHash\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Parameter \#3 \$left of method App\\Repositories\\ToolRepository\:\:generateUniqueInviteHash\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Part \$hitAndRunId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 4
-			path: app/Services/BonusPurchaseService.php
-
-		-
-			message: '#^Part \$uid \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Services/BonusPurchaseService.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 1
@@ -7135,36 +7105,6 @@ parameters:
 			path: app/Services/MeiliSearchFilterService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 7
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\MessageRepository\:\:deleteMultipleMessages\(\) expects array\<int\>, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\MessageRepository\:\:markAsRead\(\) expects array\<int\>\|int, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\MessageRepository\:\:moveMessages\(\) expects array\<int\>\|int, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
 			message: '#^Binary operation "\." between ''&unread\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -7279,42 +7219,6 @@ parameters:
 			path: app/Services/Offer/OfferEditBuilder.php
 
 		-
-			message: '#^Binary operation "\+" between int\|false and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Binary operation "\." between \(array\|string\) and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Binary operation "/" between mixed and 3600 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 20
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 12
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -7385,42 +7289,6 @@ parameters:
 			identifier: cast.string
 			count: 3
 			path: app/Services/PasswordRecoveryService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#1 \$pollId of method App\\Repositories\\IndexRepository\:\:hasVoted\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#1 \$pollId of method App\\Repositories\\IndexRepository\:\:recordPollVote\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#1 \$pollId of static method App\\Repositories\\PollRepository\:\:clearPollResultCaches\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#2 \$userId of method App\\Repositories\\IndexRepository\:\:hasVoted\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
-
-		-
-			message: '#^Parameter \#2 \$userId of method App\\Repositories\\IndexRepository\:\:recordPollVote\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/PollVoteService.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -7697,42 +7565,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 2
 			path: app/Services/UploadFileService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Parameter \#1 \$string of function sha1 expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Parameter \#1 \$uid of static method App\\Support\\Locale\:\:userLocale\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Parameter \#3 \$data of method App\\Support\\CustomField\:\:saveFieldValues\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Part \$torrentId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/Services/UploadService.php
 
 		-
 			message: '#^Binary operation "\+\=" between \(float\|int\) and mixed results in an error\.$#'

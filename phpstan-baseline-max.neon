@@ -5863,12 +5863,6 @@ parameters:
 			path: app/Repositories/CustomFieldRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\LocationRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/LocationRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1

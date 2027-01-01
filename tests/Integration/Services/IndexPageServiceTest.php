@@ -351,6 +351,79 @@ final class IndexPageServiceTest extends TestCase
         $this->assertStringContainsString('lt-card', (string) $cached);
     }
 
+    public function test_latest_torrents_uses_cached_html_without_regeneration(): void
+    {
+        // cache-hit: the rendered html comes straight from cache — the
+        // is_string/'' guard mutants would re-enter the regeneration branch
+        // and overwrite the marker with the empty-collection render
+        $this->cache->put('en_index_latest_torrents_grid_v4', '<div>cached-html-marker</div>', 120);
+
+        $result = $this->buildWithAllSectionsDisabled(['showlastxtorrents_main' => 'yes']);
+
+        $this->assertStringContainsString('cached-html-marker', (string) $result->latestTorrents->html);
+    }
+
+    public function test_shoutbox_refresh_seconds_defaults_to_120(): void
+    {
+        $result = $this->buildWithAllSectionsDisabled(['showshoutbox_main' => 'yes']);
+
+        $this->assertSame(120, $result->shoutbox->refreshSeconds);
+    }
+
+    public function test_stats_builds_cards_for_today_active_users(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create([
+            'username' => 'activeuser',
+            'class' => 1,
+            'uploaded' => 1024,
+            'downloaded' => 512,
+            'enabled' => 1,
+        ]);
+        $this->indexRepository->shouldReceive('getLatestNews')->andReturn([]);
+        $this->indexRepository->shouldReceive('getLatestForumPosts')->andReturn([]);
+        $this->indexRepository->shouldReceive('getLatestTorrents')->andReturn(new Collection);
+        $this->indexRepository->shouldReceive('getTopUploaders')->andReturn(new Collection);
+        $this->indexRepository->shouldReceive('getCurrentPoll')->andReturn(null);
+        $this->indexRepository->shouldReceive('getUserVote')->andReturn(null);
+        $this->indexRepository->shouldReceive('getPollResults')->andReturn([]);
+        $this->indexRepository->shouldReceive('getUserStats')->andReturn([
+            'registered' => 0, 'unverified' => 0, 'totalonlinetoday' => 0, 'totalonlineweek' => 0,
+            'vip' => 0, 'donated' => 0, 'warned' => 0, 'disabled' => 0,
+            'registered_male' => 0, 'registered_female' => 0,
+        ]);
+        $this->indexRepository->shouldReceive('getTorrentStats')->andReturn([
+            'torrents' => 0, 'dead' => 0, 'seeders' => 0, 'leechers' => 0, 'peers' => 0,
+            'ratio' => 0, 'activewebusernow' => 0, 'activetrackerusernow' => 0,
+            'totaltorrentssize' => 0, 'totaluploaded' => 0, 'totaldownloaded' => 0, 'totaldata' => 0,
+        ]);
+        $this->indexRepository->shouldReceive('getClassStats')->andReturn([
+            UC_PEASANT => 0, UC_USER => 0, UC_POWER_USER => 0, UC_ELITE_USER => 0,
+            UC_VETERAN_USER => 0, UC_ULTIMATE_USER => 0,
+        ]);
+        $this->indexRepository->shouldReceive('getTodayActiveUsers')->andReturn([
+            'count' => 1,
+            'ids' => [$user->id],
+        ]);
+        $this->setCurrentUser();
+        $this->seedSettings([
+            'showshoutbox_main' => 'no',
+            'showlastxforumposts_main' => 'no',
+            'showlastxtorrents_main' => 'no',
+            'showpolls_main' => 'no',
+            'showstats_main' => 'yes',
+            'showtrackerload' => 'no',
+            'maxnewsnum_main' => 0,
+        ]);
+
+        $result = $this->service->build();
+
+        $todayUsers = $result->stats->todayUsers;
+        $this->assertNotNull($todayUsers);
+        $this->assertCount(1, $todayUsers->cards);
+        $this->assertSame('activeuser', $todayUsers->cards[$user->id]->username);
+    }
+
     public function test_latest_torrents_section_caches_empty_html(): void
     {
         $this->indexRepository->shouldReceive('getLatestTorrents')

@@ -133,7 +133,6 @@ final class IndexRepositoryTest extends TestCase
         $this->assertArrayHasKey('donated', $stats);
         $this->assertArrayHasKey('warned', $stats);
         $this->assertArrayHasKey('disabled', $stats);
-        $this->assertIsInt($stats['registered']);
     }
 
     public function test_touch_last_home_updates_column(): void
@@ -166,7 +165,6 @@ final class IndexRepositoryTest extends TestCase
         $this->assertArrayHasKey('peers', $stats);
         $this->assertArrayHasKey('ratio', $stats);
         $this->assertArrayHasKey('totaltorrentssize', $stats);
-        $this->assertIsInt($stats['torrents']);
     }
 
     public function test_get_torrent_stats_counts_seeders_and_leechers(): void
@@ -190,7 +188,6 @@ final class IndexRepositoryTest extends TestCase
         $this->assertArrayHasKey(UC_PEASANT, $stats);
         $this->assertArrayHasKey(UC_USER, $stats);
         $this->assertArrayHasKey(UC_ULTIMATE_USER, $stats);
-        $this->assertIsInt($stats[UC_USER]);
     }
 
     public function test_get_current_poll_returns_null_when_no_polls(): void

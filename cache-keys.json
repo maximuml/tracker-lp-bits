@@ -788,19 +788,19 @@
         },
         {
             "file": "app/Services/IndexPageService.php",
-            "line": 85,
+            "line": 88,
             "op": "invalidate",
             "family": "user_{\u2026}_unread_news_count"
         },
         {
             "file": "app/Services/IndexPageService.php",
-            "line": 214,
+            "line": 217,
             "op": "write",
             "family": "var:IndexPageService.php:$cacheKey"
         },
         {
             "file": "app/Services/IndexPageService.php",
-            "line": 217,
+            "line": 220,
             "op": "write",
             "family": "var:IndexPageService.php:$cacheKey"
         },

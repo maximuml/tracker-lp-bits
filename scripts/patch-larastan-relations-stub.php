@@ -13,13 +13,13 @@
 $stubPath = __DIR__.'/../vendor/larastan/larastan/stubs/common/MorphTo.stub';
 
 if (! file_exists($stubPath)) {
-    exit(0);
+    return;
 }
 
 $contents = file_get_contents($stubPath);
 
 if ($contents === false) {
-    exit(0);
+    return;
 }
 
 $broken = <<<'EOT'
@@ -33,7 +33,7 @@ class BelongsTo extends Relation {}
 EOT;
 
 if (! str_contains($contents, $broken)) {
-    exit(0);
+    return;
 }
 
 $patched = <<<'EOT'

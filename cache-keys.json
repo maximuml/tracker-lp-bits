@@ -242,7 +242,7 @@
         },
         {
             "file": "app/Repositories/BookmarkRepository.php",
-            "line": 111,
+            "line": 108,
             "op": "invalidate",
             "family": "user_{\u2026}_bookmark_array"
         },
@@ -422,7 +422,7 @@
         },
         {
             "file": "app/Repositories/OverforumRepository.php",
-            "line": 46,
+            "line": 52,
             "op": "invalidate",
             "family": "overforums_list"
         },

@@ -6643,24 +6643,6 @@ parameters:
 			path: app/Services/Installer/UpgradeService.php
 
 		-
-			message: '#^Binary operation "\." between ''&unread\='' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/MessagePageService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 8
-			path: app/Services/MessagePageService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 8
-			path: app/Services/MessagePageService.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4
@@ -6985,18 +6967,6 @@ parameters:
 			path: app/Services/UploadFileService.php
 
 		-
-			message: '#^Binary operation "\+\=" between \(float\|int\) and mixed results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 2
-			path: app/Services/UserStatsService.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 6
-			path: app/Services/UserStatsService.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -7007,18 +6977,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Services/Usercp/UsercpForumBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 14
-			path: app/Services/Usercp/UsercpHomeBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 13
-			path: app/Services/Usercp/UsercpHomeBuilder.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'

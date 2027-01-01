@@ -58,7 +58,7 @@ final class UsercpLookupRepository extends BaseRepository implements UsercpLooku
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{id: int, userid: int, subject: string, lastpost: int|null, views: int}>
      */
     public function getReadTopics(int $userId, int $limit = 5): array
     {
@@ -69,7 +69,7 @@ final class UsercpLookupRepository extends BaseRepository implements UsercpLooku
             ->limit($limit)
             ->get(['topics.id as id', 'topics.userid', 'topics.subject', 'topics.lastpost', 'topics.views'])
             ->map(function (\stdClass $row): array {
-                /** @var array<string, mixed> */
+                /** @var array{id: int, userid: int, subject: string, lastpost: int|null, views: int} */
                 return (array) $row;
             })
             ->all();

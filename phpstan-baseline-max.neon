@@ -6085,22 +6085,16 @@ parameters:
 			path: app/Repositories/PageLayoutRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/PostLookupRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\PostLookupRepository\:\:findPostArraysByIds\(\) should return array\<int, array\<string, mixed\>\> but returns array\<array\<string, mixed\>\>\.$#'
+			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Repositories/PostLookupRepository.php
+			path: app/Repositories/RegImageRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\PostLookupRepository\:\:getPreviousPostId\(\) should return int\|null but returns mixed\.$#'
+			message: '#^Method App\\Repositories\\RegImageRepository\:\:findAnswerByHash\(\) should return string\|null but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Repositories/PostLookupRepository.php
+			path: app/Repositories/RegImageRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6185,24 +6179,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/UserAccountRepository.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Repositories/UserDetailRepository.php
-
-		-
-			message: '#^Cannot call method whereHas\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/UserDetailRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/UserDetailRepository.php
 
 		-
 			message: '#^Part \$deleted \(mixed\) of encapsed string cannot be cast to string\.$#'

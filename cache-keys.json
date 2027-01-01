@@ -752,19 +752,19 @@
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 56,
+            "line": 57,
             "op": "invalidate",
             "family": "var:ForumPostingService.php:$key"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 194,
+            "line": 190,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 199,
+            "line": 195,
             "op": "invalidate",
             "family": "post_{\u2026}_content"
         },

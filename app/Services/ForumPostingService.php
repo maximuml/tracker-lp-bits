@@ -14,6 +14,7 @@ use App\Policies\PostPolicy;
 use App\Policies\TopicPolicy;
 use App\Repositories\MessageRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\ForumFlood;
 use App\Support\Http\SafeReturnUrl;
@@ -78,20 +79,15 @@ final class ForumPostingService implements ForumPostingServiceInterface
             PageResponses::abort(__('forums.std_sorry'), view('components.forums.unauthorized-post')->render(), false);
         }
 
-        $idRaw = $request->input('id');
-        $id = is_numeric($idRaw) ? (int) $idRaw : 0;
-        $typeRaw = $request->input('type');
-        $type = is_scalar($typeRaw) ? (string) $typeRaw : '';
-        $subjectRaw = $request->input('subject', '');
-        $subject = trim(is_scalar($subjectRaw) ? (string) $subjectRaw : '');
-        $bodyRaw = $request->input('body', '');
-        $body = trim(is_scalar($bodyRaw) ? (string) $bodyRaw : '');
+        $id = Cast::toInt($request->input('id'));
+        $type = Cast::toStr($request->input('type'));
+        $subject = trim(Cast::toStr($request->input('subject', '')));
+        $body = trim(Cast::toStr($request->input('body', '')));
         $hassubject = false;
         $topicid = 0;
         $forumid = 0;
         $postid = 0;
-        $quotepostidRaw = $request->input('postid');
-        $quotepostid = is_numeric($quotepostidRaw) ? (int) $quotepostidRaw : 0;
+        $quotepostid = Cast::toInt($request->input('postid'));
 
         switch ($type) {
             case 'new':
@@ -115,8 +111,8 @@ final class ForumPostingService implements ForumPostingServiceInterface
                 if ($post === null) {
                     return $this->redirectTo('/forums');
                 }
-                $topicid = is_numeric($post['topicid'] ?? null) ? (int) $post['topicid'] : 0;
-                $forumid = is_numeric($post['forumid'] ?? null) ? (int) $post['forumid'] : 0;
+                $topicid = Cast::toInt($post['topicid'] ?? null);
+                $forumid = Cast::toInt($post['forumid'] ?? null);
                 $postid = $id;
                 $hassubject = (bool) $post['is_first_post'];
                 break;
@@ -142,9 +138,9 @@ final class ForumPostingService implements ForumPostingServiceInterface
         }
 
         $userClass = UserDisplay::currentClass();
-        $minClassRead = is_numeric($forumRow['minclassread'] ?? null) ? (int) $forumRow['minclassread'] : 0;
-        $minClassWrite = is_numeric($forumRow['minclasswrite'] ?? null) ? (int) $forumRow['minclasswrite'] : 0;
-        $minClassCreate = is_numeric($forumRow['minclasscreate'] ?? null) ? (int) $forumRow['minclasscreate'] : 0;
+        $minClassRead = Cast::toInt($forumRow['minclassread'] ?? null);
+        $minClassWrite = Cast::toInt($forumRow['minclasswrite'] ?? null);
+        $minClassCreate = Cast::toInt($forumRow['minclasscreate'] ?? null);
         if (
             $userClass < $minClassRead
             || $userClass < $minClassWrite
@@ -157,7 +153,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
             throw ValidationException::withMessages(['body' => __('forums.std_no_body_text')]);
         }
 
-        $userid = is_numeric($user['id'] ?? null) ? (int) $user['id'] : 0;
+        $userid = Cast::toInt($user['id'] ?? null);
         $date = date('Y-m-d H:i:s');
 
         if ($type !== 'new') {
@@ -219,8 +215,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
         }
 
         if (! Permission::can(PermissionEnum::POST_MANAGE)) {
-            $lastPostRaw = $user['last_post'] ?? '1970-01-01 00:00:00';
-            $lastPost = is_scalar($lastPostRaw) ? (string) $lastPostRaw : '1970-01-01 00:00:00';
+            $lastPost = Cast::toStr($user['last_post'] ?? null) ?: '1970-01-01 00:00:00';
             $timenow = defined('TIMENOW') ? (int) constant('TIMENOW') : time();
             if (strtotime($lastPost) > ($timenow - 10)) {
                 $secs = 10 - ($timenow - strtotime($lastPost));

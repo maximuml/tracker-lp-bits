@@ -87,6 +87,58 @@ final class ForumPostingServiceTest extends ForumServiceTestCase
         $this->assertServiceThrows($request);
     }
 
+    public function test_handle_post_trims_subject_before_length_validation(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->actingAsUser();
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn([
+            'minclassread' => 0,
+            'minclasswrite' => 0,
+            'minclasscreate' => 0,
+        ]);
+
+        // raw length 101 exceeds the limit, trimmed length 99 passes —
+        // the body validation error proves the subject length check passed
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => ' '.str_repeat('x', 99).' ',
+            'body' => '',
+        ]);
+
+        $this->assertValidationError($request, 'body', (string) __('forums.std_no_body_text'));
+    }
+
+    public function test_handle_post_treats_whitespace_only_body_as_empty(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->actingAsUser();
+        $this->seedSettings(['maxsubjectlength' => 100]);
+        $this->mockCache();
+
+        $repo->shouldReceive('forumExists')->with(1)->andReturn(true);
+        $repo->shouldReceive('getForumRow')->with(1)->andReturn([
+            'minclassread' => 0,
+            'minclasswrite' => 0,
+            'minclasscreate' => 0,
+        ]);
+
+        $request = Request::create('/forums.php', 'POST', [
+            'action' => 'post',
+            'type' => 'new',
+            'id' => 1,
+            'subject' => 'Valid subject',
+            'body' => "   \n  ",
+        ]);
+
+        $this->assertValidationError($request, 'body', (string) __('forums.std_no_body_text'));
+    }
+
     public function test_handle_post_aborts_when_forumpost_disabled(): void
     {
         $this->mockForumRepo();

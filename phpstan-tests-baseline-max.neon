@@ -5125,45 +5125,9 @@ parameters:
 			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset 0 on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
-			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset 1 on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
-
-		-
-			message: '#^Cannot access property \$credential_id on mixed\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
-
-		-
-			message: '#^Cannot call method getAaguidFormatted\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
-
-		-
-			message: '#^Cannot call method isEmpty\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
-			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
-			identifier: argument.type
-			count: 4
 			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
 
 		-

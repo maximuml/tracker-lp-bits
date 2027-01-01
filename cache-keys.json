@@ -536,19 +536,19 @@
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 56,
+            "line": 57,
             "op": "write",
             "family": "passkey_challenge_{\u2026}"
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 72,
+            "line": 73,
             "op": "invalidate",
             "family": "passkey_challenge_{\u2026}"
         },
         {
             "file": "app/Repositories/UserPasskeyRepository.php",
-            "line": 260,
+            "line": 263,
             "op": "write",
             "family": "aaguids"
         },
@@ -620,7 +620,7 @@
         },
         {
             "file": "app/Services/ComplainService.php",
-            "line": 120,
+            "line": 121,
             "op": "invalidate",
             "family": "COMPLAINTS_COUNT_CACHE"
         },
@@ -902,7 +902,7 @@
         },
         {
             "file": "app/Services/TorrentBookmarkService.php",
-            "line": 65,
+            "line": 66,
             "op": "invalidate",
             "family": "user_{\u2026}_bookmark_array"
         },

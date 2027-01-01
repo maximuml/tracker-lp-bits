@@ -557,7 +557,7 @@ jobs:
           echo "0 blocking findings — all clear." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload blocking results to GitHub Security
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         continue-on-error: true
         if: always()
         with:
@@ -583,7 +583,7 @@ jobs:
         run: bash scripts/ci/semgrep-informational.sh
 
       - name: Upload informational results to GitHub Security
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         continue-on-error: true
         if: always()
         with:
@@ -661,7 +661,7 @@ jobs:
         run: bash scripts/ci/trivy-check-results.sh
 
       - name: Upload Trivy PHP scan results to GitHub Security
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         continue-on-error: true
         if: always()
         with:
@@ -669,7 +669,7 @@ jobs:
           category: trivy-php
 
       - name: Upload Trivy OpenResty scan results to GitHub Security
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         continue-on-error: true
         if: always()
         with:
@@ -1068,7 +1068,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

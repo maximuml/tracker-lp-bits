@@ -15,6 +15,7 @@ use App\Support\RequestContext;
 use App\Support\RequestValues;
 use App\Support\UserPartitionSync;
 use App\Support\UserUpdateBatch;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class PageLayoutRepository extends BaseRepository implements PageLayoutRepositoryInterface
@@ -51,7 +52,7 @@ class PageLayoutRepository extends BaseRepository implements PageLayoutRepositor
             ->orderBy('id', 'desc')
             ->value('connectable');
 
-        return $value === null ? null : (int) $value;
+        return is_numeric($value) ? (int) $value : null;
     }
 
     /**
@@ -66,8 +67,8 @@ class PageLayoutRepository extends BaseRepository implements PageLayoutRepositor
             ->pluck('cnt', 'seeder');
 
         return [
-            'seed' => (int) ($rows[1] ?? 0),
-            'leech' => (int) ($rows[0] ?? 0),
+            'seed' => is_numeric($rows[1] ?? null) ? (int) $rows[1] : 0,
+            'leech' => is_numeric($rows[0] ?? null) ? (int) $rows[0] : 0,
         ];
     }
 
@@ -148,7 +149,7 @@ class PageLayoutRepository extends BaseRepository implements PageLayoutRepositor
         }
 
         if (is_string($lastAccess) && $lastAccess !== '') {
-            $forwardOnly = function ($query) use ($lastAccess) {
+            $forwardOnly = function (Builder $query) use ($lastAccess) {
                 $query->whereNull('last_access')->orWhere('last_access', '<', $lastAccess);
             };
             DB::table('users')->where('id', $userId)->where($forwardOnly)->update(['last_access' => $lastAccess]);

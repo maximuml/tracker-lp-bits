@@ -5971,18 +5971,6 @@ parameters:
 			path: app/Repositories/MessageRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/NewsRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\NewsRepository\:\:deleteById\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/NewsRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforums\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
 			identifier: return.type
 			count: 1

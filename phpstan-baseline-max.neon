@@ -5941,12 +5941,6 @@ parameters:
 			path: app/Repositories/RegImageRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/RewardRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1

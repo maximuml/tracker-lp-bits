@@ -25,7 +25,7 @@ class TopicModerationRepository extends BaseRepository
      */
     public function moveTopic(int $topicid, int $newForumid): bool
     {
-        $sourceForumid = (int) (Topic::query()->where('id', $topicid)->value('forumid') ?? 0);
+        $sourceForumid = (is_numeric($v = Topic::query()->where('id', $topicid)->value('forumid')) ? (int) $v : 0);
 
         return DB::transaction(function () use ($topicid, $newForumid, $sourceForumid) {
             RowLocks::acquire(['forums' => [$sourceForumid, $newForumid], 'topics' => $topicid]);
@@ -65,7 +65,7 @@ class TopicModerationRepository extends BaseRepository
         // paths acquire the forum row before touching the topic. Deletion
         // taking the topic first and the forum last inverts that order and
         // deadlocks against concurrent replies — lock the forum first.
-        $forumid = (int) (Topic::query()->where('id', $topicid)->value('forumid') ?? 0);
+        $forumid = (is_numeric($v = Topic::query()->where('id', $topicid)->value('forumid')) ? (int) $v : 0);
         if ($forumid === 0) {
             return false;
         }

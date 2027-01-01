@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\SeedBonusServiceInterface;
 use App\Repositories\BonusCalculationRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Logger;
 use App\Support\UserDisplay;
@@ -55,6 +56,7 @@ final class SeedBonusService implements SeedBonusServiceInterface
 
         $tagGrouped = [];
         if (! empty($torrentResult)) {
+            /** @var array<int, int> $torrentIdArrReal */
             $torrentIdArrReal = array_column($torrentResult, 'id');
             $tagGrouped = $this->bonusCalculationRepository->getTagGrouped($torrentIdArrReal);
         }
@@ -75,6 +77,7 @@ final class SeedBonusService implements SeedBonusServiceInterface
             $zeroBonusFactor,
             $officialAdditionalFactor,
             function ($torrent, $weeks_alive, $gb_size_raw, $gb_size, $temp, $officialAIncrease) use ($logPrefix) {
+                /** @var array{id: int|string, peerID?: int|string} $torrent */
                 Logger::writeWithContext(sprintf(
                     "$logPrefix, torrent: %s, peer ID: %s, weeks: %s, size_raw: %s GB, size: %s GB, increase A: %s, increase official A: %s",
                     $torrent['id'], $torrent['peerID'] ?? '', $weeks_alive, $gb_size_raw, $gb_size, $temp, $officialAIncrease
@@ -112,13 +115,13 @@ final class SeedBonusService implements SeedBonusServiceInterface
     public function buildBonusTableForUser(array $user, array $bonusResult = [], array $options = []): array
     {
         if (empty($bonusResult)) {
-            $bonusResult = $this->calculateForUser((int) ($user['id'] ?? 0));
+            $bonusResult = $this->calculateForUser(Cast::toInt($user['id'] ?? null));
         }
 
         $officialTag = (string) SiteConfig::current()->bonus->officialTag();
         $officialAdditionalFactor = (float) SiteConfig::current()->bonus->officialAddition(0);
         $haremFactor = (float) SiteConfig::current()->bonus->haremAddition();
-        $haremAddition = (float) $this->haremAddition((int) ($user['id'] ?? 0));
+        $haremAddition = (float) $this->haremAddition(Cast::toInt($user['id'] ?? null));
         $isDonor = UserDisplay::isDonor($user);
         $donortimesBonus = (float) SiteConfig::current()->bonus->donorTimes();
 

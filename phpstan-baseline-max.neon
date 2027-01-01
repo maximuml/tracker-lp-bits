@@ -6283,54 +6283,6 @@ parameters:
 			path: app/Services/BonusService.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Parameter \#1 \$class of function class_exists expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Property App\\Services\\Captcha\\CaptchaManager\:\:\$config \(array\<string, mixed\>\|null\) does not accept array\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Property App\\Services\\Captcha\\CaptchaManager\:\:\$config \(array\<string, mixed\>\|null\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Cannot access offset ''code'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
-
-		-
-			message: '#^Cannot access offset ''image'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
-
-		-
 			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\UserModerationRepositoryInterface\:\:destroy\(\) expects Illuminate\\Support\\Collection\<int, mixed\>\|int, Illuminate\\Support\\Collection\<int, App\\Models\\User\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -6675,68 +6627,8 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: app/Services/Offer/OfferAddBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Offer/OfferAddBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Offer/OfferAddBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/Offer/OfferEditBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Offer/OfferEditBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Offer/OfferEditBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 3
 			path: app/Services/Offer/OfferVoteListBuilder.php
-
-		-
-			message: '#^Binary operation "\." between mixed and '' allowed offer '' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/OfferModerationService.php
-
-		-
-			message: '#^Binary operation "\." between mixed and '' closed poll '' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/OfferModerationService.php
-
-		-
-			message: '#^Binary operation "\." between mixed and string results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/OfferModerationService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/OfferModerationService.php
 
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'

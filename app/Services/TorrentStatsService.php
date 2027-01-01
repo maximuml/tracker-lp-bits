@@ -16,6 +16,7 @@ use App\Repositories\SnatchRepository;
 use App\Repositories\TorrentDetailRepository;
 use App\Support\Format;
 use App\Support\Strings;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -42,7 +43,7 @@ class TorrentStatsService
     public function listPeers($torrentId)
     {
         $seederList = $leecherList = collect();
-        $peers = $this->peerRepository->listForTorrent($torrentId)
+        $peers = $this->peerRepository->listForTorrent(is_int($torrentId) || is_string($torrentId) ? $torrentId : 0)
             ->groupBy('seeder');
         $seederGroup = $peers->get(PeerSeeder::YES->value);
         if ($seederGroup instanceof Collection) {
@@ -84,30 +85,32 @@ class TorrentStatsService
 
     }
 
-    /** @param  mixed  $peer */
-    public function getPeerUploadSpeed($peer): string
+    public function getPeerUploadSpeed(Peer $peer): string
     {
         $diff = $peer->uploaded - $peer->uploadoffset;
-        $seconds = max(1, $peer->started->diffInSeconds($peer->last_action, true));
+        $started = $peer->started;
+        $lastAction = $peer->last_action;
+        $seconds = $started instanceof Carbon && $lastAction instanceof Carbon ? max(1, $started->diffInSeconds($lastAction, true)) : 1;
 
         return Format::size($diff / $seconds).'/s';
     }
 
-    /** @param  mixed  $peer */
-    public function getPeerDownloadSpeed($peer): string
+    public function getPeerDownloadSpeed(Peer $peer): string
     {
         $diff = $peer->downloaded - $peer->downloadoffset;
+        $started = $peer->started;
+        $lastAction = $peer->last_action;
+        $finishedAt = $peer->finishedat;
         if ($peer->isSeeder()) {
-            $seconds = max(1, $peer->started->diffInSeconds($peer->finishedat, true));
+            $seconds = $started instanceof Carbon ? max(1, $started->diffInSeconds($finishedAt, true)) : 1;
         } else {
-            $seconds = max(1, $peer->started->diffInSeconds($peer->last_action, true));
+            $seconds = $started instanceof Carbon && $lastAction instanceof Carbon ? max(1, $started->diffInSeconds($lastAction, true)) : 1;
         }
 
         return Format::size($diff / $seconds).'/s';
     }
 
-    /** @param  mixed  $peer */
-    public function getDownloadProgress($peer): string
+    public function getDownloadProgress(Peer $peer): string
     {
         $size = max(1, (int) ($peer->relative_torrent->size ?? 0));
 
@@ -115,10 +118,9 @@ class TorrentStatsService
     }
 
     /**
-     * @param  mixed  $peer
-     * @return mixed
+     * @return float|string
      */
-    public function getShareRatio($peer)
+    public function getShareRatio(Peer $peer)
     {
         if ($peer->downloaded) {
             $ratio = floor(($peer->uploaded / $peer->downloaded) * 1000) / 1000;
@@ -132,19 +134,21 @@ class TorrentStatsService
     }
 
     /**
-     * @param  mixed  $peers
-     * @return mixed
+     * @param  Collection<int, Peer>  $peers
+     * @return Collection<int, Peer>
      */
-    private function formatPeers($peers)
+    private function formatPeers(Collection $peers)
     {
         foreach ($peers as &$item) {
-            $item->upload_text = sprintf('%s@%s', Format::size($item->uploaded), $this->getPeerUploadSpeed($item));
-            $item->download_text = sprintf('%s@%s', Format::size($item->downloaded), $this->getPeerDownloadSpeed($item));
-            $item->download_progress = $this->getDownloadProgress($item);
-            $item->share_ratio = $this->getShareRatio($item);
-            $item->connect_time_total = $item->started->diffForHumans();
-            $item->last_action_human = $item->last_action->diffForHumans();
-            $item->agent_human = htmlspecialchars(Strings::userAgentClient($item->agent));
+            $started = $item->started;
+            $lastAction = $item->last_action;
+            $item->setAttribute('upload_text', sprintf('%s@%s', Format::size($item->uploaded), $this->getPeerUploadSpeed($item)));
+            $item->setAttribute('download_text', sprintf('%s@%s', Format::size($item->downloaded), $this->getPeerDownloadSpeed($item)));
+            $item->setAttribute('download_progress', $this->getDownloadProgress($item));
+            $item->setAttribute('share_ratio', $this->getShareRatio($item));
+            $item->setAttribute('connect_time_total', $started instanceof Carbon ? $started->diffForHumans() : '');
+            $item->setAttribute('last_action_human', $lastAction instanceof Carbon ? $lastAction->diffForHumans() : '');
+            $item->setAttribute('agent_human', htmlspecialchars(Strings::userAgentClient($item->agent)));
         }
 
         return $peers;
@@ -156,7 +160,7 @@ class TorrentStatsService
      */
     public function listSnatches($torrentId)
     {
-        $snatches = $this->snatchRepository->paginateFinishedForTorrent((int) $torrentId);
+        $snatches = $this->snatchRepository->paginateFinishedForTorrent(is_numeric($torrentId) ? (int) $torrentId : 0);
 
         return $snatches;
     }
@@ -178,7 +182,12 @@ class TorrentStatsService
 
         $map = [];
         foreach ($rows as $lastcom) {
-            $map[(int) $lastcom->torrent] = array_merge((array) $lastcom, array_values((array) $lastcom));
+            /** @var array<string, mixed> $row */
+            $row = (array) $lastcom;
+            $key = is_numeric($lastcom->torrent ?? null) ? (int) $lastcom->torrent : 0;
+            /** @var array<string, mixed> $merged */
+            $merged = array_merge($row, array_values($row));
+            $map[$key] = $merged;
         }
 
         return $map;

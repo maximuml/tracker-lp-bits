@@ -5893,24 +5893,6 @@ parameters:
 			path: app/Repositories/ForumModRepository.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/InviteRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\InviteRepository\:\:deleteExpiredCodes\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/InviteRepository.php
-
-		-
-			message: '#^Parameter \#1 \$columns of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Invite\>\:\:first\(\) expects array\<int, Illuminate\\Contracts\\Database\\Query\\Expression\|string\>\|Illuminate\\Contracts\\Database\\Query\\Expression\|string, array\<string\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Repositories/InviteRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\LocationRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -5929,16 +5911,10 @@ parameters:
 			path: app/Repositories/NewsRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
-			identifier: return.type
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 1
-			path: app/Repositories/RegImageRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\RegImageRepository\:\:findAnswerByHash\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RegImageRepository.php
+			path: app/Repositories/RewardRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
@@ -5963,12 +5939,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/Topten/SectionQueries.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/ToptenRepository.php
 
 		-
 			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'

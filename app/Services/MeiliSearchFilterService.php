@@ -33,7 +33,7 @@ class MeiliSearchFilterService
 
     /**
      * @param  array<int|string, mixed>  $params
-     * @return array<int|string, mixed>
+     * @return array<int, string>
      */
     public function getFilters(array $params, User $user): array
     {

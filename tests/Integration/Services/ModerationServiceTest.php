@@ -133,4 +133,16 @@ final class ModerationServiceTest extends TestCase
 
         $this->assertSame(0, (int) DB::table('users')->where('id', $target->id)->value('forumpost'));
     }
+
+    public function test_self_action_allowed_for_low_class_via_default_allow_self(): void
+    {
+        // updateUploadPrivileges relies on the allowSelf=true default:
+        // a low-class operator may act on themselves even below the
+        // prfmanage threshold — flipping the default to false denies this.
+        $operator = $this->user(UserClass::USER->value);
+
+        $result = $this->service->updateUploadPrivileges($operator, $operator, false);
+
+        $this->assertTrue((bool) $result);
+    }
 }

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\UserAccountRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use Illuminate\Database\Query\Expression;
@@ -34,6 +35,7 @@ final class ModerationService
      */
     public function removeLeechWarn($operator, $uid): bool
     {
+        $uid = Cast::toInt($uid);
         $operator = $this->getUser($operator);
         $user = $this->userAccountRepository->findOrFailByIdFields((int) $uid, User::$commonFields);
         $this->checkPermission($operator, $user, 'authority.prfmanage', false);
@@ -50,6 +52,8 @@ final class ModerationService
      */
     public function removeTwoStepAuthentication($operator, $uid): bool
     {
+        $uid = Cast::toInt($uid);
+        /** @var User $operator */
         if (! $operator->canAccessAdmin()) {
             throw new \RuntimeException('No permission.');
         }
@@ -69,6 +73,7 @@ final class ModerationService
      */
     public function updateDownloadPrivileges($operator, $user, bool $status, $disableReasonKey = null)
     {
+        $disableReasonKey = $disableReasonKey === null ? null : Cast::toStr($disableReasonKey);
         $targetUser = $this->getUser($user);
         if ($targetUser === null) {
             throw new \InvalidArgumentException('Target user not found');
@@ -248,11 +253,9 @@ final class ModerationService
     }
 
     /**
-     * @param  mixed  $operator
-     * @param  mixed  $minAuthClass
      * @return void
      */
-    private function checkPermission($operator, User $user, $minAuthClass = 'authority.prfmanage', bool $allowSelf = true)
+    private function checkPermission(mixed $operator, User $user, string $minAuthClass = 'authority.prfmanage', bool $allowSelf = true)
     {
         $operator = $this->getUser($operator);
         if ($operator === null) {
@@ -282,10 +285,9 @@ final class ModerationService
     }
 
     /**
-     * @param  mixed  $user
-     * @param  mixed  $fields
+     * @param  array<int, string>|null  $fields
      */
-    private function getUser($user, $fields = null): ?User
+    private function getUser(mixed $user, ?array $fields = null): ?User
     {
         if ($user === null) {
             return null;
@@ -297,6 +299,6 @@ final class ModerationService
             $fields = User::$commonFields;
         }
 
-        return $this->userAccountRepository->findOrFailByIdFields(intval($user), $fields);
+        return $this->userAccountRepository->findOrFailByIdFields(Cast::toInt($user), $fields);
     }
 }

@@ -5839,48 +5839,6 @@ parameters:
 			path: app/Repositories/TorrentSearch/SortingBuilder.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/Services/Announce/AnnounceRequestFactory.php
-
-		-
-			message: '#^Parameter \#1 \$binary of static method App\\ValueObjects\\InfoHash\:\:fromBinary\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/AnnounceRequestFactory.php
-
-		-
-			message: '#^Parameter \#1 \$binary of static method App\\ValueObjects\\PeerId\:\:fromBinary\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/AnnounceRequestFactory.php
-
-		-
-			message: '#^Parameter \#1 \$ip of method App\\Services\\Announce\\AnnounceRequestFactory\:\:isPublicIp\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/Announce/AnnounceRequestFactory.php
-
-		-
-			message: '#^Parameter \#1 \$value of static method App\\ValueObjects\\Passkey\:\:fromString\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/AnnounceRequestFactory.php
-
-		-
-			message: '#^Parameter \$ipv4 of class App\\DTOs\\AnnounceRequestDto constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/AnnounceRequestFactory.php
-
-		-
-			message: '#^Parameter \$ipv6 of class App\\DTOs\\AnnounceRequestDto constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Announce/AnnounceRequestFactory.php
-
-		-
 			message: '#^Binary operation "/" between int\<1, max\> and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -7057,48 +7015,6 @@ parameters:
 			path: app/Services/Installer/UpgradeService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Services/MeiliSearchFilterService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MeiliSearchFilterService.php
-
-		-
-			message: '#^Parameter \#1 \$modes of method App\\Repositories\\CategoryRepository\:\:pluckIdsByModes\(\) expects array\<int, int\|string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MeiliSearchFilterService.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 8
-			path: app/Services/MeiliSearchFilterService.php
-
-		-
-			message: '#^Part \$params\[\$queryField\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/MeiliSearchFilterService.php
-
-		-
-			message: '#^Part \$torrentField \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/Services/MeiliSearchFilterService.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 3
-			path: app/Services/MeiliSearchFilterService.php
-
-		-
 			message: '#^Binary operation "\." between ''&unread\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -7127,54 +7043,6 @@ parameters:
 			identifier: cast.string
 			count: 7
 			path: app/Services/MessageService.php
-
-		-
-			message: '#^Cannot call method canAccessAdmin\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/ModerationService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/ModerationService.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_starts_with expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ModerationService.php
-
-		-
-			message: '#^Parameter \#1 \$permission of method App\\Support\\Config\\AuthorityConfig\:\:permission\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ModerationService.php
-
-		-
-			message: '#^Parameter \#1 \$string of function substr expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ModerationService.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ModerationService.php
-
-		-
-			message: '#^Parameter \#2 \$fields of method App\\Repositories\\UserAccountRepository\:\:findOrFailByIdFields\(\) expects array\<int, string\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ModerationService.php
-
-		-
-			message: '#^Part \$disableReasonKey \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/ModerationService.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

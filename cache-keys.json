@@ -230,13 +230,13 @@
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 153,
+            "line": 152,
             "op": "write",
             "family": "all_agent_allows"
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 266,
+            "line": 265,
             "op": "write",
             "family": "all_agent_denies"
         },
@@ -578,19 +578,19 @@
         },
         {
             "file": "app/Services/Announce/TorrentGate.php",
-            "line": 53,
+            "line": 54,
             "op": "write",
             "family": "var:TorrentGate.php:$torrentCacheKey"
         },
         {
             "file": "app/Services/AnnounceService.php",
-            "line": 247,
+            "line": 253,
             "op": "invalidate",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },
         {
             "file": "app/Services/AnnounceService.php",
-            "line": 255,
+            "line": 261,
             "op": "invalidate",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },
@@ -788,19 +788,19 @@
         },
         {
             "file": "app/Services/IndexPageService.php",
-            "line": 85,
+            "line": 88,
             "op": "invalidate",
             "family": "user_{\u2026}_unread_news_count"
         },
         {
             "file": "app/Services/IndexPageService.php",
-            "line": 214,
+            "line": 217,
             "op": "write",
             "family": "var:IndexPageService.php:$cacheKey"
         },
         {
             "file": "app/Services/IndexPageService.php",
-            "line": 217,
+            "line": 220,
             "op": "write",
             "family": "var:IndexPageService.php:$cacheKey"
         },

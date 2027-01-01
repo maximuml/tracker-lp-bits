@@ -43,4 +43,19 @@ final class CastTest extends TestCase
         $this->assertSame('', Cast::toStr([]));
         $this->assertSame('', Cast::toStr(new \stdClass));
     }
+
+    public function test_to_float_casts_numeric_values(): void
+    {
+        $this->assertSame(5.5, Cast::toFloat(5.5));
+        $this->assertSame(5.0, Cast::toFloat('5'));
+        $this->assertSame(5.5, Cast::toFloat('5.5'));
+    }
+
+    public function test_to_float_returns_zero_for_non_numeric(): void
+    {
+        $this->assertSame(0.0, Cast::toFloat(null));
+        $this->assertSame(0.0, Cast::toFloat([]));
+        $this->assertSame(0.0, Cast::toFloat('abc'));
+        $this->assertSame(0.0, Cast::toFloat(new \stdClass));
+    }
 }

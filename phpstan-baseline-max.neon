@@ -1705,12 +1705,6 @@ parameters:
 			path: app/Filament/Resources/User/BonusLogResource.php
 
 		-
-			message: '#^Method App\\Filament\\Resources\\User\\BonusLogResource\:\:listRecords\(\) should return Illuminate\\Pagination\\LengthAwarePaginator\<int, array\<string, mixed\>\> but returns Illuminate\\Pagination\\LengthAwarePaginator\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Filament/Resources/User/BonusLogResource.php
-
-		-
 			message: '#^Parameter \#1 \$category of method App\\Repositories\\BonusCalculationRepository\:\:getCount\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1724,12 +1718,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$id of static method App\\Support\\UserDisplay\:\:adminUsername\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Filament/Resources/User/BonusLogResource.php
-
-		-
-			message: '#^Parameter \#1 \$items of class Illuminate\\Pagination\\LengthAwarePaginator constructor expects Illuminate\\Contracts\\Support\\Arrayable\<TKey of \(int\|string\), TValue\>\|iterable\<TKey of \(int\|string\), TValue\>\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Filament/Resources/User/BonusLogResource.php
@@ -2569,96 +2557,6 @@ parameters:
 			path: app/Http/Controllers/AuthenticateController.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot access property \$businessTypeText on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot access property \$comment on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot access property \$created_at on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot access property \$new_total_value on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot access property \$old_total_value on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot access property \$value on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 5
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 12
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Parameter \#1 \$category of method App\\Repositories\\BonusCalculationRepository\:\:getCount\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Parameter \#1 \$category of method App\\Repositories\\BonusCalculationRepository\:\:getList\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Parameter \#1 \$ids of static method App\\Support\\UserDisplay\:\:preload\(\) expects array\<int, int\|string\>, array\<int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Part \$category \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Http/Controllers/BonusHistoryController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -2945,42 +2843,6 @@ parameters:
 			identifier: cast.int
 			count: 2
 			path: app/Http/Controllers/IndexController.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Http/Controllers/InfoController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 15
-			path: app/Http/Controllers/InfoController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 13
-			path: app/Http/Controllers/InfoController.php
-
-		-
-			message: '#^Parameter \#2 \$commentPageMap of method App\\Http\\Controllers\\InfoController\:\:decorateHistoryComments\(\) expects array\<int, int\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/InfoController.php
-
-		-
-			message: '#^Parameter \#2 \$editorNames of method App\\Http\\Controllers\\InfoController\:\:decorateHistoryPosts\(\) expects array\<int\|string, string\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/InfoController.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/Http/Controllers/InfoController.php
 
 		-
 			message: '#^Binary operation "\." between mixed and \(array\|string\) results in an error\.$#'
@@ -3425,78 +3287,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/SettingsController.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot access offset ''userid'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot call method decr\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot call method eval\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot call method expire\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot call method incr\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot call method setex\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 21
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/ShoutboxController.php
-
-		-
-			message: '#^Parameter \#1 \$rows of static method App\\Support\\Shoutbox\:\:decorateRows\(\) expects iterable\<int, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ShoutboxController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

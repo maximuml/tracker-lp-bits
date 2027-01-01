@@ -14,6 +14,7 @@ use App\Http\Requests\DonatedRequest;
 use App\Http\Requests\DonateSubmitRequest;
 use App\Services\BitbucketService;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
 use App\Support\PageResponses;
@@ -65,7 +66,7 @@ class InfoController extends BasePageController
             'action' => $action,
             'userid' => $userid,
             'subject' => $subject,
-            'subjectName' => (string) (UserDisplay::row($userid)['username'] ?? ''),
+            'subjectName' => Cast::toStr(UserDisplay::row($userid)['username'] ?? null),
             'title' => match ($action) {
                 'viewposts' => (string) (__('userhistory.head_posts_history')),
                 'viewcomments' => (string) (__('userhistory.head_comments_history')),
@@ -79,9 +80,11 @@ class InfoController extends BasePageController
                 return $this->abortResponse((string) (__('userhistory.std_error')), (string) (__('userhistory.std_no_posts_found')), true, 404);
             }
             $data = array_merge($data, $result);
+            /** @var array<int|string, string> $editorNames */
+            $editorNames = (array) ($result['editorNames'] ?? []);
             $data['items'] = $this->decorateHistoryPosts(
                 (array) $result['posts'],
-                (array) ($result['editorNames'] ?? []),
+                $editorNames,
                 $viewerId,
                 $userid,
             );
@@ -91,9 +94,11 @@ class InfoController extends BasePageController
                 return $this->abortResponse((string) (__('userhistory.std_error')), (string) (__('userhistory.std_no_comments_found')), true, 404);
             }
             $data = array_merge($data, $result);
+            /** @var array<int, int> $commentPageMap */
+            $commentPageMap = (array) ($result['commentPageMap'] ?? []);
             $data['items'] = $this->decorateHistoryComments(
                 (array) $result['comments'],
-                (array) ($result['commentPageMap'] ?? []),
+                $commentPageMap,
             );
         } elseif ($action === '') {
             return $this->abortResponse((string) (__('userhistory.std_history_error')), (string) (__('userhistory.std_unkown_action')), false, 400);
@@ -119,6 +124,7 @@ class InfoController extends BasePageController
             if (! is_array($arr)) {
                 continue;
             }
+            /** @var array{body: string, editedby: int|string, editdate: string, added: string, f_id: int|string, name: string, t_id: int|string, subject: string, id: int|string, lastpostread: int|string, lastpost: int|string} $arr */
             $body = Format::formatComment((string) ($arr['body'] ?? ''));
             $editedBy = $arr['editedby'] ?? 0;
             if (Validators::isId($editedBy) && ! empty($editorNames[(int) $editedBy])) {
@@ -154,6 +160,7 @@ class InfoController extends BasePageController
             if (! is_array($arr)) {
                 continue;
             }
+            /** @var array{id: int|string, name: string, added: string, t_id: int|string, text: string} $arr */
             $commentId = (int) ($arr['id'] ?? 0);
             $torrent = (string) ($arr['name'] ?? '');
             if (strlen($torrent) > 55) {
@@ -206,8 +213,8 @@ class InfoController extends BasePageController
         }
 
         $error = '';
-        $username = trim((string) $request->input('username', ''));
-        $donated = trim((string) $request->input('donated', ''));
+        $username = trim(Cast::toStr($request->input('username', '')));
+        $donated = trim(Cast::toStr($request->input('donated', '')));
         if ($username === '' || $donated === '') {
             $error = 'Missing form data.';
         } else {
@@ -242,7 +249,7 @@ class InfoController extends BasePageController
 
         $bucketPath = public_path('bitbucket');
 
-        $delete = (int) $request->input('delete', 0);
+        $delete = Cast::toInt($request->input('delete', 0));
         if ($currentClass >= (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0) && $delete > 0) {
             return $this->abortResponse('Error', 'Permission denied.');
         }
@@ -255,6 +262,7 @@ class InfoController extends BasePageController
         $userIds = [];
         $rows = [];
         foreach ($bitbucketRows as $row) {
+            /** @var array{id: int|string, name: string, owner: int|string, added: string} $arr */
             $arr = (array) $row;
             $rows[] = $arr;
             if ((int) ($arr['owner'] ?? 0) > 0) {
@@ -322,7 +330,7 @@ class InfoController extends BasePageController
 
         $bucketPath = public_path('bitbucket');
 
-        $delete = (int) $request->input('delete', 0);
+        $delete = Cast::toInt($request->input('delete', 0));
         if ($currentClass >= (defined('UC_MODERATOR') ? \constant('UC_MODERATOR') : 0) && $delete > 0) {
             $name = $this->bitbucketService->getBitbucketName($delete);
             $ok = $this->bitbucketService->deleteBitbucket($delete, $bucketPath);

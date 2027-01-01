@@ -15,7 +15,11 @@ final class CountryRepository implements CountryRepositoryInterface
     public function findById(int|string $id): ?array
     {
         $result = DB::table('countries')->where('id', $id)->first();
+        if ($result === null) {
+            return null;
+        }
 
-        return $result ? (array) $result : null;
+        /** @var array<string, mixed> */
+        return (array) $result;
     }
 }

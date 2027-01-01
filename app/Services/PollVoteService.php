@@ -10,6 +10,7 @@ use App\Models\Poll;
 use App\Repositories\IndexRepository;
 use App\Repositories\PollRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use Illuminate\Support\Facades\DB;
 
@@ -39,8 +40,9 @@ final class PollVoteService
         if (! is_array($poll) || ! isset($poll['id']) || $user === []) {
             return false;
         }
+        $user['id'] = Cast::toInt($user['id'] ?? null);
 
-        $pollId = $poll['id'];
+        $pollId = Cast::toInt($poll['id']);
 
         $optionKey = "option{$choice}";
         // Audit P2: strict presence check — "0" is a valid option text.

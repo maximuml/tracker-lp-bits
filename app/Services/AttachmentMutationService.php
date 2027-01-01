@@ -143,7 +143,6 @@ class AttachmentMutationService
                 if ($isimage) { // the uploaded file is a image
                     $maycreatethumb = false;
                     $stop = false;
-                    // @phpstan-ignore if.alwaysTrue
                     if ($imagesize) {
                         $it = $imagesize[2];
                         if ($it != 1 || ! $Attach->is_gif_ani($tmpName)) { // if it is an animation GIF, stop creating thumbnail
@@ -193,7 +192,6 @@ class AttachmentMutationService
                                 }
                             }
                             if ($maycreatethumb) { // create the thumbnail now for the above resized image.
-                                // @phpstan-ignore identical.alwaysFalse
                                 if ($thumb === false) {
                                     $warning = (string) __('attachment.text_invalid_image_file');
 

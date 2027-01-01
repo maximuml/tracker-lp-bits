@@ -30,6 +30,7 @@ final class AttachmentRepository implements AttachmentRepositoryInterface
             return [];
         }
 
+        /** @var array<string, array<string, mixed>> */
         return Attachment::query()
             ->whereIn('dlkey', $dlkeys)
             ->get()
@@ -44,8 +45,12 @@ final class AttachmentRepository implements AttachmentRepositoryInterface
     public function findByIdAndDlkey(int $id, string $dlkey): ?array
     {
         $row = DB::table('attachments')->where('id', $id)->where('dlkey', $dlkey)->first();
+        if ($row === null) {
+            return null;
+        }
 
-        return $row === null ? null : (array) $row;
+        /** @var array<string, mixed> */
+        return (array) $row;
     }
 
     public function incrementDownloads(int $id): void

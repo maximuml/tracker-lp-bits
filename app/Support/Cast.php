@@ -17,6 +17,11 @@ final class Cast
         return is_numeric($value) ? (int) $value : 0;
     }
 
+    public static function toFloat(mixed $value): float
+    {
+        return is_numeric($value) ? (float) $value : 0.0;
+    }
+
     public static function toStr(mixed $value): string
     {
         return is_scalar($value) ? (string) $value : '';

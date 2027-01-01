@@ -758,13 +758,13 @@
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 186,
+            "line": 194,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },
         {
             "file": "app/Services/ForumPostingService.php",
-            "line": 191,
+            "line": 199,
             "op": "invalidate",
             "family": "post_{\u2026}_content"
         },

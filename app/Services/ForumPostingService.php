@@ -78,15 +78,20 @@ final class ForumPostingService implements ForumPostingServiceInterface
             PageResponses::abort(__('forums.std_sorry'), view('components.forums.unauthorized-post')->render(), false);
         }
 
-        $id = (int) $request->input('id');
-        $type = (string) $request->input('type');
-        $subject = trim((string) $request->input('subject', ''));
-        $body = trim((string) $request->input('body', ''));
+        $idRaw = $request->input('id');
+        $id = is_numeric($idRaw) ? (int) $idRaw : 0;
+        $typeRaw = $request->input('type');
+        $type = is_scalar($typeRaw) ? (string) $typeRaw : '';
+        $subjectRaw = $request->input('subject', '');
+        $subject = trim(is_scalar($subjectRaw) ? (string) $subjectRaw : '');
+        $bodyRaw = $request->input('body', '');
+        $body = trim(is_scalar($bodyRaw) ? (string) $bodyRaw : '');
         $hassubject = false;
         $topicid = 0;
         $forumid = 0;
         $postid = 0;
-        $quotepostid = (int) $request->input('postid');
+        $quotepostidRaw = $request->input('postid');
+        $quotepostid = is_numeric($quotepostidRaw) ? (int) $quotepostidRaw : 0;
 
         switch ($type) {
             case 'new':
@@ -110,8 +115,8 @@ final class ForumPostingService implements ForumPostingServiceInterface
                 if ($post === null) {
                     return $this->redirectTo('/forums');
                 }
-                $topicid = $post['topicid'];
-                $forumid = $post['forumid'];
+                $topicid = is_numeric($post['topicid'] ?? null) ? (int) $post['topicid'] : 0;
+                $forumid = is_numeric($post['forumid'] ?? null) ? (int) $post['forumid'] : 0;
                 $postid = $id;
                 $hassubject = (bool) $post['is_first_post'];
                 break;
@@ -137,10 +142,13 @@ final class ForumPostingService implements ForumPostingServiceInterface
         }
 
         $userClass = UserDisplay::currentClass();
+        $minClassRead = is_numeric($forumRow['minclassread'] ?? null) ? (int) $forumRow['minclassread'] : 0;
+        $minClassWrite = is_numeric($forumRow['minclasswrite'] ?? null) ? (int) $forumRow['minclasswrite'] : 0;
+        $minClassCreate = is_numeric($forumRow['minclasscreate'] ?? null) ? (int) $forumRow['minclasscreate'] : 0;
         if (
-            $userClass < (int) ($forumRow['minclassread'] ?? 0)
-            || $userClass < (int) ($forumRow['minclasswrite'] ?? 0)
-            || ($type === 'new' && $userClass < (int) ($forumRow['minclasscreate'] ?? 0))
+            $userClass < $minClassRead
+            || $userClass < $minClassWrite
+            || ($type === 'new' && $userClass < $minClassCreate)
         ) {
             PageResponses::permissionDenied();
         }
@@ -149,7 +157,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
             throw ValidationException::withMessages(['body' => __('forums.std_no_body_text')]);
         }
 
-        $userid = (int) ($user['id'] ?? 0);
+        $userid = is_numeric($user['id'] ?? null) ? (int) $user['id'] : 0;
         $date = date('Y-m-d H:i:s');
 
         if ($type !== 'new') {
@@ -211,7 +219,8 @@ final class ForumPostingService implements ForumPostingServiceInterface
         }
 
         if (! Permission::can(PermissionEnum::POST_MANAGE)) {
-            $lastPost = $user['last_post'] ?? '1970-01-01 00:00:00';
+            $lastPostRaw = $user['last_post'] ?? '1970-01-01 00:00:00';
+            $lastPost = is_scalar($lastPostRaw) ? (string) $lastPostRaw : '1970-01-01 00:00:00';
             $timenow = defined('TIMENOW') ? (int) constant('TIMENOW') : time();
             if (strtotime($lastPost) > ($timenow - 10)) {
                 $secs = 10 - ($timenow - strtotime($lastPost));

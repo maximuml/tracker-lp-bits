@@ -6109,18 +6109,6 @@ parameters:
 			path: app/Repositories/UserModerationInviteCommand.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Repositories/UserModerationRepository.php
-
-		-
-			message: '#^Part \$extra\[''vip_until''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\UsercpRepository\:\:getTableIds\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1

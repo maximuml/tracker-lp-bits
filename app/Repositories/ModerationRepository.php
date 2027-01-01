@@ -56,6 +56,7 @@ class ModerationRepository extends BaseRepository
      */
     public function getForumPost(int $postId): ?array
     {
+        /** @var array<string, mixed> $row */
         $row = (array) DB::table('topics')
             ->leftJoin('posts', 'posts.topicid', '=', 'topics.id')
             ->where('posts.id', $postId)
@@ -80,7 +81,10 @@ class ModerationRepository extends BaseRepository
             ->offset($offset)
             ->limit($limit)
             ->get()
-            ->map(fn ($r) => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all();
     }
 
@@ -93,7 +97,10 @@ class ModerationRepository extends BaseRepository
             ->where('first', '<=', $nip)
             ->where('last', '>=', $nip)
             ->get(['first', 'last', 'comment'])
-            ->map(fn ($r) => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all();
     }
 

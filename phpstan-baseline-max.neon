@@ -6427,30 +6427,6 @@ parameters:
 			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
 
 		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/Cleanup/Tasks/DeadTorrentAndLogCleanupTask.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/Cleanup/Tasks/DeadTorrentAndLogCleanupTask.php
-
-		-
-			message: '#^Part \$arr\[''id''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/Cleanup/Tasks/DeadTorrentAndLogCleanupTask.php
-
-		-
-			message: '#^Part \$arr\[''name''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/Cleanup/Tasks/DeadTorrentAndLogCleanupTask.php
-
-		-
 			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\UserModerationRepositoryInterface\:\:destroy\(\) expects Illuminate\\Support\\Collection\<int, mixed\>\|int, Illuminate\\Support\\Collection\<int, App\\Models\\User\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -6461,36 +6437,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Cleanup/Tasks/InactiveUserCleanupTask.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/Cleanup/Tasks/TorrentPromotionCleanupTask.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\TorrentCleanupRepository\:\:resetDeadlinePromotions\(\) expects array\<int\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Cleanup/Tasks/TorrentPromotionCleanupTask.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\TorrentCleanupRepository\:\:setPromotionStateForIds\(\) expects array\<int\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Cleanup/Tasks/TorrentPromotionCleanupTask.php
-
-		-
-			message: '#^Part \$arr\[''id''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Services/Cleanup/Tasks/TorrentPromotionCleanupTask.php
-
-		-
-			message: '#^Part \$arr\[''name''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Services/Cleanup/Tasks/TorrentPromotionCleanupTask.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -7036,79 +6982,7 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4
-			path: app/Services/SecureTokenService.php
-
-		-
-			message: '#^Method App\\Services\\SecureTokenService\:\:consume\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SecureTokenService.php
-
-		-
-			message: '#^Method App\\Services\\SecureTokenService\:\:verify\(\) should return array\<string, mixed\>\|null but returns array\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SecureTokenService.php
-
-		-
-			message: '#^Parameter \#1 \$date of method Carbon\\Carbon\:\:gt\(\) expects DateTimeInterface\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/SecureTokenService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/SeedBonusService.php
-
-		-
-			message: '#^Parameter \#1 \$torrentIds of method App\\Repositories\\BonusCalculationRepository\:\:getTagGrouped\(\) expects array\<int, int\>, list\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/SeedBonusService.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/SeedBonusService.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/SeedBonusService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
 			path: app/Services/ShoutboxService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/ToolCleanupService.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/ToolCleanupService.php
-
-		-
-			message: '#^Part \$torrentId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Services/ToolCleanupService.php
-
-		-
-			message: '#^Part \$userId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Services/ToolCleanupService.php
 
 		-
 			message: '#^Parameter \#1 \$body of method Symfony\\Component\\Mime\\Email\:\:text\(\) expects resource\|string\|null, mixed given\.$#'
@@ -7493,24 +7367,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: app/Services/Usercp/UsercpSecurityBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 11
-			path: app/Services/Usercp/UsercpTrackerBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/Usercp/UsercpTrackerBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$value of static method App\\Enums\\UserTheme\:\:fromStringSafe\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Usercp/UsercpTrackerBuilder.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

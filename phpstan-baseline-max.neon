@@ -5919,24 +5919,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 5
-			path: app/Repositories/MessageRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\MessageRepository\:\:deleteOldSystemMessages\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/MessageRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\MessageRepository\:\:getUsername\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/MessageRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 2
 			path: app/Repositories/NewsRepository.php
 

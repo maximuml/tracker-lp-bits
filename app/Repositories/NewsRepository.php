@@ -34,7 +34,7 @@ class NewsRepository extends BaseRepository
      */
     public function update(array $params, $id)
     {
-        $model = News::query()->findOrFail((int) $id);
+        $model = News::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         /** @var array<string, mixed> $params */
         $model->update($params);
 
@@ -47,7 +47,7 @@ class NewsRepository extends BaseRepository
      */
     public function delete($id)
     {
-        $model = News::query()->findOrFail((int) $id);
+        $model = News::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         $result = $model->delete();
 
         return $result;
@@ -55,7 +55,9 @@ class NewsRepository extends BaseRepository
 
     public function deleteById(int $id): int
     {
-        return News::query()->where('id', $id)->delete();
+        $deleted = News::query()->where('id', $id)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     /**

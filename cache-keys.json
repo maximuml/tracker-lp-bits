@@ -644,73 +644,67 @@
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 56,
+            "line": 58,
             "op": "write",
             "family": "overforums_list"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 104,
+            "line": 118,
             "op": "write",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 126,
+            "line": 140,
             "op": "write",
             "family": "post_{\u2026}_content"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 136,
+            "line": 150,
             "op": "write",
             "family": "forum_{\u2026}_post_{\u2026}_count"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 246,
+            "line": 260,
             "op": "write",
             "family": "active_forum_user_count"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 250,
+            "line": 264,
             "op": "write",
             "family": "total_posts_count"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 254,
+            "line": 268,
             "op": "write",
             "family": "total_topics_count"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 258,
+            "line": 272,
             "op": "write",
             "family": "today_{\u2026}_posts_count"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 281,
+            "line": 296,
             "op": "invalidate",
             "family": "user_{\u2026}_last_read_post_list"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 297,
+            "line": 313,
             "op": "write",
             "family": "forums_list"
         },
         {
             "file": "app/Services/ForumIndexService.php",
-            "line": 313,
-            "op": "write",
-            "family": "user_{\u2026}_last_read_post_list"
-        },
-        {
-            "file": "app/Services/ForumIndexService.php",
-            "line": 315,
+            "line": 336,
             "op": "write",
             "family": "user_{\u2026}_last_read_post_list"
         },

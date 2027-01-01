@@ -33,7 +33,7 @@ class UserMetaRepository extends BaseRepository
      * @param  mixed  $uid
      * @param  mixed  $metaKeys
      * @param  mixed  $valid
-     * @return Collection<array-key, mixed>
+     * @return Collection<string, \Illuminate\Database\Eloquent\Collection<int, UserMeta>>
      */
     public function listMetas($uid, $metaKeys = [], $valid = true): Collection
     {
@@ -47,7 +47,7 @@ class UserMetaRepository extends BaseRepository
             });
         }
 
-        return $query->get()->groupBy('meta_key'); // @phpstan-ignore return.type (larastan invariant generics: grouped Eloquent Collection truthfully is a keyed collection of per-key collections)
+        return $query->get()->groupBy('meta_key');
     }
 
     /**

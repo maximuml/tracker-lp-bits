@@ -22,6 +22,8 @@ final class SiteLogRepository implements SiteLogRepositoryInterface
 
     public function deleteBefore(string $before): int
     {
-        return SiteLog::query()->where('added', '<', $before)->delete();
+        $deleted = SiteLog::query()->where('added', '<', $before)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 }

@@ -11,6 +11,7 @@ use App\Enums\Permission\PermissionEnum;
 use App\Repositories\OverforumRepository;
 use App\Repositories\TopicReadStateRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\UserDisplay;
 use App\ViewModels\Forum\ForumIndexViewModel;
@@ -51,13 +52,25 @@ final class ForumIndexService implements ForumIndexServiceInterface
         $SITENAME = SiteConfig::current()->basic->siteName();
         $showforumstatsMain = SiteConfig::current()->main->showForumStats();
 
-        if (! $overforums = $Cache->get('overforums_list')) {
+        $overforumsCached = $Cache->get('overforums_list');
+        if (! is_array($overforumsCached) || $overforumsCached === []) {
             $overforums = $this->overforumRepository->getOverforumsList();
             $Cache->put('overforums_list', $overforums, 86400);
+        } else {
+            /** @var array<int, array<string, mixed>> $overforums */
+            $overforums = $overforumsCached;
         }
-        $forums = $this->getForumRow(0) ?? [];
-        $overforumIds = array_map(static fn (array $a): int => (int) ($a['id'] ?? 0), $overforums);
-        $readable = static fn (array $f): bool => UserDisplay::currentClass() >= (int) ($f['minclassread'] ?? 0);
+        $forumRows = $this->getForumRow(0) ?? [];
+        /** @var list<array<string, mixed>> $forums */
+        $forums = [];
+        foreach ($forumRows as $forumRow) {
+            if (is_array($forumRow)) {
+                /** @var array<string, mixed> $forumRow */
+                $forums[] = $forumRow;
+            }
+        }
+        $overforumIds = array_map(static fn (array $a): int => Cast::toInt($a['id'] ?? null), $overforums);
+        $readable = static fn (array $f): bool => UserDisplay::currentClass() >= Cast::toInt($f['minclassread'] ?? null);
         $currentClass = UserDisplay::currentClass();
 
         $visibleForums = [];
@@ -69,7 +82,7 @@ final class ForumIndexService implements ForumIndexServiceInterface
 
         $prefetchKeys = [];
         foreach ($visibleForums as $f) {
-            $fid = (int) ($f['id'] ?? 0);
+            $fid = Cast::toInt($f['id'] ?? null);
             $prefetchKeys[] = 'forum_'.$fid.'_last_replied_topic_content';
             $prefetchKeys[] = 'forum_'.$fid.'_post_'.$todayDate.'_count';
         }
@@ -77,14 +90,15 @@ final class ForumIndexService implements ForumIndexServiceInterface
 
         // Resolve per-forum data in batched passes — lazy per-forum
         // fallbacks used to cost ~3 queries per forum on a cold cache.
+        /** @var array<int, array<array-key, mixed>|false> $repliedByForum */
         $repliedByForum = [];
         $todayCounts = [];
         $missingReplied = [];
         $missingCounts = [];
         foreach ($visibleForums as $f) {
-            $fid = (int) ($f['id'] ?? 0);
+            $fid = Cast::toInt($f['id'] ?? null);
             $arr = $prefetched['forum_'.$fid.'_last_replied_topic_content'] ?? false;
-            if ($arr) {
+            if (is_array($arr) && $arr !== []) {
                 $repliedByForum[$fid] = $arr;
             } else {
                 $missingReplied[] = $fid;
@@ -107,7 +121,7 @@ final class ForumIndexService implements ForumIndexServiceInterface
         $postIds = [];
         foreach ($repliedByForum as $arr) {
             if (is_array($arr) && ! empty($arr['lastpost'])) {
-                $postIds[] = (int) $arr['lastpost'];
+                $postIds[] = is_numeric($arr['lastpost']) ? (int) $arr['lastpost'] : 0;
             }
         }
         $postIds = array_values(array_unique($postIds));
@@ -140,29 +154,29 @@ final class ForumIndexService implements ForumIndexServiceInterface
         $posterIds = [];
         foreach ($postRows as $row) {
             if (is_array($row)) {
-                $posterIds[] = (int) ($row['userid'] ?? 0);
+                $posterIds[] = Cast::toInt($row['userid'] ?? null);
             }
         }
         UserDisplay::preload($posterIds);
 
         $sections = [];
         foreach ($overforums as $a) {
-            if ($currentClass < (int) ($a['minclassview'] ?? 0)) {
+            if ($currentClass < Cast::toInt($a['minclassview'] ?? null)) {
                 continue;
             }
-            $forid = (int) $a['id'];
+            $forid = Cast::toInt($a['id'] ?? null);
             $rows = [];
             foreach ($visibleForums as $f) {
-                if ((int) ($f['forid'] ?? 0) === $forid) {
+                if (Cast::toInt($f['forid'] ?? null) === $forid) {
                     $rows[] = $this->forumRow($f, $actor, $repliedByForum, $postRows, $todayCounts);
                 }
             }
-            $sections[] = new OverforumGroup((string) ($a['name'] ?? ''), $rows);
+            $sections[] = new OverforumGroup(Cast::toStr($a['name'] ?? null), $rows);
         }
 
         $orphans = [];
         foreach ($visibleForums as $f) {
-            if (! in_array((int) ($f['forid'] ?? 0), $overforumIds, true)) {
+            if (! in_array(Cast::toInt($f['forid'] ?? null), $overforumIds, true)) {
                 $orphans[] = $this->forumRow($f, $actor, $repliedByForum, $postRows, $todayCounts);
             }
         }
@@ -182,13 +196,13 @@ final class ForumIndexService implements ForumIndexServiceInterface
      * Build one forum row (name, counts, last post, moderators).
      *
      * @param  array<string, mixed>  $forums_arr
-     * @param  array<int, array<string, mixed>|false>  $repliedByForum
+     * @param  array<int, array<array-key, mixed>|false>  $repliedByForum
      * @param  array<string, mixed>  $postRows  resolved post_*_content rows
      * @param  array<int, int>  $todayCounts  resolved forum_* post counts
      */
     private function forumRow(array $forums_arr, ActorContext $actor, array $repliedByForum, array $postRows, array $todayCounts): ForumRow
     {
-        $forumid = (int) $forums_arr['id'];
+        $forumid = Cast::toInt($forums_arr['id'] ?? null);
 
         $forummoderatorsHtml = $this->data->lookup->moderatorsHtml($forumid);
 
@@ -197,13 +211,13 @@ final class ForumIndexService implements ForumIndexServiceInterface
         $lastPost = null;
         $hasUnread = false;
         if ($arr) {
-            $lastpostid = (int) $arr['lastpost'];
+            $lastpostid = Cast::toInt($arr['lastpost'] ?? null);
             $post_arr = $postRows['post_'.$lastpostid.'_content'] ?? null;
             if (! is_array($post_arr)) {
                 $post_arr = [];
             }
-            $lasttopicid = (int) $arr['id'];
-            $fullSubject = (string) ($arr['subject'] ?? '');
+            $lasttopicid = Cast::toInt($arr['id'] ?? null);
+            $fullSubject = Cast::toStr($arr['subject'] ?? null);
             $displaySubject = $fullSubject;
             if (mb_strlen($displaySubject, 'UTF-8') > 35) {
                 $displaySubject = mb_substr($displaySubject, 0, 33, 'UTF-8').'..';
@@ -212,9 +226,9 @@ final class ForumIndexService implements ForumIndexServiceInterface
                 topicId: $lasttopicid,
                 subject: $displaySubject,
                 fullSubject: $fullSubject,
-                hlcolor: (int) $arr['hlcolor'],
-                date: (string) ($post_arr['added'] ?? ''),
-                poster: UserDisplay::username((int) ($post_arr['userid'] ?? 0)),
+                hlcolor: Cast::toInt($arr['hlcolor'] ?? null),
+                date: Cast::toStr($post_arr['added'] ?? null),
+                poster: UserDisplay::username(Cast::toInt($post_arr['userid'] ?? null)),
             );
             $hasUnread = $this->getLastReadPostId($lasttopicid, $actor) < $lastpostid;
         }
@@ -223,10 +237,10 @@ final class ForumIndexService implements ForumIndexServiceInterface
 
         return new ForumRow(
             id: $forumid,
-            name: (string) ($forums_arr['name'] ?? ''),
-            description: (string) ($forums_arr['description'] ?? ''),
-            topicCount: (int) $forums_arr['topiccount'],
-            postCount: (int) $forums_arr['postcount'],
+            name: Cast::toStr($forums_arr['name'] ?? null),
+            description: Cast::toStr($forums_arr['description'] ?? null),
+            topicCount: Cast::toInt($forums_arr['topiccount'] ?? null),
+            postCount: Cast::toInt($forums_arr['postcount'] ?? null),
             postsToday: (int) $posttodaycount,
             hasUnread: $hasUnread,
             lastPost: $lastPost,
@@ -259,10 +273,10 @@ final class ForumIndexService implements ForumIndexServiceInterface
         }
 
         return new ForumStatsViewModel(
-            posts: (int) $postcount,
-            topics: (int) $topiccount,
-            todayPosts: (int) $todaypostcount,
-            activeUsers: (int) $activeforumuser_num,
+            posts: Cast::toInt($postcount),
+            topics: Cast::toInt($topiccount),
+            todayPosts: Cast::toInt($todaypostcount),
+            activeUsers: Cast::toInt($activeforumuser_num),
         );
     }
 
@@ -277,12 +291,13 @@ final class ForumIndexService implements ForumIndexServiceInterface
 
         $CURUSER = $this->actor->toLegacyArray();
         $Cache = $this->cache;
-        $this->readStateRepository->clearReadPosts((int) $CURUSER['id']);
-        $Cache->forget('user_'.$CURUSER['id'].'_last_read_post_list');
+        $curUserId = Cast::toInt($CURUSER['id'] ?? null);
+        $this->readStateRepository->clearReadPosts($curUserId);
+        $Cache->forget('user_'.$curUserId.'_last_read_post_list');
         $lastpostid = $this->data->posts->getLastPostId();
         if ($lastpostid) {
             $CURUSER['last_catchup'] = $lastpostid;
-            $this->data->posts->updateLastCatchup((int) $CURUSER['id'], (int) $lastpostid);
+            $this->data->posts->updateLastCatchup($curUserId, $lastpostid);
         }
     }
 
@@ -292,12 +307,19 @@ final class ForumIndexService implements ForumIndexServiceInterface
     public function getForumRow(int $forumid = 0): ?array
     {
         $Cache = $this->cache;
-        if (! $forums = $Cache->get('forums_list')) {
+        $forumsCached = $Cache->get('forums_list');
+        if (! is_array($forumsCached) || $forumsCached === []) {
             $forums = $this->data->forums->getForumsList();
             $Cache->put('forums_list', $forums, 86400);
+        } else {
+            /** @var array<int, array<string, mixed>> $forums */
+            $forums = $forumsCached;
         }
         if (! $forumid) {
-            return $forums;
+            /** @var array<string, mixed> $forumsList */
+            $forumsList = $forums;
+
+            return $forumsList;
         }
 
         return $forums[$forumid] ?? null;
@@ -307,18 +329,19 @@ final class ForumIndexService implements ForumIndexServiceInterface
     {
         $Cache = $this->cache;
         $ret = $this->lastReadPostList;
-        if (! $ret && ! $ret = $Cache->get('user_'.$actor->id.'_last_read_post_list')) {
-            $ret = $this->readStateRepository->getLastReadPosts($actor->id);
-            if ($ret !== null) {
-                $Cache->put('user_'.$actor->id.'_last_read_post_list', $ret, 900);
+        if (! $ret) {
+            $cached = $Cache->get('user_'.$actor->id.'_last_read_post_list');
+            if (! $cached) {
+                $ret = $this->readStateRepository->getLastReadPosts($actor->id);
+                $Cache->put('user_'.$actor->id.'_last_read_post_list', $ret !== null ? $ret : 'no record', 900);
             } else {
-                $Cache->put('user_'.$actor->id.'_last_read_post_list', 'no record', 900);
+                $ret = is_array($cached) || is_string($cached) ? $cached : null;
             }
         }
         $this->lastReadPostList = $ret;
-        $lastCatchup = (int) $actor->value('last_catchup', 0);
-        if (is_array($ret) && (isset($ret[$topicid])) && $lastCatchup < (int) $ret[$topicid]) {
-            return (int) $ret[$topicid];
+        $lastCatchup = Cast::toInt($actor->value('last_catchup', 0));
+        if (is_array($ret) && (isset($ret[$topicid])) && $lastCatchup < Cast::toInt($ret[$topicid])) {
+            return Cast::toInt($ret[$topicid]);
         } elseif ($lastCatchup) {
             return $lastCatchup;
         }

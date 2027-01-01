@@ -162,6 +162,7 @@ final class UserAccountRepository extends BaseRepository
      */
     public function pluckIdsByUsernameLike(string $term): array
     {
+        /** @var array<int, int> */
         return User::query()
             ->where('username', 'LIKE', '%'.addcslashes($term, '%_\\').'%')
             ->pluck('id')

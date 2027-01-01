@@ -67,10 +67,13 @@ class DashboardRepository extends BaseRepository
             'value' => sprintf('%s: %s', $databaseInfo['dbType'], $databaseInfo['version']),
         ];
         $name = 'redis_version';
+        /** @var \Redis $redisClient */
+        $redisClient = Redis::connection()->client();
+        $redisInfo = $redisClient->info();
         $result[$name] = [
             'name' => $name,
             'text' => Locale::trans("dashboard.system_info.{$name}", [], null),
-            'value' => Redis::connection()->client()->info()['redis_version'],
+            'value' => is_array($redisInfo) ? ($redisInfo['redis_version'] ?? null) : null,
         ];
 
         $name = 'server_software';

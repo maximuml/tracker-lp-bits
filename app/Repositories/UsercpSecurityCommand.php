@@ -79,10 +79,10 @@ final class UsercpSecurityCommand
             return true;
         });
 
-        if ($updated && ($revokeSessions || $passkeyChanged)) {
+        if ($revokeSessions || $passkeyChanged) {
             Cache::clearUser($userId, '');
         }
-        if ($updated && is_string($oldPasskey) && $oldPasskey !== '') {
+        if (is_string($oldPasskey) && $oldPasskey !== '') {
             // The passkey lookup cache (announce/scrape/RSS auth) is keyed by
             // the passkey hash with a 1 h TTL, and clearUser() above only sees
             // the NEW passkey — the row is already updated. Without this, a
@@ -108,8 +108,10 @@ final class UsercpSecurityCommand
         // real values.
         $user = User::query()->findOrFail($actorUser->id);
 
-        $response = (string) $request->input('response', '');
-        $oldPassword = (string) $request->input('oldpassword', '');
+        $responseRaw = $request->input('response', '');
+        $response = is_scalar($responseRaw) ? (string) $responseRaw : '';
+        $oldPasswordRaw = $request->input('oldpassword', '');
+        $oldPassword = is_scalar($oldPasswordRaw) ? (string) $oldPasswordRaw : '';
         if ($response === '' && $oldPassword === '') {
             throw ValidationException::withMessages(['oldpassword' => (string) __('usercp.std_enter_old_password')])->redirectTo('/usercp?action=security');
         }
@@ -139,12 +141,17 @@ final class UsercpSecurityCommand
         $resetpasskey = $request->input('resetpasskey') == 1 ? 1 : 0;
         $resetAuthKey = $request->input('resetauthkey') == 1;
 
-        $email = trim((string) $request->input('email', ''));
-        $chpassword = (string) $request->input('chpassword', '');
-        $privacy = (string) $request->input('privacy', '');
+        $emailRaw = $request->input('email', '');
+        $email = is_scalar($emailRaw) ? trim((string) $emailRaw) : '';
+        $chpasswordRaw = $request->input('chpassword', '');
+        $chpassword = is_scalar($chpasswordRaw) ? (string) $chpasswordRaw : '';
+        $privacyRaw = $request->input('privacy', '');
+        $privacy = is_scalar($privacyRaw) ? (string) $privacyRaw : '';
 
-        $twoStepSecret = (string) ($request->input('two_step_secret') ?? '');
-        $twoStepSecretHash = (string) ($request->input('two_step_code') ?? '');
+        $twoStepSecretRaw = $request->input('two_step_secret') ?? '';
+        $twoStepSecret = is_scalar($twoStepSecretRaw) ? (string) $twoStepSecretRaw : '';
+        $twoStepSecretHashRaw = $request->input('two_step_code') ?? '';
+        $twoStepSecretHash = is_scalar($twoStepSecretHashRaw) ? (string) $twoStepSecretHashRaw : '';
 
         if ($twoStepSecretHash !== '') {
             if (empty($user->two_step_secret)) {
@@ -338,7 +345,9 @@ final class UsercpSecurityCommand
 
     public function getChallenge(string $username): ?string
     {
-        return CacheFacade::get(Token::challengeKey($username));
+        $challenge = CacheFacade::get(Token::challengeKey($username));
+
+        return is_scalar($challenge) ? (string) $challenge : null;
     }
 
     public function deleteChallenge(string $username): bool

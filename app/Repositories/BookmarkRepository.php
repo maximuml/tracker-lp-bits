@@ -22,7 +22,7 @@ class BookmarkRepository extends BaseRepository
      */
     public function add(User $user, $torrentId)
     {
-        $torrent = Torrent::query()->find((int) $torrentId);
+        $torrent = Torrent::query()->find(is_numeric($torrentId) ? (int) $torrentId : 0);
         if (! $torrent) {
             throw new NexusException(Locale::trans('bookmark.torrent_not_exists', ['torrent_id' => $torrentId], null));
         }
@@ -53,14 +53,11 @@ class BookmarkRepository extends BaseRepository
      */
     public function remove(User $user, $torrentId)
     {
-        /**
-         * @var Bookmark $record
-         */
         $record = $user->bookmarks()->where('torrentid', $torrentId)->first();
         if (! $record) {
             throw new NexusException(Locale::trans('bookmark.torrent_has_not_been_bookmarked', ['torrent_id' => $torrentId], null));
         }
-        Logger::writeWithContext((string) "going to remove bookmark of torrent: {$torrentId}", (string) 'info', (bool) false);
+        Logger::writeWithContext((string) ('going to remove bookmark of torrent: '.(is_scalar($torrentId) ? (string) $torrentId : '')), (string) 'info', (bool) false);
         $record->delete();
         $this->invalidateBookmarkArrayCache((int) $user->id);
 

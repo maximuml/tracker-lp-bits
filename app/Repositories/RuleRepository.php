@@ -34,6 +34,7 @@ final class RuleRepository implements RuleRepositoryInterface
     {
         $row = DB::table('rules')->where('id', $id)->first();
 
+        /** @var array<string, mixed>|null */
         return $row === null ? null : (array) $row;
     }
 
@@ -45,7 +46,10 @@ final class RuleRepository implements RuleRepositoryInterface
             ->orderBy('lang_name')
             ->orderBy('rules.id')
             ->get(['rules.*', 'language.lang_name'])
-            ->map(fn ($r): array => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all());
     }
 }

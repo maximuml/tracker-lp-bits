@@ -26,15 +26,18 @@ class MailboxRepository extends BaseRepository
 
     public function getMailboxName(int $userId, int $mailbox): ?string
     {
-        return DB::table('pmboxes')
+        $name = DB::table('pmboxes')
             ->where('userid', $userId)
             ->where('boxnumber', $mailbox)
             ->value('name');
+
+        return is_scalar($name) ? (string) $name : null;
     }
 
     public function getNextMailboxNumber(int $userId): int
     {
-        $max = (int) DB::table('pmboxes')->where('userid', $userId)->max('boxnumber');
+        $maxRaw = DB::table('pmboxes')->where('userid', $userId)->max('boxnumber');
+        $max = is_numeric($maxRaw) ? (int) $maxRaw : 0;
 
         return max(1, $max);
     }
@@ -51,7 +54,7 @@ class MailboxRepository extends BaseRepository
             DB::table('users')->where('id', $userId)->lockForUpdate()->value('id');
             $box = $this->getNextMailboxNumber($userId);
             foreach ($names as $name) {
-                $name = trim((string) $name);
+                $name = is_scalar($name) ? trim((string) $name) : '';
                 if ($name === '') {
                     continue;
                 }

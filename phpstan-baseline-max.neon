@@ -6001,12 +6001,6 @@ parameters:
 			path: app/Repositories/TorrentSearch/SortingBuilder.php
 
 		-
-			message: '#^Method App\\Repositories\\UserAccountRepository\:\:pluckIdsByUsernameLike\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UserAccountRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\UsercpRepository\:\:getTableIds\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1

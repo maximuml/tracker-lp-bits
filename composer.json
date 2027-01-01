@@ -140,7 +140,8 @@
         },
         "process-timeout": 900,
         "audit": {
-            "ignore": ["PKSA-fzw3-cjhk-3239"]
+            "ignore": ["PKSA-fzw3-cjhk-3239"],
+            "abandoned": "report"
         }
     },
     "minimum-stability": "stable",

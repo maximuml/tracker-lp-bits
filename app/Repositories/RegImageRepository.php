@@ -16,9 +16,11 @@ final class RegImageRepository extends BaseRepository
      */
     public function findAnswerByHash(string $imagehash): ?string
     {
-        return RegImage::query()
+        $answer = RegImage::query()
             ->where('imagehash', $imagehash)
             ->value('imagestring');
+
+        return is_scalar($answer) ? (string) $answer : null;
     }
 
     /** @param  array<string, mixed>  $attributes */
@@ -29,7 +31,9 @@ final class RegImageRepository extends BaseRepository
 
     public function deleteByHash(string $imagehash): int
     {
-        return RegImage::query()->where('imagehash', $imagehash)->delete();
+        $deleted = RegImage::query()->where('imagehash', $imagehash)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     /**

@@ -6223,18 +6223,6 @@ parameters:
 			path: app/Services/EmailConfirmation.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 19
-			path: app/Services/ForumListingService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 10
-			path: app/Services/ForumListingService.php
-
-		-
 			message: '#^Method App\\Services\\ForumLookupService\:\:moderatorIds\(\) should return list\<int\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1

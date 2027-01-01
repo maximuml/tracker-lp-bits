@@ -24,7 +24,9 @@ class TopicReadStateRepository extends BaseRepository
 
         $ret = [];
         foreach ($rows as $row) {
-            $ret[(int) $row->topicid] = (int) $row->lastpostread;
+            $topicId = is_numeric($row->topicid ?? null) ? (int) $row->topicid : 0;
+            $lastRead = is_numeric($row->lastpostread ?? null) ? (int) $row->lastpostread : 0;
+            $ret[$topicId] = $lastRead;
         }
 
         return $ret;

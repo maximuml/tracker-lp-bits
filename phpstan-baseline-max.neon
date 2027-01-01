@@ -5851,10 +5851,10 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Method App\\Repositories\\AnnounceTorrentRepository\:\:findForAnnounce\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
+			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Repositories/AnnounceTorrentRepository.php
+			path: app/Repositories/CountryRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\CustomFieldRepository\:\:deleteValuesForTorrent\(\) should return int but returns mixed\.$#'
@@ -5863,52 +5863,16 @@ parameters:
 			path: app/Repositories/CustomFieldRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\ForumModRepository\:\:getModeratorArray\(\) should return array\<int, array\<int\>\> but returns array\<list\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ForumModRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Repositories/ForumModRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\LocationRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Repositories/LocationRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/NewsRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\NewsRepository\:\:deleteById\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/NewsRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/RewardRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Repositories/SiteLogRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/TopicReadStateRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\Topten\\SectionQueries\:\:toArray\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
@@ -5921,12 +5885,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Repositories/TorrentSearch/SortingBuilder.php
-
-		-
-			message: '#^Method App\\Repositories\\UserAccountRepository\:\:pluckIdsByUsernameLike\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UserAccountRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

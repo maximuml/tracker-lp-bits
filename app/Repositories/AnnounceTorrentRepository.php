@@ -37,7 +37,12 @@ final class AnnounceTorrentRepository
             ->where('torrents.info_hash', $infoHashBinary)
             ->first();
 
-        return $torrent ? (array) $torrent : null;
+        if ($torrent === null) {
+            return null;
+        }
+
+        /** @var array<string, mixed> */
+        return (array) $torrent;
     }
 
     /**

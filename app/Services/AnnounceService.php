@@ -21,6 +21,7 @@ use App\Services\Announce\ResponseBuilder;
 use App\Services\Announce\TorrentGate;
 use App\Services\Announce\TrafficResult;
 use App\Support\Cache as AppCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
 use App\Support\Json;
@@ -147,7 +148,7 @@ class AnnounceService
 
     private function checkPort(AnnounceContext $ctx): void
     {
-        $port = (int) $ctx->params['port'];
+        $port = Cast::toInt($ctx->params['port']);
 
         if ($port <= 0 || $port > 0xFFFF) {
             $ctx->responseBuilder->warn('invalid port');
@@ -185,12 +186,16 @@ class AnnounceService
 
     private function authenticateUser(AnnounceContext $ctx): AnnounceContext
     {
-        $passkey = $ctx->params['passkey'];
+        $passkey = Cast::toStr($ctx->params['passkey']);
 
         $user = $this->passkeyUserLookup->find($passkey);
 
         if (! $user) {
-            RedisGuard::attempt(static fn () => Redis::connection()->client()->set(PasskeyUserLookup::invalidKey($passkey), TIMENOW, ['ex' => 24 * 3600]));
+            RedisGuard::attempt(static function () use ($passkey): void {
+                /** @var \Redis $redisClient */
+                $redisClient = Redis::connection()->client();
+                $redisClient->set(PasskeyUserLookup::invalidKey($passkey), TIMENOW, ['ex' => 24 * 3600]);
+            });
             throw TrackerException::failure('Invalid passkey! Re-download the .torrent from '.Url::schemeAndHost(true));
         }
 
@@ -231,6 +236,7 @@ class AnnounceService
 
     private function checkClient(AnnounceContext $ctx): AnnounceContext
     {
+        $passkey = Cast::toStr($ctx->params['passkey']);
         $agentAllowRep = $this->agentAllowRepository;
         $clicheckRes = '';
 
@@ -244,7 +250,7 @@ class AnnounceService
         if ($clicheckRes) {
             if (! $ctx->user->showclienterror) {
                 $this->trafficAccountant->markClientError($ctx->userId());
-                RedisGuard::attempt(static fn () => AppCache::forgetWithLocales(PasskeyUserLookup::userCacheKey($ctx->params['passkey'], 'content')));
+                RedisGuard::attempt(static fn () => AppCache::forgetWithLocales(PasskeyUserLookup::userCacheKey($passkey, 'content')));
             }
             throw TrackerException::failure($clicheckRes);
         }
@@ -252,7 +258,7 @@ class AnnounceService
         $userUpdate = $ctx->userUpdate;
         if ($ctx->user->showclienterror) {
             $userUpdate['showclienterror'] = false;
-            RedisGuard::attempt(static fn () => AppCache::forgetWithLocales(PasskeyUserLookup::userCacheKey($ctx->params['passkey'], 'content')));
+            RedisGuard::attempt(static fn () => AppCache::forgetWithLocales(PasskeyUserLookup::userCacheKey($passkey, 'content')));
         }
 
         return $ctx->withUserUpdate($userUpdate);
@@ -266,7 +272,7 @@ class AnnounceService
 
     private function validateAnnounceTime(AnnounceContext $ctx): void
     {
-        if ($ctx->self !== null && empty($ctx->dto->event) && (int) $ctx->self['prevts'] > (TIMENOW - $ctx->announceWait)) {
+        if ($ctx->self !== null && empty($ctx->dto->event) && Cast::toInt($ctx->self['prevts']) > (TIMENOW - $ctx->announceWait)) {
             $ctx->responseBuilder->warn('There is a minimum announce time of '.$ctx->announceWait.' seconds', $ctx->announceWait);
         }
     }
@@ -381,6 +387,7 @@ class AnnounceService
     {
         // Batched writes go through Redis — skipped when it is down; the announce itself must still complete.
         RedisGuard::attempt(function () use ($ctx) {
+            /** @var \Redis $redis */
             $redis = Redis::connection()->client();
 
             $lockKey = sprintf('record_batch_lock:%s:%s', $ctx->userId(), $ctx->torrentId());

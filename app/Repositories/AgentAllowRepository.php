@@ -8,7 +8,6 @@ use App\Enums\AgentAllowMatchType;
 use App\Exceptions\ClientNotAllowedException;
 use App\Models\AgentAllow;
 use App\Models\AgentDeny;
-use App\Models\NexusModel;
 use App\Support\Env;
 use App\Support\Json;
 use App\Support\Logger;
@@ -133,7 +132,7 @@ class AgentAllowRepository extends BaseRepository
      * @param  mixed  $peerId
      * @param  mixed  $agent
      * @param  mixed  $debug
-     * @return NexusModel|mixed
+     * @return AgentAllow
      *
      * @throws ClientNotAllowedException
      */

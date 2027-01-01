@@ -85,19 +85,28 @@ class StaffDirectoryRepository extends BaseRepository
     /** @return list<array<string, mixed>> */
     public function listSysopPanels(): array
     {
-        return $this->normalizePanelRows(DB::table('sysoppanel')->get()->map(fn ($r): array => (array) $r)->all());
+        return $this->normalizePanelRows(DB::table('sysoppanel')->get()->map(function (\stdClass $r): array {
+            /** @var array<string, mixed> */
+            return (array) $r;
+        })->all());
     }
 
     /** @return list<array<string, mixed>> */
     public function listAdminPanels(): array
     {
-        return $this->normalizePanelRows(DB::table('adminpanel')->get()->map(fn ($r): array => (array) $r)->all());
+        return $this->normalizePanelRows(DB::table('adminpanel')->get()->map(function (\stdClass $r): array {
+            /** @var array<string, mixed> */
+            return (array) $r;
+        })->all());
     }
 
     /** @return list<array<string, mixed>> */
     public function listModPanels(): array
     {
-        return $this->normalizePanelRows(DB::table('modpanel')->get()->map(fn ($r): array => (array) $r)->all());
+        return $this->normalizePanelRows(DB::table('modpanel')->get()->map(function (\stdClass $r): array {
+            /** @var array<string, mixed> */
+            return (array) $r;
+        })->all());
     }
 
     public function panelMenuExists(string $table, string $url): bool
@@ -109,7 +118,7 @@ class StaffDirectoryRepository extends BaseRepository
     public function insertPanelMenu(string $table, array $menu): int
     {
         if (isset($menu['url'])) {
-            $menu['url'] = $this->canonicalPanelUrl((string) $menu['url']);
+            $menu['url'] = $this->canonicalPanelUrl(is_scalar($menu['url']) ? (string) $menu['url'] : '');
         }
 
         return (int) DB::table($table)->insertGetId($menu);
@@ -146,7 +155,7 @@ class StaffDirectoryRepository extends BaseRepository
     {
         foreach ($rows as $i => $row) {
             if (isset($row['url'])) {
-                $rows[$i]['url'] = $this->canonicalPanelUrl((string) $row['url']);
+                $rows[$i]['url'] = $this->canonicalPanelUrl(is_scalar($row['url']) ? (string) $row['url'] : '');
             }
         }
 

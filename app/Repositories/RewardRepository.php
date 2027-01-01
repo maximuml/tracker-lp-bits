@@ -23,7 +23,7 @@ class RewardRepository extends BaseRepository
     {
         $query = Reward::query()->with(['user']);
         if (! empty($params['torrent_id'])) {
-            $query->where('torrentid', (int) $params['torrent_id']);
+            $query->where('torrentid', is_numeric($params['torrent_id']) ? (int) $params['torrent_id'] : 0);
         }
         [$sortField, $sortType] = $this->getSortFieldAndType($params);
         $query->orderBy($sortField, $sortType);

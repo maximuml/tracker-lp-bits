@@ -5851,12 +5851,6 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Method App\\Repositories\\AnnounceTorrentRepository\:\:findForAnnounce\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/AnnounceTorrentRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -5869,22 +5863,16 @@ parameters:
 			path: app/Repositories/CustomFieldRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
+			message: '#^Method App\\Repositories\\LocationRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
+			identifier: return.type
 			count: 1
-			path: app/Repositories/RewardRepository.php
+			path: app/Repositories/LocationRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Repositories/SiteLogRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Repositories/TopicReadStateRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\Topten\\SectionQueries\:\:toArray\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'

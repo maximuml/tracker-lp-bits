@@ -119,7 +119,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@b604ade2a87db23f8871b7182e69ec5e75effb45 # v2
+        uses: shivammathur/setup-php@139ba38ce618c2fcadb5d47ff23e501cff98ed19 # v2
         with:
           php-version: '8.5'
           extensions: bcmath, curl, gd, gmp, intl, json, mbstring, pdo, pdo_mysql, redis, sqlite3, xml, zip

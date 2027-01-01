@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\User;
 use App\Repositories\BookmarkRepository;
 use App\Repositories\CategoryRepository;
+use App\Support\Cast;
 use App\Support\Logger;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
@@ -20,7 +21,7 @@ class MeiliSearchFilterService
         private readonly BookmarkRepository $bookmarkRepository,
     ) {}
 
-    /** @var array<int|string, mixed> */
+    /** @var array<string, string> */
     private static array $queryFieldToTorrentFieldMaps = [
         'cat' => 'category',
         'source' => 'source',
@@ -46,10 +47,13 @@ class MeiliSearchFilterService
         $queryString = http_build_query($params);
         // section
         if (! empty($params['mode'])) {
-            $categoryIdArr = $this->categoryRepository->pluckIdsByModes(Arr::wrap($params['mode']));
+            /** @var array<int, int|string> $modes */
+            $modes = Arr::wrap($params['mode']);
+            $categoryIdArr = $this->categoryRepository->pluckIdsByModes($modes);
         }
         foreach (self::$queryFieldToTorrentFieldMaps as $queryField => $torrentField) {
             if (isset($params[$queryField]) && $params[$queryField] !== '') {
+                $params[$queryField] = Cast::toStr($params[$queryField]);
                 $taxonomies[$torrentField][] = $params[$queryField];
                 Logger::writeWithContext((string) "{$torrentField} from params through {$queryField}: {$params[$queryField]}", (string) 'info', (bool) false);
             } elseif (preg_match_all("/(?:^|&){$queryField}(\d+)=/", $queryString, $matches)) {
@@ -81,7 +85,7 @@ class MeiliSearchFilterService
 
         $includeDead = 1;
         if (isset($params['incldead'])) {
-            $includeDead = (int) $params['incldead'];
+            $includeDead = Cast::toInt($params['incldead']);
         } elseif (preg_match("/\[incldead=(\d+)\]/", $userSetting, $matches)) {
             $includeDead = $matches[1];
         }
@@ -97,7 +101,7 @@ class MeiliSearchFilterService
 
         $includeBookmarked = 0;
         if (isset($params['inclbookmarked'])) {
-            $includeBookmarked = (int) $params['inclbookmarked'];
+            $includeBookmarked = Cast::toInt($params['inclbookmarked']);
         } elseif (preg_match("/\[inclbookmarked=(\d+)\]/", $userSetting, $matches)) {
             $includeBookmarked = $matches[1];
         }
@@ -116,7 +120,7 @@ class MeiliSearchFilterService
 
         $spState = 0;
         if (isset($params['spstate'])) {
-            $spState = (int) $params['spstate'];
+            $spState = Cast::toInt($params['spstate']);
             Logger::writeWithContext((string) 'spstate from params', (string) 'info', (bool) false);
         } elseif (preg_match("/\[spstate=(\d+)\]/", $userSetting, $matches)) {
             $spState = $matches[1];
@@ -126,61 +130,61 @@ class MeiliSearchFilterService
         // globalSpecialState == 1 (only sp state) or when globalSpecialState
         // matches the requested state (all = that state). Otherwise the SQL
         // path doesn't filter sp_state, so MeiliSearch shouldn't either.
-        $globalSpecialState = (int) ($params['global_special_state'] ?? 0);
+        $globalSpecialState = Cast::toInt($params['global_special_state'] ?? null);
         if ($spState > 0 && ($globalSpecialState == 1 || $globalSpecialState == $spState)) {
             $filters[] = "sp_state = $spState";
             Logger::writeWithContext((string) "sp_state = {$spState} through spstate: {$spState}", (string) 'info', (bool) false);
         }
 
         if (isset($params['approval_status']) && is_numeric($params['approval_status'])) {
-            $filters[] = 'approval_status = '.(int) $params['approval_status'];
+            $filters[] = 'approval_status = '.Cast::toInt($params['approval_status']);
             Logger::writeWithContext((string) "approval_status = {$params['approval_status']} through approval_status: {$params['approval_status']}", (string) 'info', (bool) false);
         }
 
         // size
         if (! empty($params['size_begin'])) {
-            $atomicValue = intval($params['size_begin']) * 1024 * 1024 * 1024;
+            $atomicValue = Cast::toInt($params['size_begin']) * 1024 * 1024 * 1024;
             $filters[] = "size >= $atomicValue";
             Logger::writeWithContext((string) "size >= {$atomicValue} through size_begin: {$atomicValue}", (string) 'info', (bool) false);
         }
         if (! empty($params['size_end'])) {
-            $atomicValue = intval($params['size_end']) * 1024 * 1024 * 1024;
+            $atomicValue = Cast::toInt($params['size_end']) * 1024 * 1024 * 1024;
             $filters[] = "size <= $atomicValue";
             Logger::writeWithContext((string) "size <= {$atomicValue} through size_end: {$atomicValue}", (string) 'info', (bool) false);
         }
 
         // seeders
         if (! empty($params['seeders_begin'])) {
-            $atomicValue = intval($params['seeders_begin']);
+            $atomicValue = Cast::toInt($params['seeders_begin']);
             $filters[] = "seeders >= $atomicValue";
             Logger::writeWithContext((string) "seeders >= {$atomicValue} through seeders_begin: {$atomicValue}", (string) 'info', (bool) false);
         }
         if (! empty($params['seeders_end'])) {
-            $atomicValue = intval($params['seeders_end']);
+            $atomicValue = Cast::toInt($params['seeders_end']);
             $filters[] = "seeders <= $atomicValue";
             Logger::writeWithContext((string) "seeders <= {$atomicValue} through seeders_end: {$atomicValue}", (string) 'info', (bool) false);
         }
 
         // leechers
         if (! empty($params['leechers_begin'])) {
-            $atomicValue = intval($params['leechers_begin']);
+            $atomicValue = Cast::toInt($params['leechers_begin']);
             $filters[] = "leechers >= $atomicValue";
             Logger::writeWithContext((string) "leechers >= {$atomicValue} through leechers_begin: {$atomicValue}", (string) 'info', (bool) false);
         }
         if (! empty($params['leechers_end'])) {
-            $atomicValue = intval($params['leechers_end']);
+            $atomicValue = Cast::toInt($params['leechers_end']);
             $filters[] = "leechers <= $atomicValue";
             Logger::writeWithContext((string) "leechers <= {$atomicValue} through leechers_end: {$atomicValue}", (string) 'info', (bool) false);
         }
 
         // times_completed
         if (! empty($params['times_completed_begin'])) {
-            $atomicValue = intval($params['times_completed_begin']);
+            $atomicValue = Cast::toInt($params['times_completed_begin']);
             $filters[] = "times_completed >= $atomicValue";
             Logger::writeWithContext((string) "times_completed >= {$atomicValue} through times_completed_begin: {$atomicValue}", (string) 'info', (bool) false);
         }
         if (! empty($params['times_completed_end'])) {
-            $atomicValue = intval($params['times_completed_end']);
+            $atomicValue = Cast::toInt($params['times_completed_end']);
             $filters[] = "times_completed <= $atomicValue";
             Logger::writeWithContext((string) "times_completed <= {$atomicValue} through times_completed_end: {$atomicValue}", (string) 'info', (bool) false);
         }

@@ -5863,12 +5863,6 @@ parameters:
 			path: app/Repositories/AnnounceTorrentRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/AvpRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1

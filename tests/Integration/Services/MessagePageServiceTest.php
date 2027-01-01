@@ -634,4 +634,69 @@ final class MessagePageServiceTest extends TestCase
         $this->assertSame((string) __('messages.select_sentbox'), $options[1]->label);
         $this->assertFalse($options[1]->selected);
     }
+
+    public function test_jump_to_boxes_include_custom_mailboxes(): void
+    {
+        $userId = $this->createUser();
+        $this->authenticatedUser(['id' => $userId]);
+        $this->seedSettings();
+        $this->insertPmBox($userId, 2, 'Work');
+
+        /** @var array{viewmailbox: array{jumpToBoxes: list<\App\ViewModels\Message\MessageBoxOption>}} $data */
+        $data = $this->callBuild(Request::create('/messages.php', 'GET'));
+
+        $options = $data['viewmailbox']['jumpToBoxes'];
+        $this->assertCount(3, $options);
+        $this->assertSame(2, $options[2]->value);
+        $this->assertSame('Work', (string) $options[2]->label);
+    }
+
+    public function test_viewmessage_move_boxes_include_custom_mailboxes(): void
+    {
+        $userId = $this->createUser();
+        $this->authenticatedUser(['id' => $userId]);
+        $this->seedSettings();
+        $this->insertPmBox($userId, 2, 'Work');
+
+        $msgId = $this->insertMessage([
+            'sender' => 0,
+            'receiver' => $userId,
+            'subject' => 'Test PM',
+            'msg' => 'Hello world',
+            'location' => 1,
+            'unread' => 1,
+        ]);
+
+        /** @var array{viewmessage: array{moveBoxes: list<\App\ViewModels\Message\MessageBoxOption>}} $data */
+        $data = $this->callBuild(Request::create('/messages.php', 'GET', [
+            'action' => 'viewmessage',
+            'id' => $msgId,
+        ]));
+
+        $moveBoxes = $data['viewmessage']['moveBoxes'];
+        $this->assertCount(1, $moveBoxes);
+        $this->assertSame(2, $moveBoxes[0]->value);
+        $this->assertSame('Work', (string) $moveBoxes[0]->label);
+    }
+
+    public function test_pager_href_includes_unread_param_when_filtering(): void
+    {
+        $userId = $this->createUser();
+        $this->authenticatedUser(['id' => $userId, 'pmnum' => '1']);
+        $this->seedSettings();
+
+        for ($i = 0; $i < 2; $i++) {
+            $this->insertMessage(['receiver' => $userId, 'subject' => "Message {$i}", 'unread' => 1]);
+        }
+
+        /** @var array{viewmailbox: array{pagertop: mixed, pagerbottom: mixed, pager: mixed}} $data */
+        $data = $this->callBuild(Request::create('/messages.php', 'GET', [
+            'box' => 1,
+            'unread' => 'yes',
+        ]));
+
+        $mailbox = $data['viewmailbox'];
+        $pagerHtml = (string) json_encode([$mailbox['pagertop'], $mailbox['pagerbottom'], $mailbox['pager']]);
+        $this->assertStringContainsString('&unread=yes', $pagerHtml);
+    }
 }

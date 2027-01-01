@@ -70,10 +70,13 @@ class AttachmentMutationService
         $db_file_location = '';
 
         /* $file passed as parameter */
-        $filesize = Cast::toInt($file['size']);
-        $filetype = Cast::toStr($file['type']);
-        $origfilename = Cast::toStr($file['name']);
-        $tmpName = Cast::toStr($file['tmp_name']);
+        $file['size'] = Cast::toInt($file['size']);
+        $file['type'] = Cast::toStr($file['type']);
+        $file['name'] = Cast::toStr($file['name']);
+        $file['tmp_name'] = Cast::toStr($file['tmp_name']);
+        $filesize = (int) $file['size'];
+        $filetype = (string) $file['type'];
+        $origfilename = (string) $file['name'];
         $ext_l = strrpos($origfilename, '.');
         if ($ext_l === false) {
             $ext = '';
@@ -98,7 +101,7 @@ class AttachmentMutationService
             $warning = (string) __('attachment.text_file_size_too_big');
         } elseif (! in_array($ext, $allowed_exts) || in_array($ext, $banned_ext)) { // the file extension is banned
             $warning = (string) __('attachment.text_file_extension_not_allowed');
-        } elseif (self::isDangerousMimeType($tmpName)) { // actual file content is a script/executable
+        } elseif (self::isDangerousMimeType($file['tmp_name'])) { // actual file content is a script/executable
             $warning = (string) __('attachment.text_file_extension_not_allowed');
         } else { // everythins is okay
             if (in_array($ext, $img_ext)) {
@@ -109,7 +112,7 @@ class AttachmentMutationService
             $width = $height = 0;
             $imagesize = [];
             if ($isimage) {
-                $imagesize = getimagesize($tmpName);
+                $imagesize = getimagesize($file['tmp_name']);
                 if ($imagesize === false) {
                     $warning = (string) __('attachment.text_invalid_image_file');
 
@@ -133,7 +136,7 @@ class AttachmentMutationService
                 } elseif ($savedirectorytype_attachment == 'daydir') {
                     $savepath = date('Ymd').'/';
                 }
-                $filemd5 = md5_file($tmpName);
+                $filemd5 = md5_file($file['tmp_name']);
                 $filename = date('YmdHis').$filemd5;
                 $file_location = Path::makeFolder($savedirectory_attachment.'/', $savepath, \ROOT_PATH).$filename;
                 Logger::writeWithContext((string) "file_location: {$file_location}", 'info');
@@ -145,7 +148,7 @@ class AttachmentMutationService
                     $stop = false;
                     if ($imagesize) {
                         $it = $imagesize[2];
-                        if ($it != 1 || ! $Attach->is_gif_ani($tmpName)) { // if it is an animation GIF, stop creating thumbnail
+                        if ($it != 1 || ! $Attach->is_gif_ani($file['tmp_name'])) { // if it is an animation GIF, stop creating thumbnail
                             if ($thumbnailtype_attachment != 'no') { // create thumbnail for big image
                                 // determine the size of thumbnail
                                 if ($altsize == 'yes') {
@@ -162,11 +165,11 @@ class AttachmentMutationService
                                 $newheight = max(1, (int) floor($height / $scale));
                                 if ($scale != 1) { // thumbnail is needed
                                     if ($it == 1) {
-                                        $orig = @imagecreatefromgif($tmpName);
+                                        $orig = @imagecreatefromgif($file['tmp_name']);
                                     } elseif ($it == 2) {
-                                        $orig = @imagecreatefromjpeg($tmpName);
+                                        $orig = @imagecreatefromjpeg($file['tmp_name']);
                                     } else {
-                                        $orig = @imagecreatefrompng($tmpName);
+                                        $orig = @imagecreatefrompng($file['tmp_name']);
                                     }
                                     if ($orig) {
                                         $thumb = imagecreatetruecolor($newwidth, $newheight);
@@ -206,7 +209,7 @@ class AttachmentMutationService
                     }
                 }
                 if (! $abandonorig) {
-                    if (! move_uploaded_file($tmpName, $file_location.'.'.$ext)) {
+                    if (! move_uploaded_file($file['tmp_name'], $file_location.'.'.$ext)) {
                         $warning = (string) __('attachment.text_cannot_move_file');
                     }
                 }
@@ -215,7 +218,7 @@ class AttachmentMutationService
             } else {
                 try {
                     $driver = AttachmentStorage::driver();
-                    $location = $driver->uploadGetLocation($tmpName, $origfilename);
+                    $location = $driver->uploadGetLocation($file['tmp_name'], $file['name']);
                     Logger::writeWithContext((string) "location: {$location}", 'info');
                     $url = $driver->getImageUrl($location);
                 } catch (\Exception $exception) {

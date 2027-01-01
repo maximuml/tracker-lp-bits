@@ -14,6 +14,7 @@ use App\Http\Requests\PollDeleteRequest;
 use App\Models\Setting;
 use App\Repositories\LogRepository;
 use App\Repositories\PollRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -48,7 +49,7 @@ class LogController extends BasePageController
         $currentUser = (array) ($this->actor->toLegacyArray());
         $userId = (int) ($this->actor->id);
 
-        $action = (string) ($request->input('action', 'dailylog'));
+        $action = Cast::toStr($request->input('action', 'dailylog'));
         $allowed = ['dailylog', 'chronicle', 'news', 'poll'];
         if (! in_array($action, $allowed, true)) {
             return $this->abortResponse(__('log.std_error'), __('log.std_invalid_action'));
@@ -71,7 +72,7 @@ class LogController extends BasePageController
         $currentUser = (array) ($this->actor->toLegacyArray());
         $userId = (int) ($this->actor->id);
 
-        $action = (string) ($request->input('action', 'dailylog'));
+        $action = Cast::toStr($request->input('action', 'dailylog'));
         $allowed = ['dailylog', 'chronicle', 'news', 'poll'];
         if (! in_array($action, $allowed, true)) {
             return $this->abortResponse(__('log.std_error'), __('log.std_invalid_action'));
@@ -103,8 +104,8 @@ class LogController extends BasePageController
     {
         // Audit5 N33: the query must stay raw — pre-encoding corrupted
         // both the SQL search and the redisplayed value.
-        $q = trim((string) ($request->input('query') ?? ''));
-        $search = (string) ($request->input('search') ?? '');
+        $q = trim(Cast::toStr($request->input('query') ?? ''));
+        $search = Cast::toStr($request->input('search') ?? '');
         $canConfidential = Permission::can(PermissionEnum::CONFIDENTIAL_LOG);
 
         $filters = ['search' => $search, 'query' => $q];
@@ -158,10 +159,10 @@ class LogController extends BasePageController
 
     private function chronicle(Request $request, int $userId): View|RedirectResponse|Response
     {
-        $q = trim((string) ($request->input('query') ?? ''));
+        $q = trim(Cast::toStr($request->input('query') ?? ''));
         $canManage = Permission::can(PermissionEnum::CHR_MANAGE);
 
-        $do = (string) ($request->input('do') ?? '');
+        $do = Cast::toStr($request->input('do') ?? '');
 
         // 'edit' is read-only (shows the edit form) and safe via GET.
         // 'add', 'update', 'del' are state-changing and require POST.
@@ -169,7 +170,7 @@ class LogController extends BasePageController
             if (! $canManage) {
                 return $this->abortResponse(__('log.std_error'), __('log.std_permission_denied'));
             }
-            $id = (int) $request->input('id', 0);
+            $id = Cast::toInt($request->input('id', 0));
             $editItem = $id > 0 ? $this->logRepository->getChronicleById($id) : null;
             if ($editItem === null) {
                 return redirect('/web/log?action=chronicle');
@@ -183,13 +184,13 @@ class LogController extends BasePageController
 
     private function chroniclePost(Request $request, int $userId): RedirectResponse|Response
     {
-        $q = trim((string) ($request->input('query') ?? ''));
+        $q = trim(Cast::toStr($request->input('query') ?? ''));
         $canManage = Permission::can(PermissionEnum::CHR_MANAGE);
 
-        $do = (string) ($request->input('do') ?? '');
+        $do = Cast::toStr($request->input('do') ?? '');
 
         if ($do === 'edit') {
-            return redirect('/web/log?action=chronicle&do=edit&id='.(int) $request->input('id', 0));
+            return redirect('/web/log?action=chronicle&do=edit&id='.Cast::toInt($request->input('id', 0)));
         }
 
         if ($do !== '') {
@@ -224,7 +225,7 @@ class LogController extends BasePageController
             return $abort;
         }
 
-        $txt = (string) ($request->input('txt') ?? '');
+        $txt = Cast::toStr($request->input('txt') ?? '');
         if ($txt !== '') {
             $currentUser = (array) ($this->actor->toLegacyArray());
             $this->logRepository->addChronicle((int) ($this->actor->id), $txt);
@@ -239,8 +240,8 @@ class LogController extends BasePageController
             return $abort;
         }
 
-        $id = (int) $request->input('id', 0);
-        $txt = (string) ($request->input('txt') ?? '');
+        $id = Cast::toInt($request->input('id', 0));
+        $txt = Cast::toStr($request->input('txt') ?? '');
         if ($id <= 0) {
             return redirect('/web/log?action=chronicle');
         }
@@ -257,7 +258,7 @@ class LogController extends BasePageController
             return $abort;
         }
 
-        $id = (int) $request->input('id', 0);
+        $id = Cast::toInt($request->input('id', 0));
         if ($id <= 0) {
             return redirect('/web/log?action=chronicle');
         }
@@ -272,12 +273,12 @@ class LogController extends BasePageController
             return $abort;
         }
 
-        $pollid = (int) $request->input('pollid', 0);
-        $returnto = (string) ($request->input('returnto') ?? '');
+        $pollid = Cast::toInt($request->input('pollid', 0));
+        $returnto = Cast::toStr($request->input('returnto') ?? '');
         if ($pollid <= 0) {
             return $this->abortResponse(__('log.std_error'), ('Invalid poll ID.'));
         }
-        if ((int) $request->input('sure', 0) !== 1) {
+        if (Cast::toInt($request->input('sure', 0)) !== 1) {
             return $this->abortResponse(__('log.std_error'), __('log.std_permission_denied'));
         }
         $this->logRepository->deletePoll($pollid);
@@ -355,8 +356,8 @@ class LogController extends BasePageController
 
     private function newsLog(Request $request): View|RedirectResponse
     {
-        $q = trim((string) ($request->input('query') ?? ''));
-        $search = (string) ($request->input('search') ?? '');
+        $q = trim(Cast::toStr($request->input('query') ?? ''));
+        $search = Cast::toStr($request->input('search') ?? '');
 
         $filters = ['search' => $search, 'query' => $q];
         $count = $this->logRepository->countNews($filters);
@@ -389,9 +390,9 @@ class LogController extends BasePageController
 
     private function pollLog(Request $request): View|RedirectResponse|Response
     {
-        $do = (string) ($request->input('do') ?? '');
-        $pollid = (int) $request->input('pollid', 0);
-        $returnto = (string) ($request->input('returnto') ?? '');
+        $do = Cast::toStr($request->input('do') ?? '');
+        $pollid = Cast::toInt($request->input('pollid', 0));
+        $returnto = Cast::toStr($request->input('returnto') ?? '');
 
         if ($do === 'delete') {
             if (! Permission::can(PermissionEnum::POLL_MANAGE)) {
@@ -423,13 +424,13 @@ class LogController extends BasePageController
         foreach ($polls as $poll) {
             $options = [];
             for ($i = 0; $i < 20; $i++) {
-                $optionText = (string) ($poll["option{$i}"] ?? '');
+                $optionText = Cast::toStr($poll["option{$i}"] ?? '');
                 if ($optionText !== '') {
                     $options[$i] = $optionText;
                 }
             }
 
-            $voteCounts = $this->logRepository->getPollVoteCounts((int) ($poll['id'] ?? 0));
+            $voteCounts = $this->logRepository->getPollVoteCounts(Cast::toInt($poll['id'] ?? null));
             $totalVotes = array_sum($voteCounts);
 
             $computedOptions = [];
@@ -476,7 +477,7 @@ class LogController extends BasePageController
 
     private function pollLogPost(Request $request): RedirectResponse|Response
     {
-        $do = (string) ($request->input('do') ?? '');
+        $do = Cast::toStr($request->input('do') ?? '');
 
         if ($do === 'delete') {
             if (! Permission::can(PermissionEnum::POLL_MANAGE)) {

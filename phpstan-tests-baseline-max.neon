@@ -4009,30 +4009,6 @@ parameters:
 			path: tests/Integration/Repositories/InfoRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/InviteRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''invitee'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/InviteRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''torrent_count'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/InviteRepositoryTest.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: tests/Integration/Repositories/InviteRepositoryTest.php
-
-		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -4057,27 +4033,9 @@ parameters:
 			path: tests/Integration/Repositories/IpLogRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset ''question'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: tests/Integration/Repositories/LogRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''title'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: tests/Integration/Repositories/LogRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''txt'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 6
-			path: tests/Integration/Repositories/LogRepositoryTest.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 2
+			count: 1
 			path: tests/Integration/Repositories/LogRepositoryTest.php
 
 		-

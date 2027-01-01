@@ -274,7 +274,7 @@ class TorrentRssController extends BasePageController
             if ($request->input('icat') !== null) {
                 $title .= '['.($row['category_name'] ?? '').']';
             }
-            $title .= $row['name'] ?? '';
+            $title .= is_scalar($row['name'] ?? null) ? (string) $row['name'] : '';
             if ($request->input('isize') !== null) {
                 $title .= '['.Format::size((int) ($row['size'] ?? 0)).']';
             }

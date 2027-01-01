@@ -70,7 +70,7 @@ class FriendsRepository
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return array{0: string, 1: string}
      */
     private function resolveTable(string $type): array
     {

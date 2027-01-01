@@ -554,7 +554,7 @@
         },
         {
             "file": "app/Repositories/UsercpSecurityCommand.php",
-            "line": 346,
+            "line": 355,
             "op": "invalidate",
             "family": "key:Token::challengeKey"
         },

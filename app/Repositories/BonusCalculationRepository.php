@@ -123,7 +123,10 @@ class BonusCalculationRepository extends BaseRepository
 
         return [
             'sql' => $torrentQuery->toSql(),
-            'torrentResult' => $torrentQuery->get()->map(fn ($row) => (array) $row)->all(),
+            'torrentResult' => $torrentQuery->get()->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> */
+                return (array) $row;
+            })->all(),
         ];
     }
 
@@ -137,13 +140,16 @@ class BonusCalculationRepository extends BaseRepository
             return [];
         }
 
+        /** @var array<int, array<int, int>> $tagGrouped */
         $tagGrouped = [];
         $tagResult = DB::table('torrent_tags')
             ->whereIn('torrent_id', $torrentIds)
             ->select('torrent_id', 'tag_id')
             ->get();
         foreach ($tagResult as $tagItem) {
-            $tagGrouped[$tagItem->torrent_id][$tagItem->tag_id] = 1;
+            $torrentId = is_numeric($tagItem->torrent_id ?? null) ? (int) $tagItem->torrent_id : 0;
+            $tagId = is_numeric($tagItem->tag_id ?? null) ? (int) $tagItem->tag_id : 0;
+            $tagGrouped[$torrentId][$tagId] = 1;
         }
 
         return $tagGrouped;

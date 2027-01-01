@@ -35,8 +35,8 @@ final class MessageMailboxService
         }
         $userId = (int) $user->id;
 
-        $pmId = Cast::toInt($request->input('id', 0));
-        $pmBox = Cast::toInt($request->input('box', 0));
+        $pmId = Cast::toInt($request->input('id'));
+        $pmBox = Cast::toInt($request->input('box'));
         $pmMessages = array_map(fn ($v) => Cast::toInt($v), (array) $request->input('messages', []));
 
         if ($request->has('markread')) {
@@ -157,7 +157,7 @@ final class MessageMailboxService
         }
         $userId = (int) $user->id;
 
-        $pmId = Cast::toInt($request->input('id', 0));
+        $pmId = Cast::toInt($request->input('id'));
         $message = $this->messageRepository->deleteSingleMessage($pmId, $userId);
         if (! $message) {
             throw ValidationException::withMessages(['id' => __('messages.std_no_message_id')]);

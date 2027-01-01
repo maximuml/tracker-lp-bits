@@ -10,6 +10,7 @@ use App\Models\BonusLogs;
 use App\Models\User;
 use App\Repositories\BonusConsumptionRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Decimal;
 use App\Support\Logger;
@@ -175,7 +176,7 @@ final class BonusLedgerService implements BonusLedgerServiceInterface
                 return;
             }
 
-            $oldUserBonus = (float) ($lockedUser->seedbonus ?? 0);
+            $oldUserBonus = Cast::toFloat($lockedUser->seedbonus ?? null);
             // Scale 10 keeps fractional deltas (e.g. saythanks 0.5):
             // with the default bcmath.scale=0 the sum silently
             // truncated to integer, produced a no-op UPDATE and tripped
@@ -200,7 +201,7 @@ final class BonusLedgerService implements BonusLedgerServiceInterface
                 return;
             }
             if ($affectedRows != 1) {
-                Logger::writeWithContext((string) ('applyDelta user seedbonus affected rows: '.$affectedRows.' != 1, query: '.QueryLog::last()), 'error', false);
+                Logger::writeWithContext((string) ('applyDelta user seedbonus affected rows: '.$affectedRows.' != 1, query: '.Cast::toStr(QueryLog::last())), 'error', false);
                 throw new \RuntimeException('Update user seedbonus fail.');
             }
             $nowStr = now()->toDateTimeString();
@@ -215,7 +216,7 @@ final class BonusLedgerService implements BonusLedgerServiceInterface
                 'updated_at' => $nowStr,
             ];
             BonusLogs::query()->insert($bonusLog);
-            Cache::clearUser($userId, (string) ($lockedUser->passkey ?? ''));
+            Cache::clearUser($userId, Cast::toStr($lockedUser->passkey ?? null));
         });
     }
 

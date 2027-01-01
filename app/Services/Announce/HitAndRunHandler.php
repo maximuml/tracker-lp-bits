@@ -13,6 +13,7 @@ use App\Models\HitAndRun;
 use App\Repositories\HitAndRunLookupRepository;
 use App\Repositories\SnatchRepository;
 use App\Services\TorrentStatsService;
+use App\Support\Cast;
 use App\Support\Logger;
 use App\Support\RedisGuard;
 use Illuminate\Support\Facades\Cache;
@@ -49,11 +50,13 @@ final class HitAndRunHandler
 
         $userId = $user->id;
 
+        /** @var array{mode?: mixed, hr: int|string, size: int|float|string} $torrent */
         $snatchInfo = $this->torrentStats->getSnatchInfo($torrentId, $userId);
         if (! $snatchInfo) {
             return null;
         }
 
+        /** @var array{id: int|string, downloaded: int|float|string} $snatchInfo */
         $hrMode = HitAndRunMode::fromStringSafe(
             is_string($mode = HitAndRun::getConfig('mode')) ? $mode : null
         );
@@ -81,7 +84,7 @@ final class HitAndRunHandler
             return $snatchInfo;
         }
 
-        $includeRate = (float) HitAndRun::getConfig('include_rate');
+        $includeRate = Cast::toFloat(HitAndRun::getConfig('include_rate'));
         $requiredDownloaded = (int) $torrent['size'] * $includeRate;
 
         Logger::writeWithContext((string) "[HR_LOG] user: {$userId}, torrent: {$torrentId}, includeRate: {$includeRate}, requiredDownloaded: {$requiredDownloaded}, snatchDownloaded: {$snatchInfo['downloaded']}", (string) 'info', (bool) false);
@@ -101,7 +104,7 @@ final class HitAndRunHandler
             if ($affectedRows > 0) {
                 $hitAndRunRecord = $this->hitAndRunRepository->findByUidTorrent($userId, $torrentId);
                 if ($hitAndRunRecord) {
-                    $this->snatchRepository->linkHitAndRun((int) $snatchInfo['id'], (int) $hitAndRunRecord->id);
+                    $this->snatchRepository->linkHitAndRun((int) $snatchInfo['id'], Cast::toInt($hitAndRunRecord->id));
                     event(new HitAndRunCreated($hitAndRunRecord));
                 }
             }

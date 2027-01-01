@@ -40,6 +40,9 @@ final class TrafficAccountant
             return new TrafficResult(0, 0, null, 0, 0, 0, 0);
         }
 
+        /** @var array{seeder?: int|string, announcetime?: int|string, uploaded?: mixed, downloaded?: mixed, id?: int|string} $self */
+        /** @var array{uploaded?: mixed, downloaded?: mixed} $params */
+        /** @var array{seeders: int|string} $torrent */
         $snatchTimeColumn = ((int) ($self['seeder'] ?? 0)) === 1 ? 'seedtime' : 'leechtime';
         $snatchTimeIncrement = max(0, (int) ($self['announcetime'] ?? 0));
 
@@ -76,6 +79,7 @@ final class TrafficAccountant
             $queries['ip'] = $ip;
             $promotionInfo = $torrent;
             $dataTraffic = TorrentOps::dataTraffic($torrent, $queries, $user, $self, $snatchInfo ?: [], $promotionInfo);
+            /** @var array{uploaded_increment_for_user: int|float|string, downloaded_increment_for_user: int|float|string} $dataTraffic */
             $uploadedIncrementForUser = (int) $dataTraffic['uploaded_increment_for_user'];
             $downloadedIncrementForUser = (int) $dataTraffic['downloaded_increment_for_user'];
         }
@@ -137,6 +141,8 @@ final class TrafficAccountant
     {
         $lockedPeer = null;
 
+        /** @var array{id?: int|string}|null $self */
+        /** @var array{id?: int|string}|null $snatchInfo */
         // Lock the existing peer row if present
         if ($self !== null && ! empty($self['id'])) {
             $lockedPeer = $this->peers->lockById((int) $self['id']);
@@ -150,6 +156,9 @@ final class TrafficAccountant
         // Lock the user row to serialize uploaded/downloaded increments
         $this->users->lockById($userId);
 
-        return $lockedPeer !== null ? (array) $lockedPeer : null;
+        /** @var array<string, mixed>|null $lockedPeerArr */
+        $lockedPeerArr = $lockedPeer !== null ? (array) $lockedPeer : null;
+
+        return $lockedPeerArr;
     }
 }

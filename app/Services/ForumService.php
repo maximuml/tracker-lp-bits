@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\ForumModerationServiceInterface;
 use App\Contracts\ForumPostingServiceInterface;
+use App\Support\Cast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -26,7 +27,7 @@ final class ForumService
      */
     public function legacy(Request $request): array|RedirectResponse
     {
-        $action = (string) $request->input('action', $request->query('action', ''));
+        $action = Cast::toStr($request->input('action', $request->query('action', '')));
 
         if (! $request->isMethod('POST')) {
             return match ($action) {

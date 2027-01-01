@@ -7,6 +7,7 @@ namespace App\Services\Usercp;
 use App\Contracts\UsercpForumBuilderInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\UserClickTopic;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Strings;
 use App\ViewModels\Usercp\UsercpForumSection;
@@ -21,13 +22,13 @@ final class UsercpForumBuilder implements UsercpForumBuilderInterface
         return new UsercpForumSection(
             formId: 'form'.Strings::randomCode(6),
             showTooltipSetting: SiteConfig::current()->tweak->enableTooltip(),
-            topicsPerPage: (int) $actor->value('topicsperpage', 0),
-            postsPerPage: (int) $actor->value('postsperpage', 0),
+            topicsPerPage: Cast::toInt($actor->value('topicsperpage')),
+            postsPerPage: Cast::toInt($actor->value('postsperpage')),
             avatars: $actor->yes('avatars'),
             signatures: $actor->yes('signatures'),
             showLastPost: $actor->yes('showlastpost'),
-            clicktopic: UserClickTopic::tryFrom((int) $actor->value('clicktopic', 0))?->stringValue() ?? 'firstpage',
-            signature: (string) $actor->value('signature', ''),
+            clicktopic: UserClickTopic::tryFrom(Cast::toInt($actor->value('clicktopic')))?->stringValue() ?? 'firstpage',
+            signature: Cast::toStr($actor->value('signature')),
         );
     }
 }

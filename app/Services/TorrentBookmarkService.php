@@ -10,6 +10,7 @@ use App\Enums\BusinessType;
 use App\Repositories\BookmarkRepository;
 use App\Repositories\TorrentDetailRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\RowLocks;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,7 @@ final class TorrentBookmarkService
             $bookmark = $this->bookmarkRepository->findByUserAndTorrent($userId, $torrentId);
 
             if ($bookmark) {
-                $this->bookmarkRepository->deleteById((int) $bookmark->id, $userId);
+                $this->bookmarkRepository->deleteById(Cast::toInt($bookmark->id), $userId);
 
                 return 'deleted';
             }
@@ -78,9 +79,9 @@ final class TorrentBookmarkService
      */
     public function thankTorrent(?array $currentUser, int $torrentId): array
     {
-        $userId = (int) ($currentUser['id'] ?? 0);
+        $userId = Cast::toInt($currentUser['id'] ?? null);
 
-        $torrentOwner = (int) $this->torrentRepository->getOwnerId($torrentId);
+        $torrentOwner = Cast::toInt($this->torrentRepository->getOwnerId($torrentId));
         if ($torrentOwner === 0) {
             throw new \RuntimeException('Invalid torrent id!');
         }

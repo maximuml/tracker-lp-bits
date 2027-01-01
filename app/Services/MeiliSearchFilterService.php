@@ -130,7 +130,7 @@ class MeiliSearchFilterService
         // globalSpecialState == 1 (only sp state) or when globalSpecialState
         // matches the requested state (all = that state). Otherwise the SQL
         // path doesn't filter sp_state, so MeiliSearch shouldn't either.
-        $globalSpecialState = Cast::toInt($params['global_special_state'] ?? 0);
+        $globalSpecialState = Cast::toInt($params['global_special_state'] ?? null);
         if ($spState > 0 && ($globalSpecialState == 1 || $globalSpecialState == $spState)) {
             $filters[] = "sp_state = $spState";
             Logger::writeWithContext((string) "sp_state = {$spState} through spstate: {$spState}", (string) 'info', (bool) false);

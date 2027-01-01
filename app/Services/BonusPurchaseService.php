@@ -19,6 +19,7 @@ use App\Repositories\BonusConsumptionRepository;
 use App\Repositories\MessageRepository;
 use App\Repositories\ToolRepository;
 use App\Repositories\UserRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Logger;
@@ -54,6 +55,8 @@ final class BonusPurchaseService
      */
     public function consumeToCancelHitAndRun($uid, $hitAndRunId): bool
     {
+        $uid = Cast::toInt($uid);
+        $hitAndRunId = Cast::toInt($hitAndRunId);
         if (! HitAndRun::getIsEnabled()) {
             throw ValidationException::withMessages(['hr' => 'H&R not enabled.']);
         }
@@ -108,6 +111,7 @@ final class BonusPurchaseService
     /** @param  mixed  $uid */
     public function consumeToBuyAttendanceCard($uid): bool
     {
+        $uid = Cast::toInt($uid);
         $user = User::query()->findOrFail((int) $uid);
         $requireBonus = BonusLogs::getBonusForBuyAttendanceCard();
         DB::transaction(function () use ($user, $requireBonus) {
@@ -128,6 +132,8 @@ final class BonusPurchaseService
      */
     public function consumeToBuyTemporaryInvite($uid, $count = 1): bool
     {
+        $uid = Cast::toInt($uid);
+        $count = Cast::toInt($count);
         $requireBonus = BonusLogs::getBonusForBuyTemporaryInvite();
         if ($requireBonus <= 0) {
             throw new \RuntimeException('Temporary invite require bonus <= 0 !');
@@ -163,6 +169,8 @@ final class BonusPurchaseService
      */
     public function consumeToBuyRainbowId($uid, $duration = 30): bool
     {
+        $uid = Cast::toInt($uid);
+        $duration = Cast::toInt($duration);
         $user = User::query()->findOrFail((int) $uid);
         $requireBonus = BonusLogs::getBonusForBuyRainbowId();
         DB::transaction(function () use ($user, $requireBonus, $duration) {
@@ -184,6 +192,7 @@ final class BonusPurchaseService
     /** @param  mixed  $uid */
     public function consumeToBuyChangeUsernameCard($uid): bool
     {
+        $uid = Cast::toInt($uid);
         $user = User::query()->findOrFail((int) $uid);
         $requireBonus = BonusLogs::getBonusForBuyChangeUsernameCard();
         if (UserMeta::query()->where('uid', $uid)->where('meta_key', UserMeta::META_KEY_CHANGE_USERNAME)->exists()) {
@@ -217,6 +226,9 @@ final class BonusPurchaseService
      */
     public function consumeToBuyTorrent($uid, $torrentId, $channel = 'Web'): TorrentBuyLog
     {
+        $uid = Cast::toInt($uid);
+        $torrentId = Cast::toInt($torrentId);
+        $channel = Cast::toStr($channel);
         $torrent = Torrent::query()->findOrFail((int) $torrentId, Torrent::$commentFields);
         $requireBonus = $torrent->price;
 

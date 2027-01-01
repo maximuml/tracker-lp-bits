@@ -6085,18 +6085,6 @@ parameters:
 			path: app/Repositories/PageLayoutRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RegImageRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\RegImageRepository\:\:findAnswerByHash\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RegImageRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1

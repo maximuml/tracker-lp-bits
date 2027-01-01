@@ -152,4 +152,24 @@ final class UsercpTrackerBuilderTest extends TestCase
         $this->assertNotEmpty($s->themeOptions);
         $this->assertSame((string) __('usercp.select_theme_dark'), $s->themeOptions['dark']);
     }
+
+    public function test_enum_defaults_apply_when_keys_absent(): void
+    {
+        $s = $this->section(['fontsize' => null, 'timetype' => null, 'tooltip' => null, 'appendpromotion' => null]);
+
+        $this->assertSame('medium', $s->fontsize);
+        $this->assertSame('timealive', $s->timetype);
+        $this->assertSame('off', $s->tooltip);
+        $this->assertSame('icon', $s->appendpromotion);
+    }
+
+    public function test_enum_fallbacks_on_invalid_values(): void
+    {
+        $s = $this->section(['fontsize' => 99, 'timetype' => 99, 'tooltip' => 99, 'appendpromotion' => 99]);
+
+        $this->assertSame('medium', $s->fontsize);
+        $this->assertSame('timealive', $s->timetype);
+        $this->assertSame('off', $s->tooltip);
+        $this->assertSame('icon', $s->appendpromotion);
+    }
 }

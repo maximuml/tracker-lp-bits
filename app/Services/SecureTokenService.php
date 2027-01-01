@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\SecureTokenServiceInterface;
 use App\Repositories\SecureTokenRepository;
+use App\Support\Cast;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -68,7 +69,8 @@ final class SecureTokenService implements SecureTokenServiceInterface
     {
         $digest = $this->digest($token);
 
-        return DB::transaction(function () use ($table, $digest, $extraUpdate): ?array {
+        /** @var array<string, mixed>|null $result */
+        $result = DB::transaction(function () use ($table, $digest, $extraUpdate): ?array {
             // Lock the row for atomic consumption
             $row = $this->tokens->lockByDigest($table, $digest);
 
@@ -82,12 +84,12 @@ final class SecureTokenService implements SecureTokenServiceInterface
             }
 
             // Check if revoked
-            if (isset($row->revoked) && (int) $row->revoked === 1) {
+            if (isset($row->revoked) && Cast::toInt($row->revoked) === 1) {
                 return null;
             }
 
             // Check if expired
-            if ($row->expires_at !== null && now()->gt($row->expires_at)) {
+            if ($row->expires_at !== null && now()->gt(Cast::toStr($row->expires_at))) {
                 return null;
             }
 
@@ -96,13 +98,15 @@ final class SecureTokenService implements SecureTokenServiceInterface
                 'consumed_at' => now()->toDateTimeString(),
             ], $extraUpdate);
 
-            $this->tokens->updateByIdWhereUnconsumed($table, (int) $row->id, $update);
+            $this->tokens->updateByIdWhereUnconsumed($table, Cast::toInt($row->id), $update);
 
             // Re-fetch to get the updated consumed_at
-            $updated = $this->tokens->findById($table, (int) $row->id);
+            $updated = $this->tokens->findById($table, Cast::toInt($row->id));
 
             return $updated !== null ? (array) $updated : (array) $row;
         });
+
+        return $result;
     }
 
     /**
@@ -129,15 +133,18 @@ final class SecureTokenService implements SecureTokenServiceInterface
             return null;
         }
 
-        if (isset($row->revoked) && (int) $row->revoked === 1) {
+        if (isset($row->revoked) && Cast::toInt($row->revoked) === 1) {
             return null;
         }
 
-        if ($row->expires_at !== null && now()->gt($row->expires_at)) {
+        if ($row->expires_at !== null && now()->gt(Cast::toStr($row->expires_at))) {
             return null;
         }
 
-        return (array) $row;
+        /** @var array<string, mixed> $rowData */
+        $rowData = (array) $row;
+
+        return $rowData;
     }
 
     /**

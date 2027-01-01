@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\UserModifyLog;
 use App\Models\UsernameChangeLog;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class UserDetailRepository
@@ -79,8 +80,8 @@ class UserDetailRepository
         }
 
         return [
-            'uploaded' => (int) $row->uploaded,
-            'downloaded' => (int) $row->downloaded,
+            'uploaded' => is_numeric($row->uploaded ?? null) ? (int) $row->uploaded : 0,
+            'downloaded' => is_numeric($row->downloaded ?? null) ? (int) $row->downloaded : 0,
         ];
     }
 
@@ -143,13 +144,13 @@ class UserDetailRepository
     {
         return User::query()->withCount([
             'comments', 'posts', 'seeding_torrents', 'leeching_torrents',
-            'torrents' => function ($query) {
+            'torrents' => function (Builder $query) {
                 $query->whereHas('snatches');
             },
-            'completed_torrents' => function ($query) use ($id) {
+            'completed_torrents' => function (Builder $query) use ($id) {
                 $query->where('torrents.owner', '!=', $id);
             },
-            'incomplete_torrents' => function ($query) use ($id) {
+            'incomplete_torrents' => function (Builder $query) use ($id) {
                 $query->where('torrents.owner', '!=', $id);
             },
         ])->findOrFail($id);

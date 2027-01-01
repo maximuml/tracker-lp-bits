@@ -6067,12 +6067,6 @@ parameters:
 			path: app/Repositories/UserAccountRepository.php
 
 		-
-			message: '#^Part \$deleted \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationInviteCommand.php
-
-		-
 			message: '#^Method App\\Repositories\\UsercpRepository\:\:getTableIds\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1

@@ -6049,18 +6049,6 @@ parameters:
 			path: app/Repositories/RewardRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\RuleRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RuleRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\RuleRepository\:\:listAllWithLang\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RuleRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1

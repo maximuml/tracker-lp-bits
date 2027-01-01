@@ -39,8 +39,12 @@ final class LocationRepository
     public function findById(int $id): ?array
     {
         $row = DB::table('locations')->where('id', $id)->first();
+        if ($row === null) {
+            return null;
+        }
 
-        return $row === null ? null : (array) $row;
+        /** @var array<string, mixed> */
+        return (array) $row;
     }
 
     /**

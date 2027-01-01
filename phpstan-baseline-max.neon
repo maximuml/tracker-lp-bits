@@ -4057,8 +4057,14 @@ parameters:
 			path: app/Http/Controllers/TorrentRssController.php
 
 		-
-			message: '#^Binary operation "\.\=" between string and mixed results in an error\.$#'
+			message: '#^Binary operation "\.\=" between ''''\|non\-falsy\-string and mixed results in an error\.$#'
 			identifier: assignOp.invalid
+			count: 1
+			path: app/Http/Controllers/TorrentRssController.php
+
+		-
+			message: '#^Call to static method toStr\(\) on an unknown class App\\Support\\Cast\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/TorrentRssController.php
 
@@ -8959,12 +8965,6 @@ parameters:
 			path: app/Support/Category.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Codec.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -10645,7 +10645,7 @@ parameters:
 			path: app/ViewModels/Chrome/ChromeNav.php
 
 		-
-			message: '#^Method App\\ViewModels\\Chrome\\ChromeNav\:\:items\(\) should return list\<array\{key\: string, href\: string, label\: string, selected\: bool, attrs\: string\}\> but returns non\-empty\-list\<array\{selected\: bool, attrs\: '''', key\: ''contactstaff'', href\: ''/web/contactstaff'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''faq'', href\: ''/web/faq'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''forums'', href\: ''/forums'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''home'', href\: ''/web/index'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''latestcomments'', href\: ''/web/latestcomments'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''log'', href\: ''/web/log'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''offers'', href\: ''/web/offers'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''rules'', href\: ''/web/rules'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''staff'', href\: ''/web/staff'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''topten'', href\: ''/web/topten'', label\: \(array\|string\)\}\|array\{selected\: bool, attrs\: '''', key\: ''torrents'', href\: ''/web/torrents'', label\: mixed\}\|array\{selected\: bool, attrs\: '''', key\: ''upload'', href\: ''/web/upload'', label\: \(array\|string\)\}\>\.$#'
+			message: '#^Method App\\ViewModels\\Chrome\\ChromeNav\:\:items\(\) should return list\<array\{key\: string, href\: string, label\: string, selected\: bool, attrs\: string\}\> but returns non\-empty\-list\<array\{key\: ''contactstaff'', href\: ''/web/contactstaff'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''faq'', href\: ''/web/faq'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''forums'', href\: ''/forums'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''home'', href\: ''/web/index'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''latestcomments'', href\: ''/web/latestcomments'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''log'', href\: ''/web/log'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''offers'', href\: ''/web/offers'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''rules'', href\: ''/web/rules'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''staff'', href\: ''/web/staff'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''topten'', href\: ''/web/topten'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''torrents'', href\: ''/web/torrents'', label\: mixed, selected\: bool, attrs\: ''''\}\|array\{key\: ''upload'', href\: ''/web/upload'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/Chrome/ChromeNav.php

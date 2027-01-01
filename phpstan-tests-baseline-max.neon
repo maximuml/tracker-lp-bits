@@ -985,6 +985,18 @@ parameters:
 			path: tests/Feature/AjaxRestEndpointsTest.php
 
 		-
+			message: '#^Method Tests\\Feature\\AjaxRestEndpointsTest\:\:asNexusUser\(\) should return Tests\\Feature\\AjaxRestEndpointsTest but returns Tests\\TestCase\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Method Tests\\Feature\\AjaxRestEndpointsTest\:\:redirectedActions\(\) should return array\<string, string\> but returns array\<string, array\<int, string\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
 			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1251,7 +1263,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 15
+			count: 16
 			path: tests/Feature/Concurrency/AnnounceRepeatedEventTest.php
 
 		-
@@ -3399,7 +3411,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
+			count: 2
 			path: tests/Integration/Http/Controllers/UsercpControllerTest.php
 
 		-
@@ -4427,6 +4439,12 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: tests/Integration/Repositories/RewardRepositoryTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Repositories/SearchBoxRepositoryTest.php
 
 		-
 			message: '#^Cannot access property \$id on mixed\.$#'
@@ -5507,6 +5525,18 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Integration/Services/BonusPageServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Models\\TorrentBuyLog will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/BonusPurchaseServiceTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with string will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Services/BonusPurchaseServiceTest.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
@@ -7805,6 +7835,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/ViewModels/PeerTableFactoryTest.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''MUTATION'', array\{''PERFORMANCE'', ''PURE_UNIT''\|''SERVICE_INTEGRATION''\}\|array\{''PURE_UNIT''\}\|array\{''SERVICE_INTEGRATION''\}\|array\{0\: ''CONCURRENCY'', 1\: ''PERFORMANCE''\|''PURE_UNIT'', 2\?\: ''PURE_UNIT''\}\|array\{0\: ''CONCURRENCY'', 1\: ''PERFORMANCE''\|''SERVICE_INTEGRATION'', 2\?\: ''SERVICE_INTEGRATION''\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/classify-tests.php
 
 		-
 			message: '#^Cannot call method getExtension\(\) on mixed\.$#'

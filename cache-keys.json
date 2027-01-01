@@ -422,7 +422,7 @@
         },
         {
             "file": "app/Repositories/OverforumRepository.php",
-            "line": 46,
+            "line": 52,
             "op": "invalidate",
             "family": "overforums_list"
         },

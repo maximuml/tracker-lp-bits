@@ -242,7 +242,7 @@
         },
         {
             "file": "app/Repositories/BookmarkRepository.php",
-            "line": 111,
+            "line": 108,
             "op": "invalidate",
             "family": "user_{\u2026}_bookmark_array"
         },

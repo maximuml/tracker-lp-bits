@@ -81,7 +81,7 @@ final class ForumPostingService implements ForumPostingServiceInterface
 
         $id = Cast::toInt($request->input('id'));
         $type = Cast::toStr($request->input('type'));
-        $subject = trim(Cast::toStr($request->input('subject', '')));
+        $subject = Cast::toStr($request->input('subject', ''));
         $body = trim(Cast::toStr($request->input('body', '')));
         $hassubject = false;
         $topicid = 0;

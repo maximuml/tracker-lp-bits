@@ -12,6 +12,7 @@ use App\Policies\PostPolicy;
 use App\Policies\TopicPolicy;
 use App\Repositories\TopicModerationRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\PageResponses;
@@ -59,7 +60,7 @@ final class ForumModerationService implements ForumModerationServiceInterface
 
     public function moveTopic(Request $request): RedirectResponse
     {
-        $forumid = (int) $request->input('forumid');
+        $forumid = Cast::toInt($request->input('forumid'));
         $topicid = (int) $request->query('topicid');
 
         $topic = $this->data->topics->getTopic((int) $topicid);
@@ -101,7 +102,7 @@ final class ForumModerationService implements ForumModerationServiceInterface
 
     public function deleteTopic(Request $request): RedirectResponse
     {
-        $topicid = (int) $request->input('topicid');
+        $topicid = Cast::toInt($request->input('topicid'));
         $topic = $this->data->topics->getTopic((int) $topicid);
 
         if ($topic === null) {
@@ -117,7 +118,7 @@ final class ForumModerationService implements ForumModerationServiceInterface
             PageResponses::permissionDenied();
         }
 
-        $sure = (int) $request->input('sure', 0);
+        $sure = Cast::toInt($request->input('sure'));
         if ($sure !== 1 || ! $request->isMethod('POST')) {
             PageResponses::abort(__('forums.std_delete_topic'), (__('forums.std_delete_topic_note')).view('components.forums.confirm-form', ['action' => 'deletetopic', 'name' => 'topicid', 'value' => $topicid, 'text' => __('forums.std_here')])->render().__('forums.std_if_sure'), false);
         }
@@ -173,8 +174,8 @@ final class ForumModerationService implements ForumModerationServiceInterface
 
     public function deletePost(Request $request): RedirectResponse
     {
-        $postid = (int) $request->input('postid');
-        $sure = (int) $request->input('sure', 0);
+        $postid = Cast::toInt($request->input('postid'));
+        $sure = Cast::toInt($request->input('sure'));
 
         $post = $this->data->postLookup->getPost((int) $postid);
         if ($post === null) {
@@ -230,7 +231,7 @@ final class ForumModerationService implements ForumModerationServiceInterface
 
     public function setLocked(Request $request): RedirectResponse
     {
-        $topicid = (int) $request->input('topicid');
+        $topicid = Cast::toInt($request->input('topicid'));
         $topic = $this->data->topics->getTopic((int) $topicid);
 
         if ($topic === null) {
@@ -246,12 +247,12 @@ final class ForumModerationService implements ForumModerationServiceInterface
         $locked = (bool) $request->input('locked');
         $this->topicModerationRepository->updateTopicLocked($topicid, $locked);
 
-        return $this->redirectTo((string) $request->input('returnto', '?action=viewforum'));
+        return $this->redirectTo(Cast::toStr($request->input('returnto', '?action=viewforum')));
     }
 
     public function highlightTopic(Request $request): RedirectResponse
     {
-        $topicid = (int) $request->input('topicid');
+        $topicid = Cast::toInt($request->input('topicid'));
         $topic = $this->data->topics->getTopic((int) $topicid);
 
         if ($topic === null) {
@@ -264,7 +265,7 @@ final class ForumModerationService implements ForumModerationServiceInterface
             PageResponses::permissionDenied();
         }
 
-        $color = (int) $request->input('color');
+        $color = Cast::toInt($request->input('color'));
         if ($color === 0 || Palette::forumHighlight($color)) {
             $this->topicModerationRepository->updateTopicHighlight($topicid, $color);
         }
@@ -277,12 +278,12 @@ final class ForumModerationService implements ForumModerationServiceInterface
             }
         }
 
-        return $this->redirectTo((string) $request->input('returnto', '?action=viewforum'));
+        return $this->redirectTo(Cast::toStr($request->input('returnto', '?action=viewforum')));
     }
 
     public function setSticky(Request $request): RedirectResponse
     {
-        $topicid = (int) $request->input('topicid');
+        $topicid = Cast::toInt($request->input('topicid'));
         $topic = $this->data->topics->getTopic((int) $topicid);
 
         if ($topic === null) {
@@ -298,6 +299,6 @@ final class ForumModerationService implements ForumModerationServiceInterface
         $sticky = $request->input('sticky');
         $this->topicModerationRepository->updateTopicSticky($topicid, $sticky === 'yes' || $sticky === '1' || $sticky === 1 || $sticky === true);
 
-        return $this->redirectTo((string) $request->input('returnto', '?action=viewforum'));
+        return $this->redirectTo(Cast::toStr($request->input('returnto', '?action=viewforum')));
     }
 }

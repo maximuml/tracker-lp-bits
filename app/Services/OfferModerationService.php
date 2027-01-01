@@ -10,6 +10,7 @@ use App\Contracts\Repositories\OfferVoteRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Repositories\MessageRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Log;
@@ -60,7 +61,7 @@ final class OfferModerationService
             $this->abort(__('offers.std_access_denied'), __('offers.std_mans_job'));
         }
 
-        $offid = (int) $request->input('offerid');
+        $offid = Cast::toInt($request->input('offerid'));
         if (! Validators::isId($offid)) {
             throw ValidationException::withMessages(['offid' => __('offers.std_smell_rat')]);
         }
@@ -85,6 +86,7 @@ final class OfferModerationService
             $timeoutnote = '';
         }
 
+        /** @var array{username?: string} $curuser */
         $curuser = $this->curUser();
         $url = Url::absolute($this->baseUrl())."/web/offers?id={$offid}&off_details=1";
         $msg = ($curuser['username'] ?? '').Locale::trans('offer.msg_has_allowed', [], $locale)."[b][url={$url}]{$offerName}[/url][/b]. ".Locale::trans('offer.msg_find_offer_option', [], $locale).$timeoutnote;
@@ -111,7 +113,7 @@ final class OfferModerationService
             $this->abort(__('offers.std_access_denied'), __('offers.std_have_no_permission'));
         }
 
-        $offid = (int) $request->input('finish');
+        $offid = Cast::toInt($request->input('finish'));
         if (! Validators::isId($offid)) {
             $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
         }
@@ -129,7 +131,6 @@ final class OfferModerationService
         $locale = Locale::userLocale($offerUserid);
         $offeruptimeout = SiteConfig::current()->main->offerUploadTimeout(0);
         $minoffervotes = SiteConfig::current()->main->minOfferVotes();
-        $curuser = $this->curUser();
 
         $voteCounts = $this->offerVoteRepository->getVoteCounts($offid);
         $yes = (int) $voteCounts['yeah'];
@@ -169,6 +170,7 @@ final class OfferModerationService
             'msg' => $msg,
         ]);
 
+        /** @var array{username?: string} $curuser */
         $curuser = $this->curUser();
         Log::writeWithContext(($curuser['username'] ?? '').' closed poll '.$offerName, 'normal');
 

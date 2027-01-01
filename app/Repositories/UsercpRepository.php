@@ -38,7 +38,10 @@ final class UsercpRepository extends BaseRepository implements UsercpRepositoryI
             } else {
                 $parts = [];
                 foreach ($abilities as $ability) {
-                    $parts[] = Locale::trans("route-permission.{$ability}.text", [], null);
+                    if (! is_scalar($ability)) {
+                        continue;
+                    }
+                    $parts[] = Locale::trans('route-permission.'.(string) $ability.'.text', [], null);
                 }
                 $abilitiesText = implode(', ', $parts);
             }
@@ -101,7 +104,7 @@ final class UsercpRepository extends BaseRepository implements UsercpRepositoryI
      */
     public function getTableIds(string $table): array
     {
-        return DB::table($table)->pluck('id')->all();
+        return DB::table($table)->pluck('id')->map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0)->values()->all();
     }
 
     /**
@@ -167,7 +170,6 @@ final class UsercpRepository extends BaseRepository implements UsercpRepositoryI
      */
     public function updateForum(ForumSettingsDto $dto): array
     {
-        /** @var User $user */
         $user = ActorContext::current()->user;
         if (! $user instanceof User) {
             throw new \RuntimeException('Unauthenticated');
@@ -202,7 +204,6 @@ final class UsercpRepository extends BaseRepository implements UsercpRepositoryI
      */
     public function updateTracker(TrackerSettingsDto $dto): array
     {
-        /** @var User $user */
         $user = ActorContext::current()->user;
         if (! $user instanceof User) {
             throw new \RuntimeException('Unauthenticated');

@@ -14,7 +14,9 @@ final class AvpRepository extends BaseRepository
 {
     public function getUIntValue(string $arg): int
     {
-        return (int) Avp::query()->where('arg', $arg)->value('value_u');
+        $value = Avp::query()->where('arg', $arg)->value('value_u');
+
+        return is_numeric($value) ? (int) $value : 0;
     }
 
     public function insertOrIgnore(string $arg, int $valueU): int

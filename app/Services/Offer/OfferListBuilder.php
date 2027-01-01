@@ -13,6 +13,7 @@ use App\Enums\OfferAllowed;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserTimeType;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
@@ -52,6 +53,12 @@ final class OfferListBuilder
      */
     public function build(ActorContext $actor, int $userId, Request $request, array $globalData): OfferListViewModel
     {
+        $globalData['uploadClass'] = Cast::toInt($globalData['uploadClass'] ?? null);
+        $globalData['addofferClass'] = Cast::toInt($globalData['addofferClass'] ?? null);
+        $globalData['minoffervotes'] = Cast::toInt($globalData['minoffervotes'] ?? null);
+        $globalData['offervotetimeoutMain'] = Cast::toInt($globalData['offervotetimeoutMain'] ?? null);
+        $globalData['offeruptimeoutMain'] = Cast::toInt($globalData['offeruptimeoutMain'] ?? null);
+        $globalData['browsecatmode'] = Cast::toInt($globalData['browsecatmode'] ?? null);
         // Validate sort
         $sort = '';
         $sortParam = (string) $request->query('sort', '');
@@ -135,12 +142,13 @@ final class OfferListBuilder
 
         $categories = [];
         foreach (Category::listByModeWithContext($globalData['browsecatmode']) as $cat) {
+            /** @var array<string, int|string> $catArr */
             $catArr = (array) $cat;
             $categories[] = new OfferCategoryOption((int) $catArr['id'], (string) $catArr['name']);
         }
 
         // Build the table rows
-        $last_offer = strtotime((string) $actor->value('last_offer', 'now'));
+        $last_offer = strtotime(Cast::toStr($actor->value('last_offer', 'now')));
         $table = null;
         $emptyState = SafeHtml::fromPlainText('');
         if (! $num) {
@@ -164,6 +172,7 @@ final class OfferListBuilder
             $lastcomUserIds = [];
             $commentedOfferIds = [];
             foreach ($offerRows as $row) {
+                /** @var array<string, int|string|float|bool|null> $arr */
                 $arr = (array) $row;
                 if ((int) ($arr['comments'] ?? 0) !== 0) {
                     $commentedOfferIds[] = (int) $arr['id'];
@@ -188,17 +197,18 @@ final class OfferListBuilder
                 }
             }
             foreach ($lastcoms as $lastcom) {
+                /** @var array<string, int|string|float|bool|null> $lastcom */
                 $lastcomUserIds[] = (int) ($lastcom['user'] ?? 0);
             }
             UserDisplay::preload(array_merge(
                 $lastcomUserIds,
-                $offerRows->map(fn ($r) => (int) (((array) $r)['userid'] ?? 0))->all()
+                $offerRows->map(fn ($r) => Cast::toInt(((array) $r)['userid'] ?? null))->all()
             ));
 
             $renderedTt = $lastcoms === []
                 ? []
                 : $this->cache->getMany(array_map(
-                    static fn ($l) => 'fmt_tt_'.md5(self::tooltipText((string) ($l['text'] ?? ''))),
+                    static fn ($l) => 'fmt_tt_'.md5(self::tooltipText(Cast::toStr($l['text'] ?? null))),
                     array_values($lastcoms)
                 ));
             $renderTt = function (string $text) use (&$renderedTt): string {
@@ -219,6 +229,7 @@ final class OfferListBuilder
             $rows = [];
             $tooltips = [];
             foreach ($offerRows as $row) {
+                /** @var array<string, int|string|float|bool|null> $arr */
                 $arr = (array) $row;
                 $offerId = (int) $arr['id'];
                 $comms = (int) ($arr['comments'] ?? 0);
@@ -232,6 +243,7 @@ final class OfferListBuilder
                     );
                 } else {
                     $lastcom = $lastcoms[$offerId] ?? [];
+                    /** @var array<string, int|string|float|bool|null> $lastcom */
                     $timestamp = strtotime((string) ($lastcom['added'] ?? 'now'));
                     $hasnewcom = (($lastcom['user'] ?? 0) !== $userId && $timestamp >= $last_offer);
                     $title = null;

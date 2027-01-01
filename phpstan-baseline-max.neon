@@ -7279,42 +7279,6 @@ parameters:
 			path: app/Services/Offer/OfferEditBuilder.php
 
 		-
-			message: '#^Binary operation "\+" between int\|false and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Binary operation "\." between \(array\|string\) and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Binary operation "/" between mixed and 3600 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 20
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 12
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Offer/OfferListBuilder.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3

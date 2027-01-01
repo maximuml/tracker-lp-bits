@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\BitbucketPublic;
 use App\Repositories\BitbucketRepository;
 use App\Repositories\UserAccountRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\ImageLimits;
 use App\Support\Path;
@@ -44,6 +45,7 @@ final class BitbucketService
      */
     public function uploadAvatar(UploadedFile $file, array $currentUser, bool $isPublic): array
     {
+        /** @var array{id: int|string} $currentUser */
         $filename = $file->getClientOriginalName();
         $filename = (string) preg_replace('/[\x00-\x1F\x7F]/', '', $filename);
         $pp = pathinfo($filename);
@@ -148,7 +150,7 @@ final class BitbucketService
             return true;
         }
 
-        $file = $bucketPath.'/'.$bitbucket->name;
+        $file = $bucketPath.'/'.Cast::toStr($bitbucket->name);
         $this->bitbucketRepository->deleteById($id);
 
         if (file_exists($file) && ! unlink($file)) {
@@ -165,6 +167,6 @@ final class BitbucketService
     {
         $row = $this->bitbucketRepository->findColumnsById($id, ['name']);
 
-        return $row ? (string) $row->name : null;
+        return $row ? Cast::toStr($row->name) : null;
     }
 }

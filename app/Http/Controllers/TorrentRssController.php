@@ -15,7 +15,6 @@ use App\Models\SearchBox;
 use App\Services\PasskeyUserLookup;
 use App\Services\PermissionChecker;
 use App\Support\Cache\NexusCache;
-use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Locale;
@@ -275,7 +274,7 @@ class TorrentRssController extends BasePageController
             if ($request->input('icat') !== null) {
                 $title .= '['.($row['category_name'] ?? '').']';
             }
-            $title .= Cast::toStr($row['name'] ?? null);
+            $title .= is_scalar($row['name'] ?? null) ? (string) $row['name'] : '';
             if ($request->input('isize') !== null) {
                 $title .= '['.Format::size((int) ($row['size'] ?? 0)).']';
             }

@@ -136,4 +136,28 @@ final class UsercpPersonalBuilderTest extends TestCase
         $this->assertSame('Mocked', $s->countryOptions['9']);
         $this->assertSame('bb', $s->bitbucketOptions['http://test.com/bitbucket/bb']);
     }
+
+    public function test_absent_acceptpms_defaults_to_yes(): void
+    {
+        $s = $this->section(['acceptpms' => null]);
+        $this->assertSame('yes', $s->acceptpms);
+    }
+
+    public function test_invalid_acceptpms_falls_back_to_yes(): void
+    {
+        $s = $this->section(['acceptpms' => 99]);
+        $this->assertSame('yes', $s->acceptpms);
+    }
+
+    public function test_absent_gender_defaults_to_na(): void
+    {
+        $s = $this->section(['gender' => null]);
+        $this->assertSame('N/A', $s->gender);
+    }
+
+    public function test_invalid_gender_falls_back_to_na(): void
+    {
+        $s = $this->section(['gender' => 99]);
+        $this->assertSame('N/A', $s->gender);
+    }
 }

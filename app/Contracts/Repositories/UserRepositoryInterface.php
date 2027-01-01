@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Contracts\Repositories;
 
 use App\Models\User;
+use App\Models\UserMeta;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -52,7 +53,7 @@ interface UserRepositoryInterface
      * @param  mixed  $uid
      * @param  mixed  $metaKeys
      * @param  mixed  $valid
-     * @return mixed
+     * @return \Illuminate\Support\Collection<string, Collection<int, UserMeta>>
      */
     public function listMetas($uid, $metaKeys = [], $valid = true);
 

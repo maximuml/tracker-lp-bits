@@ -70,7 +70,9 @@ final class CustomFieldRepository
 
     public function deleteValuesForTorrent(int $torrentId): int
     {
-        return TorrentCustomFieldValue::query()->where('torrent_id', $torrentId)->delete();
+        $deleted = TorrentCustomFieldValue::query()->where('torrent_id', $torrentId)->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     /**

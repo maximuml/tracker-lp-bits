@@ -68,7 +68,8 @@ class UserDetailPageService
         $currentUserIsFriendOfTarget = $currentUserId > 0 ? $this->userDetailRepository->isFriend($id, $currentUserId) : false;
 
         $showPmButton = false;
-        $acceptPms = UserAcceptPms::fromStringSafe((string) ($user['acceptpms'] ?? ''));
+        $acceptPmsRaw = $user['acceptpms'] ?? null;
+        $acceptPms = UserAcceptPms::fromStringSafe(is_scalar($acceptPmsRaw) ? (string) $acceptPmsRaw : '');
         if ($currentUserId !== $id) {
             if ($staffMember) {
                 $showPmButton = true;
@@ -79,13 +80,15 @@ class UserDetailPageService
             }
         }
 
-        $countryRow = Country::rowWithContext($user['country']);
+        $countryIdRaw = $user['country'] ?? null;
+        $countryRow = Country::rowWithContext(is_int($countryIdRaw) || is_string($countryIdRaw) ? $countryIdRaw : 0);
 
         $locationInfo = [null, null];
         $locationInfoHtml = '';
         if (SiteConfig::current()->tweak->enableLocation()) {
-            if (! empty($user['ip'])) {
-                $locationInfo = Network::ipLocationWithContext($user['ip']);
+            $userIpRaw = $user['ip'] ?? null;
+            if (! empty($userIpRaw) && is_scalar($userIpRaw)) {
+                $locationInfo = Network::ipLocationWithContext((string) $userIpRaw);
             }
             $locationInfoHtml = view('components.userdetails.location_info', ['locationInfo' => $locationInfo])->render();
         }
@@ -115,7 +118,9 @@ class UserDetailPageService
 
         $trueTraffic = $this->userDetailRepository->getTrueTraffic($id);
 
-        $userManageSystemUrl = sprintf('%s/%s/user/users/%s', Url::schemeAndHost(false), Env::get('FILAMENT_PATH', 'nexusphp'), $user['id']);
+        $userIdRaw = $user['id'] ?? null;
+        $userId = is_numeric($userIdRaw) ? (int) $userIdRaw : $id;
+        $userManageSystemUrl = sprintf('%s/%s/user/users/%s', Url::schemeAndHost(false), Env::getString('FILAMENT_PATH', 'nexusphp'), $userId);
 
         [$migratedHelpPre, $migratedHelpPost] = array_pad(
             explode('%s', (string) __('userdetails.change_field_value_migrated'), 2),
@@ -129,48 +134,64 @@ class UserDetailPageService
             'linkLabel' => (string) __('functions.text_management_system'),
         ]);
 
-        $usernameHtml = UserDisplay::username($user['id'], true, false);
-        $invitedByHtml = $user['invited_by'] > 0 ? UserDisplay::username($user['invited_by']) : SafeHtml::fromPlainText('');
-        $avatarHtml = $user['avatar'] ? UserDisplay::avatarImageWithContext(trim((string) $user['avatar'])) : ''; // Audit3-7: no read-layer escaping — output layer escapes
+        $usernameHtml = UserDisplay::username($userId, true, false);
+        $invitedByRaw = $user['invited_by'] ?? null;
+        $invitedBy = is_numeric($invitedByRaw) ? (int) $invitedByRaw : 0;
+        $invitedByHtml = $invitedBy > 0 ? UserDisplay::username($invitedBy) : SafeHtml::fromPlainText('');
+        $avatarRaw = $user['avatar'] ?? null;
+        $avatarHtml = $avatarRaw ? UserDisplay::avatarImageWithContext(trim(is_scalar($avatarRaw) ? (string) $avatarRaw : '')) : ''; // Audit3-7: no read-layer escaping — output layer escapes
 
         $joinWeeks = '';
-        if ($user['added'] !== null && $user['added'] !== '0000-00-00 00:00:00' && $userModel instanceof User) {
-            $joinWeeks = number_format(abs(Carbon::parse((string) $user['added'])->diffInWeeks()), 1).Locale::trans('nexus.time_units.week', [], null);
+        $addedRaw = $user['added'] ?? null;
+        if ($addedRaw !== null && $addedRaw !== '0000-00-00 00:00:00' && $userModel instanceof User) {
+            $joinWeeks = number_format(abs(Carbon::parse(is_scalar($addedRaw) ? (string) $addedRaw : '')->diffInWeeks()), 1).Locale::trans('nexus.time_units.week', [], null);
         }
 
         $shareRatio = null;
         $trueRatio = null;
-        $trueDownload = (float) ($trueTraffic['downloaded'] ?? 0);
-        $trueUpload = (float) ($trueTraffic['uploaded'] ?? 0);
-        if ((float) $user['downloaded'] > 0 && $trueDownload > 0) {
-            $shareRatio = floor($user['uploaded'] / $user['downloaded'] * 1000) / 1000;
+        $trueDownload = (float) $trueTraffic['downloaded'];
+        $trueUpload = (float) $trueTraffic['uploaded'];
+        $userDownloadedRaw = $user['downloaded'] ?? null;
+        $userDownloaded = is_numeric($userDownloadedRaw) ? (float) $userDownloadedRaw : 0.0;
+        $userUploadedRaw = $user['uploaded'] ?? null;
+        $userUploaded = is_numeric($userUploadedRaw) ? (float) $userUploadedRaw : 0.0;
+        if ($userDownloaded > 0 && $trueDownload > 0) {
+            $shareRatio = floor($userUploaded / $userDownloaded * 1000) / 1000;
             $trueRatio = floor($trueUpload / $trueDownload * 1000) / 1000;
         }
 
         $seedLeechRatio = null;
-        if ((float) ($user['leechtime'] ?? 0) > 0) {
-            $seedLeechRatio = floor($user['seedtime'] / $user['leechtime'] * 1000) / 1000;
+        $leechtimeRaw = $user['leechtime'] ?? null;
+        $leechtime = is_numeric($leechtimeRaw) ? (float) $leechtimeRaw : 0.0;
+        $seedtimeRaw = $user['seedtime'] ?? null;
+        $seedtime = is_numeric($seedtimeRaw) ? (float) $seedtimeRaw : 0.0;
+        if ($leechtime > 0) {
+            $seedLeechRatio = floor($seedtime / $leechtime * 1000) / 1000;
         }
 
         $warned = YesNo::isYes($user['warned'] ?? null);
         $leechwarn = YesNo::isYes($user['leechwarn'] ?? null);
-        $lastwarnedTs = ($user['lastwarned'] ?? null) !== null && $user['lastwarned'] !== ''
-            ? strtotime((string) $user['lastwarned'])
+        $lastwarnedRaw = $user['lastwarned'] ?? null;
+        $lastwarnedTs = $lastwarnedRaw !== null && $lastwarnedRaw !== ''
+            ? strtotime(is_scalar($lastwarnedRaw) ? (string) $lastwarnedRaw : '')
             : false;
         $elapsedLastWarn = $lastwarnedTs !== false ? Format::getElapsedTime($lastwarnedTs) : '';
         $warnedUntilPretty = null;
-        $warnedUntilTs = $warned && ($user['warneduntil'] ?? null) !== null && $user['warneduntil'] !== '0000-00-00 00:00:00'
-            ? strtotime((string) $user['warneduntil'])
+        $warnedUntilRaw = $user['warneduntil'] ?? null;
+        $warnedUntilTs = $warned && $warnedUntilRaw !== null && $warnedUntilRaw !== '0000-00-00 00:00:00'
+            ? strtotime(is_scalar($warnedUntilRaw) ? (string) $warnedUntilRaw : '')
             : false;
         if ($warnedUntilTs !== false) {
             $warnedUntilPretty = Format::prettyTimeWithLocale($warnedUntilTs - time());
         }
         $leechwarnUntilPretty = null;
-        $leechwarnUntilTs = $leechwarn ? strtotime((string) $user['leechwarnuntil']) : false;
+        $leechwarnUntilRaw = $user['leechwarnuntil'] ?? null;
+        $leechwarnUntilTs = $leechwarn ? strtotime(is_scalar($leechwarnUntilRaw) ? (string) $leechwarnUntilRaw : '') : false;
         if ($leechwarnUntilTs !== false) {
             $leechwarnUntilPretty = Format::prettyTimeWithLocale($leechwarnUntilTs - time());
         }
-        $canRemoveLeechWarn = $leechwarn && $canManageBasic && (int) $user['class'] < $currentClass;
+        $userClassRaw = $user['class'] ?? null;
+        $canRemoveLeechWarn = $leechwarn && $canManageBasic && (is_numeric($userClassRaw) ? (int) $userClassRaw : 0) < $currentClass;
         if ($canRemoveLeechWarn) {
             AssetAppender::js(sprintf(<<<'JS'
 document.getElementById('remove-leech-warn').addEventListener('click', function () {
@@ -191,8 +212,9 @@ JS, \json_encode(__('userdetails.sure_to_remove_leech_warn'))), 'footer', false)
         }
 
         $warnedByHtml = null;
-        if (($user['timeswarned'] ?? 0) > 0 && $user['warnedby'] !== 'System') {
-            $arr = $this->userDetailRepository->getWarnedBy((int) $user['warnedby']);
+        $warnedByRaw = $user['warnedby'] ?? null;
+        if (($user['timeswarned'] ?? 0) > 0 && $warnedByRaw !== 'System') {
+            $arr = $this->userDetailRepository->getWarnedBy(is_numeric($warnedByRaw) ? (int) $warnedByRaw : 0);
             if ($arr !== null) {
                 $warnedByHtml = view('components.userdetails.warned_by', [
                     'userHtml' => UserDisplay::username($arr['id']),
@@ -203,7 +225,8 @@ JS, \json_encode(__('userdetails.sure_to_remove_leech_warn'))), 'footer', false)
         $bonusTableHtml = SafeHtml::fromPlainText('');
         if ($canManageBasic && $user['class'] < UserDisplay::currentClass()) {
             $bonusTable = $this->seedBonus->buildBonusTableForUser($user);
-            $bonusTableHtml = $bonusTable['table'] ?? SafeHtml::fromPlainText('');
+            $bonusTableRaw = $bonusTable['table'] ?? null;
+            $bonusTableHtml = $bonusTableRaw instanceof SafeHtml ? $bonusTableRaw : SafeHtml::fromPlainText('');
         }
 
         $hrStatusHtml = SafeHtml::fromPlainText('');
@@ -220,7 +243,7 @@ document.body.addEventListener("click", function (e) {
     var link = e.target
     var box = link.closest("[data-type]")
     var type = box.getAttribute("data-type");
-    var url = link.getAttribute("href") + "&userid={$user['id']}&type=" + type;
+    var url = link.getAttribute("href") + "&userid={$userId}&type=" + type;
     ajax.fetchText(url).then(function (result) {
         box.innerHTML = result
     })
@@ -235,10 +258,11 @@ JS, 'footer', false);
         if ($metas->has($metaKey)) {
             $triggerId = "consume-$metaKey";
             $changeUsernameCards = $metas->get($metaKey);
-            $cardName = $changeUsernameCards->first()->meta_key_text;
+            $firstUsernameCard = $changeUsernameCards !== null ? $changeUsernameCards->first() : null;
+            $cardName = $firstUsernameCard !== null ? $firstUsernameCard->meta_key_text : '';
             $userProps[] = view('components.userdetails.prop', [
                 'name' => $cardName,
-                'detail' => $changeUsernameCards->count(),
+                'detail' => $changeUsernameCards !== null ? $changeUsernameCards->count() : 0,
                 'consumeLabel' => (string) __('userdetails.consume'),
                 'triggerId' => $isOwner ? $triggerId : '',
             ]);
@@ -279,8 +303,9 @@ JS, 'footer', false);
 
         $metaKey = UserMeta::META_KEY_PERSONALIZED_USERNAME;
         if ($metas->has($metaKey)) {
-            $rainbowID = $metas->get($metaKey)->first();
-            if ($rainbowID->isValid()) {
+            $rainbowGroup = $metas->get($metaKey);
+            $rainbowID = $rainbowGroup !== null ? $rainbowGroup->first() : null;
+            if ($rainbowID !== null && $rainbowID->isValid()) {
                 $userProps[] = view('components.userdetails.prop', [
                     'name' => $rainbowID->metaKeyText,
                     'detail' => $rainbowID->getDeadlineText(),
@@ -313,8 +338,8 @@ JS, 'footer', false);
             targetBlockedMe: $targetBlockedMe,
             currentUserIsFriendOfTarget: $currentUserIsFriendOfTarget,
             showPmButton: $showPmButton,
-            countryFlagPic: (string) ($countryRow['flagpic'] ?? ''),
-            countryName: (string) ($countryRow['name'] ?? ''),
+            countryFlagPic: is_scalar($countryRow['flagpic'] ?? null) ? (string) $countryRow['flagpic'] : '',
+            countryName: is_scalar($countryRow['name'] ?? null) ? (string) $countryRow['name'] : '',
             locationInfo: $locationInfo,
             locationInfoHtml: $locationInfoHtml,
             clientSelectHtml: $clientSelectHtml,

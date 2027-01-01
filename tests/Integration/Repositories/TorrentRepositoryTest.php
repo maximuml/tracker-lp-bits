@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\Repositories;
 
 use App\Models\Bookmark;
+use App\Models\Peer;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\TorrentDownloadRepository;
@@ -43,7 +44,7 @@ final class TorrentRepositoryTest extends TestCase
 
     public function test_get_share_ratio_returns_ratio_when_downloaded_positive(): void
     {
-        $peer = new \stdClass;
+        $peer = new Peer;
         $peer->uploaded = 2000;
         $peer->downloaded = 1000;
 
@@ -54,7 +55,7 @@ final class TorrentRepositoryTest extends TestCase
 
     public function test_get_share_ratio_returns_infinity_when_no_download(): void
     {
-        $peer = new \stdClass;
+        $peer = new Peer;
         $peer->uploaded = 1000;
         $peer->downloaded = 0;
 
@@ -65,7 +66,7 @@ final class TorrentRepositoryTest extends TestCase
 
     public function test_get_share_ratio_returns_dashes_when_no_upload_and_no_download(): void
     {
-        $peer = new \stdClass;
+        $peer = new Peer;
         $peer->uploaded = 0;
         $peer->downloaded = 0;
 
@@ -76,7 +77,7 @@ final class TorrentRepositoryTest extends TestCase
 
     public function test_get_share_ratio_truncates_to_three_decimal_places(): void
     {
-        $peer = new \stdClass;
+        $peer = new Peer;
         $peer->uploaded = 1000;
         $peer->downloaded = 3000;
 

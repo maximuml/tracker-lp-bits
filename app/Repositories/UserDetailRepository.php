@@ -51,7 +51,7 @@ class UserDetailRepository
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return array<int, array{peer_id: int, agent: string, ipv4: string, ipv6: string, port: int}>
      */
     public function getPeers(int $userId): array
     {
@@ -60,12 +60,23 @@ class UserDetailRepository
             ->selectRaw('min(peer_id) as peer_id, agent, ipv4, ipv6, port')
             ->groupBy('agent', 'ipv4', 'ipv6', 'port')
             ->get()
-            ->map(fn ($row) => (array) $row)
+            ->map(function (\stdClass $row): array {
+                /** @var array<string, mixed> $r */
+                $r = (array) $row;
+
+                return [
+                    'peer_id' => is_numeric($r['peer_id'] ?? null) ? (int) $r['peer_id'] : 0,
+                    'agent' => is_scalar($r['agent'] ?? null) ? (string) $r['agent'] : '',
+                    'ipv4' => is_scalar($r['ipv4'] ?? null) ? (string) $r['ipv4'] : '',
+                    'ipv6' => is_scalar($r['ipv6'] ?? null) ? (string) $r['ipv6'] : '',
+                    'port' => is_numeric($r['port'] ?? null) ? (int) $r['port'] : 0,
+                ];
+            })
             ->all();
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return array{uploaded: int, downloaded: int}
      */
     public function getTrueTraffic(int $userId): array
     {
@@ -86,7 +97,7 @@ class UserDetailRepository
     }
 
     /**
-     * @return ?array<int|string, mixed>
+     * @return array{id: int, username: string}|null
      */
     public function getWarnedBy(int $warnedBy): ?array
     {

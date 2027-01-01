@@ -39,6 +39,7 @@ class ToolCleanupService
             $allDeleteIds = [];
             $pairUpdates = [];
             foreach ($snatchRes as $snatchRow) {
+                /** @var array{torrentid: int|string, userid: int|string, ids: string} $snatchRow */
                 $snatchRow = (array) $snatchRow;
                 $torrentId = $snatchRow['torrentid'];
                 $userId = $snatchRow['userid'];
@@ -83,6 +84,7 @@ class ToolCleanupService
             $allDeleteIds = [];
             $affectedTorrentIds = [];
             foreach ($results as $row) {
+                /** @var array{torrent: int|string, userid: int|string, ids: string} $row */
                 $row = (array) $row;
                 $torrentId = $row['torrent'];
                 $userId = $row['userid'];

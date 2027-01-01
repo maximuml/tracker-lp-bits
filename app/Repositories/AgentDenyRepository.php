@@ -42,7 +42,7 @@ class AgentDenyRepository extends BaseRepository
      */
     public function update(array $params, $id)
     {
-        $model = AgentDeny::query()->findOrFail((int) $id);
+        $model = AgentDeny::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         /** @var array<string, mixed> $params */
         $model->update($params);
 
@@ -55,7 +55,7 @@ class AgentDenyRepository extends BaseRepository
      */
     public function getDetail($id)
     {
-        $model = AgentDeny::query()->findOrFail((int) $id);
+        $model = AgentDeny::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
 
         return $model;
     }
@@ -66,7 +66,7 @@ class AgentDenyRepository extends BaseRepository
      */
     public function delete($id)
     {
-        $model = AgentDeny::query()->findOrFail((int) $id);
+        $model = AgentDeny::query()->findOrFail(is_numeric($id) ? (int) $id : 0);
         $result = $model->delete();
 
         return $result;

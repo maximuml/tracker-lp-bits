@@ -47,7 +47,8 @@ final class ToptenRepository implements ToptenRepositoryInterface
     {
         ['type' => $type, 'limit' => $limit, 'subtype' => $subtype] = $this->normalize($type, $limit, $subtype);
 
-        $enabledDonation = ((string) Settings::get('main.donation', 'no')) === 'yes';
+        $donationSetting = Settings::get('main.donation', 'no');
+        $enabledDonation = (is_scalar($donationSetting) ? (string) $donationSetting : 'no') === 'yes';
         $dateFounded = SiteConfig::current()->tweak->dateFounded();
 
         $sections = match ($type) {

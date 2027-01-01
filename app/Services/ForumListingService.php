@@ -11,6 +11,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\UserTimeType;
 use App\Repositories\TopicRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -51,12 +52,13 @@ final class ForumListingService
      */
     public function buildViewForum(ActorContext $actor, Request $request, int $topicsperpage, int $postsperpage): TopicListViewModel
     {
-        $forumid = (int) (request()->query('forumid') ?? 0);
+        $forumid = Cast::toInt(request()->query('forumid'));
         PageResponses::assertId($forumid, true);
 
+        /** @var array{minclassread?: int|string, minclasswrite?: int|string, minclasscreate?: int|string, name?: string}|null $row */
         $row = $this->index->getForumRow($forumid);
         if (! $row) {
-            Log::writeWithContext('User '.$actor->username.','.((string) $actor->value('ip', ''))." is trying to visit forum that doesn't exist", 'mod');
+            Log::writeWithContext('User '.$actor->username.','.(Cast::toStr($actor->value('ip')))." is trying to visit forum that doesn't exist", 'mod');
             PageResponses::abort(__('forums.std_forum_error'), __('forums.std_forum_not_found'));
         }
         if (UserDisplay::currentClass() < (int) ($row['minclassread'] ?? 0)) {
@@ -68,7 +70,7 @@ final class ForumListingService
         $searchRaw = request()->query('search') ?? '';
         $search = trim(is_scalar($searchRaw) ? (string) $searchRaw : '');
 
-        $sort = (string) (request()->query('sort') ?? 'lastpostdesc');
+        $sort = Cast::toStr(request()->query('sort') ?? 'lastpostdesc');
         [$sortColumn, $sortDirection] = match ($sort) {
             'firstpostasc' => ['firstpost', 'asc'],
             'firstpostdesc' => ['firstpost', 'desc'],
@@ -92,14 +94,14 @@ final class ForumListingService
 
         $postCounts = [];
         $uncachedTopicIds = [];
-        $topicIds = $topicRows->map(fn ($topic) => (int) $topic->id)->all();
+        $topicIds = $topicRows->map(fn ($topic) => Cast::toInt($topic->id))->all();
         $cachedCounts = $topicIds === []
             ? []
             : ($this->cache?->getMany(array_map(fn ($id) => 'topic_'.$id.'_post_count', $topicIds)) ?? []);
         foreach ($topicIds as $topicid) {
             $cached = $cachedCounts['topic_'.$topicid.'_post_count'] ?? false;
             if ($cached !== false) {
-                $postCounts[$topicid] = (int) $cached;
+                $postCounts[$topicid] = Cast::toInt($cached);
             } else {
                 $uncachedTopicIds[] = $topicid;
             }
@@ -115,7 +117,7 @@ final class ForumListingService
         foreach ($topicRows as $topic) {
             foreach (['lastpost', 'firstpost'] as $col) {
                 if (! empty($topic->{$col})) {
-                    $postIds[] = (int) $topic->{$col};
+                    $postIds[] = Cast::toInt($topic->{$col});
                 }
             }
         }
@@ -132,25 +134,30 @@ final class ForumListingService
         if ($missingPostIds !== []) {
             $fetched = $this->postRepository->findPostArraysByIds($missingPostIds);
             foreach ($missingPostIds as $id) {
-                $row = $fetched[$id] ?? null;
-                $postRows['post_'.$id.'_content'] = $row;
-                $this->cache?->put('post_'.$id.'_content', $row, 7200);
+                $fetchedRow = $fetched[$id] ?? null;
+                $postRows['post_'.$id.'_content'] = $fetchedRow;
+                $this->cache?->put('post_'.$id.'_content', $fetchedRow, 7200);
             }
         }
         $resolvePost = static function (int $postId) use ($postRows): array {
             $row = $postRows['post_'.$postId.'_content'] ?? null;
+            if (! is_array($row)) {
+                return [];
+            }
 
-            return is_array($row) ? $row : [];
+            /** @var array{id?: int|string, userid?: int|string, added?: string, body?: string} */
+            return $row;
         };
 
         UserDisplay::preload(array_values(array_map(
-            static fn ($row) => (int) ($row['userid'] ?? 0),
+            static fn ($row) => Cast::toInt($row['userid'] ?? null),
             array_filter($postRows, 'is_array')
         )));
 
         $ttKeys = [];
         foreach ($postRows as $postRow) {
             if (is_array($postRow)) {
+                /** @var array{body?: string} $postRow */
                 $ttKeys[] = 'fmt_tt_'.md5(self::tooltipText((string) ($postRow['body'] ?? '')));
             }
         }
@@ -172,6 +179,7 @@ final class ForumListingService
         };
 
         foreach ($topicRows as $topic) {
+            /** @var array{id?: int|string, locked?: int|string|bool, hlcolor?: int|string, lastpost?: int|string, firstpost?: int|string, subject?: string, sticky?: int|string, views?: int|string} $topicarr */
             $topicarr = $topic->toArray();
             $topicid = (int) ($topicarr['id'] ?? 0);
             $locked = (bool) ($topicarr['locked'] ?? false);
@@ -234,7 +242,7 @@ final class ForumListingService
                 $state = $locked ? 'locked' : 'read';
             } else {
                 $state = $locked ? 'lockednew' : 'unread';
-                if ($lastpostread != (int) $actor->value('last_catchup', 0)) {
+                if ($lastpostread != Cast::toInt($actor->value('last_catchup'))) {
                     $jumpToPostId = $lastpostread;
                 }
             }
@@ -282,9 +290,9 @@ final class ForumListingService
      */
     public function buildViewUnread(ActorContext $actor): UnreadTopicsViewModel
     {
-        $beforepostid = (int) (request()->query('beforepostid') ?? 0);
+        $beforepostid = Cast::toInt(request()->query('beforepostid'));
         $maxresults = 25;
-        $lastCatchup = (int) $actor->value('last_catchup', 0);
+        $lastCatchup = Cast::toInt($actor->value('last_catchup'));
         $unreadTopics = $this->topicRepository->getUnreadTopics($actor->id, $lastCatchup, $beforepostid ?: null, 100);
 
         $topics = [];
@@ -295,6 +303,7 @@ final class ForumListingService
         $hasMore = false;
 
         foreach ($unreadTopics as $topic) {
+            /** @var array{lastpost?: int|string, id?: int|string, forumid?: int|string, subject?: string, hlcolor?: int|string} $arr */
             $arr = $topic->toArray();
             $topiclastpost = (int) ($arr['lastpost'] ?? 0);
             $topicid = (int) ($arr['id'] ?? 0);
@@ -306,6 +315,7 @@ final class ForumListingService
             }
 
             $forumid = (int) ($arr['forumid'] ?? 0);
+            /** @var array{minclassread?: int|string, name?: string}|null $a */
             $a = $this->index->getForumRow($forumid);
             if ($uc < (int) ($a['minclassread'] ?? 0)) {
                 continue;
@@ -342,7 +352,7 @@ final class ForumListingService
      */
     public function buildSearch(int $topicsperpage): ForumSearchViewModel
     {
-        $keywords = trim((string) (request()->query('keywords') ?? ''));
+        $keywords = trim(Cast::toStr(request()->query('keywords')));
         $keywordsEsc = htmlspecialchars($keywords);
         $searched = $keywords !== '';
         $hits = 0;
@@ -360,9 +370,10 @@ final class ForumListingService
             $pages = (int) max(1, (int) ceil($hits / max(1, (int) $perpage)));
 
             UserDisplay::preload($rows->map(
-                static fn ($post) => (int) (((array) $post)['userid'] ?? 0)
+                static fn ($post) => Cast::toInt(((array) $post)['userid'] ?? null)
             )->all());
             foreach ($rows as $post) {
+                /** @var array{id: int|string, topicid: int|string, subject: string, hlcolor: int|string, forumid: int|string, forumname: string, added: string, userid: int|string} $post */
                 $post = (array) $post;
                 $results[] = new SearchResultRow(
                     postId: (int) $post['id'],

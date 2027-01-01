@@ -5851,10 +5851,10 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Repositories/AgentDenyRepository.php
+			message: '#^Method App\\Repositories\\AnnounceTorrentRepository\:\:findForAnnounce\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/AnnounceTorrentRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -5905,18 +5905,6 @@ parameters:
 			path: app/Repositories/NewsRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RegImageRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\RegImageRepository\:\:findAnswerByHash\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RegImageRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -5932,12 +5920,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
-			path: app/Repositories/TopicModerationRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
 			path: app/Repositories/TopicReadStateRepository.php
 
 		-
@@ -5945,12 +5927,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/Topten/SectionQueries.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/ToptenRepository.php
 
 		-
 			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
@@ -5963,18 +5939,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/UserAccountRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\UsercpRepository\:\:getTableIds\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UsercpRepository.php
-
-		-
-			message: '#^Part \$ability \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UsercpRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

@@ -17,6 +17,7 @@ use App\Models\Category;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\MessageRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\CustomField;
 use App\Support\Locale;
@@ -58,7 +59,7 @@ class UploadService
         if (empty($request->type)) {
             throw new UploadValidationException(Locale::trans('upload.category_unselected', [], null), 'type');
         }
-        $category = $this->repositories->category->findById((int) $request->type);
+        $category = $this->repositories->category->findById(Cast::toInt($request->type));
         if (! $category instanceof Category) {
             throw new UploadValidationException(Locale::trans('upload.invalid_category', [], null), 'type');
         }
@@ -71,7 +72,7 @@ class UploadService
         // The upload form documents the name as optional ("Taken from
         // filename if not specified") — fall back to the torrent's own
         // info.name so an empty field no longer fails the whole upload.
-        $name = trim((string) ($request->name ?? ''));
+        $name = trim(Cast::toStr($request->name ?? ''));
         if ($name === '') {
             $name = trim((string) $dname);
         }
@@ -119,7 +120,7 @@ class UploadService
             'last_action' => $nowStr,
             'info_hash' => $infoHash,
             'cover' => $this->metadataService->getCover($request),
-            'pieces_hash' => sha1($info['pieces']),
+            'pieces_hash' => sha1(Cast::toStr($info['pieces'] ?? null)),
             'cache_stamp' => time(),
             'hr' => $this->metadataService->getHitAndRun($request, $category),
             'pos_state' => $posStateInfo['posState'],
@@ -178,7 +179,7 @@ class UploadService
             // pass the pre-insert info_hash check; the loser hits the
             // unique index inside the transaction. Translate the constraint
             // violation into the friendly duplicate redirect, not a 500.
-            if ($e instanceof QueryException && (int) ($e->errorInfo[1] ?? 0) === 1062) {
+            if ($e instanceof QueryException && Cast::toInt($e->errorInfo[1] ?? null) === 1062) {
                 $winnerId = $this->repositories->torrent->findIdByInfoHash($infoHash);
                 if ($winnerId !== null) {
                     throw new TorrentAlreadyExistsException($winnerId);
@@ -199,6 +200,7 @@ class UploadService
     /** @param  mixed  $torrentId */
     private function sendReward($torrentId): void
     {
+        $torrentId = Cast::toInt($torrentId);
         $user = ActorContext::current()->user;
         if (! $user instanceof User) {
             throw new NexusException('Unauthenticated');
@@ -221,12 +223,13 @@ class UploadService
         if (empty($data)) {
             return;
         }
+        /** @var array<int|string, mixed> $data */
         $this->customField->saveFieldValues($category->mode, $torrentId, $data);
     }
 
     private function handleOffer(Request $request, Torrent $torrent, User $user): void
     {
-        $offerId = (int) $request->offer;
+        $offerId = Cast::toInt($request->offer);
         if ($offerId <= 0) {
             return;
         }

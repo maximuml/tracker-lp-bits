@@ -59,8 +59,7 @@ class UserMeta extends NexusModel
         ];
     }
 
-    /** @return  mixed */
-    public function getMetaKeyTextAttribute()
+    public function getMetaKeyTextAttribute(): string
     {
         return Locale::trans('label.user_meta.meta_keys.'.$this->meta_key, [], null);
     }

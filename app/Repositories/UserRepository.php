@@ -13,6 +13,7 @@ use App\Exceptions\InsufficientPermissionException;
 use App\Http\Resources\UserResource;
 use App\Models\LoginLog;
 use App\Models\User;
+use App\Models\UserMeta;
 use App\Models\UserModifyLog;
 use App\Services\UserStatsService;
 use App\Support\Cache;
@@ -277,7 +278,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @param  mixed  $uid
      * @param  mixed  $metaKeys
      * @param  mixed  $valid
-     * @return mixed
+     * @return \Illuminate\Support\Collection<string, Collection<int, UserMeta>>
      */
     public function listMetas($uid, $metaKeys = [], $valid = true)
     {

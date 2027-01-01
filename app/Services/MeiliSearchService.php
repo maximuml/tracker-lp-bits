@@ -10,6 +10,7 @@ use App\Models\SearchBox;
 use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\UserAccountRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Env;
 use App\Support\Json;
@@ -32,7 +33,7 @@ class MeiliSearchService
         self::SEARCH_AREA_OWNER => ['text' => 'owner'],
     ];
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int, string> */
     private static array $sortFieldMaps = [
         '1' => 'name',
         '3' => 'comments',
@@ -76,7 +77,7 @@ class MeiliSearchService
             $filters[] = 'owner IN ['.implode(',', $searchOwnerIds).']';
         }
         if (! ($user instanceof User)) {
-            $user = $this->userAccountRepository->findOrFailById(intval($user));
+            $user = $this->userAccountRepository->findOrFailById(Cast::toInt($user));
         }
         $filters = array_merge($filters, $this->filterService->getFilters($params, $user));
         $query = $this->getQuery($params);
@@ -112,7 +113,9 @@ class MeiliSearchService
         }
 
         $paginator = Torrent::search($query)->options($options)->paginate($perPage, 'page', $page + 1);
-        $torrents = new Collection($paginator->items());
+        /** @var list<Torrent> $items */
+        $items = $paginator->items();
+        $torrents = new Collection($items);
         $total = $paginator->total();
         Logger::writeWithContext((string) ('search params: '.Json::encode($options).', page: '.($page + 1).", perPage: {$perPage}, total: {$total}"), (string) 'info', (bool) false);
         if ($total > 0) {
@@ -160,7 +163,7 @@ class MeiliSearchService
             'filter' => implode(' AND ', $filters),
         ];
         $result = Torrent::search($query)->options($options)->take($limit)->raw();
-
+        /** @var array{hits?: list<array{id: int|string, name: string}>} $result */
         $torrents = [];
         foreach ($result['hits'] ?? [] as $hit) {
             $torrents[] = [
@@ -197,7 +200,7 @@ class MeiliSearchService
     private function getQuery(array $params): string
     {
         $q = trim(is_scalar($params['search'] ?? '') ? (string) ($params['search'] ?? '') : '');
-        $searchMode = SearchBox::getDefaultSearchMode();
+        $searchMode = Cast::toStr(SearchBox::getDefaultSearchMode());
         if (isset($params['search_mode']) && is_scalar($params['search_mode']) && isset(SearchBox::$searchModes[(string) $params['search_mode']])) {
             $searchMode = (string) $params['search_mode'];
         }
@@ -233,13 +236,15 @@ class MeiliSearchService
             // Use default
             return [];
         }
-        if (isset($params['sort'], self::$sortFieldMaps[$params['sort']]) && isset($params['type']) && in_array($params['type'], ['asc', 'desc'])) {
-            $sortField = self::$sortFieldMaps[$params['sort']];
+        $sortParam = is_scalar($params['sort']) ? (string) $params['sort'] : '';
+        $typeParam = is_scalar($params['type']) ? (string) $params['type'] : '';
+        if (isset(self::$sortFieldMaps[$sortParam]) && in_array($typeParam, ['asc', 'desc'])) {
+            $sortField = self::$sortFieldMaps[$sortParam];
         } else {
             $sortField = 'id';
         }
-        if (isset($params['type']) && in_array($params['type'], ['desc', 'asc'])) {
-            $sortType = $params['type'];
+        if (in_array($typeParam, ['desc', 'asc'])) {
+            $sortType = $typeParam;
         } else {
             $sortType = 'desc';
         }
@@ -248,10 +253,7 @@ class MeiliSearchService
         return ["$sortField:$sortType"];
     }
 
-    /**
-     * @return mixed
-     */
-    private function getPerPage(User $user)
+    private function getPerPage(User $user): int
     {
         if ($user->torrentsperpage) {
             $size = $user->torrentsperpage;

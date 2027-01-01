@@ -8,6 +8,7 @@ use App\Contracts\BonusLedgerServiceInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\BusinessType;
 use App\Services\Bonus\Exchanges\MybonusRedirect;
+use App\Support\Cast;
 use App\Support\Logger;
 use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
@@ -27,8 +28,9 @@ final class TrafficExchangeService
      */
     public function exchangeUpload(ActorContext $actor, array $bonusarray, float $points, string $baseUrl, float $ratiolimitBonus, int $dlamountlimitBonus): RedirectResponse
     {
-        $uploaded = (float) $actor->value('uploaded', 0);
-        $downloaded = (float) $actor->value('downloaded', 0);
+        /** @var array{menge: int|string} $bonusarray */
+        $uploaded = Cast::toFloat($actor->value('uploaded'));
+        $downloaded = Cast::toFloat($actor->value('downloaded'));
         if ($uploaded > $dlamountlimitBonus * 1073741824) {
             $ratio = $downloaded > 0
                 ? $uploaded / $downloaded
@@ -53,8 +55,9 @@ final class TrafficExchangeService
      */
     public function exchangeDownload(ActorContext $actor, array $bonusarray, float $points, string $baseUrl): RedirectResponse
     {
-        $down = (int) $actor->value('downloaded', 0) + (int) $bonusarray['menge'];
-        Logger::writeWithContext(sprintf('user: %s going to use %s bonus to exchange downloaded from %s to %s', $actor->id, $points, $actor->value('downloaded', 0), $down), 'info', false);
+        /** @var array{menge: int|string} $bonusarray */
+        $down = Cast::toInt($actor->value('downloaded')) + (int) $bonusarray['menge'];
+        Logger::writeWithContext(sprintf('user: %s going to use %s bonus to exchange downloaded from %s to %s', $actor->id, $points, Cast::toStr($actor->value('downloaded')), $down), 'info', false);
         $this->ledger->debit($actor->id, $points, BusinessType::EXCHANGE_DOWNLOAD, $points.' Points for downloaded.', [
             'downloaded' => DB::raw(DB::getQueryGrammar()->wrap('downloaded').' + '.(int) $bonusarray['menge']), // @phpstan-ignore argument.type
         ]);

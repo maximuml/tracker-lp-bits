@@ -17,8 +17,10 @@ final class OfferAddBuilder
      */
     public function build(mixed $browsecatmode): array
     {
+        /** @var int|string $browsecatmode */
         $typeOptions = [];
         foreach (Category::listByModeWithContext($browsecatmode) as $row) {
+            /** @var array{id: int|string, name: string} $rowArr */
             $rowArr = (array) $row;
             $typeOptions[] = new OfferCategoryOption((int) $rowArr['id'], (string) $rowArr['name']);
         }

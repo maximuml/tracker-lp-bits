@@ -572,7 +572,7 @@
         },
         {
             "file": "app/Services/Announce/HitAndRunHandler.php",
-            "line": 75,
+            "line": 78,
             "op": "write",
             "family": "var:HitAndRunHandler.php:$hrCacheKey"
         },
@@ -734,13 +734,13 @@
         },
         {
             "file": "app/Services/ForumModerationService.php",
-            "line": 43,
+            "line": 44,
             "op": "invalidate",
             "family": "var:ForumModerationService.php:$key"
         },
         {
             "file": "app/Services/ForumModerationService.php",
-            "line": 276,
+            "line": 277,
             "op": "invalidate",
             "family": "forum_{\u2026}_last_replied_topic_content"
         },

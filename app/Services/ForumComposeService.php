@@ -152,6 +152,7 @@ final class ForumComposeService
                 if ($row === null) {
                     throw ValidationException::withMessages(['id' => __('forums.std_no_forum_id')]);
                 }
+                /** @var array{minclassread?: int|string} $row */
                 // Audit5 N02: compose builders (quote/reply/newtopic/edit) all
                 // resolve through here — enforce the same read rule as
                 // viewtopic so hidden-forum posts cannot be quoted or answered.

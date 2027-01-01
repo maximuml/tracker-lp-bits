@@ -1291,18 +1291,6 @@ parameters:
 			path: app/Filament/Resources/System/AgentAllowResource/Pages/ListAgentAllows.php
 
 		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Filament/Resources/System/AgentAllowResource/Pages/ListAgentAllows.php
-
-		-
-			message: '#^Parameter \#2 \$replace of function __ expects array\<string, bool\|\(Closure\(string\)\: string\)\|float\|int\|string\|null\>, array\{id\: mixed\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Filament/Resources/System/AgentAllowResource/Pages/ListAgentAllows.php
-
-		-
 			message: '#^Cannot call method delete\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -2443,27 +2431,9 @@ parameters:
 			path: app/Http/Controllers/AdminToolsController.php
 
 		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/AgentAllowController.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/AgentAllowController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
-			path: app/Http/Controllers/AgentAllowController.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Http/Controllers/AgentAllowController.php
 
 		-
@@ -5983,60 +5953,6 @@ parameters:
 			path: app/Services/Announce/TrafficAccountant.php
 
 		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Parameter \#1 \$passkey of method App\\Services\\PasskeyUserLookup\:\:find\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Parameter \#1 \$passkey of static method App\\Services\\PasskeyUserLookup\:\:invalidKey\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Parameter \#1 \$passkey of static method App\\Services\\PasskeyUserLookup\:\:userCacheKey\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Parameter \#1 \$redis of method App\\Repositories\\CleanupRepository\:\:recordBatch\(\) expects Redis, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Parameter \#1 \$redis of method App\\Repositories\\RequireSeedTorrentRepository\:\:recordUser\(\) expects Redis, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AnnounceService.php
-
-		-
-			message: '#^Parameter \#1 \$redis of method App\\Repositories\\RequireSeedTorrentRepository\:\:shouldRecordUser\(\) expects Redis, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AnnounceService.php
-
-		-
 			message: '#^Cannot access offset ''driver'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -6401,60 +6317,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Bonus/TrafficExchangeService.php
-
-		-
-			message: '#^Binary operation "\*" between mixed and 0\.6366197723675814 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Binary operation "\*" between mixed and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Binary operation "\-" between mixed and 1 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Binary operation "/" between 0\|float and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Binary operation "/" between float and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Services/BonusCalculator.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 4
-			path: app/Services/BonusCalculator.php
 
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'

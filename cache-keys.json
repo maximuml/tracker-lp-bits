@@ -230,13 +230,13 @@
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 153,
+            "line": 152,
             "op": "write",
             "family": "all_agent_allows"
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 266,
+            "line": 265,
             "op": "write",
             "family": "all_agent_denies"
         },
@@ -584,13 +584,13 @@
         },
         {
             "file": "app/Services/AnnounceService.php",
-            "line": 247,
+            "line": 253,
             "op": "invalidate",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },
         {
             "file": "app/Services/AnnounceService.php",
-            "line": 255,
+            "line": 261,
             "op": "invalidate",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },

@@ -62,7 +62,7 @@ final class UsercpPersonalBuilder implements UsercpPersonalBuilderInterface
         return new UsercpPersonalSection(
             formId: 'form'.Strings::randomCode(6),
             parked: $actor->yes('parked'),
-            acceptpms: UserAcceptPms::tryFrom(Cast::toInt($actor->value('acceptpms', 0)))?->stringValue() ?? 'yes',
+            acceptpms: UserAcceptPms::tryFrom(Cast::toInt($actor->value('acceptpms')))?->stringValue() ?? 'yes',
             deletepms: $actor->yes('deletepms'),
             savepms: $actor->yes('savepms'),
             commentpm: $actor->yes('commentpm'),

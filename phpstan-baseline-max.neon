@@ -5851,10 +5851,10 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
+			message: '#^Method App\\Repositories\\AnnounceTorrentRepository\:\:findForAnnounce\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
+			identifier: return.type
 			count: 1
-			path: app/Repositories/AvpRepository.php
+			path: app/Repositories/AnnounceTorrentRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'

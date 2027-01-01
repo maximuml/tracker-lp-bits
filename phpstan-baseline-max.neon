@@ -5881,24 +5881,6 @@ parameters:
 			path: app/Repositories/AvpRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\BonusCalculationRepository\:\:getTagGrouped\(\) should return array\<int, array\<int, int\>\> but returns array\<array\<int\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/BonusCalculationRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\BonusCalculationRepository\:\:getTorrentRowsForBonusCalculation\(\) should return array\{torrentResult\: array\<int, array\<string, mixed\>\>, sql\: string\} but returns array\{sql\: string, torrentResult\: array\<int, array\>\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/BonusCalculationRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/Repositories/BonusCalculationRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1

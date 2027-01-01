@@ -9,6 +9,7 @@ use App\Repositories\MailboxRepository;
 use App\Repositories\MessageRepository;
 use App\Services\MessagePageService;
 use App\Support\Cache\NexusCache;
+use App\ViewModels\Message\MessageBoxOption;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
@@ -642,7 +643,7 @@ final class MessagePageServiceTest extends TestCase
         $this->seedSettings();
         $this->insertPmBox($userId, 2, 'Work');
 
-        /** @var array{viewmailbox: array{jumpToBoxes: list<\App\ViewModels\Message\MessageBoxOption>}} $data */
+        /** @var array{viewmailbox: array{jumpToBoxes: list<MessageBoxOption>}} $data */
         $data = $this->callBuild(Request::create('/messages.php', 'GET'));
 
         $options = $data['viewmailbox']['jumpToBoxes'];
@@ -667,7 +668,7 @@ final class MessagePageServiceTest extends TestCase
             'unread' => 1,
         ]);
 
-        /** @var array{viewmessage: array{moveBoxes: list<\App\ViewModels\Message\MessageBoxOption>}} $data */
+        /** @var array{viewmessage: array{moveBoxes: list<MessageBoxOption>}} $data */
         $data = $this->callBuild(Request::create('/messages.php', 'GET', [
             'action' => 'viewmessage',
             'id' => $msgId,

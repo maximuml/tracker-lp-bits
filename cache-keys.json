@@ -230,13 +230,13 @@
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 153,
+            "line": 152,
             "op": "write",
             "family": "all_agent_allows"
         },
         {
             "file": "app/Repositories/AgentAllowRepository.php",
-            "line": 266,
+            "line": 265,
             "op": "write",
             "family": "all_agent_denies"
         },
@@ -584,13 +584,13 @@
         },
         {
             "file": "app/Services/AnnounceService.php",
-            "line": 247,
+            "line": 253,
             "op": "invalidate",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },
         {
             "file": "app/Services/AnnounceService.php",
-            "line": 255,
+            "line": 261,
             "op": "invalidate",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },
@@ -860,13 +860,13 @@
         },
         {
             "file": "app/Services/Offer/OfferListBuilder.php",
-            "line": 187,
+            "line": 196,
             "op": "write",
             "family": "offer_{\u2026}_last_comment_content"
         },
         {
             "file": "app/Services/Offer/OfferListBuilder.php",
-            "line": 212,
+            "line": 222,
             "op": "write",
             "family": "fmt_tt_{\u2026}"
         },
@@ -884,7 +884,7 @@
         },
         {
             "file": "app/Services/PollVoteService.php",
-            "line": 73,
+            "line": 75,
             "op": "invalidate",
             "family": "current_poll_content"
         },

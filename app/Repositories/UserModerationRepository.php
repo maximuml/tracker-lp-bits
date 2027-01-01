@@ -47,7 +47,7 @@ class UserModerationRepository extends BaseRepository implements UserModerationR
      */
     public function disableUser(User $operator, $uid, $reason = '')
     {
-        $targetUser = User::query()->findOrFail((int) $uid, ['id', 'enabled', 'username', 'class']);
+        $targetUser = User::query()->findOrFail(is_numeric($uid) ? (int) $uid : 0, ['id', 'enabled', 'username', 'class']);
         if (! $targetUser->enabled) {
             throw new NexusException('Already disabled !');
         }
@@ -69,7 +69,7 @@ class UserModerationRepository extends BaseRepository implements UserModerationR
      */
     public function enableUser(User $operator, $uid, $reason = '')
     {
-        $targetUser = User::query()->findOrFail((int) $uid, ['id', 'enabled', 'username', 'class']);
+        $targetUser = User::query()->findOrFail(is_numeric($uid) ? (int) $uid : 0, ['id', 'enabled', 'username', 'class']);
         if ($targetUser->enabled) {
             throw new NexusException('Already enabled !');
         }
@@ -105,7 +105,7 @@ class UserModerationRepository extends BaseRepository implements UserModerationR
      */
     public function incrementDecrement(User $operator, $uid, $action, $field, $value, $reason = ''): bool
     {
-        $targetUser = User::query()->findOrFail((int) $uid, User::$commonFields);
+        $targetUser = User::query()->findOrFail(is_numeric($uid) ? (int) $uid : 0, User::$commonFields);
         $this->checkPermission($operator, $targetUser);
         $this->comment->incrementDecrement($operator, $targetUser, $action, $field, $value, $reason);
         $this->clearCache($targetUser);
@@ -231,7 +231,7 @@ class UserModerationRepository extends BaseRepository implements UserModerationR
     public function changeClass($operator, $targetUser, $newClass, $reason = '', array $extra = []): bool
     {
         Permission::assertCan(PermissionEnum::USER_CHANGE_CLASS);
-        $newClass = (int) $newClass;
+        $newClass = is_numeric($newClass) ? (int) $newClass : 0;
         $operator = $this->getUser($operator);
         $targetUser = $this->getUser($targetUser);
         if ($operator === null || $targetUser === null) {
@@ -265,7 +265,7 @@ class UserModerationRepository extends BaseRepository implements UserModerationR
             if (! empty($extra['vip_until'])) {
                 $until = Time::tryParse($extra['vip_until']);
                 if ($until === null) {
-                    throw new \InvalidArgumentException("Invalid vip_until: {$extra['vip_until']}");
+                    throw new \InvalidArgumentException('Invalid vip_until: '.(is_scalar($extra['vip_until']) ? (string) $extra['vip_until'] : ''));
                 }
                 $userUpdates['vip_until'] = $until;
             } else {
@@ -311,7 +311,7 @@ class UserModerationRepository extends BaseRepository implements UserModerationR
      */
     public function addTemporaryInvite(?User $operator, int $uid, string $action, int $count, ?int $days, ?string $reason = '')
     {
-        $targetUser = User::query()->findOrFail((int) $uid, User::$commonFields);
+        $targetUser = User::query()->findOrFail($uid, User::$commonFields);
         if ($operator) {
             $this->checkPermission($operator, $targetUser);
         }

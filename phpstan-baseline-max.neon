@@ -5881,24 +5881,6 @@ parameters:
 			path: app/Repositories/AvpRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\BonusCalculationRepository\:\:getTagGrouped\(\) should return array\<int, array\<int, int\>\> but returns array\<array\<int\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/BonusCalculationRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\BonusCalculationRepository\:\:getTorrentRowsForBonusCalculation\(\) should return array\{torrentResult\: array\<int, array\<string, mixed\>\>, sql\: string\} but returns array\{sql\: string, torrentResult\: array\<int, array\>\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/BonusCalculationRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/Repositories/BonusCalculationRepository.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -5947,24 +5929,6 @@ parameters:
 			path: app/Repositories/ForumModRepository.php
 
 		-
-			message: '#^Parameter \#1 \$column of method Illuminate\\Database\\Query\\Builder\:\:where\(\) expects array\<int\|string, mixed\>\|Closure\|Illuminate\\Contracts\\Database\\Query\\Expression\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Repositories/FriendsRepository.php
-
-		-
-			message: '#^Parameter \#1 \$table of static method Illuminate\\Database\\Connection\:\:table\(\) expects Closure\|Illuminate\\Contracts\\Database\\Query\\Expression\|Illuminate\\Database\\Query\\Builder\|string\|UnitEnum, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Repositories/FriendsRepository.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: array.invalidKey
-			count: 1
-			path: app/Repositories/FriendsRepository.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2
@@ -5991,38 +5955,20 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: app/Repositories/MailboxRepository.php
+			count: 5
+			path: app/Repositories/MessageRepository.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Repositories/MailboxRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\MailboxRepository\:\:getMailboxName\(\) should return string\|null but returns mixed\.$#'
+			message: '#^Method App\\Repositories\\MessageRepository\:\:deleteOldSystemMessages\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Repositories/MailboxRepository.php
+			path: app/Repositories/MessageRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\ModerationRepository\:\:findMatchingBans\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
+			message: '#^Method App\\Repositories\\MessageRepository\:\:getUsername\(\) should return string\|null but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Repositories/ModerationRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ModerationRepository\:\:getForumPost\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ModerationRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\ModerationRepository\:\:getReports\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/ModerationRepository.php
+			path: app/Repositories/MessageRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6049,24 +5995,6 @@ parameters:
 			path: app/Repositories/OverforumRepository.php
 
 		-
-			message: '#^Cannot call method orWhere\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/PageLayoutRepository.php
-
-		-
-			message: '#^Cannot call method whereNull\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/PageLayoutRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Repositories/PageLayoutRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -6085,34 +6013,10 @@ parameters:
 			path: app/Repositories/RewardRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\RuleRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RuleRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\RuleRepository\:\:listAllWithLang\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/RuleRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\SiteLogRepository\:\:deleteBefore\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Repositories/SiteLogRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/StaffDirectoryRepository.php
-
-		-
-			message: '#^Parameter \#1 \$rows of method App\\Repositories\\StaffDirectoryRepository\:\:normalizePanelRows\(\) expects array\<int, array\<string, mixed\>\>, array\<int, array\> given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Repositories/StaffDirectoryRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -6169,18 +6073,6 @@ parameters:
 			path: app/Repositories/UserModerationInviteCommand.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Repositories/UserModerationRepository.php
-
-		-
-			message: '#^Part \$extra\[''vip_until''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\UsercpRepository\:\:getTableIds\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6191,18 +6083,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Repositories/UsercpRepository.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 7
-			path: app/Repositories/UsercpSecurityCommand.php
-
-		-
-			message: '#^Method App\\Repositories\\UsercpSecurityCommand\:\:getChallenge\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/UsercpSecurityCommand.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

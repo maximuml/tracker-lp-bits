@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\Cast;
 use App\Support\Decimal;
 
 /**
@@ -19,8 +20,7 @@ final class BonusCalculator
      * result array consumed by callers (SeedBonusJob job,
      * TrackerCalculateSeedBonus command, ClaimRepository).
      *
-     * @param  array<int, array<string, mixed>>  $torrentRows  Rows with
-     *                                                         keys: id, added, size, seeders, last_action, ip.
+     * @param  array<int, array<string, mixed>>  $torrentRows  Rows with keys: id, added, size, seeders, last_action, ip.
      * @param  array<string, mixed>  $settingBonus  The `bonus` setting group.
      * @param  array<int|string, array<int|string, int>>  $tagGrouped
      *                                                                 Map of torrent_id => [tag_id => 1].
@@ -41,12 +41,12 @@ final class BonusCalculator
         ?\Closure $debugLog = null,
     ): array {
         $donortimes_bonus = $settingBonus['donortimes'];
-        $perseeding_bonus = $settingBonus['perseeding'];
-        $maxseeding_bonus = $settingBonus['maxseeding'];
-        $tzero_bonus = $settingBonus['tzero'];
-        $nzero_bonus = $settingBonus['nzero'];
-        $bzero_bonus = $settingBonus['bzero'];
-        $l_bonus = $settingBonus['l'];
+        $perseeding_bonus = Cast::toFloat($settingBonus['perseeding']);
+        $maxseeding_bonus = Cast::toInt($settingBonus['maxseeding']);
+        $tzero_bonus = Cast::toFloat($settingBonus['tzero']);
+        $nzero_bonus = Cast::toFloat($settingBonus['nzero']);
+        $bzero_bonus = Cast::toFloat($settingBonus['bzero']);
+        $l_bonus = Cast::toFloat($settingBonus['l']);
 
         $sqrtof2 = sqrt(2);
         $logofpointone = log(0.1);
@@ -64,6 +64,7 @@ final class BonusCalculator
         $ip_arr = [];
 
         foreach ($torrentRows as $torrent) {
+            /** @var array{id: int|string, added: int|string, size: int|string, seeders: int|string, last_action: int|string, ip?: string} $torrent */
             if ($torrent['last_action'] > $last_action) {
                 $last_action = $torrent['last_action'];
             }

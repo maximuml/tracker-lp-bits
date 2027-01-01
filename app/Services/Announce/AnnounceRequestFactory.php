@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Announce;
 
 use App\DTOs\AnnounceRequestDto;
+use App\Support\Cast;
 use App\Support\Network;
 use App\Support\Network\ClientIpResolver;
 use App\Support\NexusContext;
@@ -49,6 +50,15 @@ final class AnnounceRequestFactory
      */
     public function build(array $params, ?string $userAgent = null): AnnounceRequestDto
     {
+        $params['passkey'] = Cast::toStr($params['passkey'] ?? null);
+        $params['info_hash'] = Cast::toStr($params['info_hash'] ?? null);
+        $params['peer_id'] = Cast::toStr($params['peer_id'] ?? null);
+        $params['port'] = Cast::toInt($params['port'] ?? null);
+        $params['uploaded'] = Cast::toInt($params['uploaded'] ?? null);
+        $params['downloaded'] = Cast::toInt($params['downloaded'] ?? null);
+        $params['left'] = Cast::toInt($params['left'] ?? null);
+        $params['ipv4'] = Cast::toStr($params['ipv4'] ?? null);
+        $params['ipv6'] = Cast::toStr($params['ipv6'] ?? null);
         $passkey = Passkey::fromString($params['passkey']);
         $infoHash = InfoHash::fromBinary($params['info_hash']);
         $peerId = PeerId::fromBinary($params['peer_id']);
@@ -63,7 +73,7 @@ final class AnnounceRequestFactory
             $event = null;
         }
 
-        $numWant = (int) ($params['numwant'] ?? $params['num_want'] ?? 50);
+        $numWant = Cast::toInt($params['numwant'] ?? $params['num_want'] ?? 50);
         if ($numWant < 0) {
             $numWant = 0;
         }

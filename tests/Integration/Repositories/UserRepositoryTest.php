@@ -128,7 +128,9 @@ final class UserRepositoryTest extends TestCase
         $result = $this->repository->listMetas($user->id);
 
         $this->assertTrue($result->has('test_key'));
-        $this->assertCount(1, $result->get('test_key'));
+        $group = $result->get('test_key');
+        $this->assertNotNull($group);
+        $this->assertCount(1, $group);
     }
 
     public function test_list_metas_filters_by_meta_keys(): void

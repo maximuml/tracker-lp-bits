@@ -8,6 +8,7 @@ use App\Contracts\Repositories\ShoutboxRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\ShoutboxType;
+use App\Support\Cast;
 use App\Support\Lock;
 use App\Support\Shoutbox;
 
@@ -75,8 +76,8 @@ final class ShoutboxService
         }
 
         $userId = $actor->id;
-        $msgUserId = (int) ($msg->userid ?? 0);
-        $msgDate = (int) ($msg->date ?? 0);
+        $msgUserId = Cast::toInt($msg->userid ?? null);
+        $msgDate = Cast::toInt($msg->date ?? null);
 
         if ($msgUserId !== $userId && ! $actor->can(PermissionEnum::SB_MANAGE)) {
             return false;
@@ -116,8 +117,8 @@ final class ShoutboxService
             return false;
         }
 
-        $msgUserId = (int) ($msg->userid ?? 0);
-        $msgDate = (int) ($msg->date ?? 0);
+        $msgUserId = Cast::toInt($msg->userid ?? null);
+        $msgDate = Cast::toInt($msg->date ?? null);
 
         if ($msgUserId !== $userId && ! $actor->can(PermissionEnum::SB_MANAGE)) {
             return false;

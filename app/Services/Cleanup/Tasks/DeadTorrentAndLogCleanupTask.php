@@ -56,6 +56,7 @@ final class DeadTorrentAndLogCleanupTask implements CleanupTask
         $res = $this->torrentCleanup->listDeadTorrentsForDeletion($until);
 
         foreach ($res as $torrent) {
+            /** @var array{id: int, name: string, owner: int, uid: int|null} $arr */
             $arr = (array) $torrent;
 
             TorrentOps::deleteTorrents((int) $arr['id']);

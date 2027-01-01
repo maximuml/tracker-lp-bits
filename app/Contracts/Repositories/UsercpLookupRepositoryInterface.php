@@ -26,12 +26,12 @@ interface UsercpLookupRepositoryInterface
     public function getReadTopics(int $userId, int $limit = 5): array;
 
     /**
-     * @return array<int, \stdClass>
+     * @return array<int, object{id: int|string, name: string}>
      */
     public function getCountryOptions(): array;
 
     /**
-     * @return array<int, \stdClass>
+     * @return array<int, object{id: int|string, name: string}>
      */
     public function getBitbucketOptions(): array;
 

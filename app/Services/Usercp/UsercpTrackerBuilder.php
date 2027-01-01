@@ -12,6 +12,7 @@ use App\Enums\UserTheme;
 use App\Enums\UserTimeType;
 use App\Enums\UserTooltip;
 use App\Repositories\StyleRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html;
 use App\Support\Locale;
@@ -34,7 +35,7 @@ final class UsercpTrackerBuilder implements UsercpTrackerBuilderInterface
         $showTooltipSetting = SiteConfig::current()->tweak->enableTooltip();
         $browsecatmode = SiteConfig::current()->main->browseCat(1);
 
-        $notifs = (string) $actor->value('notifs', '');
+        $notifs = Cast::toStr($actor->value('notifs'));
         $specialState = 0;
         for ($i = 7; $i >= 0; $i--) {
             if (str_contains($notifs, "[spstate={$i}]")) {
@@ -45,7 +46,8 @@ final class UsercpTrackerBuilder implements UsercpTrackerBuilderInterface
 
         $categoriesTable = $this->searchCategoryTableFactory->create($browsecatmode, 'yes', '/web/torrents?allsec=1&', '', 3, $notifs, ['section_name' => true]);
 
-        $currentTheme = UserTheme::fromStringSafe(is_string($actor->value('theme', null)) ? $actor->value('theme') : null)->value;
+        $themeValue = $actor->value('theme');
+        $currentTheme = UserTheme::fromStringSafe(is_string($themeValue) ? $themeValue : null)->value;
         $themeOptions = [];
         foreach (UserTheme::cases() as $theme) {
             $themeOptions[$theme->value] = (string) __('usercp.select_theme_'.$theme->value);
@@ -53,6 +55,7 @@ final class UsercpTrackerBuilder implements UsercpTrackerBuilderInterface
 
         $stylesheetOptions = [];
         foreach (StyleRepository::all() as $id => $row) {
+            /** @var array{name?: string} $row */
             $stylesheetOptions[$id] = (string) ($row['name'] ?? $id);
         }
 
@@ -60,6 +63,7 @@ final class UsercpTrackerBuilder implements UsercpTrackerBuilderInterface
         $siteLanguages = [];
         $currentLangId = 0;
         foreach (Locale::languageList('site_lang', true) as $row) {
+            /** @var array{id: int, lang_name: string, site_lang_folder: string} $row */
             $siteLanguages[(int) $row['id']] = (string) $row['lang_name'];
             if ($row['site_lang_folder'] === $currentFolder) {
                 $currentLangId = (int) $row['id'];
@@ -87,24 +91,24 @@ final class UsercpTrackerBuilder implements UsercpTrackerBuilderInterface
             inclbookmarked: $inclbookmarked,
             promotionOptionsHtml: Html::promotionSelection($specialState),
             stylesheetOptions: $stylesheetOptions,
-            currentStylesheet: (int) $actor->value('stylesheet', 0),
+            currentStylesheet: Cast::toInt($actor->value('stylesheet')),
             themeOptions: $themeOptions,
             currentTheme: $currentTheme,
-            fontsize: UserFontsize::tryFrom((int) $actor->value('fontsize', 1))?->stringValue() ?? 'medium',
+            fontsize: UserFontsize::tryFrom(Cast::toInt($actor->value('fontsize', 1)))?->stringValue() ?? 'medium',
             langOptions: $siteLanguages,
             currentLangId: $currentLangId,
-            pmnum: (int) $actor->value('pmnum', 0),
+            pmnum: Cast::toInt($actor->value('pmnum')),
             showShoutbox: SiteConfig::current()->main->showShoutbox(),
-            sbnum: (int) $actor->value('sbnum', 0),
-            sbrefresh: (int) $actor->value('sbrefresh', 0),
+            sbnum: Cast::toInt($actor->value('sbnum')),
+            sbrefresh: Cast::toInt($actor->value('sbrefresh')),
             showdescription: $actor->yes('showdescription'),
             showcomment: $actor->yes('showcomment'),
-            timetype: UserTimeType::tryFrom((int) $actor->value('timetype', 1))?->stringValue() ?? 'timealive',
-            torrentsperpage: (int) $actor->value('torrentsperpage', 0),
-            tooltip: UserTooltip::tryFrom((int) $actor->value('tooltip', 2))?->stringValue() ?? 'off',
+            timetype: UserTimeType::tryFrom(Cast::toInt($actor->value('timetype', 1)))?->stringValue() ?? 'timealive',
+            torrentsperpage: Cast::toInt($actor->value('torrentsperpage')),
+            tooltip: UserTooltip::tryFrom(Cast::toInt($actor->value('tooltip', 2)))?->stringValue() ?? 'off',
             appendsticky: $actor->yes('appendsticky'),
             appendnew: $actor->yes('appendnew'),
-            appendpromotion: UserAppendPromotion::tryFrom((int) $actor->value('appendpromotion', 2))?->stringValue() ?? 'icon',
+            appendpromotion: UserAppendPromotion::tryFrom(Cast::toInt($actor->value('appendpromotion', 2)))?->stringValue() ?? 'icon',
             dlicon: $actor->yes('dlicon'),
             bmicon: $actor->yes('bmicon'),
             showcomnum: $actor->yes('showcomnum'),

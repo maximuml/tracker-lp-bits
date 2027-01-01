@@ -14,8 +14,12 @@ class ForumModRepository extends BaseRepository
     {
         $array = [];
         foreach (DB::table('forummods')->orderBy('forumid')->get(['forumid', 'userid']) as $row) {
+            /** @var array<string, mixed> $row */
             $row = (array) $row;
-            $array[$row['forumid']][] = $row['userid'];
+            if (! is_numeric($row['forumid'] ?? null) || ! is_numeric($row['userid'] ?? null)) {
+                continue;
+            }
+            $array[(int) $row['forumid']][] = (int) $row['userid'];
         }
 
         return $array;

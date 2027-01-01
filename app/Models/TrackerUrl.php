@@ -17,6 +17,7 @@ namespace App\Models;
 use App\Models\Traits\NexusActivityLogTrait;
 use App\Support\Logger;
 use App\Support\RedisGuard;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Redis;
 
 class TrackerUrl extends NexusModel
@@ -72,7 +73,7 @@ class TrackerUrl extends NexusModel
         }
     }
 
-    /** @return  mixed */
+    /** @return  Collection<int, TrackerUrl> */
     public static function listAll()
     {
         return self::query()

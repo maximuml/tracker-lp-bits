@@ -114,10 +114,13 @@ final class TorrentPromotionCleanupTask implements CleanupTask
         $torrents = $this->torrentCleanup->getExpiredGlobalPromotions($dt, $fromState, PromotionTimeType::GLOBAL->value);
 
         if ($torrents->isNotEmpty()) {
-            $this->torrentCleanup->setPromotionStateForIds($torrents->pluck('id')->all(), $targetState);
+            /** @var array<int, int> $promotionIds */
+            $promotionIds = $torrents->pluck('id')->all();
+            $this->torrentCleanup->setPromotionStateForIds($promotionIds, $targetState);
         }
 
         foreach ($torrents as $torrent) {
+            /** @var array{id: int, name: string} $arr */
             $arr = (array) $torrent;
 
             ModelEventPublisher::publish(ModelEvent::TorrentUpdated, (int) $arr['id']);
@@ -135,8 +138,10 @@ final class TorrentPromotionCleanupTask implements CleanupTask
         $torrents = $this->torrentCleanup->listExpiredDeadlinePromotions(PromotionTimeType::DEADLINE->value);
 
         if ($torrents->isNotEmpty()) {
+            /** @var array<int, int> $deadlineIds */
+            $deadlineIds = $torrents->pluck('id')->all();
             $this->torrentCleanup->resetDeadlinePromotions(
-                $torrents->pluck('id')->all(),
+                $deadlineIds,
                 TorrentPromotion::NORMAL->value,
                 PromotionTimeType::GLOBAL->value,
             );

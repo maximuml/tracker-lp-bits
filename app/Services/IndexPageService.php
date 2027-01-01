@@ -8,9 +8,11 @@ use App\Auth\Permission;
 use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Models\Setting;
+use App\Models\User;
 use App\Repositories\IndexRepository;
 use App\Support\AssetAppender;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\CoverThumb;
 use App\Support\Format;
@@ -37,6 +39,7 @@ use App\ViewModels\Index\IndexTopUploaderRow;
 use App\ViewModels\Index\IndexTopUploadersSection;
 use App\ViewModels\IndexPageViewModel;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Prepares section data for the index page, replacing the legacy
@@ -144,7 +147,7 @@ final class IndexPageService
             submitLabel: __('index.sumbit_shout'),
             clearButtonLabel: __('index.submit_clear'),
             showHideTitle: __('index.title_show_or_hide'),
-            refreshSeconds: (int) $actor->value('sbrefresh', 120),
+            refreshSeconds: Cast::toInt($actor->value('sbrefresh', 120)),
         );
     }
 
@@ -157,7 +160,7 @@ final class IndexPageService
         }
 
         $posts = $this->indexRepository->getLatestForumPosts(5, (int) UserDisplay::currentClass());
-        UserDisplay::preload(collect($posts)->map(fn ($p) => (int) ($p['userpost'] ?? 0))->all());
+        UserDisplay::preload(collect($posts)->map(fn ($p) => Cast::toInt($p['userpost'] ?? null))->all());
 
         return new IndexForumPostsSection(
             show: count($posts) > 0,
@@ -183,7 +186,7 @@ final class IndexPageService
         $cacheTtl = 120;
         $html = $this->cache->get($cacheKey);
 
-        if ($html === false || $html === null || $html === '') {
+        if (! is_string($html) || $html === '') {
             $torrents = $this->indexRepository->getLatestTorrents(12);
             if ($torrents->isNotEmpty()) {
                 UserDisplay::preload($torrents->map(fn ($t) => (int) $t->owner)->all());
@@ -234,12 +237,14 @@ final class IndexPageService
 
         $recentUploaders = $this->indexRepository->getTopUploaders(10, 30);
 
-        $buildRows = function ($uploaders): array {
+        /** @param Collection<int, User> $uploaders */
+        $buildRows = function (Collection $uploaders): array {
             $rows = [];
             foreach ($uploaders as $ranking => $uploader) {
+                /** @var User $uploader */
                 $rows[] = new IndexTopUploaderRow(
                     username: UserDisplay::username($uploader->id),
-                    count: (int) $uploader->count,
+                    count: Cast::toInt($uploader->getAttribute('count')),
                     rank: $ranking + 1,
                 );
             }
@@ -300,15 +305,15 @@ final class IndexPageService
             if ($row === false) {
                 continue;
             }
-            $ratio = Ratio::userRatioNumeric((float) $row['uploaded'], (float) $row['downloaded']);
+            $ratio = Ratio::userRatioNumeric(Cast::toFloat($row['uploaded'] ?? null), Cast::toFloat($row['downloaded'] ?? null));
             $cards[(int) $uid] = new IndexTodayUserCard(
-                username: (string) $row['username'],
-                classLabel: UserClass::name((int) $row['class'], false, false, true),
+                username: Cast::toStr($row['username'] ?? null),
+                classLabel: UserClass::name(Cast::toInt($row['class'] ?? null), false, false, true),
                 ratio: number_format((float) $ratio, 3),
-                uploaded: Format::size((float) $row['uploaded']),
-                downloaded: Format::size((float) $row['downloaded']),
-                lastSeen: Carbon::parse($row['last_access'])->format('H:i'),
-                avatar: Url::rootRelative((string) ($row['avatar'] ?? '')),
+                uploaded: Format::size(Cast::toFloat($row['uploaded'] ?? null)),
+                downloaded: Format::size(Cast::toFloat($row['downloaded'] ?? null)),
+                lastSeen: Carbon::parse(Cast::toStr($row['last_access'] ?? null))->format('H:i'),
+                avatar: Url::rootRelative(Cast::toStr($row['avatar'] ?? null)),
             );
         }
         $maxusers = SiteConfig::current()->main->maxUsers();
@@ -357,7 +362,7 @@ final class IndexPageService
                 new IndexClassStatRow(UserClass::name(UC_ULTIMATE_USER, false, false, true), number_format($classStats[UC_ULTIMATE_USER])),
             ],
             todayUsers: new IndexTodayUsers(
-                count: (int) ($todayUsers['count'] ?? 0),
+                count: $todayUsers['count'],
                 cards: $cards,
             ),
             labels: [

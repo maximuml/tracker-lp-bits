@@ -85,7 +85,7 @@ class IndexRepository
      * Users active in the last 24h for the index "Active users today" panel.
      * Strong-privacy (anonymous) and disabled accounts are never listed.
      *
-     * @return array{count: int, ids: array<int>}
+     * @return array{count: int, ids: list<int>}
      */
     public function getTodayActiveUsers(int $limit = 300): array
     {
@@ -97,7 +97,7 @@ class IndexRepository
                 ->where('enabled', true)
                 ->where('privacy', '!=', UserPrivacy::STRONG->value);
 
-            $ids = array_map(
+            $ids = array_values(array_map(
                 fn (mixed $v): int => is_numeric($v) ? (int) $v : 0,
                 (clone $query)
                     ->orderByDesc('class')
@@ -105,13 +105,13 @@ class IndexRepository
                     ->limit($limit)
                     ->pluck('id')
                     ->all()
-            );
+            ));
 
             return ['count' => (int) (clone $query)->count(), 'ids' => $ids];
         });
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return array{registered: int, unverified: int, totalonlinetoday: int, totalonlineweek: int, vip: int, donated: int, warned: int, disabled: int, registered_male: int, registered_female: int} */
     public function getUserStats(): array
     {
         return Cache::remember($this->cacheKey('user_stats', []), 60, function () {
@@ -141,7 +141,7 @@ class IndexRepository
         return $updated;
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return array{torrents: int, dead: int, seeders: int, leechers: int, peers: int, ratio: int, activewebusernow: int, activetrackerusernow: int, totaltorrentssize: int, totaluploaded: int, totaldownloaded: int, totaldata: int} */
     public function getTorrentStats(): array
     {
         return Cache::remember($this->cacheKey('torrent_stats', []), 60, function () {
@@ -155,7 +155,7 @@ class IndexRepository
                 'seeders' => $seeders,
                 'leechers' => $leechers,
                 'peers' => $seeders + $leechers,
-                'ratio' => $leechers == 0 ? 0 : round($seeders / $leechers * 100),
+                'ratio' => $leechers == 0 ? 0 : (int) round($seeders / $leechers * 100),
                 'activewebusernow' => User::where('last_access', '>=', $cutoffQuarterHour)->count(),
                 'activetrackerusernow' => Peer::distinct()->count('userid'),
                 'totaltorrentssize' => (int) Torrent::sum('size'),
@@ -166,7 +166,7 @@ class IndexRepository
         });
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return array<int, int> */
     public function getClassStats(): array
     {
         return Cache::remember($this->cacheKey('class_stats', []), 60, function () {

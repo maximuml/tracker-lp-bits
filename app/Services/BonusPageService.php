@@ -12,6 +12,7 @@ use App\Models\BonusLogs;
 use App\Models\HitAndRun;
 use App\Models\User;
 use App\Repositories\BonusCalculationRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -102,7 +103,7 @@ final class BonusPageService
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{points: float, art: string, menge: int, name: string|ViewContract, description: string|ViewContract, giftTax?: array{charges: SafeHtml|ViewContract, amounts: string, rest: string}|null}>
      */
     public function buildBonusArray(): array
     {
@@ -188,7 +189,7 @@ final class BonusPageService
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{points: float, art: string, menge: int, name: string|ViewContract, description: string|ViewContract}
      */
     private function bonusItem(float $points, string $art, int $menge, string|ViewContract $name, string|ViewContract $description): array
     {
@@ -214,7 +215,7 @@ final class BonusPageService
                 'post' => __('mybonus.text_success_vip_two'),
             ])->render(),
             'vipfalse' => view('components.my.sections.b-msg', ['pre' => '', 'b' => __('mybonus.text_error_bang'), 'post' => __('mybonus.text_no_permission')])->render(),
-            'title' => view('components.my.sections.b-msg', ['pre' => __('mybonus.text_success_custom_title'), 'b' => (string) $actor->value('title', ''), 'post' => '!'])->render(),
+            'title' => view('components.my.sections.b-msg', ['pre' => __('mybonus.text_success_custom_title'), 'b' => Cast::toStr($actor->value('title', '')), 'post' => '!'])->render(),
             'transfer' => view('components.my.sections.b-msg', ['pre' => __('mybonus.text_success_gift'), 'b' => __('mybonus.text_karma'), 'post' => __('mybonus.text_karma_well')])->render(),
             'charity' => __('mybonus.text_success_charity'),
             'cancel_hr' => __('mybonus.text_success_cancel_hr'),
@@ -227,7 +228,7 @@ final class BonusPageService
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $allBonus
+     * @param  array<int, array{points: float, art: string, menge: int, name: string|ViewContract, description: string|ViewContract, giftTax?: array{charges: SafeHtml|ViewContract, amounts: string, rest: string}|null}>  $allBonus
      */
     private function buildShop(array $allBonus, ActorContext $actor, string $bonus, string $msg, string $lockText): BonusShopViewModel
     {
@@ -351,9 +352,9 @@ final class BonusPageService
             return $this->tradeButton('mybonus.submit_exchange', false);
         }
         if ($art === 'traffic') {
-            $downloaded = (float) $actor->value('downloaded', 0);
+            $downloaded = Cast::toFloat($actor->value('downloaded', 0));
             if ($downloaded > 0) {
-                $uploaded = (float) $actor->value('uploaded', 0);
+                $uploaded = Cast::toFloat($actor->value('uploaded', 0));
                 if ($uploaded > $dlamountlimitBonus * 1073741824) {
                     $ratio = $uploaded / $downloaded;
                 } else {
@@ -412,7 +413,13 @@ final class BonusPageService
         $bzeroBonus = SiteConfig::current()->bonus->bZero();
 
         $seedBonusResult = $this->seedBonus->calculateForUser($actor->id, null);
+        $seedBonusResult['seed_bonus'] = Cast::toFloat($seedBonusResult['seed_bonus'] ?? null);
+        $seedBonusResult['A'] = Cast::toFloat($seedBonusResult['A'] ?? null);
         $bonusTableResult = $this->seedBonus->buildBonusTableForUser($actor->toLegacyArray(), $seedBonusResult, ['table_style' => 'width: 50%']);
+        $bonusTableResult['official_addition_factor'] = Cast::toStr($bonusTableResult['official_addition_factor'] ?? null);
+        $bonusTableResult['harem_addition_factor'] = Cast::toStr($bonusTableResult['harem_addition_factor'] ?? null);
+        /** @var SafeHtml $summaryTable */
+        $summaryTable = $bonusTableResult['table'];
 
         $percent = $seedBonusResult['seed_bonus'] * 100 / ($bzeroBonus + $perseedingBonus * $maxseedingBonus);
         $loadpic = self::progressClass($percent);
@@ -436,7 +443,7 @@ final class BonusPageService
             userId: $actor->id,
             officialAdditionFactor: $bonusTableResult['has_official_addition'] ? (string) $bonusTableResult['official_addition_factor'] : null,
             haremAdditionFactor: $bonusTableResult['has_harem_addition'] ? (string) $bonusTableResult['harem_addition_factor'] : null,
-            summaryTable: $bonusTableResult['table'],
+            summaryTable: $summaryTable,
             uploadtorrentBonus: (float) SiteConfig::current()->bonus->uploadTorrent(),
             starttopicBonus: SiteConfig::current()->bonus->startTopic(),
             makepostBonus: SiteConfig::current()->bonus->makePost(),

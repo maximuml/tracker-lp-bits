@@ -79,7 +79,7 @@ class SearchBox extends NexusModel
 
     const SEARCH_MODE_EXACT = '2';
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int|string, array{text: string}> */
     public static array $searchModes = [
         self::SEARCH_MODE_AND => ['text' => 'and'],
         self::SEARCH_MODE_EXACT => ['text' => 'exact'],
@@ -310,6 +310,7 @@ class SearchBox extends NexusModel
     }
 
     /** @return  array<int|string, mixed> */
+    /** @return list<int> */
     public static function listAllSectionId(): array
     {
         return [self::getBrowseMode()];

@@ -5959,18 +5959,6 @@ parameters:
 			path: app/Repositories/NewsRepository.php
 
 		-
-			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforums\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OverforumRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforumsList\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OverforumRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1

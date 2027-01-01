@@ -5785,24 +5785,6 @@ parameters:
 			path: app/Services/Announce/CheaterDetector.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Services/Announce/HitAndRunHandler.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/Announce/HitAndRunHandler.php
-
-		-
-			message: '#^Part \$snatchInfo\[''downloaded''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/Services/Announce/HitAndRunHandler.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 23
@@ -5833,24 +5815,6 @@ parameters:
 			path: app/Services/Announce/PeerLimitGuard.php
 
 		-
-			message: '#^Cannot call method del\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Announce/RateLimiter.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/Announce/RateLimiter.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/Announce/RateLimiter.php
-
-		-
 			message: '#^Binary operation "\.\=" between mixed and string results in an error\.$#'
 			identifier: assignOp.invalid
 			count: 1
@@ -5873,18 +5837,6 @@ parameters:
 			identifier: cast.string
 			count: 2
 			path: app/Services/Announce/ResponseBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 7
-			path: app/Services/Announce/TrafficAccountant.php
-
-		-
-			message: '#^Method App\\Services\\Announce\\TrafficAccountant\:\:lockRowsForUpdate\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Announce/TrafficAccountant.php
 
 		-
 			message: '#^Cannot access offset ''driver'' on mixed\.$#'

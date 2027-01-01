@@ -35,6 +35,7 @@ final class RateLimiter
             return new RateLimitResult(false);
         }
 
+        /** @var \Redis|null $redis */
         $redis = RedisGuard::attempt(static fn () => Redis::connection()->client());
         if ($redis === null) {
             return new RateLimitResult(false);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Logger;
 use Carbon\Carbon;
@@ -24,6 +25,7 @@ class BackupTransferService
      */
     public function transfer($filename, $result_code, $setting = null): array
     {
+        $filename = Cast::toStr($filename);
         if ($result_code != 0) {
             throw new \RuntimeException("file: $filename backup fail!");
         }
@@ -31,7 +33,7 @@ class BackupTransferService
         if (empty($setting)) {
             $setting = SiteConfig::current()->backup->toArray();
         }
-
+        /** @var array<int|string, mixed> $setting */
         $saveResult = $this->saveToFtp($setting, $filename);
         Logger::writeWithContext((string) "[BACKUP_FTP]: {$saveResult}", (string) 'info', (bool) false);
         $result['ftp'] = $saveResult;
@@ -53,12 +55,14 @@ class BackupTransferService
      */
     private function saveToFtp(array $setting, $filename): bool|string
     {
+        /** @var array<string, string> $setting */
         if ($setting['via_ftp'] !== 'yes') {
             Logger::writeWithContext((string) ("via_ftp !== 'yes', via_ftp: ".($setting['via_ftp'] ?? '')), (string) 'info', (bool) false);
 
             return false;
         }
         $config = config('filesystems.disks.ftp');
+        /** @var array<string, mixed> $config */
         if (empty($config)) {
             Logger::writeWithContext((string) 'No ftp config.', (string) 'info', (bool) false);
 
@@ -83,12 +87,14 @@ class BackupTransferService
      */
     public function saveToSftp(array $setting, $filename): bool|string
     {
+        /** @var array<string, string> $setting */
         if ($setting['via_sftp'] !== 'yes') {
             Logger::writeWithContext((string) ("via_sftp !== 'yes', via_sftp: ".($setting['via_sftp'] ?? '')), (string) 'info', (bool) false);
 
             return false;
         }
         $config = config('filesystems.disks.sftp');
+        /** @var array<string, mixed> $config */
         if (empty($config)) {
             Logger::writeWithContext((string) 'No sftp config.', (string) 'info', (bool) false);
 
@@ -116,12 +122,14 @@ class BackupTransferService
      */
     public function saveToGdrive(array $setting, $filename): bool|string
     {
+        /** @var array<string, string> $setting */
+        $filename = Cast::toStr($filename);
         if (($setting['via_gdrive'] ?? 'no') !== 'yes') {
             Logger::writeWithContext((string) ("via_gdrive !== 'yes', via_gdrive: ".($setting['via_gdrive'] ?? '')), (string) 'info', (bool) false);
 
             return false;
         }
-        $credentialsPath = (string) config('backup.gdrive_credentials', '');
+        $credentialsPath = Cast::toStr(config('backup.gdrive_credentials', ''));
         if ($credentialsPath === '' || ! is_file($credentialsPath)) {
             Logger::writeWithContext((string) 'No gdrive credentials file.', (string) 'info', (bool) false);
 
@@ -130,7 +138,7 @@ class BackupTransferService
         try {
             $accessToken = $this->gdriveAccessToken($credentialsPath);
             $metadata = ['name' => basename($filename)];
-            $folderId = (string) config('backup.gdrive_folder_id', '');
+            $folderId = Cast::toStr(config('backup.gdrive_folder_id', ''));
             if ($folderId !== '') {
                 $metadata['parents'] = [$folderId];
             }
@@ -164,6 +172,7 @@ class BackupTransferService
      */
     private function gdriveAccessToken(string $credentialsPath): string
     {
+        /** @var array{client_email?: string, private_key?: string, token_uri?: string} $credentials */
         $credentials = json_decode((string) file_get_contents($credentialsPath), true, 512, JSON_THROW_ON_ERROR);
         foreach (['client_email', 'private_key', 'token_uri'] as $key) {
             if (empty($credentials[$key]) || ! is_string($credentials[$key])) {
@@ -182,6 +191,7 @@ class BackupTransferService
         if (! openssl_sign("{$header}.{$claims}", $signature, $credentials['private_key'], OPENSSL_ALGO_SHA256)) {
             throw new \RuntimeException('GDrive JWT signing failed');
         }
+        /** @var string $signature */
         $assertion = "{$header}.{$claims}.".$this->base64UrlEncode($signature);
         $response = Http::asForm()->post($credentials['token_uri'], [
             'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
@@ -205,6 +215,7 @@ class BackupTransferService
      */
     private function doTransfer(FilesystemAdapter $remoteFilesystem, $filename): bool|string
     {
+        $filename = Cast::toStr($filename);
         $localAdapter = new LocalFilesystemAdapter('/');
         $localFilesystem = new Filesystem($localAdapter);
         $start = Carbon::now();

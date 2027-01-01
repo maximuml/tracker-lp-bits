@@ -6181,12 +6181,6 @@ parameters:
 			path: app/Repositories/UserAccountRepository.php
 
 		-
-			message: '#^Part \$deleted \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationInviteCommand.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4

@@ -7105,36 +7105,6 @@ parameters:
 			path: app/Services/MeiliSearchFilterService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 7
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\MessageRepository\:\:deleteMultipleMessages\(\) expects array\<int\>, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\MessageRepository\:\:markAsRead\(\) expects array\<int\>\|int, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Repositories\\MessageRepository\:\:moveMessages\(\) expects array\<int\>\|int, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/MessageMailboxService.php
-
-		-
 			message: '#^Binary operation "\." between ''&unread\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1

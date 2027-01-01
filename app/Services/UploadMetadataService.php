@@ -19,6 +19,7 @@ use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\TorrentRepository;
 use App\Repositories\TorrentUploadRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Description;
 use App\Support\Locale;
@@ -56,12 +57,14 @@ class UploadMetadataService
 
         $sectionResource = new SearchBoxResource($section);
         $sectionData = $sectionResource->response()->getData(true);
-        $sectionInfo = $sectionData['data'];
-        $categories = array_column($sectionInfo['categories'], 'id');
+        /** @var array{categories?: array<int, array<string, mixed>>, sub_categories?: array<int, array<string, mixed>>, tags?: array<int, array<string, mixed>>} $sectionInfo */
+        $sectionInfo = is_array($sectionData) && isset($sectionData['data']) && is_array($sectionData['data']) ? $sectionData['data'] : [];
+        $categories = array_column($sectionInfo['categories'] ?? [], 'id');
         if (! in_array($category->id, $categories)) {
             throw new UploadValidationException(Locale::trans('upload.invalid_category', [], null), 'type');
         }
-        $subCategoryInfo = array_column($sectionInfo['sub_categories'], null, 'field');
+        /** @var array<string, array{data: array<int, array<string, mixed>>, label: string}> $subCategoryInfo */
+        $subCategoryInfo = array_column($sectionInfo['sub_categories'] ?? [], null, 'field');
         $subCategories = [];
         foreach (SearchBox::$taxonomies as $name => $info) {
             $value = $this->getSubCategoryValue($request, (string) $name, $category->mode);
@@ -75,9 +78,9 @@ class UploadMetadataService
         }
 
         $tags = $this->getTags($request, $category->mode);
-        $allTags = array_column($sectionInfo['tags'], 'name', 'id');
+        $allTags = array_column($sectionInfo['tags'] ?? [], 'name', 'id');
         foreach ($tags as $tag) {
-            if (! isset($allTags[$tag])) {
+            if (! isset($allTags[Cast::toInt($tag)])) {
                 throw new UploadValidationException(Locale::trans('upload.invalid_tag', ['tag' => $tag], null), 'tags');
             }
         }
@@ -87,7 +90,7 @@ class UploadMetadataService
 
     public function getCover(Request $request): string
     {
-        $descr = $request->descr ?? '';
+        $descr = Cast::toStr($request->input('descr', ''));
         if (empty($descr)) {
             return '';
         }
@@ -125,7 +128,7 @@ class UploadMetadataService
         if (! is_numeric($hr)) {
             $hr = $request->input('hr', 0);
         }
-        $hr = (int) $hr;
+        $hr = Cast::toInt($hr);
         if ($hr > 0 && ! Permission::canSetTorrentHitAndRun()) {
             throw new UploadValidationException(Locale::trans('upload.no_permission_to_set_torrent_hr', [], null), 'hr');
         }
@@ -141,8 +144,9 @@ class UploadMetadataService
      */
     public function getPosStateInfo(Request $request): array
     {
-        $posState = $request->pos_state ?: TorrentPosState::NONE->value;
-        $posStateUntil = $request->pos_state_until ?: null;
+        $posState = Cast::toStr($request->input('pos_state')) ?: TorrentPosState::NONE->value;
+        $posStateUntilInput = Cast::toStr($request->input('pos_state_until'));
+        $posStateUntil = $posStateUntilInput ?: null;
         if ($posState !== TorrentPosState::NONE->value) {
             if (! Permission::canSetTorrentPosState()) {
                 throw new UploadValidationException('upload.no_permission_to_set_torrent_pos_state', 'pos_state');
@@ -187,7 +191,7 @@ class UploadMetadataService
         }
 
         if ($section->isSectionBrowse()) {
-            $offerId = (int) $request->offer;
+            $offerId = Cast::toInt($request->input('offer'));
             if ($offerId > 0 && SiteConfig::current()->main->showOffer() && $this->torrentUploadRepository->isAllowedOffer($offerId, $user->id)) {
                 return true;
             }
@@ -228,14 +232,14 @@ class UploadMetadataService
         if ($request->has("tags.{$mode}")) {
             $tags = $request->input("tags.{$mode}", []);
 
-            return is_array($tags) ? $tags : [];
+            return is_array($tags) ? array_values($tags) : [];
         }
 
-        $tags = $request->tags ?: [];
-        if (! is_array($tags)) {
-            $tags = explode(',', $tags);
+        $tagsRaw = $request->input('tags') ?: [];
+        if (is_array($tagsRaw)) {
+            return array_values($tagsRaw);
         }
 
-        return $tags;
+        return explode(',', Cast::toStr($tagsRaw));
     }
 }

@@ -24,16 +24,19 @@ class TorrentUploadRepository
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return list<int>
      */
     public function getOfferVoterIds(int $offerId, int $uploaderId): array
     {
-        return DB::table('offervotes')
+        /** @var list<int> $ids */
+        $ids = DB::table('offervotes')
             ->where('offerid', $offerId)
             ->where('userid', '!=', $uploaderId)
             ->where('vote', 'yeah')
             ->pluck('userid')
             ->all();
+
+        return $ids;
     }
 
     public function finalizeOffer(int $offerId, int $uploaderId): void

@@ -90,4 +90,28 @@ final class MeiliSearchFilterServiceTest extends TestCase
             $this->service()->getFilters(['audiocodec3' => '1'], $this->user()),
         );
     }
+
+    public function test_spstate_not_applied_when_global_special_state_absent(): void
+    {
+        $filters = $this->service()->getFilters(['spstate' => '2'], $this->user());
+        $this->assertNotContains('sp_state = 2', $filters);
+    }
+
+    public function test_spstate_applied_when_global_special_state_matches(): void
+    {
+        $filters = $this->service()->getFilters(['spstate' => '2', 'global_special_state' => '2'], $this->user());
+        $this->assertContains('sp_state = 2', $filters);
+    }
+
+    public function test_spstate_applied_when_global_special_state_is_only_mode(): void
+    {
+        $filters = $this->service()->getFilters(['spstate' => '2', 'global_special_state' => '1'], $this->user());
+        $this->assertContains('sp_state = 2', $filters);
+    }
+
+    public function test_spstate_not_applied_when_global_special_state_differs(): void
+    {
+        $filters = $this->service()->getFilters(['spstate' => '2', 'global_special_state' => '3'], $this->user());
+        $this->assertNotContains('sp_state = 2', $filters);
+    }
 }

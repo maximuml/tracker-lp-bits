@@ -9,6 +9,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\UserPrivacy;
 use App\Repositories\UserPasskeyRepository;
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\TwoFactorAuthHelper;
@@ -39,7 +40,7 @@ final class UsercpSecurityBuilder implements UsercpSecurityBuilderInterface
             // secret the member already scanned — regenerating it here
             // would silently invalidate their authenticator entry.
             $req = request();
-            $secret = $req->hasSession() ? (string) $req->session()->getOldInput('two_step_secret', '') : '';
+            $secret = $req->hasSession() ? Cast::toStr($req->session()->getOldInput('two_step_secret', '')) : '';
             if ($secret === '') {
                 $secret = TwoFactorAuthHelper::createSecret();
             }
@@ -48,7 +49,7 @@ final class UsercpSecurityBuilder implements UsercpSecurityBuilderInterface
             $qrCodeUrl = TwoFactorAuthHelper::qrCodeUrl($label, $secret);
         }
 
-        $currentPrivacy = UserPrivacy::tryFrom((int) $actor->value('privacy', 1)) ?? UserPrivacy::NORMAL;
+        $currentPrivacy = UserPrivacy::tryFrom(Cast::toInt($actor->value('privacy', 1))) ?? UserPrivacy::NORMAL;
 
         // For the confirm step, capture the posted values to re-render as hidden fields
         $confirmHidden = [];
@@ -105,9 +106,9 @@ final class UsercpSecurityBuilder implements UsercpSecurityBuilderInterface
             showEmailChange: $showEmailChange,
             twoStep: new TwoStepState($hasSecret, $secret, $qrCodeUrl),
             privacy: $currentPrivacy->stringValue(),
-            email: (string) $actor->value('email', ''),
+            email: Cast::toStr($actor->value('email', '')),
             passkeys: $isConfirm ? [] : $this->buildPasskeyItems($actor->id),
-            cspNonce: (string) request()->attributes->get('csp_nonce', ''),
+            cspNonce: Cast::toStr(request()->attributes->get('csp_nonce', '')),
             confirmHtml: SafeHtml::fromPlainText(''),
         );
     }
@@ -127,6 +128,7 @@ final class UsercpSecurityBuilder implements UsercpSecurityBuilderInterface
 
         $items = [];
         foreach ($passkeys as $passkey) {
+            /** @var array{icon_dark?: string, name?: string}|null $meta */
             $meta = $aaguids[$passkey->getAaguidFormatted()] ?? null;
             $items[] = new PasskeyItem(
                 credentialId: (string) $passkey->credential_id,

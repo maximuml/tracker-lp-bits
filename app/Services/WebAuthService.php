@@ -15,6 +15,7 @@ use App\Services\Captcha\Exceptions\CaptchaValidationException;
 use App\Support\AuthCookie;
 use App\Support\Cache;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Network;
 use App\Support\PasswordHasher;
@@ -142,8 +143,8 @@ class WebAuthService
     {
         $this->assertNotBanned($ip);
 
-        $username = trim((string) ($data['username'] ?? ''));
-        $password = (string) ($data['password'] ?? '');
+        $username = trim(Cast::toStr($data['username'] ?? null));
+        $password = Cast::toStr($data['password'] ?? null);
 
         if ($username === '' || $password === '') {
             $this->recordFailedAttempt($ip);
@@ -182,7 +183,7 @@ class WebAuthService
         }
 
         if (! empty($user->two_step_secret)) {
-            $code = (string) ($data['two_step_code'] ?? '');
+            $code = Cast::toStr($data['two_step_code'] ?? null);
             if ($code === '' || ! TwoFactorAuthHelper::verifyCode($user->two_step_secret, $code)) {
                 $this->recordFailedAttempt($ip);
                 throw new AuthenticationException($code === '' ? 'Require two-step code.' : 'Invalid two-step code.');
@@ -228,8 +229,8 @@ class WebAuthService
     private function verifyCaptcha(array $data): void
     {
         $payload = [
-            'imagehash' => (string) ($data['imagehash'] ?? ''),
-            'imagestring' => (string) ($data['imagestring'] ?? ''),
+            'imagehash' => Cast::toStr($data['imagehash'] ?? null),
+            'imagestring' => Cast::toStr($data['imagestring'] ?? null),
             'request' => $data,
         ];
 

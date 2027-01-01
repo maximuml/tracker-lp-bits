@@ -14,6 +14,7 @@ use App\Models\Torrent;
 use App\Repositories\AnnounceTorrentRepository;
 use App\Repositories\TorrentPurchaseRepository;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Logger;
 use App\Support\RedisGuard;
@@ -56,10 +57,15 @@ final class TorrentGate
 
         if ($torrent === false) {
             Logger::writeWithContext((string) ('[TORRENT NOT EXISTS] info_hash: '.$infoHashHex), (string) 'info', (bool) false);
-            RedisGuard::attempt(static fn () => Redis::connection()->client()->set('torrent_not_exists:'.$ctx->infoHashBinary(), TIMENOW, ['ex' => 24 * 3600]));
+            RedisGuard::attempt(static function () use ($ctx): void {
+                /** @var \Redis $redisClient */
+                $redisClient = Redis::connection()->client();
+                $redisClient->set('torrent_not_exists:'.$ctx->infoHashBinary(), TIMENOW, ['ex' => 24 * 3600]);
+            });
             throw TrackerException::failure('torrent not registered with this tracker');
         }
 
+        /** @var array{size: int|string, banned: int|string|bool, approval_status: int|string, price?: int|string, owner?: int|string} $torrent */
         $ctx = $ctx->withTorrent($torrent);
 
         if ($torrent['banned'] && ! $this->permissionChecker->userCan(PermissionEnum::TORRENT_VIEW_BANNED->value, false, $ctx->userId())) {
@@ -92,8 +98,8 @@ final class TorrentGate
         // legitimate buyers through via hasBuySuccess.
         if ($ctx->user->seedbonus === null
             || ! isset($ctx->torrent['price'])
-            || (int) $ctx->torrent['price'] <= 0
-            || (int) $ctx->torrent['owner'] == $ctx->userId()
+            || Cast::toInt($ctx->torrent['price']) <= 0
+            || Cast::toInt($ctx->torrent['owner']) == $ctx->userId()
             || ! SiteConfig::current()->torrent->paidTorrentEnabled()
         ) {
             return;

@@ -48,7 +48,11 @@ class ScrapeService
         $user = $this->passkeyUserLookup->find($passkey);
 
         if (empty($user)) {
-            RedisGuard::attempt(static fn () => Redis::connection()->client()->set(PasskeyUserLookup::invalidKey($passkey), TIMENOW, ['ex' => 24 * 3600]));
+            RedisGuard::attempt(static function () use ($passkey): void {
+                /** @var \Redis $redisClient */
+                $redisClient = Redis::connection()->client();
+                $redisClient->set(PasskeyUserLookup::invalidKey($passkey), TIMENOW, ['ex' => 24 * 3600]);
+            });
             throw TrackerException::failure('Invalid passkey! Re-download the .torrent from '.SiteConfig::current()->basic->baseUrl());
         }
 

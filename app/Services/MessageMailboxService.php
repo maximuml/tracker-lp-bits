@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Repositories\MailboxRepository;
 use App\Repositories\MessageRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,10 +35,9 @@ final class MessageMailboxService
         }
         $userId = (int) $user->id;
 
-        $pmId = (int) $request->input('id', 0);
-        $pmBox = (int) $request->input('box', 0);
-        /** @var array<int, mixed> $pmMessages */
-        $pmMessages = (array) $request->input('messages', []);
+        $pmId = Cast::toInt($request->input('id'));
+        $pmBox = Cast::toInt($request->input('box'));
+        $pmMessages = array_map(fn ($v) => Cast::toInt($v), (array) $request->input('messages', []));
 
         if ($request->has('markread')) {
             if ($pmId > 0) {
@@ -99,7 +99,7 @@ final class MessageMailboxService
         }
         $userId = (int) $user->id;
 
-        $action2 = (string) $request->input('action2', '');
+        $action2 = Cast::toStr($request->input('action2', ''));
 
         if ($action2 === 'add') {
             $this->mailboxRepository->addMailboxes($userId, [
@@ -131,9 +131,9 @@ final class MessageMailboxService
                 }
                 $newValue = trim((string) $value);
                 if ($newValue !== '' && $newValue !== $pmBox->name) {
-                    $this->mailboxRepository->updateMailbox($userId, (int) $pmBox->id, $newValue);
+                    $this->mailboxRepository->updateMailbox($userId, Cast::toInt($pmBox->id), $newValue);
                 } elseif ($newValue === '') {
-                    $this->mailboxRepository->deleteMailbox($userId, (int) $pmBox->id, (int) $pmBox->boxnumber);
+                    $this->mailboxRepository->deleteMailbox($userId, Cast::toInt($pmBox->id), Cast::toInt($pmBox->boxnumber));
                     $deletedAny = true;
                 }
             }
@@ -157,7 +157,7 @@ final class MessageMailboxService
         }
         $userId = (int) $user->id;
 
-        $pmId = (int) $request->input('id', 0);
+        $pmId = Cast::toInt($request->input('id'));
         $message = $this->messageRepository->deleteSingleMessage($pmId, $userId);
         if (! $message) {
             throw ValidationException::withMessages(['id' => __('messages.std_no_message_id')]);
@@ -165,6 +165,6 @@ final class MessageMailboxService
         Cache::clearInboxCount($userId);
         Cache::forgetWithLocales('user_'.$userId.'_outbox_count');
 
-        return redirect('/web/messages?action=viewmailbox&id='.(int) ($message['location'] ?? 0));
+        return redirect('/web/messages?action=viewmailbox&id='.Cast::toInt($message['location'] ?? null));
     }
 }

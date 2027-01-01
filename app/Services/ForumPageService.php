@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\ForumIndexServiceInterface;
 use App\DTOs\Auth\ActorContext;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\ViewModels\ForumPageViewModel;
 use Illuminate\Http\Request;
@@ -42,11 +43,11 @@ final class ForumPageService
         $userId = $actor->id;
 
         $mainConfig = SiteConfig::current()->main;
-        $postsperpage = (int) ($this->actor->value('postsperpage', 0));
+        $postsperpage = Cast::toInt($this->actor->value('postsperpage'));
         if (! $postsperpage) {
             $postsperpage = $mainConfig->forumPostsPerPage(10);
         }
-        $topicsperpage = (int) ($this->actor->value('topicsperpage', 0));
+        $topicsperpage = Cast::toInt($this->actor->value('topicsperpage'));
         if (! $topicsperpage) {
             $topicsperpage = $mainConfig->forumTopicsPerPage(20);
         }

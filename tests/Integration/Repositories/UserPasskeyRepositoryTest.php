@@ -78,7 +78,9 @@ final class UserPasskeyRepositoryTest extends TestCase
         $result = $this->repository->getList($this->userId);
 
         $this->assertCount(1, $result);
-        $this->assertSame('cred1', $result[0]->credential_id);
+        $firstPasskey = $result[0];
+        $this->assertNotNull($firstPasskey);
+        $this->assertSame('cred1', $firstPasskey->credential_id);
     }
 
     public function test_delete_removes_passkey_by_credential_id(): void
@@ -109,7 +111,9 @@ final class UserPasskeyRepositoryTest extends TestCase
 
         $remaining = $this->repository->getList($this->userId);
         $this->assertCount(1, $remaining);
-        $this->assertSame('cred2', $remaining[0]->credential_id);
+        $remainingPasskey = $remaining[0];
+        $this->assertNotNull($remainingPasskey);
+        $this->assertSame('cred2', $remainingPasskey->credential_id);
     }
 
     public function test_delete_does_not_affect_other_users(): void
@@ -132,7 +136,9 @@ final class UserPasskeyRepositoryTest extends TestCase
         $result = $this->repository->getList($this->userId);
 
         $this->assertCount(1, $result);
-        $this->assertSame('aabbccdd-1122-3344-eeff-556677889900', $result[0]->getAaguidFormatted());
+        $firstPasskey = $result[0];
+        $this->assertNotNull($firstPasskey);
+        $this->assertSame('aabbccdd-1122-3344-eeff-556677889900', $firstPasskey->getAaguidFormatted());
     }
 
     public function test_get_aaguids_returns_decoded_map(): void

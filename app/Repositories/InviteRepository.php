@@ -9,6 +9,7 @@ use App\Enums\UserStatus;
 use App\Models\Invite;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +35,7 @@ class InviteRepository
             // but the column is tinyint since the enum conversion — passing the
             // text through matched pending accounts for BOTH filter values.
             $status = $filters['status'];
-            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe((string) $status)->value);
+            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe(is_scalar($status) ? (string) $status : '')->value);
         }
         if (isset($filters['enabled']) && $filters['enabled'] !== '') {
             $query->where('u.enabled', $filters['enabled'] === 'yes');
@@ -55,7 +56,7 @@ class InviteRepository
 
         if (isset($filters['status']) && $filters['status'] !== '') {
             $status = $filters['status'];
-            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe((string) $status)->value);
+            $query->where('u.status', is_numeric($status) ? (int) $status : UserStatus::fromStringSafe(is_scalar($status) ? (string) $status : '')->value);
         }
         if (isset($filters['enabled']) && $filters['enabled'] !== '') {
             $query->where('u.enabled', $filters['enabled'] === 'yes');
@@ -111,7 +112,7 @@ class InviteRepository
     }
 
     /**
-     * @param  array<string>  $columns
+     * @param  list<string>  $columns
      */
     public function findValidByHash(string $hash, array $columns = ['*']): ?Invite
     {
@@ -183,18 +184,20 @@ class InviteRepository
 
     public function deleteExpiredCodes(string $invitedBefore, string $expiredBefore): int
     {
-        return Invite::query()
-            ->where(function ($query) use ($invitedBefore): void {
+        $deleted = Invite::query()
+            ->where(function (Builder $query) use ($invitedBefore): void {
                 $query->where('time_invited', '<', $invitedBefore)
                     ->whereNotNull('time_invited')
                     ->where('invitee', '!=', '');
             })
-            ->orWhere(function ($query) use ($expiredBefore): void {
+            ->orWhere(function (Builder $query) use ($expiredBefore): void {
                 $query->where('invitee', '')
                     ->whereNotNull('expired_at')
                     ->where('expired_at', '<', $expiredBefore);
             })
             ->delete();
+
+        return is_int($deleted) ? $deleted : 0;
     }
 
     /**

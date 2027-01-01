@@ -19,7 +19,10 @@ class OverforumRepository extends BaseRepository
         return DB::table('overforums')
             ->orderBy('sort')
             ->get(['id', 'name'])
-            ->map(fn ($r) => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all();
     }
 
@@ -37,7 +40,10 @@ class OverforumRepository extends BaseRepository
         return DB::table('overforums')
             ->orderBy('sort')
             ->get()
-            ->map(fn ($r) => (array) $r)
+            ->map(function (\stdClass $r): array {
+                /** @var array<string, mixed> */
+                return (array) $r;
+            })
             ->all();
     }
 

@@ -5869,18 +5869,6 @@ parameters:
 			path: app/Repositories/AvpRepository.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Repositories/BookmarkRepository.php
-
-		-
-			message: '#^Part \$torrentId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/BookmarkRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -5893,46 +5881,22 @@ parameters:
 			path: app/Repositories/CustomFieldRepository.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Repositories/InviteRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\InviteRepository\:\:deleteExpiredCodes\(\) should return int but returns mixed\.$#'
+			message: '#^Method App\\Repositories\\ForumModRepository\:\:getModeratorArray\(\) should return array\<int, array\<int\>\> but returns array\<list\>\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Repositories/InviteRepository.php
+			path: app/Repositories/ForumModRepository.php
 
 		-
-			message: '#^Parameter \#1 \$columns of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Invite\>\:\:first\(\) expects array\<int, Illuminate\\Contracts\\Database\\Query\\Expression\|string\>\|Illuminate\\Contracts\\Database\\Query\\Expression\|string, array\<string\> given\.$#'
-			identifier: argument.type
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
 			count: 1
-			path: app/Repositories/InviteRepository.php
+			path: app/Repositories/ForumModRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\LocationRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Repositories/LocationRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/Repositories/MessageRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\MessageRepository\:\:deleteOldSystemMessages\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/MessageRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\MessageRepository\:\:getUsername\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/MessageRepository.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -5945,18 +5909,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/NewsRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforums\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OverforumRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\OverforumRepository\:\:getOverforumsList\(\) should return array\<int, array\<string, mixed\>\> but returns array\<int, array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/OverforumRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\RegImageRepository\:\:deleteByHash\(\) should return int but returns mixed\.$#'
@@ -6017,12 +5969,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/UserAccountRepository.php
-
-		-
-			message: '#^Part \$deleted \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Repositories/UserModerationInviteCommand.php
 
 		-
 			message: '#^Method App\\Repositories\\UsercpRepository\:\:getTableIds\(\) should return array\<int, int\> but returns array\<mixed\>\.$#'

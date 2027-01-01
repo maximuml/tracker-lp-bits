@@ -5926,12 +5926,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
-			path: app/Repositories/TopicModerationRepository.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
 			path: app/Repositories/TopicReadStateRepository.php
 
 		-

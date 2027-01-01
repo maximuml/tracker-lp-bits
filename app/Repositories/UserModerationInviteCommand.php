@@ -81,6 +81,7 @@ final class UserModerationInviteCommand
                     throw new \RuntimeException("Not enough usable temporary invites to debit: {$ids->count()} < {$count}");
                 }
                 $deleted = Invite::query()->whereIn('id', $ids)->delete();
+                $deleted = is_int($deleted) ? $deleted : 0;
                 if ($deleted !== $count) {
                     throw new \RuntimeException("Temporary invite debit affected {$deleted} rows != {$count}");
                 }

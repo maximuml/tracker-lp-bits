@@ -5851,12 +5851,6 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Method App\\Repositories\\CountryRepository\:\:findById\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Repositories/CountryRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\CustomFieldRepository\:\:deleteValuesForTorrent\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1

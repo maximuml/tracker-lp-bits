@@ -7777,42 +7777,6 @@ parameters:
 			path: app/Services/UploadMetadataService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Parameter \#1 \$string of function sha1 expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Parameter \#1 \$uid of static method App\\Support\\Locale\:\:userLocale\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Parameter \#3 \$data of method App\\Support\\CustomField\:\:saveFieldValues\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/UploadService.php
-
-		-
-			message: '#^Part \$torrentId \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/Services/UploadService.php
-
-		-
 			message: '#^Binary operation "\+\=" between \(float\|int\) and mixed results in an error\.$#'
 			identifier: assignOp.invalid
 			count: 2

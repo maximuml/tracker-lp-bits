@@ -5893,18 +5893,6 @@ parameters:
 			path: app/Repositories/CustomFieldRepository.php
 
 		-
-			message: '#^Cannot access offset ''redis_version'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Repositories/DashboardRepository.php
-
-		-
-			message: '#^Cannot call method info\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Repositories/DashboardRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\ForumModRepository\:\:getModeratorArray\(\) should return array\<int, array\<int\>\> but returns array\<list\>\.$#'
 			identifier: return.type
 			count: 1

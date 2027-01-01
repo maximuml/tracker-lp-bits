@@ -5851,12 +5851,6 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Repositories/AgentDenyRepository.php
-
-		-
 			message: '#^Method App\\Repositories\\AnnounceTorrentRepository\:\:findForAnnounce\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
 			identifier: return.type
 			count: 1

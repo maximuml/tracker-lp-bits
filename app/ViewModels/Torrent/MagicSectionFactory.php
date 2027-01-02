@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewModels\Torrent;
 
+use App\Support\Cast;
 use App\Support\UserDisplay;
 
 /**
@@ -22,13 +23,14 @@ final class MagicSectionFactory
      */
     public function build(int $id, array $currentUser, bool $isOwner, array $magicInfo, array $bonusOptions): MagicSection
     {
-        $bonusHas = (float) ($currentUser['seedbonus'] ?? 0);
-        $lowBonus = ! $isOwner && (int) $bonusHas < (int) ($bonusOptions[0] ?? 0);
+        /** @var array{whether_have_give_value: int|string, add_value: int|string, sum_value: int|string, count_user_number: int|string, givers: array<int, object{userid: int|string}>} $magicInfo */
+        $bonusHas = Cast::toFloat($currentUser['seedbonus'] ?? null);
+        $lowBonus = ! $isOwner && (int) $bonusHas < Cast::toInt($bonusOptions[0] ?? null);
 
         $options = [];
         if (! $isOwner && ! $lowBonus) {
             foreach ($bonusOptions as $eachTemp) {
-                $eachTemp = (int) $eachTemp;
+                $eachTemp = Cast::toInt($eachTemp);
                 if ($eachTemp > 0 && $eachTemp <= $bonusHas) {
                     $options[] = $eachTemp;
                 }
@@ -64,11 +66,11 @@ final class MagicSectionFactory
             options: $options,
             disabledValue: $disabledValue,
             givenLabel: (string) __('details.span_description_have_given'),
-            sumValue: (int) $magicInfo['sum_value'],
-            countUserNumber: (int) $magicInfo['count_user_number'],
+            sumValue: Cast::toInt($magicInfo['sum_value']),
+            countUserNumber: Cast::toInt($magicInfo['count_user_number']),
             visibleGivers: array_slice($givers, 0, self::MAGIC_VISIBLE_GIVERS),
             hiddenGivers: array_slice($givers, self::MAGIC_VISIBLE_GIVERS),
-            currentUser: UserDisplay::username((int) ($currentUser['id'] ?? 0), false, true, true, false, false, true),
+            currentUser: UserDisplay::username(Cast::toInt($currentUser['id'] ?? null), false, true, true, false, false, true),
             newestRecordText: (string) __('details.magic_newest_record'),
             sumGivePre: $sumGivePre,
             sumGivePost: $sumGivePost,

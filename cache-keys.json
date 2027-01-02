@@ -1202,13 +1202,13 @@
         },
         {
             "file": "app/ViewModels/Index/IndexPollsSectionFactory.php",
-            "line": 38,
+            "line": 39,
             "op": "write",
             "family": "current_poll_content"
         },
         {
             "file": "app/ViewModels/Index/IndexPollsSectionFactory.php",
-            "line": 79,
+            "line": 81,
             "op": "write",
             "family": "current_poll_result_"
         },

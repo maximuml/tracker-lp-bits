@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewModels\Torrent;
 
+use App\Support\Cast;
 use App\Support\UserDisplay;
 
 /**
@@ -19,8 +20,9 @@ final class ThanksSectionFactory
      */
     public function build(int $id, array $currentUser, array $thanksInfo): ThanksSection
     {
+        /** @var array{has_thanked: bool|int|string, thanks: array<int, object{userid: int|string}>, count: int|string} $thanksInfo */
         $hasThanked = (bool) $thanksInfo['has_thanked'];
-        $currentUserHtml = UserDisplay::username((int) ($currentUser['id'] ?? 0), false, true, true, false, false, true);
+        $currentUserHtml = UserDisplay::username(Cast::toInt($currentUser['id'] ?? null), false, true, true, false, false, true);
 
         $thanksUserIds = [];
         foreach ($thanksInfo['thanks'] as $t) {
@@ -29,7 +31,7 @@ final class ThanksSectionFactory
         UserDisplay::preload($thanksUserIds);
         $thanksBy = [];
         foreach ($thanksInfo['thanks'] as $t) {
-            if ((int) $t->userid !== (int) $currentUser['id']) {
+            if ((int) $t->userid !== Cast::toInt($currentUser['id'] ?? null)) {
                 $thanksBy[] = UserDisplay::username((int) $t->userid, false, true, true, false, false, true);
             }
         }

@@ -10,6 +10,7 @@ use App\Repositories\LogRepository;
 use App\Repositories\UserAccountRepository;
 use App\Repositories\UserCleanupRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ final class CheaterDetector
         int $torrentId,
         string $dt,
     ): void {
-        if ($self === null || (int) ($self['announcetime'] ?? 0) <= 10) {
+        if ($self === null || Cast::toInt($self['announcetime'] ?? null) <= 10) {
             return;
         }
 
@@ -49,7 +50,7 @@ final class CheaterDetector
             return;
         }
 
-        $this->doCheaterCheck($upthis, $downthis, (int) $torrent['seeders'], (int) $torrent['leechers'], $cheaterdetSecurity, $self, $user, $torrentId, $dt);
+        $this->doCheaterCheck($upthis, $downthis, Cast::toInt($torrent['seeders'] ?? null), Cast::toInt($torrent['leechers'] ?? null), $cheaterdetSecurity, $self, $user, $torrentId, $dt);
     }
 
     /**
@@ -66,7 +67,7 @@ final class CheaterDetector
         int $torrentId,
         string $time,
     ): void {
-        $upspeed = $uploaded > 0 ? $uploaded / $self['announcetime'] : 0;
+        $upspeed = $uploaded > 0 ? $uploaded / Cast::toInt($self['announcetime'] ?? null) : 0;
         $mustBeCheaterSpeed = (int) SiteConfig::current()->system->maximumUploadSpeed(8000) * 1024 * 1024 / 8;
         $mayBeCheaterSpeed = $mustBeCheaterSpeed / 2;
 

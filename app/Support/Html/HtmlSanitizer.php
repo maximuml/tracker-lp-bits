@@ -222,6 +222,7 @@ final class HtmlSanitizer
         $allowedAttrs = self::ALLOWED_ATTRIBUTES[$tag] ?? [];
 
         foreach ($element->getAttributeNames() as $name) {
+            /** @var string $name */
             $lower = strtolower($name);
             $value = (string) $element->getAttribute($name);
 

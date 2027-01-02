@@ -11,6 +11,7 @@ use App\Enums\BusinessType;
 use App\Enums\Permission\PermissionEnum;
 use App\Services\Bonus\Exchanges\MybonusRedirect;
 use App\Services\BonusPurchaseService;
+use App\Support\Cast;
 use App\Support\PageResponses;
 use App\Support\UserClass;
 use App\Support\UserDisplay;
@@ -52,7 +53,7 @@ final class PerkExchangeService
             PageResponses::abort(__('mybonus.std_sorry'), UserClass::name($buyinviteClass, false, false, true).(__('mybonus.text_plus_only')), false, false);
         }
         $this->ledger->debit($actor->id, $points, BusinessType::EXCHANGE_INVITE, $points.' Points for invites.', [
-            'invites' => DB::raw(DB::getQueryGrammar()->wrap('invites').' + '.(int) $bonusarray['menge']), // @phpstan-ignore argument.type
+            'invites' => DB::raw(DB::getQueryGrammar()->wrap('invites').' + '.Cast::toInt($bonusarray['menge'] ?? null)), // @phpstan-ignore argument.type
         ]);
 
         return MybonusRedirect::to($baseUrl, 'invite');
@@ -76,7 +77,7 @@ final class PerkExchangeService
         if (mb_strlen($title) > self::MAX_TITLE_LENGTH) {
             throw ValidationException::withMessages(['title' => __('validation.max.string', ['attribute' => 'title', 'max' => self::MAX_TITLE_LENGTH])]);
         }
-        $this->ledger->debit($actor->id, $points, BusinessType::CUSTOM_TITLE, $points.' Points for custom title. Old title is '.htmlspecialchars(trim((string) $actor->value('title', '')))." and new title is {$title}.", ['title' => $title]);
+        $this->ledger->debit($actor->id, $points, BusinessType::CUSTOM_TITLE, $points.' Points for custom title. Old title is '.htmlspecialchars(trim(Cast::toStr($actor->value('title', ''))))." and new title is {$title}.", ['title' => $title]);
 
         return MybonusRedirect::to($baseUrl, 'title');
     }

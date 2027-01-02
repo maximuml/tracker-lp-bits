@@ -36,6 +36,7 @@ final class HttpMetricsCollector implements MetricsCollector
         try {
             $redis = Redis::connection();
             $statuses = (array) $redis->smembers('metrics:http_statuses');
+            /** @var array<int, string> $statuses */
             sort($statuses);
             foreach ($statuses as $status) {
                 $count = $redis->get("metrics:http_requests:{$status}");
@@ -90,6 +91,7 @@ final class HttpMetricsCollector implements MetricsCollector
         try {
             $redis = Redis::connection();
             $actions = (array) $redis->smembers('metrics:legacy_ajax_actions');
+            /** @var array<int, string> $actions */
             sort($actions);
             foreach ($actions as $action) {
                 $count = $redis->get("metrics:legacy_ajax:{$action}");
@@ -114,6 +116,7 @@ final class HttpMetricsCollector implements MetricsCollector
         try {
             $redis = Redis::connection();
             $keys = (array) $redis->smembers('metrics:legacy_shim_keys');
+            /** @var array<int, string> $keys */
             sort($keys);
             foreach ($keys as $key) {
                 $count = $redis->get("metrics:legacy_shim:{$key}");

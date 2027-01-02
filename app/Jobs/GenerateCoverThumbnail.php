@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Support\Cast;
 use App\Support\ImageLimits;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -142,13 +143,14 @@ class GenerateCoverThumbnail implements ShouldQueue
         // For hostnames, resolve DNS and check all returned IPs.
         $records = @dns_get_record($host, DNS_A | DNS_AAAA);
         if ($records !== false) {
+            /** @var string|null $first */
             $first = null;
             foreach ($records as $record) {
                 $type = $record['type'] ?? '';
                 if ($type === 'A') {
-                    $ip = $record['ip'] ?? '';
+                    $ip = Cast::toStr($record['ip'] ?? '');
                 } elseif ($type === 'AAAA') {
-                    $ip = $record['ipv6'] ?? '';
+                    $ip = Cast::toStr($record['ipv6'] ?? '');
                 } else {
                     continue;
                 }

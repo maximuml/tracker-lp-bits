@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Attachment;
 
 use App\Contracts\Repositories\AttachmentRepositoryInterface;
+use App\Support\Cast;
 use App\Support\Config\AttachmentConfig;
 use App\Support\Config\SiteConfig;
 use App\Support\UserDisplay;
@@ -46,7 +47,7 @@ class AttachmentService
     {
         $userid = $this->userid;
         $row = UserDisplay::row($userid);
-        $this->class = (int) ($row['class'] ?? 0);
+        $this->class = Cast::toInt($row['class'] ?? 0);
     }
 
     public function set_count_so_far(): void

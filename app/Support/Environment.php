@@ -51,7 +51,7 @@ final class Environment
                 throw new \InvalidArgumentException('Failed to parse artisan command');
             }
             $escapedCommand = implode(' ', array_map('escapeshellarg', $tokens));
-            $commandString = escapeshellarg($phpPath).' '.escapeshellarg($webRoot.'/artisan').' '.$escapedCommand;
+            $commandString = escapeshellarg(Cast::toStr($phpPath)).' '.escapeshellarg($webRoot.'/artisan').' '.$escapedCommand;
         } else {
             $commandString = escapeshellcmd($commandString);
         }

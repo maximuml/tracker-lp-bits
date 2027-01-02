@@ -601,6 +601,24 @@ parameters:
 			path: app/DTOs/Usercp/TrackerSettingsDto.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Parameter \#1 \$errors of static method App\\Http\\Responses\\ProblemDetails\:\:validation\(\) expects array\<string, array\<int, string\>\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
@@ -2665,168 +2683,6 @@ parameters:
 			path: app/Http/Responses/ProblemDetails.php
 
 		-
-			message: '#^Method App\\Jobs\\GenerateCoverThumbnail\:\:resolveAllowedIp\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Jobs/GenerateCoverThumbnail.php
-
-		-
-			message: '#^Parameter \#1 \$ip of static method App\\Jobs\\GenerateCoverThumbnail\:\:isPublicIp\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/GenerateCoverThumbnail.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/GenerateTemporaryInvite.php
-
-		-
-			message: '#^Binary operation "\*" between mixed and float results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "\*" between mixed and float\<5\.0E\-324, max\> results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "\+" between mixed and \(float\|int\) results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "\+\=" between mixed and float results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 3
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "\+\=" between mixed and mixed results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "/" between mixed and float\<0\.0, 3600\.0\>\|int\<1, 3600\> results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 3
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#1 \$uid of method App\\Services\\SeedBonusService\:\:calculateForUser\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#1 \$uid of method App\\Services\\SeedBonusService\:\:haremAddition\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method App\\Repositories\\UserStatRepository\:\:addSeedAccumulators\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#7 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$all_bonus \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$idStr \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$seedBonusResult\[''official_bonus''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$uid \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/UpdateTorrentSeedersEtc.php
-
-		-
-			message: '#^Part \$idStr \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/UpdateTorrentSeedersEtc.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Jobs/UpdateUserSeedingLeechingTime.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/UpdateUserSeedingLeechingTime.php
-
-		-
-			message: '#^Part \$idStr \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/UpdateUserSeedingLeechingTime.php
-
-		-
 			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3085,112 +2941,136 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Api.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/AssetAppender.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Attachment/AttachmentService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/Config/AuthorityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/BackupConfig.php
-
-		-
-			message: '#^Cannot access offset ''enabled'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Config/CaptchaConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/Config/SecurityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/SmtpConfig.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Config/SystemConfig.php
-
-		-
-			message: '#^Method App\\Support\\Country\:\:row\(\) should return array\<string, mixed\>\|null but returns mixed\.$#'
+			message: '#^Method App\\Repositories\\Topten\\SectionQueries\:\:toArray\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Support/Country.php
+			path: app/Repositories/Topten/SectionQueries.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/DestructiveEnvironmentGuard.php
-
-		-
-			message: '#^Parameter \#1 \$arg of function escapeshellarg expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Support/Environment.php
+			path: app/Repositories/TorrentSearch/SortingBuilder.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
-			path: app/Support/Html/Tag.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Metrics/Collectors/AppInfoCollector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 1
-			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
+			path: app/Utils/ApiQueryBuilder.php
 
 		-
-			message: '#^Cannot call method publish\(\) on mixed\.$#'
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Utils/MsgAlert.php
+
+		-
+			message: '#^Cannot call method lRange\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
-			path: app/Support/ModelEventPublisher.php
+			path: app/Utils/MsgAlert.php
 
 		-
-			message: '#^Cannot access offset decimal\-int\-string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
+			message: '#^Cannot call method lRem\(\) on mixed\.$#'
+			identifier: method.nonObject
 			count: 1
-			path: app/Support/Smilies.php
+			path: app/Utils/MsgAlert.php
 
 		-
-			message: '#^Method App\\Support\\Smilies\:\:pathFor\(\) should return string\|null but returns mixed\.$#'
+			message: '#^Cannot call method rPush\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Utils/MsgAlert.php
+
+		-
+			message: '#^Method App\\Utils\\MsgAlert\:\:pendingAlerts\(\) should return list\<array\{url\: string, text\: string, color\: string\}\> but returns list\<array\{url\: mixed, text\: mixed, color\: mixed\}\>\.$#'
 			identifier: return.type
 			count: 1
-			path: app/Support/Smilies.php
+			path: app/Utils/MsgAlert.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Utils/MsgAlert.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: app/Utils/MsgAlert.php
+
+		-
+			message: '#^Property App\\Utils\\MsgAlert\:\:\$alerts \(array\<string, array\<string, mixed\>\>\) does not accept array\<array\<mixed, mixed\>\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Utils/MsgAlert.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Cannot access offset ''name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Cannot call method lRange\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Cannot call method lRem\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Parameter \#1 \$params of static method App\\Utils\\ThirdPartyJob\:\:enqueueJobBuyTorrent\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Parameter \#1 \$userId of class App\\Jobs\\BuyTorrent constructor expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Parameter \#2 \$torrentId of class App\\Jobs\\BuyTorrent constructor expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Part \$data\[''name''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Utils/ThirdPartyJob.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/View/Composers/SiteChromeComposer.php
 
 		-
 			message: '#^Method App\\ViewModels\\AboutnexusPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'

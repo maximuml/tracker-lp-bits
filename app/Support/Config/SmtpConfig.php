@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Config;
 
+use App\Support\Cast;
+
 final class SmtpConfig extends Config
 {
     public function type(string $default = 'none'): string
@@ -55,6 +57,6 @@ final class SmtpConfig extends Config
     {
         $value = $this->data['encryption'] ?? null;
 
-        return $value !== null ? (string) $value : null;
+        return $value !== null ? Cast::toStr($value) : null;
     }
 }

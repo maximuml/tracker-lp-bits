@@ -3955,30 +3955,6 @@ parameters:
 			path: app/Support/Attachment/AttachmentService.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Support/AuthCookie.php
-
-		-
-			message: '#^Method App\\Support\\AuthCookie\:\:encrypter\(\) should return Illuminate\\Encryption\\Encrypter but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/AuthCookie.php
-
-		-
-			message: '#^Parameter \#1 \$data of static method App\\Support\\AuthCookie\:\:normalizePayload\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/AuthCookie.php
-
-		-
-			message: '#^Parameter \#1 \$token of static method App\\Support\\AuthCookie\:\:verifyToken\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/AuthCookie.php
-
-		-
 			message: '#^Binary operation "\." between mixed and ''''\|''\:go''\|''\:php'' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -4077,30 +4053,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
-			path: app/Support/Database.php
-
-		-
-			message: '#^Method App\\Support\\Database\:\:getMysqlColumnInfo\(\) should return array\<string, mixed\> but returns array\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Database.php
-
-		-
-			message: '#^Method App\\Support\\Database\:\:getMysqlColumnInfo\(\) should return array\<string, mixed\> but returns array\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Database.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Support/Database.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
 			count: 3
 			path: app/Support/DestructiveEnvironmentGuard.php
 
@@ -4109,30 +4061,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Support/Environment.php
-
-		-
-			message: '#^Parameter \#1 \$qualifiedName of method Dom\\Element\:\:getAttribute\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Html/HtmlSanitizer.php
-
-		-
-			message: '#^Parameter \#1 \$qualifiedName of method Dom\\Element\:\:removeAttribute\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Support/Html/HtmlSanitizer.php
-
-		-
-			message: '#^Parameter \#1 \$qualifiedName of method Dom\\Element\:\:setAttribute\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Support/Html/HtmlSanitizer.php
-
-		-
-			message: '#^Parameter \#1 \$string of function strtolower expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Html/HtmlSanitizer.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -4213,30 +4141,6 @@ parameters:
 			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 5
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Part \$key \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Part \$status \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
 			message: '#^Parameter \#3 \$labels of method App\\Support\\Metrics\\PrometheusFormatter\:\:line\(\) expects array\<string, string\>, array\<string, mixed\> given\.$#'
 			identifier: argument.type
 			count: 3
@@ -4291,24 +4195,6 @@ parameters:
 			path: app/Support/PageResponses.php
 
 		-
-			message: '#^Cannot access offset int\<1, max\> on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: app/Support/Permissions.php
-
-		-
-			message: '#^Method App\\Support\\Permissions\:\:userCan\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Permissions.php
-
-		-
-			message: '#^Part \$class \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Permissions.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -4349,42 +4235,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Support/Smilies.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Style.php
-
-		-
-			message: '#^Method App\\Support\\Style\:\:cssRow\(\) should return array\<string, mixed\>\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Style.php
-
-		-
-			message: '#^Property App\\Support\\State\\StyleState\:\:\$stylesheetRows \(array\<int, array\<string, mixed\>\>\|null\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Support/Style.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Support/Torrent/FileBadge.php
-
-		-
-			message: '#^Method App\\Support\\Torrent\\FileBadge\:\:extCategory\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Torrent/FileBadge.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Torrent/FileBadge.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'

@@ -20,7 +20,7 @@ final class CategoryState implements RequestScopedState
     /** @var array<int, array<string, mixed>>|null */
     public ?array $categoryRows = null;
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int|string, array{iconClass: string, name: string}> */
     public array $iconDataCache = [];
 
     public static function instance(): self

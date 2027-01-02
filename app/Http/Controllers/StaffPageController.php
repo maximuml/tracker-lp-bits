@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Repositories\StaffDirectoryRepository;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Country;
 use App\Support\UserClass;
 use App\Support\UserDisplay;
@@ -18,6 +19,7 @@ use App\ViewModels\StaffpanelPageViewModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class StaffPageController extends BasePageController
@@ -40,15 +42,15 @@ class StaffPageController extends BasePageController
         $dt = time() - $secs;
 
         $buildUserRow = function (array $arr, string ...$extraKeys) use ($dt): array {
-            $countryrow = Country::rowWithContext($arr['country'] ?? 0) ?? ['flagpic' => '', 'name' => ''];
+            $countryrow = Country::rowWithContext(Cast::toInt($arr['country'] ?? null)) ?? ['flagpic' => '', 'name' => ''];
 
             return [
-                'id' => (int) $arr['id'],
-                'username_html' => UserDisplay::username((int) $arr['id']),
-                'flag_pic' => (string) $countryrow['flagpic'],
-                'flag_name' => (string) $countryrow['name'],
-                'is_online' => strtotime((string) $arr['last_access']) > $dt,
-                'extras' => array_map(fn (string $k): string => (string) ($arr[$k] ?? ''), $extraKeys),
+                'id' => Cast::toInt($arr['id']),
+                'username_html' => UserDisplay::username(Cast::toInt($arr['id'])),
+                'flag_pic' => Cast::toStr($countryrow['flagpic'] ?? null),
+                'flag_name' => Cast::toStr($countryrow['name'] ?? null),
+                'is_online' => strtotime(Cast::toStr($arr['last_access'] ?? null)) > $dt,
+                'extras' => array_map(fn (string $k): string => Cast::toStr($arr[$k] ?? null), $extraKeys),
             ];
         };
 
@@ -59,7 +61,7 @@ class StaffPageController extends BasePageController
         // Preload user display rows to avoid N+1 in buildUserRow
         $allUserIds = $supportRows->pluck('id')
             ->merge($forumMods->pluck('userid'))
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id) => Cast::toInt($id))
             ->filter(fn ($id) => $id > 0)
             ->unique()
             ->values()
@@ -68,7 +70,8 @@ class StaffPageController extends BasePageController
 
         $supportRows = $supportRows->map(fn ($r) => $buildUserRow((array) $r->getAttributes(), 'supportlang', 'supportfor'))->all();
 
-        $modUserIds = $forumMods->map(fn ($m) => (int) ((array) $m)['userid'])->all();
+        $modUserIds = $forumMods->map(fn ($m) => Cast::toInt(((array) $m)['userid'] ?? null))->all();
+        /** @var Collection<int|string, Collection<int, \stdClass>> $modForums */
         $modForums = $modUserIds === []
             ? collect()
             : $this->staffDirectoryRepository->listModeratedForums($modUserIds);
@@ -76,10 +79,12 @@ class StaffPageController extends BasePageController
         $forumModRows = [];
         foreach ($forumMods as $modRow) {
             $arr = (array) $modRow;
-            $userId = (int) $arr['userid'];
+            $userId = Cast::toInt($arr['userid'] ?? null);
             $forums = [];
-            foreach ($modForums->get($userId, collect()) as $forumRow) {
-                $forums[] = ['id' => (int) $forumRow->id, 'name' => (string) $forumRow->name];
+            /** @var Collection<int, \stdClass> $userForums */
+            $userForums = $modForums->get($userId, collect());
+            foreach ($userForums as $forumRow) {
+                $forums[] = ['id' => Cast::toInt($forumRow->id ?? null), 'name' => Cast::toStr($forumRow->name ?? null)];
             }
             $base = $buildUserRow($arr);
             $base['forums'] = $forums;
@@ -96,7 +101,7 @@ class StaffPageController extends BasePageController
         foreach ($staffUsers as $arr) {
             if ($currentClass !== $arr['class']) {
                 $currentClass = $arr['class'];
-                $staffRows[] = ['header' => true, 'class_name' => UserClass::name((int) $arr['class'], false, true, true)];
+                $staffRows[] = ['header' => true, 'class_name' => UserClass::name(Cast::toInt($arr['class']), false, true, true)];
             }
             $staffRows[] = $buildUserRow($arr, 'stafffor');
         }

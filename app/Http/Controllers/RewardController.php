@@ -11,6 +11,7 @@ use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\RewardRepository;
 use App\Services\MagicRewardService;
+use App\Support\Cast;
 use App\Support\Locale;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -35,7 +36,7 @@ class RewardController extends Controller
      */
     public function index(RewardIndexRequest $request): array
     {
-        Gate::authorize('view', Torrent::query()->findOrFail((int) $request->torrent_id));
+        Gate::authorize('view', Torrent::query()->findOrFail(Cast::toInt($request->torrent_id)));
         $result = $this->repository->getList($request->validated());
         $resource = RewardResource::collection($result);
         $resource->additional([
@@ -56,8 +57,8 @@ class RewardController extends Controller
         if (! $user instanceof User) {
             throw new \RuntimeException('unauthenticated');
         }
-        Gate::forUser($user)->authorize('view', Torrent::query()->findOrFail((int) $request->torrent_id));
-        $reward = $this->magicRewardService->give($user, (int) $request->torrent_id, (int) $request->value);
+        Gate::forUser($user)->authorize('view', Torrent::query()->findOrFail(Cast::toInt($request->torrent_id)));
+        $reward = $this->magicRewardService->give($user, Cast::toInt($request->torrent_id), Cast::toInt($request->value));
         $resource = new RewardResource($reward);
 
         return $this->success($resource, __('details.text_reward_sent'));

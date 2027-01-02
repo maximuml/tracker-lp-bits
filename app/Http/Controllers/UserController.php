@@ -20,6 +20,7 @@ use App\Http\Resources\TorrentResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Repositories\UserDetailRepository;
+use App\Support\Cast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -83,7 +84,7 @@ class UserController extends Controller
         if ($id === null) {
             $id = $currentUser->id;
         }
-        $result = $this->repository->getDetail((int) $id, $currentUser);
+        $result = $this->repository->getDetail(Cast::toInt($id), $currentUser);
         $resource = new UserResource($result);
 
         return $this->success($resource);
@@ -94,7 +95,7 @@ class UserController extends Controller
      */
     public function resetPassword(UserResetPasswordRequest $request): array
     {
-        $result = $this->repository->resetPassword((int) $request->uid, $request->password, $request->password_confirmation);
+        $result = $this->repository->resetPassword(Cast::toInt($request->uid), $request->password, $request->password_confirmation);
 
         return $this->success($result, 'Reset password success!');
     }
@@ -126,7 +127,7 @@ class UserController extends Controller
         if (! $user instanceof User) {
             throw new \RuntimeException('unauthenticated');
         }
-        $result = $this->moderationRepository->disableUser($user, (int) $request->uid, $request->reason);
+        $result = $this->moderationRepository->disableUser($user, Cast::toInt($request->uid), $request->reason);
 
         return $this->success($result, 'Disable user success!');
     }
@@ -140,7 +141,7 @@ class UserController extends Controller
         if (! $user instanceof User) {
             throw new \RuntimeException('unauthenticated');
         }
-        $result = $this->moderationRepository->enableUser($user, (int) $request->uid);
+        $result = $this->moderationRepository->enableUser($user, Cast::toInt($request->uid));
 
         return $this->success($result, 'Enable user success!');
     }
@@ -150,7 +151,7 @@ class UserController extends Controller
      */
     public function inviteInfo(UidRequest $request): array
     {
-        $result = $this->repository->getInviteInfo((int) $request->uid);
+        $result = $this->repository->getInviteInfo(Cast::toInt($request->uid));
         $resource = $result ? (new InviteResource($result)) : null;
 
         return $this->success($resource);
@@ -161,7 +162,7 @@ class UserController extends Controller
      */
     public function modComment(UidRequest $request): array
     {
-        $result = $this->moderationRepository->getModComment((int) $request->uid);
+        $result = $this->moderationRepository->getModComment(Cast::toInt($request->uid));
 
         return $this->success($result);
     }

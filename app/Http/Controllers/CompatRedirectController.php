@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Support\Cast;
 use App\Support\PageResponses;
 use App\Support\PostRedirects;
 use Illuminate\Contracts\Container\Container;
@@ -68,30 +69,31 @@ final class CompatRedirectController
         $suffix = ($qs !== null && $qs !== '') ? '?'.$qs : '';
 
         $target = null;
-        foreach ((array) ($entry['rules'] ?? []) as [$matchers, $uri]) {
+        foreach ((array) ($entry['rules'] ?? []) as $rule) {
+            [$matchers, $uri] = (array) $rule;
             $matched = true;
             foreach ((array) $matchers as $key => $value) {
                 $actual = str_starts_with((string) $key, 'query:')
                     ? $request->query(substr((string) $key, 6))
                     : $request->input(str_starts_with((string) $key, 'input:') ? substr((string) $key, 6) : (string) $key);
-                if ((string) $actual !== (string) $value) {
+                if (Cast::toStr($actual) !== Cast::toStr($value)) {
                     $matched = false;
                     break;
                 }
             }
             if ($matched) {
-                $target = (string) $uri;
+                $target = Cast::toStr($uri);
                 break;
             }
         }
-        $target ??= isset($entry['target']) ? (string) $entry['target'] : null;
+        $target ??= isset($entry['target']) ? Cast::toStr($entry['target']) : null;
 
         if ($target !== null) {
-            $target = (string) preg_replace_callback(
+            $target = Cast::toStr(preg_replace_callback(
                 '/\{input:([a-zA-Z0-9_]+)\}/',
-                fn (array $m): string => (string) $request->input($m[1]),
+                fn (array $m): string => Cast::toStr($request->input($m[1])),
                 $target
-            );
+            ));
 
             return redirect()->to($target.$suffix, 308);
         }
@@ -101,6 +103,6 @@ final class CompatRedirectController
             return response(PageResponses::captureAbort(__('functions.std_error'), $abortText), 404);
         }
 
-        return redirect((string) ($entry['default'] ?? '/'), 302);
+        return redirect(Cast::toStr($entry['default'] ?? '/'), 302);
     }
 }

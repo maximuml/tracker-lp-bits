@@ -6565,72 +6565,6 @@ parameters:
 			path: app/ViewModels/Index/IndexNewsItem.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Binary operation "/" between mixed and \(float\|int\<min, \-1\>\|int\<1, max\>\) results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot access offset ''count'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot access offset ''index'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot access offset ''option'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot access offset ''option0''\|''option1''\|''option10''\|''option11''\|''option12''\|''option13''\|''option14''\|''option15''\|''option16''\|''option17''\|''option18''\|''option19''\|''option2''\|''option3''\|''option4''\|''option5''\|''option6''\|''option7''\|''option8''\|''option9'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot access offset ''question'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Index/IndexPollsSectionFactory.php
-
-		-
 			message: '#^Method App\\ViewModels\\InvitePageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6937,36 +6871,6 @@ parameters:
 			path: app/ViewModels/ToptenPageViewModel.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 2
-			path: app/ViewModels/Torrent/MagicSectionFactory.php
-
-		-
-			message: '#^Cannot access property \$userid on mixed\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/ViewModels/Torrent/MagicSectionFactory.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/ViewModels/Torrent/MagicSectionFactory.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 8
-			path: app/ViewModels/Torrent/MagicSectionFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/ViewModels/Torrent/MagicSectionFactory.php
-
-		-
 			message: '#^Binary operation "\-" between float and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 3
@@ -7013,36 +6917,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 5
 			path: app/ViewModels/Torrent/PeerTableFactory.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 2
-			path: app/ViewModels/Torrent/ThanksSectionFactory.php
-
-		-
-			message: '#^Binary operation "\." between string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Torrent/ThanksSectionFactory.php
-
-		-
-			message: '#^Cannot access property \$userid on mixed\.$#'
-			identifier: property.nonObject
-			count: 3
-			path: app/ViewModels/Torrent/ThanksSectionFactory.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/ViewModels/Torrent/ThanksSectionFactory.php
-
-		-
-			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Torrent/ThanksSectionFactory.php
 
 		-
 			message: '#^Method App\\ViewModels\\Torrent\\TorrentApprovalPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'

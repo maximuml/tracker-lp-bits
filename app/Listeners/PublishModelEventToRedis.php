@@ -26,6 +26,7 @@ use App\Events\UserDeleted;
 use App\Events\UserDisabled;
 use App\Events\UserEnabled;
 use App\Events\UserUpdated;
+use App\Support\Cast;
 use App\Support\ModelEventPublisher;
 use Illuminate\Database\Eloquent\Model;
 
@@ -79,10 +80,10 @@ final class PublishModelEventToRedis
 
         // Extract model and ID from the event
         if (isset($event->model) && $event->model instanceof Model) {
-            $id = (int) $event->model->getKey();
+            $id = Cast::toInt($event->model->getKey());
             $json = $event->model->toJson();
         } elseif (isset($event->data) && is_array($event->data)) {
-            $id = (int) ($event->data['id'] ?? 0);
+            $id = Cast::toInt($event->data['id'] ?? 0);
             $json = json_encode($event->data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             if ($json === false) {
                 return;

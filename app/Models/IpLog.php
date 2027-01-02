@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Cast;
 use App\Support\Network;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
@@ -33,7 +34,7 @@ class IpLog extends NexusModel
     protected function ipLocation(): Attribute
     {
         return new Attribute(
-            get: fn (mixed $value, array $attributes) => $this->getIpLocation($attributes['ip'])
+            get: fn (mixed $value, array $attributes) => $this->getIpLocation(Cast::toStr($attributes['ip'] ?? ''))
         );
     }
 
@@ -43,16 +44,16 @@ class IpLog extends NexusModel
     private function getIpLocation(string $ip)
     {
         $result = Network::geoIpInfo($ip) ?: [];
-        $out = $result['name'] ?? '';
+        $out = Cast::toStr($result['name'] ?? '');
         $suffix = [];
         if (! empty($result['city_en'])) {
-            $suffix[] = $result['city_en'];
+            $suffix[] = Cast::toStr($result['city_en']);
         }
         if (! empty($result['country_en'])) {
-            $suffix[] = $result['country_en'];
+            $suffix[] = Cast::toStr($result['country_en']);
         }
         if (! empty($result['continent_en'])) {
-            $suffix[] = $result['continent_en'];
+            $suffix[] = Cast::toStr($result['continent_en']);
         }
         if (! empty($suffix)) {
             $out .= ' '.implode(', ', $suffix);

@@ -2971,108 +2971,6 @@ parameters:
 			path: app/Livewire/TorrentFileList.php
 
 		-
-			message: '#^Cannot call method toArray\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/AgentAllow.php
-
-		-
-			message: '#^Parameter \#1 \$data of class App\\Events\\AgentAllowDeleted constructor expects array\<string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/AgentAllow.php
-
-		-
-			message: '#^Parameter \#1 \$model of class App\\Events\\AgentAllowCreated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/AgentAllow.php
-
-		-
-			message: '#^Parameter \#1 \$model of class App\\Events\\AgentAllowUpdated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/AgentAllow.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/AgentDeny.php
-
-		-
-			message: '#^Parameter \#1 \$data of class App\\Events\\AgentDenyDeleted constructor expects array\<string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/AgentDeny.php
-
-		-
-			message: '#^Parameter \#1 \$model of class App\\Events\\AgentDenyCreated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/AgentDeny.php
-
-		-
-			message: '#^Parameter \#1 \$model of class App\\Events\\AgentDenyUpdated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/AgentDeny.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/HitAndRun.php
-
-		-
-			message: '#^Parameter \#1 \$hitAndRun of static method App\\Models\\HitAndRun\:\:clearCache\(\) expects App\\Models\\HitAndRun, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Models/HitAndRun.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/HitAndRun.php
-
-		-
-			message: '#^Part \$name \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Models/HitAndRun.php
-
-		-
-			message: '#^Binary operation "\.\=" between mixed and non\-falsy\-string results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: app/Models/IpLog.php
-
-		-
-			message: '#^Parameter \#1 \$ip of method App\\Models\\IpLog\:\:getIpLocation\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/IpLog.php
-
-		-
-			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, list\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/IpLog.php
-
-		-
-			message: '#^Parameter \#1 \$uid of static method App\\Support\\Cache\:\:clearInboxCount\(\) expects array\<int\>\|int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Message.php
-
-		-
-			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, list\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/MessageTemplate.php
-
-		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -3155,12 +3053,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Part \$ability \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Models/PersonalAccessToken.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -3331,12 +3223,6 @@ parameters:
 			path: app/Models/SearchBox.php
 
 		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SecondIcon.php
-
-		-
 			message: '#^Cannot call method sAdd\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -3401,24 +3287,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Models/Setting.php
-
-		-
-			message: '#^Cannot access offset ''downloaded'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/Snatch.php
-
-		-
-			message: '#^Cannot access offset ''uploaded'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/Snatch.php
-
-		-
-			message: '#^Parameter \#1 \$bytes of static method App\\Support\\Format\:\:size\(\) expects float\|int, mixed given\.$#'
-			identifier: argument.type
-			count: 4
-			path: app/Models/Snatch.php
 
 		-
 			message: '#^Binary operation "\." between ''torrent\.approval…'' and mixed results in an error\.$#'
@@ -3523,30 +3391,6 @@ parameters:
 			path: app/Models/TorrentState.php
 
 		-
-			message: '#^Cannot call method hset\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Cannot call method unlink\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/TrackerUrl.php
-
-		-
-			message: '#^Parameter \#1 \$redis of static method App\\Models\\TrackerUrl\:\:getFromRedisWithRetry\(\) expects Redis, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Models/TrackerUrl.php
-
-		-
 			message: '#^Binary operation "\." between ''user\.genders\.'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -3617,24 +3461,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\UserActivity\:\:getConnectionName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/UserActivity.php
-
-		-
-			message: '#^Method App\\Models\\UserPreference\:\:getConnectionName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/UserPreference.php
-
-		-
-			message: '#^Method App\\Models\\UserSeedStats\:\:getConnectionName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/UserSeedStats.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

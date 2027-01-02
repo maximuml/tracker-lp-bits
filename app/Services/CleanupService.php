@@ -177,6 +177,7 @@ final class CleanupService implements CleanupServiceInterface
             }
 
             try {
+                /** @var string $log */
                 $log = $this->tasks->{$method}();
                 if ($printProgress) {
                     $output .= $this->formatProgress($log);

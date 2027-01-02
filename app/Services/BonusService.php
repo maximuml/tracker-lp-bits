@@ -9,6 +9,7 @@ use App\Services\Bonus\Exchanges\MybonusRedirect;
 use App\Services\Bonus\GiftExchangeService;
 use App\Services\Bonus\PerkExchangeService;
 use App\Services\Bonus\TrafficExchangeService;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Lock;
 use App\Support\Log;
@@ -75,15 +76,15 @@ final class BonusService
             || $request->post('option') === null
             || ! isset($allBonus[(int) $request->post('option', 0)])
         ) {
-            Log::writeWithContext('User '.$actor->username.','.((string) $actor->value('ip', '')).' is trying to cheat at bonus system', 'mod');
+            Log::writeWithContext('User '.$actor->username.','.(Cast::toStr($actor->value('ip', ''))).' is trying to cheat at bonus system', 'mod');
             PageResponses::abort(__('mybonus.text_error'), __('mybonus.text_cheat_alert'), true, false);
         }
 
         $option = (int) $request->post('option', 0);
         $bonusarray = $allBonus[$option];
-        $points = (float) $bonusarray['points'];
+        $points = Cast::toFloat($bonusarray['points'] ?? null);
         $userid = $actor->id;
-        $art = (string) $bonusarray['art'];
+        $art = Cast::toStr($bonusarray['art'] ?? null);
 
         if ($actor->seedbonus() < $points) {
             return null;

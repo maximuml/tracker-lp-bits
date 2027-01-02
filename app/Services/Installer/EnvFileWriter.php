@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Installer;
 
+use App\Support\Cast;
 use App\Support\Env;
 use Illuminate\Support\Facades\DB;
 
@@ -119,6 +120,7 @@ final class EnvFileWriter
     {
         $isNew = ! file_exists($envFile);
         $content = '';
+        /** @var array<string, string> $data */
         foreach ($data as $key => $value) {
             $content .= "{$key}={$value}\n";
         }
@@ -156,7 +158,7 @@ final class EnvFileWriter
             'MEILISEARCH_MASTER_KEY' => ['nexusphp_default_key', ''],
         ];
         foreach ($insecureDefaults as $key => $badValues) {
-            $current = (string) ($envData[$key] ?? '');
+            $current = Cast::toStr($envData[$key] ?? null);
             if (in_array($current, $badValues, true)) {
                 $this->log($log, "[SECURITY WARNING] {$key} is set to an insecure default ('{$current}'). Change it before exposing to the internet.");
             }

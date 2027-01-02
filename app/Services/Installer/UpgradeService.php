@@ -20,6 +20,7 @@ use App\Repositories\StaffDirectoryRepository;
 use App\Repositories\TokenRepository;
 use App\Repositories\ToolRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -66,6 +67,7 @@ final class UpgradeService
             $this->install->migrate('database/migrations/2025_10_05_030400_create_activity_log_table.php');
         }
 
+        /** @var \Redis|\RedisCluster $redis */
         $redis = Redis::connection()->client();
 
         // @since 1.7.13
@@ -179,7 +181,7 @@ final class UpgradeService
             $searchBoxLog = 'no section_name field';
         } else {
             $columnInfo = $this->schema->columnInfo('searchbox', 'section_name');
-            $searchBoxLog = 'has section_name, searchbox.section DATA_TYPE: '.($columnInfo['type_name'] ?? '?');
+            $searchBoxLog = 'has section_name, searchbox.section DATA_TYPE: '.Cast::toStr($columnInfo['type_name'] ?? '?');
             if (($columnInfo['type_name'] ?? null) !== 'json') {
                 $searchBoxLog .= ', not json';
                 $shouldMigrateSearchBox = true;
@@ -239,7 +241,7 @@ final class UpgradeService
             if ($staffLeaderId !== null) {
                 Setting::query()->firstOrCreate(
                     ['name' => 'system.alarm_email_receiver'],
-                    ['value' => (string) $staffLeaderId]
+                    ['value' => Cast::toStr($staffLeaderId)]
                 );
             }
         }

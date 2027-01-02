@@ -560,13 +560,13 @@
         },
         {
             "file": "app/Services/Announce/CheaterDetector.php",
-            "line": 162,
+            "line": 163,
             "op": "invalidate",
             "family": "staff_cheater_count"
         },
         {
             "file": "app/Services/Announce/CheaterDetector.php",
-            "line": 163,
+            "line": 164,
             "op": "invalidate",
             "family": "staff_new_cheater_count"
         },
@@ -614,7 +614,7 @@
         },
         {
             "file": "app/Services/CommentService.php",
-            "line": 91,
+            "line": 92,
             "op": "invalidate",
             "family": "{\u2026}__last_comment_content"
         },
@@ -806,7 +806,7 @@
         },
         {
             "file": "app/Services/Installer/UpgradeService.php",
-            "line": 165,
+            "line": 167,
             "op": "invalidate",
             "family": "nexus_rss"
         },
@@ -878,7 +878,7 @@
         },
         {
             "file": "app/Services/PasskeyUserLookup.php",
-            "line": 60,
+            "line": 61,
             "op": "write",
             "family": "helper:userCacheKey"
         },

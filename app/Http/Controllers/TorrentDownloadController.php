@@ -12,6 +12,7 @@ use App\Exceptions\NexusException;
 use App\Http\Requests\DownloadNoticeRequest;
 use App\Models\User;
 use App\Repositories\IpLogRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Http;
@@ -46,10 +47,10 @@ class TorrentDownloadController extends BasePageController
     {
         $downhash = $request->downhash;
         $passkey = $request->passkey;
-        $id = (int) $request->id;
+        $id = Cast::toInt($request->id);
 
         if (! empty($downhash)) {
-            $params = explode('.', $downhash, 2);
+            $params = explode('.', Cast::toStr($downhash), 2);
             if (empty($params[0]) || empty($params[1])) {
                 throw new NexusException('download.invalid_downhash_format');
             }
@@ -67,9 +68,9 @@ class TorrentDownloadController extends BasePageController
                 Logger::writeWithContext((string) sprintf('downhash invalid: uid=%d, torrent_id=%d', $uid, $id), (string) 'error', (bool) false);
                 throw new NexusException('download.invalid_downhash_decrypt');
             }
-            $id = (int) $decrypted[0];
+            $id = Cast::toInt($decrypted[0]);
         } elseif (SiteConfig::current()->torrent->downloadSupportPasskey() && ! empty($passkey) && ! empty($id)) {
-            $user = $this->userRepository->findByPasskey((string) $passkey);
+            $user = $this->userRepository->findByPasskey(Cast::toStr($passkey));
             if (! $user) {
                 throw new NexusException('download.invalid_passkey');
             }
@@ -120,14 +121,15 @@ class TorrentDownloadController extends BasePageController
             abort(404);
         }
 
+        /** @var TorrentFile $dict */
         $dict = TorrentFile::load($fn);
         $trackerHost = Tracker::schemaAndHost((int) $user->tracker_url_id, true);
         $trackerHost = is_array($trackerHost) ? implode('', $trackerHost) : $trackerHost;
-        $dict->cleanRootFields()
-            ->setAnnounce($trackerHost.'?passkey='.(string) $user->passkey)
-            ->setComment(Url::schemeAndHost(true).'/web/details/'.$torrent->id)
-            ->setCreatedBy(SiteConfig::current()->basic->siteName())
-            ->setCreationDate($torrent->added?->getTimestamp() ?? time());
+        $dict->cleanRootFields();
+        $dict->setAnnounce($trackerHost.'?passkey='.(string) $user->passkey);
+        $dict->setComment(Url::schemeAndHost(true).'/web/details/'.$torrent->id);
+        $dict->setCreatedBy(SiteConfig::current()->basic->siteName());
+        $dict->setCreationDate($torrent->added?->getTimestamp() ?? time());
 
         $torrent->increment('hits');
 
@@ -137,7 +139,10 @@ class TorrentDownloadController extends BasePageController
             'Content-Disposition' => Http::contentDisposition($filename, 'attachment'),
         ];
 
-        return response($dict->dumpToString(), 200, $headers);
+        /** @var string $torrentBody */
+        $torrentBody = $dict->dumpToString();
+
+        return response($torrentBody, 200, $headers);
     }
 
     public function downloadnotice(Request $request): Response|RedirectResponse|View
@@ -148,8 +153,8 @@ class TorrentDownloadController extends BasePageController
             return redirect('/web/downloadnotice'.($qs ? '?'.$qs : ''));
         }
 
-        $torrentid = (int) $request->input('torrentid');
-        $type = $request->input('type');
+        $torrentid = Cast::toInt($request->input('torrentid'));
+        $type = Cast::toStr($request->input('type'));
         $timenow = time();
 
         switch ($type) {
@@ -162,7 +167,7 @@ class TorrentDownloadController extends BasePageController
                 $forcecheck = false;
                 break;
             case 'ratio':
-                $leechwarnuntiltime = strtotime((string) ($this->actor->value('leechwarnuntil', '')));
+                $leechwarnuntiltime = strtotime(Cast::toStr($this->actor->value('leechwarnuntil', '')));
                 $note = SafeHtml::fromPlainText('');
                 if ($leechwarnuntiltime && $timenow < $leechwarnuntiltime) {
                     $kicktimeout = Time::format($this->actor->value('leechwarnuntil'), false, false, true);
@@ -208,7 +213,7 @@ class TorrentDownloadController extends BasePageController
             return redirect('/web/downloadnotice');
         }
 
-        $torrentid = (int) $request->input('id', 0);
+        $torrentid = Cast::toInt($request->input('id', 0));
         $type = $request->input('type');
         $hidenotice = $request->input('hidenotice');
         if (! $torrentid || ! in_array($type, ['firsttime', 'client', 'ratio'], true)) {

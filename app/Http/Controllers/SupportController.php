@@ -15,6 +15,7 @@ use App\Http\Requests\ComplainToggleRequest;
 use App\Models\Setting;
 use App\Services\ComplainService;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\Html;
 use App\Support\Network;
 use App\Support\Pagination;
@@ -47,7 +48,7 @@ class SupportController extends BasePageController
             return $this->abortResponse(__('functions.std_error'), __('complains.complain_not_enabled'));
         }
 
-        $action = filter_var((string) ($request->input('action') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $action = filter_var(Cast::toStr($request->input('action') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         if (empty($action) && $isAdmin) {
             $action = 'list';
         }
@@ -120,8 +121,8 @@ class SupportController extends BasePageController
     private function complainNew(Request $request): RedirectResponse|Response
     {
         if (! Captcha::checkCode(
-            (string) ($request->input('imagehash') ?? ''),
-            (string) ($request->input('imagestring') ?? ''),
+            Cast::toStr($request->input('imagehash') ?? ''),
+            Cast::toStr($request->input('imagestring') ?? ''),
             '/web/complains',
             false,
             true,
@@ -129,8 +130,8 @@ class SupportController extends BasePageController
             return $this->abortResponse(__('functions.std_error'), __('complains.text_new_failure'));
         }
 
-        $email = filter_var((string) ($request->input('email') ?? ''), FILTER_VALIDATE_EMAIL);
-        $body = filter_var((string) ($request->input('body') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $email = Cast::toStr(filter_var(Cast::toStr($request->input('email') ?? ''), FILTER_VALIDATE_EMAIL));
+        $body = Cast::toStr(filter_var(Cast::toStr($request->input('body') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS));
         if (empty($email) || empty($body)) {
             return $this->abortResponse(__('functions.std_error'), __('complains.text_new_failure'));
         }
@@ -145,14 +146,14 @@ class SupportController extends BasePageController
 
     private function complainReply(Request $request, int $uid): RedirectResponse|Response
     {
-        $id = (int) $request->input('id', 0);
-        $body = filter_var((string) ($request->input('body') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $id = Cast::toInt($request->input('id', 0));
+        $body = Cast::toStr(filter_var(Cast::toStr($request->input('body') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS));
         if ($id <= 0 || empty($body)) {
             return $this->abortResponse(__('functions.std_error'), __('complains.text_new_failure'));
         }
 
         if ($uid <= 0) {
-            $uuid = filter_var((string) ($request->input('uuid') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $uuid = Cast::toStr(filter_var(Cast::toStr($request->input('uuid') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS));
             $owns = $this->complainRepository->existsByIdAndUuid($id, $uuid);
             if (! $owns) {
                 return $this->abortResponse(('Error'), 'Permission denied.');
@@ -173,7 +174,7 @@ class SupportController extends BasePageController
             return $this->abortResponse(('Error'), 'Permission denied.');
         }
 
-        $id = (int) $request->input('id', 0);
+        $id = Cast::toInt($request->input('id', 0));
         if ($id <= 0) {
             return $this->abortResponse(('Error'), 'Permission denied.');
         }
@@ -190,7 +191,7 @@ class SupportController extends BasePageController
      */
     private function sameHostReferer(Request $request): string
     {
-        $referer = (string) $request->headers->get('referer', '');
+        $referer = Cast::toStr($request->headers->get('referer', ''));
         // Root-relative targets are always safe; protocol-relative ones
         // (//evil.example) parse with a host and fall through to the
         // same-host comparison below.
@@ -238,7 +239,7 @@ class SupportController extends BasePageController
 
     private function complainView(Request $request, int $uid, bool $isAdmin): View|RedirectResponse|Response
     {
-        $uuid = filter_var((string) ($request->input('id') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $uuid = Cast::toStr(filter_var(Cast::toStr($request->input('id') ?? ''), FILTER_SANITIZE_FULL_SPECIAL_CHARS));
         if (strlen($uuid) !== 36) {
             return $this->abortResponse(('Error'), 'Permission denied.');
         }
@@ -248,14 +249,14 @@ class SupportController extends BasePageController
             return $this->abortResponse(('Error'), 'Complain not found.');
         }
 
-        $user = $this->userRepository->findByEmail((string) ($complain['email'] ?? ''), ['id', 'username']);
+        $user = $this->userRepository->findByEmail(Cast::toStr($complain['email'] ?? null), ['id', 'username']);
 
-        $replyRows = $this->complainRepository->listReplies((int) ($complain['id'] ?? 0));
+        $replyRows = $this->complainRepository->listReplies(Cast::toInt($complain['id'] ?? null));
 
-        $replyUserIds = array_filter(array_unique(array_column($replyRows, 'userid')));
+        $replyUserIds = array_filter(array_unique(array_map(static fn ($v): string => Cast::toStr($v), array_column($replyRows, 'userid'))));
         $replyUserMap = [];
         foreach ($replyUserIds as $rUid) {
-            $replyUserMap[(int) $rUid] = UserDisplay::plainUsername((int) $rUid);
+            $replyUserMap[Cast::toInt($rUid)] = UserDisplay::plainUsername(Cast::toInt($rUid));
         }
 
         $replyBoxHtml = Html::quickReply('reply', 'body', __('complains.text_reply'));

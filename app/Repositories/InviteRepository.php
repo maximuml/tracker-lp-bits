@@ -46,7 +46,7 @@ class InviteRepository
 
     /**
      * @param  array<int|string, mixed>  $filters
-     * @return array<int|string, mixed>
+     * @return list<array{id: int|string, username: string, uploaded: int|float, downloaded: int|float, status: int|string, torrent_count: int|string, ...}>
      */
     public function getInvitees(int $inviterId, array $filters, int $offset, int $perPage): array
     {
@@ -62,7 +62,8 @@ class InviteRepository
             $query->where('u.enabled', $filters['enabled'] === 'yes');
         }
 
-        return $query
+        /** @var list<array{id: int|string, username: string, uploaded: int|float, downloaded: int|float, status: int|string, torrent_count: int|string, ...}> $rows */
+        $rows = $query
             ->select(
                 'u.id', 'u.username', 'u.email', 'u.uploaded', 'u.downloaded',
                 'u.status', 'u.warned', 'u.enabled', 'u.donor',
@@ -75,6 +76,8 @@ class InviteRepository
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     public function countInvites(int $inviterId, string $type): int
@@ -91,7 +94,7 @@ class InviteRepository
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return list<array{valid: int|string, hash: string, invitee: string, ...}>
      */
     public function getInvites(int $inviterId, string $type, int $offset, int $perPage): array
     {
@@ -103,12 +106,15 @@ class InviteRepository
             $query->where('invitee', '')->whereNotNull('expired_at');
         }
 
-        return $query
+        /** @var list<array{valid: int|string, hash: string, invitee: string, ...}> $rows */
+        $rows = $query
             ->offset($offset)
             ->limit($perPage)
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     /**

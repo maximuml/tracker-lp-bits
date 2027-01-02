@@ -460,7 +460,7 @@ final class OfferServiceTest extends TestCase
         $ownerId = $this->createUser();
         $staffId = $this->createUser(['class' => UserClass::ADMINISTRATOR->value]);
         $offerId = $this->insertOffer($ownerId, ['name' => 'My precious offer']);
-        Auth::guard('nexus-web')->setUser(User::find($staffId));
+        Auth::guard('nexus-web')->setUser(User::findOrFail($staffId));
         $this->authenticatedUser(['id' => $staffId, 'username' => 'staffuser', 'class' => UserClass::ADMINISTRATOR->value]);
         $this->seedSettings();
 
@@ -476,9 +476,41 @@ final class OfferServiceTest extends TestCase
         $this->assertInstanceOf(RedirectResponse::class, $result);
         $notification = DB::table('messages')->where('receiver', $ownerId)->first();
         $this->assertNotNull($notification);
-        $this->assertStringContainsString('My precious offer', (string) $notification->msg);
-        $this->assertStringContainsString('staffuser', (string) $notification->msg);
-        $this->assertStringContainsString('spam', (string) $notification->msg);
+        $expectedMsg = "Your offer 'My precious offer' was deleted by [url=/userdetails?id={$staffId}]staffuser[/url].The reason: spam";
+        $this->assertSame($expectedMsg, (string) $notification->msg);
+        $this->assertSame('Your offer was deleted', (string) $notification->subject);
+
+        $logRow = DB::table('sitelog')->latest('added')->first();
+        $this->assertNotNull($logRow);
+        $this->assertSame("Offer: {$offerId} (My precious offer) was deleted by staffuser (spam)", (string) $logRow->txt);
+    }
+
+    public function test_staff_deleting_others_offer_without_reason_omits_reason_parts(): void
+    {
+        $ownerId = $this->createUser();
+        $staffId = $this->createUser(['class' => UserClass::ADMINISTRATOR->value]);
+        $offerId = $this->insertOffer($ownerId, ['name' => 'No reason offer']);
+        Auth::guard('nexus-web')->setUser(User::findOrFail($staffId));
+        $this->authenticatedUser(['id' => $staffId, 'username' => 'staffuser', 'class' => UserClass::ADMINISTRATOR->value]);
+        $this->seedSettings();
+
+        $request = Request::create('/offers.php', 'POST', [
+            'del_offer' => 1,
+            'id' => $offerId,
+            'sure' => 1,
+            'reason' => '',
+        ]);
+
+        $this->callService($request);
+
+        $notification = DB::table('messages')->where('receiver', $ownerId)->first();
+        $this->assertNotNull($notification);
+        $expectedMsg = "Your offer 'No reason offer' was deleted by [url=/userdetails?id={$staffId}]staffuser[/url].";
+        $this->assertSame($expectedMsg, (string) $notification->msg);
+
+        $logRow = DB::table('sitelog')->latest('added')->first();
+        $this->assertNotNull($logRow);
+        $this->assertSame("Offer: {$offerId} (No reason offer) was deleted by staffuser", (string) $logRow->txt);
     }
 
     public function test_owner_deleting_own_offer_gets_no_notification(): void

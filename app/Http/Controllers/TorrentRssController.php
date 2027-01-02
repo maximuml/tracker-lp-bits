@@ -15,6 +15,7 @@ use App\Models\SearchBox;
 use App\Services\PasskeyUserLookup;
 use App\Services\PermissionChecker;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Locale;
@@ -27,6 +28,7 @@ use App\Support\Url;
 use App\Support\UserDisplay;
 use App\ViewModels\Rss\TorrentRssItem;
 use App\ViewModels\Rss\TorrentRssViewModel;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -52,7 +54,7 @@ class TorrentRssController extends BasePageController
     {
         $cache = $this->cache;
         $currentUser = $this->actor->toLegacyArray();
-        $passkey = (string) ($request->input('passkey') ?? $this->actor->passkey ?? '');
+        $passkey = Cast::toStr($request->input('passkey') ?? $this->actor->passkey ?? '');
 
         if ($passkey === '') {
             return response('require passkey', 400, ['Content-Type' => 'text/plain; charset=utf-8']);
@@ -76,17 +78,17 @@ class TorrentRssController extends BasePageController
         if ($cacheData && config('app.env') !== 'local') {
             Log::writeWithContext('rss get from cache');
 
-            return response((string) $cacheData, 200, ['Content-Type' => 'text/xml; charset=utf-8']);
+            return response(Cast::toStr($cacheData), 200, ['Content-Type' => 'text/xml; charset=utf-8']);
         }
 
-        $showrows = (int) $request->input('rows', 0);
+        $showrows = Cast::toInt($request->input('rows', 0));
         if ($showrows < 1 || $showrows > 50) {
             $showrows = 50;
         }
 
         $paidFilter = '0';
-        if ($request->input('paid') !== null && in_array((string) $request->input('paid'), ['0', '1', '2'], true)) {
-            $paidFilter = (string) $request->input('paid');
+        if ($request->input('paid') !== null && in_array(Cast::toStr($request->input('paid')), ['0', '1', '2'], true)) {
+            $paidFilter = Cast::toStr($request->input('paid'));
         }
 
         $baseQuery = $this->torrentRepository->newRssBaseQuery();
@@ -110,9 +112,9 @@ class TorrentRssController extends BasePageController
             $dllink = true;
         }
 
-        $inclbookmarked = (int) $request->input('inclbookmarked', 0);
+        $inclbookmarked = Cast::toInt($request->input('inclbookmarked', 0));
         if ($inclbookmarked === 1) {
-            $bookmarkarray = TorrentBookmark::bookmarkArray($cache, (int) ($rssUser['id'] ?? 0));
+            $bookmarkarray = TorrentBookmark::bookmarkArray($cache, Cast::toInt($rssUser['id'] ?? null));
             // An empty bookmark set must yield an empty feed — without the
             // guard the whereIn is skipped and the user receives every
             // torrent on the tracker.
@@ -123,7 +125,7 @@ class TorrentRssController extends BasePageController
             }
         }
 
-        if (! SiteConfig::current()->torrent->approvalStatusNoneVisible() && ! $this->permissionChecker->userCan(PermissionEnum::STAFF_MEMBER->value, false, (int) ($rssUser['id'] ?? 0))) {
+        if (! SiteConfig::current()->torrent->approvalStatusNoneVisible() && ! $this->permissionChecker->userCan(PermissionEnum::STAFF_MEMBER->value, false, Cast::toInt($rssUser['id'] ?? null))) {
             $baseQuery->where('torrents.approval_status', TorrentApprovalStatus::ALLOW->value);
         }
 
@@ -139,12 +141,13 @@ class TorrentRssController extends BasePageController
             $baseQuery->where('torrents.price', '>', 0);
         }
 
-        $applyRssFilter = function ($query, string $tablename = 'sources', string $itemname = 'source', string $getname = 'sou') use ($request) {
+        $applyRssFilter = function (Builder $query, string $tablename = 'sources', string $itemname = 'source', string $getname = 'sou') use ($request) {
             $items = \App\Support\SearchBox::itemListWithContext($tablename, 0);
             $ids = [];
             foreach ($items as $item) {
-                if ($request->input($getname.$item['id']) !== null) {
-                    $ids[] = $item['id'];
+                $itemId = Cast::toInt($item['id'] ?? null);
+                if ($request->input($getname.$itemId) !== null) {
+                    $ids[] = $itemId;
                 }
             }
             if (! empty($ids)) {
@@ -169,7 +172,7 @@ class TorrentRssController extends BasePageController
         $normalRows = [];
 
         if ($request->input('sticky') !== null && $inclbookmarked === 0) {
-            $stickyArr = explode(',', (string) $request->input('sticky'));
+            $stickyArr = explode(',', Cast::toStr($request->input('sticky')));
             $posStates = [];
             if (in_array('0', $stickyArr, true)) {
                 $hasStickyNormal = true;
@@ -202,18 +205,20 @@ class TorrentRssController extends BasePageController
             // collides across different category/bookmark binding sets —
             // include the bindings in the key material.
             $normalCacheKey = sprintf('nexus_rss:normal:%s', hash('xxh128', $normalQuery->toSql().':'.json_encode($normalQuery->getBindings()).':'.$showrows));
+            /** @var list<array{id: int|string, owner: int|string, anonymous: int|string, category_name: string|null, name: string, size: int|float|string, descr: string|null, category: int|string, info_hash: string, added: string}> $normalRows */
             $normalRows = RedisGuard::remember($normalCacheKey, 300, function () use ($normalQuery, $showrows) {
                 return $normalQuery->orderBy('torrents.id', 'desc')->limit($showrows)->get()->map(fn ($row) => (array) $row)->all();
             });
         }
 
         if (! empty($prependIdArr)) {
-            $prependIds = array_map('intval', $prependIdArr);
+            $prependIds = array_map(static fn ($v): int => Cast::toInt($v), $prependIdArr);
             $prependIdStr = implode(',', $prependIds);
             $prependQuery = clone $baseQuery;
             $prependQuery->whereIn('torrents.id', $prependIds);
             $placeholders = implode(',', array_fill(0, count($prependIds), '?'));
             $prependCacheKey = sprintf('nexus_rss:prepend:%s', hash('xxh128', $prependQuery->toSql().':'.json_encode($prependQuery->getBindings()).':'.$prependIdStr));
+            /** @var list<array{id: int|string, owner: int|string, anonymous: int|string, category_name: string|null, name: string, size: int|float|string, descr: string|null, category: int|string, info_hash: string, added: string}> $prependRows */
             $prependRows = RedisGuard::remember($prependCacheKey, 300, function () use ($prependQuery, $placeholders, $prependIds) {
                 return $prependQuery->orderByRaw("FIELD(torrents.id, {$placeholders})", $prependIds)->get()->map(fn ($row) => (array) $row)->all();
             });
@@ -241,8 +246,8 @@ class TorrentRssController extends BasePageController
         $copyright = 'Copyright (c) '.$siteName.' '.(date('Y') !== $yearFounded ? $yearFounded.'-' : '').date('Y').', all rights reserved';
         $httpHost = (string) (parse_url(Url::siteBase(), PHP_URL_HOST) ?: 'localhost');
 
-        $hexEsc = function ($matches) {
-            return sprintf('%02x', ord($matches[0]));
+        $hexEsc = function (array $matches) {
+            return sprintf('%02x', ord(Cast::toStr($matches[0] ?? null)));
         };
 
         // Text rendered inside <![CDATA[ ]]> sections must not contain the
@@ -253,21 +258,21 @@ class TorrentRssController extends BasePageController
 
         $items = [];
         foreach ($list as $row) {
-            $ownerInfo = UserDisplay::row((int) ($row['owner'] ?? 0));
+            $ownerInfo = UserDisplay::row(Cast::toInt($row['owner'] ?? null));
             $author = 'anonymous';
             if ($row['anonymous'] != 1) {
                 if (! empty($ownerInfo)) {
-                    $author = (string) ($ownerInfo['username'] ?? '');
+                    $author = Cast::toStr($ownerInfo['username'] ?? null);
                 } else {
                     $author = Locale::trans('nexus.user_not_exists', [], null);
                 }
             }
 
-            $itemurl = $baseUrl.'/web/details/'.(int) ($row['id'] ?? 0);
+            $itemurl = $baseUrl.'/web/details/'.Cast::toInt($row['id'] ?? null);
             if ($dllink) {
-                $itemdlurl = $this->downloadRepository->getDownloadUrl((int) ($row['id'] ?? 0), $rssUser);
+                $itemdlurl = $this->downloadRepository->getDownloadUrl(Cast::toInt($row['id'] ?? null), $rssUser);
             } else {
-                $itemdlurl = $baseUrl.'/download?id='.(int) ($row['id'] ?? 0);
+                $itemdlurl = $baseUrl.'/download?id='.Cast::toInt($row['id'] ?? null);
             }
 
             $title = '';
@@ -289,11 +294,11 @@ class TorrentRssController extends BasePageController
                 author: $author,
                 categoryId: (int) ($row['category'] ?? 0),
                 categoryName: (string) ($row['category_name'] ?? ''),
-                commentsUrl: $cdata($baseUrl.'/web/details/'.(int) ($row['id'] ?? 0).'?cmtpage=0#startcomments'),
+                commentsUrl: $cdata($baseUrl.'/web/details/'.Cast::toInt($row['id'] ?? null).'?cmtpage=0#startcomments'),
                 downloadUrl: $itemdlurl,
                 size: (int) ($row['size'] ?? 0),
-                guid: preg_replace_callback('/./s', $hexEsc, Strings::padHash((string) ($row['info_hash'] ?? ''))) ?? '',
-                pubDate: date('r', strtotime((string) ($row['added'] ?? 'now')) ?: time()),
+                guid: preg_replace_callback('/./s', $hexEsc, Strings::padHash(Cast::toStr($row['info_hash'] ?? null))) ?? '',
+                pubDate: date('r', strtotime(Cast::toStr($row['added'] ?? 'now')) ?: time()),
             );
         }
 

@@ -2245,12 +2245,6 @@ parameters:
 			path: app/Http/Controllers/Ajax/ShoutboxAjaxController.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Http/Controllers/AnnounceController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -2317,12 +2311,6 @@ parameters:
 			path: app/Http/Controllers/Auth/RegistrationController.php
 
 		-
-			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/WebController.php
-
-		-
 			message: '#^Binary operation "\." between mixed and int results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -2357,12 +2345,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/AuthenticateController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/BookmarkController.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -2415,12 +2397,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/FileController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 8
 			path: app/Http/Controllers/ForumController.php
 
@@ -2459,12 +2435,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/HealthController.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/HitAndRunController.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
@@ -2632,12 +2602,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
-			path: app/Http/Controllers/SnatchController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
 			path: app/Http/Controllers/StaffMessageController.php
 
 		-
@@ -2759,12 +2723,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: app/Http/Controllers/TokenController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/TorrentBookmarkController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -2899,22 +2857,10 @@ parameters:
 			path: app/Http/Controllers/TorrentRssController.php
 
 		-
-			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\SearchBoxRepositoryInterface\:\:listSections\(\) expects array\<int\>\|int, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/UploadController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 6
 			path: app/Http/Controllers/UserController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/UserDetailController.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

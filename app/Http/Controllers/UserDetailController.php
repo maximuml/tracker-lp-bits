@@ -10,6 +10,7 @@ use App\Enums\UserStatus;
 use App\Models\User;
 use App\Repositories\UserDetailRepository;
 use App\Services\UserDetailPageService;
+use App\Support\Cast;
 use App\Support\PageResponses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class UserDetailController extends Controller
 
     public function show(Request $request): View|RedirectResponse
     {
-        $id = (int) $request->input('id', 0);
+        $id = Cast::toInt($request->input('id', 0));
 
         if ($id <= 0) {
             $id = (int) ($this->actor->id);

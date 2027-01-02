@@ -11,6 +11,7 @@ use App\Http\Requests\HitAndRunUpdateRequest;
 use App\Http\Resources\HitAndRunResource;
 use App\Models\User;
 use App\Repositories\HitAndRunRepository;
+use App\Support\Cast;
 use Illuminate\Support\Facades\Auth;
 
 class HitAndRunController extends Controller
@@ -121,7 +122,7 @@ class HitAndRunController extends Controller
         }
         $result = $this->repository->bulkPardon($request->validated(), $user);
 
-        return $this->success(['result' => $result], 'Affected: '.intval($result));
+        return $this->success(['result' => $result], 'Affected: '.Cast::toInt($result));
     }
 
     /**
@@ -135,6 +136,6 @@ class HitAndRunController extends Controller
         }
         $result = $this->repository->bulkDelete($request->validated(), $user);
 
-        return $this->success(['result' => $result], 'Affected: '.intval($result));
+        return $this->success(['result' => $result], 'Affected: '.Cast::toInt($result));
     }
 }

@@ -8,6 +8,7 @@ use App\Exceptions\TrackerException;
 use App\Exceptions\TrackerWarningException;
 use App\Http\Requests\AnnounceRequest;
 use App\Services\AnnounceService;
+use App\Support\Cast;
 use App\Support\Json;
 use App\Support\Logger;
 use App\Support\Metrics\AnnounceMetricsRecorder;
@@ -36,7 +37,7 @@ class AnnounceController extends Controller
             $msg = collect($e->errors())->flatten()->first();
             AnnounceMetricsRecorder::recordRejection('validation error');
 
-            return $this->bencodeResponse(['failure reason' => (string) $msg]);
+            return $this->bencodeResponse(['failure reason' => Cast::toStr($msg)]);
         } catch (TrackerException $e) {
             AnnounceMetricsRecorder::recordRejection($e->getMessage());
 

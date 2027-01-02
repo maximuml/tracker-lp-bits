@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\WebAuthService;
 use App\Support\AssetAppender;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\Locale;
@@ -69,7 +70,7 @@ class WebController extends Controller
                 captchaMarkup: $captchaMarkup,
                 remaining: $this->authService->remainingAttempts(Network::clientIp()),
                 maxAttempts: $this->authService->maxLoginAttempts(),
-                error: $request->session()->get('error'),
+                error: ($errorValue = $request->session()->get('error')) !== null ? Cast::toStr($errorValue) : null,
                 siteName: Setting::getSiteName(),
                 secret: $secret,
                 returnto: $returnto,

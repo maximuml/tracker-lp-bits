@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\DTOs;
 
 use App\Exceptions\TrackerException;
+use App\Support\Cast;
 use App\Support\Network;
 use App\ValueObjects\InfoHash;
 use App\ValueObjects\Passkey;
@@ -37,11 +38,11 @@ final readonly class ScrapeRequestDto
 
     public static function fromRequest(Request $request): self
     {
-        $userAgent = (string) $request->header('User-Agent');
+        $userAgent = Cast::toStr($request->header('User-Agent'));
         self::blockBrowser($userAgent);
         self::blockCheater($request);
 
-        $passkeyString = (string) $request->input('passkey', '');
+        $passkeyString = Cast::toStr($request->input('passkey', ''));
         if ($passkeyString === '') {
             throw TrackerException::failure('require passkey');
         }
@@ -67,9 +68,9 @@ final readonly class ScrapeRequestDto
      */
     private static function parseInfoHashes(Request $request): array
     {
-        $queryString = (string) $request->server->get('QUERY_STRING', '');
+        $queryString = Cast::toStr($request->server->get('QUERY_STRING', ''));
         if ($queryString === '') {
-            $queryString = (string) $request->getQueryString();
+            $queryString = Cast::toStr($request->getQueryString());
         }
 
         preg_match_all('/info_hash=([^&]*)/i', $queryString, $matches);

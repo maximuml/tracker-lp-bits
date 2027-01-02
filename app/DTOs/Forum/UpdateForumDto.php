@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -32,12 +33,12 @@ final readonly class UpdateForumDto
         ]);
 
         return new self(
-            isset($validated['name']) ? (string) $validated['name'] : null,
-            array_key_exists('description', $validated) ? ($validated['description'] !== null ? (string) $validated['description'] : null) : null,
-            isset($validated['forid']) ? (int) $validated['forid'] : null,
-            isset($validated['minclassread']) ? (int) $validated['minclassread'] : null,
-            isset($validated['minclasswrite']) ? (int) $validated['minclasswrite'] : null,
-            isset($validated['minclasscreate']) ? (int) $validated['minclasscreate'] : null,
+            isset($validated['name']) ? Cast::toStr($validated['name']) : null,
+            array_key_exists('description', $validated) ? ($validated['description'] !== null ? Cast::toStr($validated['description']) : null) : null,
+            isset($validated['forid']) ? Cast::toInt($validated['forid']) : null,
+            isset($validated['minclassread']) ? Cast::toInt($validated['minclassread']) : null,
+            isset($validated['minclasswrite']) ? Cast::toInt($validated['minclasswrite']) : null,
+            isset($validated['minclasscreate']) ? Cast::toInt($validated['minclasscreate']) : null,
         );
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\DTOs\Usercp;
 
 use App\Enums\UserPrivacy;
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -42,15 +43,15 @@ final readonly class SecuritySettingsDto
         $privacy = self::normalizePrivacy($privacyRaw);
 
         return new self(
-            (string) $validated['current_password'],
-            isset($validated['email']) ? (string) $validated['email'] : null,
-            isset($validated['new_password']) ? (string) $validated['new_password'] : null,
+            Cast::toStr($validated['current_password']),
+            isset($validated['email']) ? Cast::toStr($validated['email']) : null,
+            isset($validated['new_password']) ? Cast::toStr($validated['new_password']) : null,
             $privacy,
             ! empty($validated['resetpasskey']),
             ! empty($validated['resetauthkey']),
-            isset($validated['two_step_secret']) ? (string) $validated['two_step_secret'] : null,
-            isset($validated['two_step_code']) ? (string) $validated['two_step_code'] : null,
-            (string) ($request->ip() ?? ''),
+            isset($validated['two_step_secret']) ? Cast::toStr($validated['two_step_secret']) : null,
+            isset($validated['two_step_code']) ? Cast::toStr($validated['two_step_code']) : null,
+            Cast::toStr($request->ip() ?? ''),
         );
     }
 
@@ -61,9 +62,9 @@ final readonly class SecuritySettingsDto
         }
 
         if (is_int($value) || (is_string($value) && ctype_digit($value))) {
-            return UserPrivacy::from((int) $value)->stringValue();
+            return UserPrivacy::from(Cast::toInt($value))->stringValue();
         }
 
-        return (string) $value;
+        return Cast::toStr($value);
     }
 }

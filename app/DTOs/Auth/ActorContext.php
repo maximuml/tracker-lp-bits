@@ -9,6 +9,7 @@ use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserClass;
 use App\Exceptions\InsufficientPermissionException;
 use App\Models\User;
+use App\Support\Cast;
 use App\Support\CurrentUser;
 use App\Support\YesNo;
 
@@ -84,7 +85,7 @@ final readonly class ActorContext
     {
         if ($user === null) {
             $cached = CurrentUser::instance()->get();
-            if ($cached !== null && (int) ($cached['id'] ?? 0) > 0) {
+            if ($cached !== null && Cast::toInt($cached['id'] ?? 0) > 0) {
                 // CurrentUser already holds the freshly-resolved user row
                 // (SiteAccess cookie check or a mid-request set() override)
                 // — hydrate a model from it instead of re-querying.
@@ -107,18 +108,18 @@ final readonly class ActorContext
             );
         }
 
-        $class = UserClass::tryFrom((int) $user->class) ?? UserClass::PEASANT;
-        $locale = (string) ($user->lang ?? 'en');
-        $stylesheet = (int) ($user->stylesheet ?? 0);
-        $page = (int) ($user->page ?? 0);
+        $class = UserClass::tryFrom(Cast::toInt($user->class)) ?? UserClass::PEASANT;
+        $locale = Cast::toStr($user->lang ?? 'en');
+        $stylesheet = Cast::toInt($user->stylesheet ?? 0);
+        $page = Cast::toInt($user->page ?? 0);
         $passkey = $user->passkey;
 
         // Permissions resolve lazily in can() — eager evaluation over every
         // PermissionEnum case would force a user-row + permission-list load on
         // each fromAuth() resolution, including requests that check nothing.
         return new self(
-            id: (int) $user->id,
-            username: (string) $user->username,
+            id: Cast::toInt($user->id),
+            username: Cast::toStr($user->username),
             class: $class,
             locale: $locale,
             stylesheet: $stylesheet,
@@ -193,7 +194,7 @@ final readonly class ActorContext
 
     public function seedbonus(): float
     {
-        return (float) $this->value('seedbonus', 0);
+        return Cast::toFloat($this->value('seedbonus', 0));
     }
 
     public function enabled(): bool

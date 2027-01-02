@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -26,9 +27,9 @@ final readonly class StoreTopicDto
         ]);
 
         return new self(
-            (int) $validated['forumid'],
-            (string) $validated['subject'],
-            (string) $validated['body'],
+            Cast::toInt($validated['forumid']),
+            Cast::toStr($validated['subject']),
+            Cast::toStr($validated['body']),
         );
     }
 }

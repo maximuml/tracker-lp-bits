@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -21,6 +22,6 @@ final readonly class StorePostDto
             'body' => 'required|string',
         ]);
 
-        return new self((string) $validated['body']);
+        return new self(Cast::toStr($validated['body']));
     }
 }

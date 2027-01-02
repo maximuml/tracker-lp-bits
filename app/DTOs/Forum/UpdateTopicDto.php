@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -28,10 +29,10 @@ final readonly class UpdateTopicDto
         ]);
 
         return new self(
-            isset($validated['subject']) ? (string) $validated['subject'] : null,
+            isset($validated['subject']) ? Cast::toStr($validated['subject']) : null,
             isset($validated['locked']) ? (bool) $validated['locked'] : null,
             isset($validated['sticky']) ? (bool) $validated['sticky'] : null,
-            isset($validated['hlcolor']) ? (int) $validated['hlcolor'] : null,
+            isset($validated['hlcolor']) ? Cast::toInt($validated['hlcolor']) : null,
         );
     }
 }

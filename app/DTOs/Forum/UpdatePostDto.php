@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -24,8 +25,8 @@ final readonly class UpdatePostDto
         ]);
 
         return new self(
-            (string) $validated['body'],
-            isset($validated['subject']) ? (string) $validated['subject'] : null,
+            Cast::toStr($validated['body']),
+            isset($validated['subject']) ? Cast::toStr($validated['subject']) : null,
         );
     }
 }

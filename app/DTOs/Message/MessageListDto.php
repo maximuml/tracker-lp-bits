@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Message;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -27,7 +28,7 @@ final readonly class MessageListDto
         // -1 selects the outbox. A bare 0 meant "unset" in legacy callers —
         // clamp it to the inbox rather than listing receiver-deleted rows
         // (location 0), and never clamp -1 up into the receiver branch.
-        $mailbox = (int) $request->input('mailbox', 1);
+        $mailbox = Cast::toInt($request->input('mailbox', 1));
         if ($mailbox === 0) {
             $mailbox = 1;
         }
@@ -38,10 +39,10 @@ final readonly class MessageListDto
             default => null,
         };
 
-        $keyword = (string) $request->input('keyword', '');
-        $place = (string) $request->input('place', '');
-        $perPage = max(1, min(100, (int) $request->input('per_page', 20)));
-        $page = max(1, (int) $request->input('page', 1));
+        $keyword = Cast::toStr($request->input('keyword', ''));
+        $place = Cast::toStr($request->input('place', ''));
+        $perPage = max(1, min(100, Cast::toInt($request->input('per_page', 20))));
+        $page = max(1, Cast::toInt($request->input('page', 1)));
 
         return new self($userId, $mailbox, $unread, $keyword, $place, $perPage, $page);
     }

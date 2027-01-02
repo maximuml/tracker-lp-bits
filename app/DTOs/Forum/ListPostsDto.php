@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -19,8 +20,8 @@ final readonly class ListPostsDto
     public static function fromRequest(Request $request): self
     {
         return new self(
-            max(1, min(100, (int) $request->input('per_page', 20))),
-            max(1, (int) $request->input('page', 1)),
+            max(1, min(100, Cast::toInt($request->input('per_page', 20)))),
+            max(1, Cast::toInt($request->input('page', 1))),
         );
     }
 

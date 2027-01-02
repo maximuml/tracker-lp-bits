@@ -19,7 +19,9 @@ final class AppendQueryCountHeader
 {
     public function handle(RequestHandled $event): void
     {
-        $count = count(DB::connection(Config::get('nexus.database.default', null))->getQueryLog());
+        /** @var string|null $connectionName */
+        $connectionName = Config::get('nexus.database.default', null);
+        $count = count(DB::connection($connectionName)->getQueryLog());
 
         $event->response->headers->set('X-Queries-Count', (string) $count);
     }

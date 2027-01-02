@@ -1190,13 +1190,13 @@
         },
         {
             "file": "app/ViewModels/Chrome/ChromeUserBar.php",
-            "line": 199,
+            "line": 200,
             "op": "write",
             "family": "var:ChromeUserBar.php:$key"
         },
         {
             "file": "app/ViewModels/Comment/CommentTableFactory.php",
-            "line": 107,
+            "line": 109,
             "op": "write",
             "family": "fmt_comment_{\u2026}"
         },

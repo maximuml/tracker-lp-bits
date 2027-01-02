@@ -2551,48 +2551,6 @@ parameters:
 			path: app/Http/Controllers/BookmarkController.php
 
 		-
-			message: '#^Cannot access offset ''anonymous'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Cannot access offset ''type'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Cannot call method getList\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/CommentController.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 6
@@ -2603,48 +2561,6 @@ parameters:
 			identifier: offsetAccess.nonArray
 			count: 1
 			path: app/Http/Controllers/CompatRedirectController.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function strripos expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Controller.php
-
-		-
-			message: '#^Parameter \#1 \$name of static method App\\Support\\Settings\:\:get\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Controller.php
-
-		-
-			message: '#^Parameter \#1 \$string of function substr expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Controller.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Controller.php
-
-		-
-			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Http/Controllers/Controller.php
-
-		-
-			message: '#^Part \$title \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Http/Controllers/Controller.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/Http/Controllers/Controller.php
 
 		-
 			message: '#^Cannot access offset ''answer'' on mixed\.$#'
@@ -2987,54 +2903,6 @@ parameters:
 			identifier: argument.type
 			count: 4
 			path: app/Http/Controllers/ModerationController.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/MyController.php
-
-		-
-			message: '#^Cannot access property \$status on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/MyController.php
-
-		-
-			message: '#^Cannot access property \$uid on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/MyController.php
-
-		-
-			message: '#^Parameter \#2 \$allBonus of method App\\Services\\BonusService\:\:handleExchange\(\) expects array\<int, array\<string, mixed\>\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/MyController.php
-
-		-
-			message: '#^Parameter \#2 \$allBonus of method App\\Services\\BonusService\:\:handleExchangeActionPublic\(\) expects array\<int, array\<string, mixed\>\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/MyController.php
-
-		-
-			message: '#^Parameter \#4 \$lockText of method App\\Services\\BonusService\:\:handleExchange\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/MyController.php
-
-		-
-			message: '#^Parameter \#4 \$lockText of method App\\Services\\BonusService\:\:handleExchangeActionPublic\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/MyController.php
-
-		-
-			message: '#^Parameter \$headerFilters of class App\\ViewModels\\HitAndRun\\MyHrPageViewModel constructor expects list\<array\{query\: string, active\: bool, text\: string, status\: int\}\>, list\<array\{query\: string, active\: bool, text\: mixed, status\: int\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/MyController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -3473,48 +3341,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/TorrentEditController.php
-
-		-
-			message: '#^Cannot access offset ''notifs'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/TorrentListingController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/TorrentListingController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/TorrentListingController.php
-
-		-
-			message: '#^Parameter \#1 \$query of method App\\Repositories\\TorrentSearchRepository\:\:getListingData\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/TorrentListingController.php
-
-		-
-			message: '#^Parameter \#1 \$rows of method App\\ViewModels\\TorrentListViewFactory\:\:create\(\) expects array\<int, array\<string, mixed\>\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/TorrentListingController.php
-
-		-
-			message: '#^Parameter \#4 \$hotSearches of method App\\ViewModels\\TorrentSearchPanelFactory\:\:create\(\) expects list\<string\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/TorrentListingController.php
-
-		-
-			message: '#^Parameter \#5 \$filterInput of method App\\ViewModels\\TorrentSearchPanelFactory\:\:create\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/TorrentListingController.php
 
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'

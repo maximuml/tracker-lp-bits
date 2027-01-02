@@ -6,6 +6,7 @@ namespace App\Livewire;
 
 use App\Contracts\Repositories\TorrentAjaxRepositoryInterface;
 use App\DTOs\Auth\ActorContext;
+use App\Support\Html\SafeHtml;
 use App\ViewModels\Torrent\PeerTableFactory;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -70,6 +71,7 @@ final class PeerList extends Component
             $curUser = $this->actor()->toLegacyArray();
             $currentUser = $this->actor()->user;
             $peerData = $this->torrentAjaxRepository()->peerList($this->torrentId, $currentUser);
+            /** @var array{seeders: array<array<string, mixed>>, leechers: array<array<string, mixed>>, torrent: array<string, mixed>, privacyData: array<int, string>, showLocationColumn: bool, enablelocationTweak: mixed, peerIpInfo: array<int, list<array<string, string>>>, usernameHtmlMap: array<int, SafeHtml>} $peerData */
             $data['seederTable'] = $this->peerTableFactory()->buildTable(
                 (string) __('viewpeerlist.text_seeders'), $peerData['seeders'], $peerData['torrent'],
                 $peerData['privacyData'], $peerData['showLocationColumn'], $peerData['enablelocationTweak'],

@@ -9,6 +9,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Models\Setting;
 use App\Repositories\TorrentDetailRepository;
 use App\Services\MagicRewardService;
+use App\Support\Cast;
 use App\ViewModels\Torrent\MagicSectionFactory;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -85,8 +86,8 @@ final class MagicSection extends Component
     {
         $currentUser = $this->actor()->isGuest() ? [] : $this->actor()->toLegacyArray();
         $ownerId = $this->torrentRepository()->getOwnerId($this->torrentId);
-        $isOwner = $ownerId !== null && (int) $ownerId === (int) ($currentUser['id'] ?? 0);
-        $magicInfo = $this->detailRepository()->getMagicInfo($this->torrentId, (int) ($currentUser['id'] ?? 0));
+        $isOwner = $ownerId !== null && (int) $ownerId === Cast::toInt($currentUser['id'] ?? 0);
+        $magicInfo = $this->detailRepository()->getMagicInfo($this->torrentId, Cast::toInt($currentUser['id'] ?? 0));
 
         return view('livewire.magic-section', [
             'vm' => $this->factory()->build(

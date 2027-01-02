@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\DTOs\Auth\ActorContext;
+use App\Support\Cast;
 use App\Support\SetlistLookup as SetlistLookupSupport;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -64,11 +65,11 @@ final class SetlistLookup extends Component
             return;
         }
         if (($result['success'] ?? false) && ($result['text'] ?? '') !== '') {
-            $this->dispatch('setlist-append', form: 'upload', text: 'descr', content: (string) $result['text']);
+            $this->dispatch('setlist-append', form: 'upload', text: 'descr', content: Cast::toStr($result['text']));
 
             return;
         }
-        $this->error = (string) ($result['error'] ?? __('upload.fill_setlist_not_found'));
+        $this->error = Cast::toStr($result['error'] ?? __('upload.fill_setlist_not_found'));
     }
 
     public function render(): View

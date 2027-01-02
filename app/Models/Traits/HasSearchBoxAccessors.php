@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models\Traits;
 
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\RequestValues;
@@ -19,7 +20,7 @@ trait HasSearchBoxAccessors
     {
         return new Attribute(
             get: fn ($value) => is_string($value) ? explode(',', $value) : $value,
-            set: fn ($value) => is_array($value) ? implode(',', $value) : $value,
+            set: fn ($value) => is_array($value) ? implode(',', array_map(Cast::toStr(...), $value)) : $value,
         );
     }
 
@@ -30,7 +31,7 @@ trait HasSearchBoxAccessors
     public function getCustomFieldsAttribute($value): array
     {
         if (! is_array($value)) {
-            return explode(',', (string) $value);
+            return explode(',', Cast::toStr($value));
         }
 
         return $value;
@@ -43,7 +44,7 @@ trait HasSearchBoxAccessors
     public function setCustomFieldsAttribute($value)
     {
         if (is_array($value)) {
-            $this->attributes['custom_fields'] = implode(',', $value);
+            $this->attributes['custom_fields'] = implode(',', array_map(Cast::toStr(...), $value));
         }
     }
 
@@ -54,15 +55,21 @@ trait HasSearchBoxAccessors
     public function getTaxonomyLabel($torrentField)
     {
         $lang = Locale::folderFromCookie(RequestValues::cookieValue('c_lang_folder', ''), (bool) false);
-        foreach ($this->extra[self::EXTRA_TAXONOMY_LABELS] ?? [] as $item) {
-            if ($item['torrent_field'] == $torrentField) {
-                if (! empty($item['display_text'][$lang])) {
-                    return $item['display_text'][$lang];
+        $fieldStr = Cast::toStr($torrentField);
+        $extra = $this->extra;
+        /** @var list<array<string, mixed>> $items */
+        $items = is_array($extra) && is_array($extra[self::EXTRA_TAXONOMY_LABELS] ?? null) ? $extra[self::EXTRA_TAXONOMY_LABELS] : [];
+        foreach ($items as $item) {
+            if (($item['torrent_field'] ?? null) == $torrentField) {
+                /** @var array<string, string> $displayText */
+                $displayText = is_array($item['display_text'] ?? null) ? $item['display_text'] : [];
+                if (! empty($displayText[$lang])) {
+                    return $displayText[$lang];
                 }
             }
         }
 
-        return Locale::trans("searchbox.sub_category_{$torrentField}_label", [], null) ?: ucfirst($torrentField);
+        return Locale::trans("searchbox.sub_category_{$fieldStr}_label", [], null) ?: ucfirst($fieldStr);
     }
 
     /** @return mixed */

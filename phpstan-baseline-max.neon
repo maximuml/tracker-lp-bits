@@ -1183,12 +1183,6 @@ parameters:
 			path: app/Filament/Resources/System/SettingResource/Pages/EditSetting.php
 
 		-
-			message: '#^Parameter \#1 \$options of method Filament\\Forms\\Components\\Select\:\:options\(\) expects array\<array\<string\>\|string\>\|Closure\|Illuminate\\Contracts\\Support\\Arrayable\|string\|null, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Filament/Resources/System/TorrentStateResource.php
-
-		-
 			message: '#^Cannot access property \$uid on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -2851,250 +2845,124 @@ parameters:
 			path: app/Jobs/UpdateUserSeedingLeechingTime.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
+			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
+			identifier: argument.type
 			count: 1
-			path: app/Models/SearchBox.php
+			path: app/Listeners/AppendQueryCountHeader.php
 
 		-
-			message: '#^Cannot access offset ''display_text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 1
-			path: app/Models/SearchBox.php
+			path: app/Listeners/ClearTorrentCache.php
 
 		-
-			message: '#^Cannot access offset ''torrent_field'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot call method orderBy\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot call method whereIn\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/SearchBox.php
+			path: app/Listeners/DeductUserBonusWhenTorrentDeleted.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$searchBoxId of method App\\Repositories\\TagRepository\:\:listAll\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$string of function ucfirst expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Part \$torrentField \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Binary operation "\." between ''torrent\.approval…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Cannot access offset ''approval_status'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Cannot call method where\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Method App\\Models\\Torrent\:\:getSubCategoryLabel\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Cannot access offset ''begin'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot access offset ''deadline'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot access offset ''notice_days'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method greaterThanOrEqualTo\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method gt\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method lessThanOrEqualTo\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method lt\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/TorrentState.php
+			path: app/Listeners/DeductUserBonusWhenTorrentDeleted.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
-			path: app/Models/TorrentState.php
+			path: app/Listeners/PublishModelEventToRedis.php
 
 		-
-			message: '#^Method App\\Models\\TorrentState\:\:getNoticeDaysTextAttribute\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TorrentState.php
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Listeners/RecordModelEventToOutbox.php
 
 		-
-			message: '#^Parameter \#1 \$time of static method Carbon\\Carbon\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
+			message: '#^Parameter \$payload of method App\\Services\\OutboxService\:\:record\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Models/TorrentState.php
+			path: app/Listeners/RecordModelEventToOutbox.php
 
 		-
-			message: '#^Binary operation "\." between ''user\.genders\.'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
+			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
+			identifier: argument.type
 			count: 1
-			path: app/Models/User.php
+			path: app/Listeners/ResetQueryLog.php
 
 		-
-			message: '#^Cannot access offset ''downloaded'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/User.php
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Livewire/MagicSection.php
 
 		-
-			message: '#^Cannot access offset ''gender'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Cannot access offset ''uploaded'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:downloadedText\(\) should return Illuminate\\Database\\Eloquent\\Casts\\Attribute\<string, mixed\> but returns Illuminate\\Database\\Eloquent\\Casts\\Attribute\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:genderText\(\) should return Illuminate\\Database\\Eloquent\\Casts\\Attribute\<string, mixed\> but returns Illuminate\\Database\\Eloquent\\Casts\\Attribute\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:getAvatarAttribute\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:getConnectionName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:uploadedText\(\) should return Illuminate\\Database\\Eloquent\\Casts\\Attribute\<string, mixed\> but returns Illuminate\\Database\\Eloquent\\Casts\\Attribute\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Parameter \#1 \$bytes of static method App\\Support\\Format\:\:size\(\) expects float\|int, mixed given\.$#'
+			message: '#^Parameter \#2 \$arr of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<array\<string, mixed\>\>, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: app/Models/User.php
+			path: app/Livewire/PeerList.php
 
 		-
-			message: '#^Parameter \#1 \$string of function substr expects string, mixed given\.$#'
+			message: '#^Parameter \#3 \$torrent of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<string, mixed\>, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: app/Models/User.php
+			count: 2
+			path: app/Livewire/PeerList.php
 
 		-
-			message: '#^Part \$value \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
+			message: '#^Parameter \#4 \$privacyData of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<int, string\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#5 \$showLocationColumn of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects bool, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#7 \$peerIpInfo of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<int, list\<array\<string, string\>\>\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#8 \$usernameHtmlMap of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<int, App\\Support\\Html\\SafeHtml\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Livewire/SetlistLookup.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: app/Livewire/Shoutbox.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
 			count: 1
-			path: app/Models/User.php
+			path: app/Livewire/Shoutbox.php
+
+		-
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
+			count: 1
+			path: app/Livewire/TorrentFileList.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Livewire/TorrentFileList.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -3307,24 +3175,6 @@ parameters:
 			path: app/Support/Country.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Support/CurrentUser.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/CurrentUser.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/CurrentUser.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 3
@@ -3345,42 +3195,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
-			path: app/Support/Mail.php
-
-		-
-			message: '#^Parameter \#1 \$value of static method App\\Support\\Mail\:\:stripHeaderBreaks\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Support/Mail.php
-
-		-
-			message: '#^Parameter \#2 \$value of function ini_set expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Support/Mail.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Menu.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/Menu.php
-
-		-
-			message: '#^Parameter \#4 \$label of method App\\Support\\Menu\:\:item\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Menu.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
 			count: 2
 			path: app/Support/Metrics/Collectors/AppInfoCollector.php
 
@@ -3391,52 +3205,10 @@ parameters:
 			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
 
 		-
-			message: '#^Binary operation "\." between mixed and ''/health'' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
 			message: '#^Cannot call method publish\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Support/ModelEventPublisher.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/PageResponses.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Support/Promotion.php
-
-		-
-			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/QueryLog.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 4
-			path: app/Support/Ratio.php
 
 		-
 			message: '#^Cannot access offset decimal\-int\-string on mixed\.$#'
@@ -3449,36 +3221,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Support/Smilies.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 2
-			path: app/Support/Torrent/TorrentStatus.php
-
-		-
-			message: '#^Method App\\Support\\TorrentBookmark\:\:bookmarkArray\(\) should return array\<int, int\> but returns array\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/TorrentBookmark.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Tracker.php
-
-		-
-			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/UserClass.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/UserPartitionSync.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

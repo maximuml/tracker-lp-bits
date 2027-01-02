@@ -149,11 +149,11 @@ final class Mail
         $windows = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN';
 
         // Header-interpolated values must not carry CR/LF.
-        $to = self::stripHeaderBreaks($to);
-        $fromName = self::stripHeaderBreaks($fromName);
-        $fromEmail = self::stripHeaderBreaks($fromEmail);
-        $siteEmail = self::stripHeaderBreaks($siteEmail);
-        $smtpFrom = self::stripHeaderBreaks($smtpFrom);
+        $to = self::stripHeaderBreaks(Cast::toStr($to));
+        $fromName = self::stripHeaderBreaks(Cast::toStr($fromName));
+        $fromEmail = self::stripHeaderBreaks(Cast::toStr($fromEmail));
+        $siteEmail = self::stripHeaderBreaks(Cast::toStr($siteEmail));
+        $smtpFrom = self::stripHeaderBreaks(Cast::toStr($smtpFrom));
 
         if ($smtpType === 'none' || $smtpType === '') {
             return false;
@@ -171,7 +171,7 @@ final class Mail
 
         if ($smtpType === 'advanced') {
             $mid = md5(Network::clientIp().$fromName);
-            $name = self::stripHeaderBreaks((string) Request::server('SERVER_NAME', $siteName));
+            $name = self::stripHeaderBreaks(Cast::toStr(Request::server('SERVER_NAME', $siteName)));
             $headers = '';
             $headers .= "From: $fromName <$fromEmail>".$eol;
             $headers .= "Reply-To: $fromName <$fromEmail>".$eol;
@@ -195,8 +195,8 @@ final class Mail
             }
 
             if ($smtp === 'yes') {
-                ini_set('SMTP', $smtpHost);
-                ini_set('smtp_port', $smtpPort);
+                ini_set('SMTP', Cast::toStr($smtpHost));
+                ini_set('smtp_port', Cast::toStr($smtpPort));
                 if ($windows) {
                     ini_set('sendmail_from', $smtpFrom);
                 }

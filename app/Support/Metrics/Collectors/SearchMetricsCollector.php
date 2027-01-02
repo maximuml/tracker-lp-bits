@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Metrics\Collectors;
 
+use App\Support\Cast;
 use App\Support\Metrics\MetricsCollector;
 use App\Support\Metrics\PrometheusFormatter;
 use Illuminate\Support\Facades\Cache;
@@ -67,10 +68,10 @@ final class SearchMetricsCollector implements MetricsCollector
             $key = config('scout.meilisearch.key');
             $request = Http::timeout(2);
             if ($key) {
-                $request = $request->withToken((string) $key);
+                $request = $request->withToken(Cast::toStr($key));
             }
 
-            return $request->get($host.'/health')->status() === 200 ? 1 : 0;
+            return $request->get(Cast::toStr($host).'/health')->status() === 200 ? 1 : 0;
         } catch (\Throwable) {
             return 0;
         }
@@ -78,6 +79,6 @@ final class SearchMetricsCollector implements MetricsCollector
 
     private function cacheTtl(): int
     {
-        return (int) config('metrics.dependency_cache_ttl', 15);
+        return Cast::toInt(config('metrics.dependency_cache_ttl', 15));
     }
 }

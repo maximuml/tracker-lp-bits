@@ -12,6 +12,7 @@ use App\Repositories\UserAccountRepository;
 use App\Repositories\UserDetailRepository;
 use App\Support\Cache;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Email;
 use App\Support\Mail;
@@ -48,7 +49,7 @@ class PasswordRecoveryService
         $this->authService->assertNotBanned($ip);
         $this->verifyCaptcha($data, $ip);
 
-        $email = Email::sanitizeForDisplay(trim((string) ($data['email'] ?? '')));
+        $email = Email::sanitizeForDisplay(trim(Cast::toStr($data['email'] ?? null)));
 
         if ($email === '') {
             $this->authService->recordFailedAttempt($ip);
@@ -76,14 +77,14 @@ class PasswordRecoveryService
 
         $recoveryToken = $this->tokenService->generate();
         DB::transaction(function () use ($user, $recoveryToken, $ip): void {
-            $this->revokeActiveTokens((int) $user['id']);
+            $this->revokeActiveTokens(Cast::toInt($user['id']));
             $this->tokenService->store(self::RECOVERY_TOKEN_TABLE, $recoveryToken, [
-                'user_id' => (int) $user['id'],
+                'user_id' => Cast::toInt($user['id']),
                 'ip' => $ip,
             ]);
         });
 
-        $this->sendResetRequestEmail($email, (int) $user['id'], $recoveryToken, $ip);
+        $this->sendResetRequestEmail($email, Cast::toInt($user['id']), $recoveryToken, $ip);
     }
 
     /**
@@ -98,7 +99,7 @@ class PasswordRecoveryService
         }
 
         $tokenRow = $this->tokenService->verify(self::RECOVERY_TOKEN_TABLE, $token);
-        if ($tokenRow === null || (int) $tokenRow['user_id'] !== $userId) {
+        if ($tokenRow === null || Cast::toInt($tokenRow['user_id']) !== $userId) {
             return null;
         }
 
@@ -115,7 +116,7 @@ class PasswordRecoveryService
         $user = DB::transaction(function () use ($id, $token, $password, $passwordConfirmation): User {
             $tokenRow = $this->tokenService->consume(self::RECOVERY_TOKEN_TABLE, $token);
 
-            if ($tokenRow === null || (int) $tokenRow['user_id'] !== $id) {
+            if ($tokenRow === null || Cast::toInt($tokenRow['user_id']) !== $id) {
                 throw new AuthenticationException(__('recover.std_invalid_reset_link'));
             }
 
@@ -253,8 +254,8 @@ class PasswordRecoveryService
         }
 
         $payload = [
-            'imagehash' => (string) ($data['imagehash'] ?? ''),
-            'imagestring' => (string) ($data['imagestring'] ?? ''),
+            'imagehash' => Cast::toStr($data['imagehash'] ?? null),
+            'imagestring' => Cast::toStr($data['imagestring'] ?? null),
             'request' => $data,
         ];
 

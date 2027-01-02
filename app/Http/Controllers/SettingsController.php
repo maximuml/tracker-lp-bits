@@ -16,6 +16,7 @@ use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\IndexRepository;
 use App\Repositories\LanguageRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html;
 use App\Support\Log;
@@ -141,7 +142,9 @@ class SettingsController extends BasePageController
         if (isset($sectionMap[$action])) {
             $section = $sectionMap[$action];
             $data['section'] = $section;
-            $data['config'] = Settings::fromDb($section);
+            /** @var array<string, mixed> $sectionConfig */
+            $sectionConfig = Settings::fromDb($section);
+            $data['config'] = $sectionConfig;
 
             if ($section === 'main') {
                 $data['searchboxes'] = $this->searchBoxRepository->listIdName();
@@ -152,7 +155,8 @@ class SettingsController extends BasePageController
             }
 
             if ($section === 'bonus') {
-                $data['attendance_continuous'] = (array) ($data['config']['attendance_continuous'] ?? []);
+                $attendanceRaw = $data['config']['attendance_continuous'] ?? [];
+                $data['attendance_continuous'] = is_array($attendanceRaw) ? $attendanceRaw : (array) $attendanceRaw;
                 $tagRep = $this->tagRepository;
                 $data['tagRep'] = $tagRep;
             }
@@ -171,7 +175,7 @@ class SettingsController extends BasePageController
                 ];
                 $data['promotionSelects'] = [];
                 foreach ($promotionDefs as $name => [$def, $hide]) {
-                    $data['promotionSelects'][$name] = Html::promotionSelection((int) ($data['config'][$name] ?? $def), $hide);
+                    $data['promotionSelects'][$name] = Html::promotionSelection(Cast::toInt($data['config'][$name] ?? $def), $hide);
                 }
             }
 
@@ -207,7 +211,7 @@ class SettingsController extends BasePageController
     {
         $action = (string) ($request->post('action') ?? '');
         $currentUser = $this->actor->toLegacyArray();
-        $username = (string) ($this->actor->value('username', 'unknown'));
+        $username = Cast::toStr($this->actor->value('username', 'unknown'));
         $actiontime = date('F j, Y, g:i a');
 
         $saveMap = [
@@ -270,7 +274,7 @@ class SettingsController extends BasePageController
         if ($section === 'main') {
             $data['site_language_enabled'] = $request->post('site_language_enabled', []);
             if (is_array($data['site_language_enabled'])) {
-                $data['site_language_enabled'] = implode(',', $data['site_language_enabled']);
+                $data['site_language_enabled'] = implode(',', array_map(static fn ($v): string => Cast::toStr($v), $data['site_language_enabled']));
             }
         }
 
@@ -289,9 +293,9 @@ class SettingsController extends BasePageController
             $continuous = [];
             if (count($days) === count($values)) {
                 foreach ($days as $k => $day) {
-                    $value = (int) ($values[$k] ?? 0);
+                    $value = Cast::toInt($values[$k] ?? 0);
                     if ($day > 0 && $value > 0) {
-                        $continuous[(int) $day] = $value;
+                        $continuous[Cast::toInt($day)] = $value;
                     }
                 }
             }

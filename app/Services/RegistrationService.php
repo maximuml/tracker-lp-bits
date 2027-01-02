@@ -13,6 +13,7 @@ use App\Models\Invite;
 use App\Models\MessageTemplate;
 use App\Models\User;
 use App\Repositories\MessageRepository;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Email;
 use App\Support\Locale;
@@ -92,26 +93,26 @@ class RegistrationService
         $this->emailConfirmation->verifyCaptcha($data, $ip);
 
         $isInvite = $type === 'invite';
-        $code = $isInvite ? trim((string) ($data['hash'] ?? '')) : '';
-        $inviter = $isInvite ? (int) ($data['inviter'] ?? 0) : 0;
+        $code = $isInvite ? trim(Cast::toStr($data['hash'] ?? null)) : '';
+        $inviter = $isInvite ? Cast::toInt($data['inviter'] ?? null) : 0;
         $invite = $isInvite ? $this->inviteValidator->validate($code, $inviter, $langFolder) : null;
 
         $isPreRegister = SiteConfig::current()->system->isInvitePreEmailAndUsername();
 
         if ($isInvite && $isPreRegister && ! empty($invite->pre_register_username) && ! empty($invite->pre_register_email)) {
-            $username = (string) $invite->pre_register_username;
-            $email = (string) $invite->pre_register_email;
-            $passwordInput = trim((string) ($data['wantpassword'] ?? ''));
+            $username = Cast::toStr($invite->pre_register_username);
+            $email = Cast::toStr($invite->pre_register_email);
+            $passwordInput = trim(Cast::toStr($data['wantpassword'] ?? null));
         } else {
-            $username = trim((string) ($data['wantusername'] ?? ''));
-            $email = trim((string) ($data['email'] ?? ''));
-            $passwordInput = trim((string) ($data['wantpassword'] ?? ''));
+            $username = trim(Cast::toStr($data['wantusername'] ?? null));
+            $email = trim(Cast::toStr($data['email'] ?? null));
+            $passwordInput = trim(Cast::toStr($data['wantpassword'] ?? null));
         }
 
         $email = Email::sanitizeForDisplay($email);
-        $country = (int) ($data['country'] ?? 0);
-        $gender = ucfirst(strtolower(trim((string) ($data['gender'] ?? ''))));
-        $passwordAgain = trim((string) ($data['passagain'] ?? ''));
+        $country = Cast::toInt($data['country'] ?? null);
+        $gender = ucfirst(strtolower(trim(Cast::toStr($data['gender'] ?? null))));
+        $passwordAgain = trim(Cast::toStr($data['passagain'] ?? null));
 
         $this->validateSignupFields(
             $username,

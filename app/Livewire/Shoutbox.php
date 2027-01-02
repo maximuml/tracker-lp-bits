@@ -9,6 +9,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Enums\Permission\PermissionEnum;
 use App\Livewire\Concerns\PersistsKlappe;
 use App\Services\ShoutboxService;
+use App\Support\Cast;
 use App\Support\Shoutbox as ShoutboxSupport;
 use App\Support\UserDisplay;
 use Illuminate\Contracts\View\View;
@@ -118,9 +119,9 @@ final class Shoutbox extends Component
         string $showHideTitle,
     ): void {
         $currentUser = $this->actor()->toLegacyArray();
-        $refresh = (int) ($currentUser['sbrefresh'] ?? 120);
+        $refresh = Cast::toInt($currentUser['sbrefresh'] ?? 120);
         $this->refresh = $refresh > 0 ? $refresh : 120;
-        $limit = (int) ($currentUser['sbnum'] ?? 70);
+        $limit = Cast::toInt($currentUser['sbnum'] ?? 70);
         $this->limit = $limit > 0 ? $limit : 70;
         $this->cardTitle = $cardTitle;
         $this->autoRefreshLabel = $autoRefreshLabel;
@@ -177,7 +178,7 @@ final class Shoutbox extends Component
             return;
         }
         $this->editingId = $id;
-        $this->editText = (string) ($msg->text ?? '');
+        $this->editText = Cast::toStr($msg->text ?? '');
     }
 
     public function cancelEdit(): void
@@ -280,10 +281,10 @@ final class Shoutbox extends Component
         $currentUserId = $this->actor()->id;
 
         $rows = $this->repository()->listLatest($this->limit);
-        $shoutIds = array_values($rows->pluck('id')->map(fn ($id) => (int) $id)->all());
+        $shoutIds = array_values($rows->pluck('id')->map(fn ($id) => Cast::toInt($id))->all());
         $reactionData = ShoutboxSupport::prefetchReactions($shoutIds, $currentUserId);
 
-        $userIds = array_filter(array_unique($rows->pluck('userid')->map(fn ($id) => (int) $id)->all()));
+        $userIds = array_filter(array_unique($rows->pluck('userid')->map(fn ($id) => Cast::toInt($id))->all()));
         UserDisplay::preload(array_values($userIds));
 
         $isStaff = $this->actor()->can(PermissionEnum::SB_MANAGE);

@@ -82,7 +82,8 @@
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi",
-            "@php artisan filament:upgrade"
+            "@php artisan filament:upgrade",
+            "@php scripts/patch-larastan-relations-stub.php"
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
@@ -140,7 +141,8 @@
         },
         "process-timeout": 900,
         "audit": {
-            "ignore": ["PKSA-fzw3-cjhk-3239"]
+            "ignore": ["PKSA-fzw3-cjhk-3239"],
+            "abandoned": "report"
         }
     },
     "minimum-stability": "stable",

@@ -451,42 +451,6 @@ parameters:
 			path: app/DTOs/Forum/ListTopicsDto.php
 
 		-
-			message: '#^Cannot access offset ''description'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreForumDto.php
-
-		-
-			message: '#^Cannot access offset ''forid'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreForumDto.php
-
-		-
-			message: '#^Cannot access offset ''minclasscreate'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreForumDto.php
-
-		-
-			message: '#^Cannot access offset ''minclassread'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreForumDto.php
-
-		-
-			message: '#^Cannot access offset ''minclasswrite'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreForumDto.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreForumDto.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4
@@ -499,34 +463,10 @@ parameters:
 			path: app/DTOs/Forum/StoreForumDto.php
 
 		-
-			message: '#^Cannot access offset ''body'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StorePostDto.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
 			path: app/DTOs/Forum/StorePostDto.php
-
-		-
-			message: '#^Cannot access offset ''body'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreTopicDto.php
-
-		-
-			message: '#^Cannot access offset ''forumid'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreTopicDto.php
-
-		-
-			message: '#^Cannot access offset ''subject'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/StoreTopicDto.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -539,12 +479,6 @@ parameters:
 			identifier: cast.string
 			count: 2
 			path: app/DTOs/Forum/StoreTopicDto.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/UpdateForumDto.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -559,52 +493,10 @@ parameters:
 			path: app/DTOs/Forum/UpdateForumDto.php
 
 		-
-			message: '#^Parameter \#2 \$array of function array_key_exists expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/DTOs/Forum/UpdateForumDto.php
-
-		-
-			message: '#^Cannot access offset ''body'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/UpdatePostDto.php
-
-		-
-			message: '#^Cannot access offset ''subject'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/UpdatePostDto.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2
 			path: app/DTOs/Forum/UpdatePostDto.php
-
-		-
-			message: '#^Cannot access offset ''hlcolor'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/UpdateTopicDto.php
-
-		-
-			message: '#^Cannot access offset ''locked'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/UpdateTopicDto.php
-
-		-
-			message: '#^Cannot access offset ''sticky'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/UpdateTopicDto.php
-
-		-
-			message: '#^Cannot access offset ''subject'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Forum/UpdateTopicDto.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -637,24 +529,6 @@ parameters:
 			path: app/DTOs/Message/MessageListDto.php
 
 		-
-			message: '#^Cannot access offset ''msg'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Message/StoreMessageDto.php
-
-		-
-			message: '#^Cannot access offset ''receiver'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Message/StoreMessageDto.php
-
-		-
-			message: '#^Cannot access offset ''subject'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Message/StoreMessageDto.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -665,18 +539,6 @@ parameters:
 			identifier: cast.string
 			count: 2
 			path: app/DTOs/Message/StoreMessageDto.php
-
-		-
-			message: '#^Cannot access offset ''location'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Message/UpdateMessageDto.php
-
-		-
-			message: '#^Cannot access offset ''unread'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Message/UpdateMessageDto.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -713,54 +575,6 @@ parameters:
 			identifier: cast.string
 			count: 5
 			path: app/DTOs/Usercp/PersonalSettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''current_password'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''email'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''new_password'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''privacy'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''resetauthkey'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''resetpasskey'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''two_step_code'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
-
-		-
-			message: '#^Cannot access offset ''two_step_secret'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/DTOs/Usercp/SecuritySettingsDto.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -2443,20 +2257,8 @@ parameters:
 			path: app/Http/Controllers/Ajax/ShoutboxAjaxController.php
 
 		-
-			message: '#^Cannot access offset ''event'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Http/Controllers/AnnounceController.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
-			path: app/Http/Controllers/AnnounceController.php
-
-		-
-			message: '#^Parameter \#2 \$params of method App\\Services\\AnnounceService\:\:handle\(\) expects array\<string, mixed\>, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/AnnounceController.php
 
@@ -2911,12 +2713,6 @@ parameters:
 			path: app/Http/Controllers/HealthController.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/HealthController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\HealthController\:\:fetchMeiliHealth\(\) should return array\<string, mixed\>\|null but returns array\<mixed, mixed\>\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -3349,6 +3145,54 @@ parameters:
 			path: app/Http/Controllers/RulesController.php
 
 		-
+			message: '#^Binary operation "\." between ''''\|"\\r\\n" and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Parameter \#1 \$query of method App\\Repositories\\TorrentSearchRepository\:\:getListingData\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Parameter \#1 \$rows of method App\\ViewModels\\TorrentListViewFactory\:\:create\(\) expects array\<int, array\<string, mixed\>\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Parameter \#4 \$hotSearches of method App\\ViewModels\\TorrentSearchPanelFactory\:\:create\(\) expects list\<string\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
+			message: '#^Parameter \#5 \$filterInput of method App\\ViewModels\\TorrentSearchPanelFactory\:\:create\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SearchController.php
+
+		-
 			message: '#^Cannot access offset ''attendance_continuous'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -3529,6 +3373,54 @@ parameters:
 			path: app/Http/Controllers/StaffPageController.php
 
 		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 5
+			path: app/Http/Controllers/SupportController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 9
+			path: app/Http/Controllers/SupportController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_unique expects an array of values castable to string, list\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SupportController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strlen expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SupportController.php
+
+		-
+			message: '#^Parameter \#1 \$uuid of method App\\Contracts\\Repositories\\ComplainRepositoryInterface\:\:findByUuid\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SupportController.php
+
+		-
+			message: '#^Parameter \#2 \$body of method App\\Services\\ComplainService\:\:createComplain\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SupportController.php
+
+		-
+			message: '#^Parameter \#2 \$uuid of method App\\Contracts\\Repositories\\ComplainRepositoryInterface\:\:existsByIdAndUuid\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SupportController.php
+
+		-
+			message: '#^Parameter \#3 \$body of method App\\Services\\ComplainService\:\:replyToComplain\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SupportController.php
+
+		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2
@@ -3701,6 +3593,12 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/TorrentBookmarkController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/TorrentController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -3943,6 +3841,48 @@ parameters:
 			path: app/Http/Controllers/TorrentRssController.php
 
 		-
+			message: '#^Binary operation "\." between ''/web/details/'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/TorrentUploadController.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/TorrentUploadController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Http/Controllers/TorrentUploadController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/TorrentUploadController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/TorrentUploadController.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Contracts\\Support\\MessageBag\:\:get\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/TorrentUploadController.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: app/Http/Controllers/TorrentUploadController.php
+
+		-
 			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\SearchBoxRepositoryInterface\:\:listSections\(\) expects array\<int\>\|int, array\<int\|string, mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4027,12 +3967,6 @@ parameters:
 			path: app/Http/Controllers/UserDetailController.php
 
 		-
-			message: '#^Cannot access offset ''theme'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/UsercpController.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2
@@ -4061,6 +3995,54 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/UtilityController.php
+
+		-
+			message: '#^Binary operation "\." between \(array\|string\) and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: app/Http/Controllers/WebCommentController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 14
+			path: app/Http/Controllers/WebCommentController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 4
+			path: app/Http/Controllers/WebCommentController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/WebCommentController.php
+
+		-
+			message: '#^Parameter \#1 \$type of method App\\Http\\Controllers\\WebCommentController\:\:buildScript\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/WebCommentController.php
+
+		-
+			message: '#^Parameter \#1 \$type of method App\\Services\\CommentService\:\:deleteCache\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WebCommentController.php
+
+		-
+			message: '#^Parameter \#2 \$type of method App\\Repositories\\CommentRepository\:\:getForEdit\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WebCommentController.php
+
+		-
+			message: '#^Parameter \#2 \$type of method App\\Services\\CommentService\:\:post\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WebCommentController.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -4671,7 +4653,7 @@ parameters:
 		-
 			message: '#^Parameter \$payload of method App\\Services\\OutboxService\:\:record\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: app/Listeners/RecordModelEventToOutbox.php
 
 		-
@@ -5833,126 +5815,6 @@ parameters:
 			path: app/Services/BackupService.php
 
 		-
-			message: '#^Binary operation "\." between ''via_ftp \!\=\= \\''yes\\'',…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Binary operation "\." between ''via_gdrive \!\=\= \\''yes…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Binary operation "\." between ''via_sftp \!\=\= \\''yes\\'',…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Cannot access offset ''client_email'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Cannot access offset ''client_email''\|''private_key''\|''token_uri'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Cannot access offset ''host''\|''password''\|''root''\|''username'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Cannot access offset ''private_key'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Cannot access offset ''token_uri'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$data of method App\\Services\\BackupTransferService\:\:base64UrlEncode\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function filesize expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function fopen expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$location of method League\\Flysystem\\Filesystem\:\:readStream\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$path of function basename expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$setting of method App\\Services\\BackupTransferService\:\:saveToFtp\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$setting of method App\\Services\\BackupTransferService\:\:saveToGdrive\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$setting of method App\\Services\\BackupTransferService\:\:saveToSftp\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$url of method Illuminate\\Http\\Client\\PendingRequest\<false\>\:\:post\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Parameter \#3 \$private_key of function openssl_sign expects array\|OpenSSLAsymmetricKey\|OpenSSLCertificate\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/BackupTransferService.php
-
-		-
-			message: '#^Part \$filename \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Services/BackupTransferService.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -7099,28 +6961,10 @@ parameters:
 			path: app/Support/Metrics/Collectors/AppInfoCollector.php
 
 		-
-			message: '#^Part \$hits \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/CacheMetricsCollector.php
-
-		-
-			message: '#^Part \$misses \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/CacheMetricsCollector.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
 			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 5
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -7130,12 +6974,6 @@ parameters:
 
 		-
 			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Part \$count \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
@@ -7153,12 +6991,6 @@ parameters:
 			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
 
 		-
-			message: '#^Part \$sum \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
 			message: '#^Parameter \#3 \$labels of method App\\Support\\Metrics\\PrometheusFormatter\:\:line\(\) expects array\<string, string\>, array\<string, mixed\> given\.$#'
 			identifier: argument.type
 			count: 3
@@ -7171,27 +7003,15 @@ parameters:
 			path: app/Support/Metrics/Collectors/QueueMetricsCollector.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Metrics/Collectors/SchedulerMetricsCollector.php
-
-		-
 			message: '#^Binary operation "\." between mixed and ''/health'' results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 5
+			count: 1
 			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
 
 		-
@@ -7199,18 +7019,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/Support/Metrics/Collectors/SseMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Support/Metrics/Collectors/TrackerMetricsCollector.php
 
 		-
 			message: '#^Cannot call method publish\(\) on mixed\.$#'

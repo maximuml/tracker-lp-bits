@@ -11,6 +11,7 @@ use App\Http\Requests\Ajax\ShoutboxEditRequest;
 use App\Http\Requests\Ajax\ShoutboxPostRequest;
 use App\Http\Requests\Ajax\ShoutboxReactRequest;
 use App\Services\ShoutboxService;
+use App\Support\Cast;
 use App\Support\Shoutbox;
 use Illuminate\Http\JsonResponse;
 
@@ -35,7 +36,7 @@ final class ShoutboxAjaxController extends AjaxController
     public function post(ShoutboxPostRequest $request): JsonResponse
     {
         return $this->respond($request, function () use ($request) {
-            $text = trim((string) $request->input('text', $request->input('content', '')));
+            $text = trim(Cast::toStr($request->input('text', $request->input('content', ''))));
             if ($text === '') {
                 throw new \InvalidArgumentException('Message cannot be empty');
             }
@@ -54,7 +55,7 @@ final class ShoutboxAjaxController extends AjaxController
     {
         return $this->respond($request, function () use ($request) {
             $id = $request->integer('id');
-            $text = trim((string) $request->input('text'));
+            $text = trim(Cast::toStr($request->input('text')));
             if ($text === '') {
                 throw new \InvalidArgumentException('Invalid input');
             }
@@ -86,7 +87,7 @@ final class ShoutboxAjaxController extends AjaxController
             $result = $this->shoutboxService->toggleReaction(
                 $this->actorContext,
                 $request->integer('id'),
-                (string) $request->input('reaction', ''),
+                Cast::toStr($request->input('reaction', '')),
             );
             if ($result === null) {
                 throw new \InvalidArgumentException('Invalid reaction or reacting too often');

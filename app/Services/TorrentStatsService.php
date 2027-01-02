@@ -38,7 +38,7 @@ class TorrentStatsService
 
     /**
      * @param  mixed  $torrentId
-     * @return array<int|string, mixed>
+     * @return array{seeder_list: Collection, leecher_list: Collection}
      */
     public function listPeers($torrentId)
     {

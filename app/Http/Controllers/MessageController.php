@@ -20,6 +20,7 @@ use App\Models\Message;
 use App\Repositories\MessageRepository;
 use App\Services\MessagePageService;
 use App\Services\MessageService;
+use App\Support\Cast;
 use App\Support\MessageSubject;
 use App\Support\UserDisplay;
 use App\Support\Validators;
@@ -83,7 +84,7 @@ class MessageController extends BasePageController
     {
         $currentUser = (array) ($this->actor->toLegacyArray());
 
-        $receiver = (int) $request->input('receiver', 0);
+        $receiver = Cast::toInt($request->input('receiver', 0));
         if ($receiver <= 0) {
             return $this->abortResponse(__('sendmessage.std_error'), __('sendmessage.std_permission_denied'));
         }
@@ -92,7 +93,7 @@ class MessageController extends BasePageController
         if ($replyto !== null && $replyto !== '' && ! Validators::isId($replyto)) {
             return $this->abortResponse(__('sendmessage.std_error'), __('sendmessage.std_permission_denied'));
         }
-        $replyto = $replyto !== null && $replyto !== '' ? (int) $replyto : 0;
+        $replyto = $replyto !== null && $replyto !== '' ? Cast::toInt($replyto) : 0;
 
         $user = $this->userRepository->findById($receiver);
         if (! $user) {
@@ -115,7 +116,7 @@ class MessageController extends BasePageController
 
         $returnto = '';
         if ($request->input('returnto') !== null && $request->input('returnto') !== '') {
-            $returnto = (string) $request->input('returnto');
+            $returnto = Cast::toStr($request->input('returnto'));
         } elseif ($request->headers->get('referer') !== null) {
             $returnto = (string) $request->headers->get('referer');
         }

@@ -9,6 +9,7 @@ use App\Http\Requests\GenericIndexRequest;
 use App\Http\Requests\TagStoreRequest;
 use App\Http\Requests\TagUpdateRequest;
 use App\Http\Resources\TagResource;
+use App\Support\Cast;
 
 class TagController extends Controller
 {
@@ -57,7 +58,7 @@ class TagController extends Controller
      */
     public function show($id): array
     {
-        $result = $this->repository->getDetail((int) $id);
+        $result = $this->repository->getDetail(Cast::toInt($id));
         $resource = new TagResource($result);
 
         return $this->success($resource);
@@ -73,7 +74,7 @@ class TagController extends Controller
     {
         $data = $request->validated();
         if (isset($data['priority'])) {
-            $data['priority'] = intval($data['priority']);
+            $data['priority'] = Cast::toInt($data['priority']);
         }
         $result = $this->repository->update($data, $id);
         $resource = new TagResource($result);

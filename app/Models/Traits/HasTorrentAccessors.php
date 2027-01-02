@@ -7,6 +7,7 @@ namespace App\Models\Traits;
 use App\Enums\TorrentPosState;
 use App\Enums\TorrentPromotion;
 use App\Models\Torrent;
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\Logger;
 use App\Support\Promotion;
@@ -103,7 +104,7 @@ trait HasTorrentAccessors
     protected function approvalStatusText(): Attribute
     {
         return new Attribute(
-            get: fn ($value, $attributes) => Locale::trans('torrent.approval.status_text.'.$attributes['approval_status'], [], null)
+            get: fn (mixed $value, array $attributes) => Locale::trans('torrent.approval.status_text.'.Cast::toStr($attributes['approval_status'] ?? ''), [], null)
         );
     }
 

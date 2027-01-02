@@ -24,6 +24,7 @@ use App\Events\HitAndRunCreated;
 use App\Events\HitAndRunDeleted;
 use App\Events\HitAndRunUpdated;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Locale;
 use App\Support\Logger;
@@ -62,7 +63,7 @@ class HitAndRun extends NexusModel
         HitAndRunStatus::UNREACHED->value,
     ];
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int|string, array<string, mixed>> */
     public static $modes = [
         HitAndRunMode::DISABLED->value => ['text' => 'Disabled'],
         HitAndRunMode::MANUAL->value => ['text' => 'Manual'],
@@ -74,13 +75,13 @@ class HitAndRun extends NexusModel
     /** @return  mixed */
     protected static function booted()
     {
-        static::created(function ($model) {
+        static::created(function (self $model) {
             self::clearCache($model, ModelEvent::HitAndRunCreated);
         });
-        static::updated(function ($model) {
+        static::updated(function (self $model) {
             self::clearCache($model);
         });
-        static::deleted(function ($model) {
+        static::deleted(function (self $model) {
             self::clearCache($model, ModelEvent::HitAndRunDeleted);
         });
     }
@@ -124,7 +125,7 @@ class HitAndRun extends NexusModel
             return '---';
         }
         $inspectTime = HitAndRun::getConfig('inspect_time');
-        $deadline = $this->created_at->copy()->addHours(intval($inspectTime));
+        $deadline = $this->created_at->copy()->addHours(Cast::toInt($inspectTime));
         // Audit5 N34: the absolute diff grows again once the deadline has
         // passed — time left is zero from that moment on.
         if (Carbon::now()->gte($deadline)) {
@@ -165,6 +166,7 @@ class HitAndRun extends NexusModel
         $result = self::$status;
         $keyValues = [];
         foreach ($result as $key => &$value) {
+            /** @var array<string, mixed> $value */
             $text = Locale::trans('hr.status_'.$key, [], null);
             $value['text'] = $text;
             $keyValues[$key] = $text;
@@ -213,6 +215,7 @@ class HitAndRun extends NexusModel
      */
     public static function getConfig($name)
     {
+        /** @var string $name */
         if ($name == '*') {
             $key = 'hr';
         } else {

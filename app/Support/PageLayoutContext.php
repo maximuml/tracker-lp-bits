@@ -150,12 +150,12 @@ final class PageLayoutContext
 
     public function userClass(): int
     {
-        return (int) ($this->user['class'] ?? 0);
+        return Cast::toInt($this->user['class'] ?? 0);
     }
 
     public function userStylesheet(): int
     {
-        return (int) ($this->user['stylesheet'] ?? $this->defaultStylesheet);
+        return Cast::toInt($this->user['stylesheet'] ?? $this->defaultStylesheet);
     }
 
     public function userTheme(): string
@@ -183,6 +183,6 @@ final class PageLayoutContext
             return UserFontsize::from((int) $value)->stringValue();
         }
 
-        return (string) $value;
+        return Cast::toStr($value);
     }
 }

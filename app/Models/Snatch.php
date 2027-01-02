@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Locale;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -58,7 +59,7 @@ class Snatch extends NexusModel
     protected function uploadText(): Attribute
     {
         return new Attribute(
-            get: fn ($value, $attributes) => sprintf('%s@%s', Format::size($attributes['uploaded']), $this->getUploadSpeed())
+            get: fn (mixed $value, array $attributes) => sprintf('%s@%s', Format::size(Cast::toFloat($attributes['uploaded'] ?? 0)), $this->getUploadSpeed())
         );
     }
 
@@ -66,7 +67,7 @@ class Snatch extends NexusModel
     protected function downloadText(): Attribute
     {
         return new Attribute(
-            get: fn ($value, $attributes) => sprintf('%s@%s', Format::size($attributes['downloaded']), $this->getDownloadSpeed())
+            get: fn (mixed $value, array $attributes) => sprintf('%s@%s', Format::size(Cast::toFloat($attributes['downloaded'] ?? 0)), $this->getDownloadSpeed())
         );
     }
 
@@ -74,7 +75,7 @@ class Snatch extends NexusModel
     protected function uploadedText(): Attribute
     {
         return new Attribute(
-            get: fn ($value, $attributes) => sprintf('%s@%s', Format::size($attributes['uploaded']), $this->getUploadSpeed())
+            get: fn (mixed $value, array $attributes) => sprintf('%s@%s', Format::size(Cast::toFloat($attributes['uploaded'] ?? 0)), $this->getUploadSpeed())
         );
     }
 
@@ -82,7 +83,7 @@ class Snatch extends NexusModel
     protected function downloadedText(): Attribute
     {
         return new Attribute(
-            get: fn ($value, $attributes) => sprintf('%s@%s', Format::size($attributes['downloaded']), $this->getDownloadSpeed())
+            get: fn (mixed $value, array $attributes) => sprintf('%s@%s', Format::size(Cast::toFloat($attributes['downloaded'] ?? 0)), $this->getDownloadSpeed())
         );
     }
 
@@ -90,7 +91,7 @@ class Snatch extends NexusModel
     protected function shareRatio(): Attribute
     {
         return new Attribute(
-            get: fn ($value, $attributes) => $this->getShareRatio()
+            get: fn (mixed $value, array $attributes) => $this->getShareRatio()
         );
     }
 

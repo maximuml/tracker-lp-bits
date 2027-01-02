@@ -14,7 +14,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class SearchBoxState implements RequestScopedState
 {
-    /** @var array<int|string, mixed>|null */
+    /** @var array<int|string, array<int|string, mixed>>|null */
     public ?array $rows = null;
 
     public static function instance(): self

@@ -2233,18 +2233,6 @@ parameters:
 			path: app/Http/Controllers/AdminToolsController.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Http/Controllers/AgentAllowController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Http/Controllers/Ajax/ShoutboxAjaxController.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
@@ -2291,12 +2279,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Auth/RecoveryController.php
-
-		-
-			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Http/Controllers/Auth/RegistrationController.php
 
 		-
 			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
@@ -2371,94 +2353,16 @@ parameters:
 			path: app/Http/Controllers/HitAndRunController.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Http/Controllers/IndexController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/IndexController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Cannot call method isNotEmpty\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/PeerController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/PeerController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4
 			path: app/Http/Controllers/RewardController.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/RulesController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/SnatchController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/StaffModerationController.php
-
-		-
-			message: '#^Parameter \#1 \$text of static method App\\Support\\Format\:\:formatComment\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/StaffModerationController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/SystemBulkController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/TagController.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/TagController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/ThankController.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -2495,12 +2399,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/TorrentBookmarkController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/TorrentController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

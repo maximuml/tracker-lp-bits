@@ -26,6 +26,9 @@ trait OptionsTrait
     /**
      * @return array<int|string, string>
      */
+    /**
+     * @return array<int|string, string>
+     */
     private static function getYesNoOptions(int|string $yesValue = 1, int|string $noValue = 0): array
     {
         return [

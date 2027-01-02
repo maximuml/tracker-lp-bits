@@ -16,6 +16,7 @@ use App\Models\SearchBox;
 use App\Models\Torrent;
 use App\Repositories\TorrentModerationRepository;
 use App\Services\TorrentPromotionService;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Logger;
 use App\Support\TorrentAccess;
@@ -92,11 +93,17 @@ class TorrentResource extends Resource
     {
         $showApproval = self::shouldShowApproval();
 
+        /** @var array<int|string, string> $approvalBadgeColors */
+        $approvalBadgeColors = Torrent::listApprovalStatus(true, 'badge_color');
+
         return $table
             ->columns([
                 TextColumn::make('id')->sortable(),
                 TextColumn::make('basic_category.name')->label(__('label.torrent.category')),
-                TextColumn::make('name')->formatStateUsing(fn ($record) => TorrentAccess::adminName($record))
+                TextColumn::make('name')->formatStateUsing(function ($record) {
+                    /** @var Torrent|null $record */
+                    return TorrentAccess::adminName($record);
+                })
                     ->label(__('label.name'))
                     ->searchable(query: function (Builder $query, string $search) {
                         return $query->where('name', 'like', "%{$search}%");
@@ -108,19 +115,25 @@ class TorrentResource extends Resource
                     ->boolean(),
                 TextColumn::make('size')
                     ->label(__('label.torrent.size'))
-                    ->formatStateUsing(fn ($state) => Format::size($state))
+                    ->formatStateUsing(fn ($state) => Format::size(Cast::toFloat($state)))
                     ->sortable(),
                 TextColumn::make('seeders')->label(__('label.torrent.seeders'))->sortable(),
                 TextColumn::make('leechers')->label(__('label.torrent.leechers'))->sortable(),
                 BadgeColumn::make('approval_status')
                     ->visible($showApproval)
                     ->label(__('label.torrent.approval_status'))
-                    ->colors(array_flip(Torrent::listApprovalStatus(true, 'badge_color')))
-                    ->formatStateUsing(fn ($record) => $record->approvalStatusText),
+                    ->colors(array_flip($approvalBadgeColors))
+                    ->formatStateUsing(function ($record) {
+                        /** @var Torrent $record */
+                        return $record->approvalStatusText;
+                    }),
                 TextColumn::make('added')->label(__('label.added'))->dateTime(),
                 TextColumn::make('user.username')
                     ->label(__('label.torrent.owner'))
-                    ->formatStateUsing(fn ($record) => UserDisplay::adminUsername($record->owner)),
+                    ->formatStateUsing(function ($record) {
+                        /** @var Torrent $record */
+                        return UserDisplay::adminUsername(Cast::toInt($record->owner));
+                    }),
             ])
             ->defaultSort('id', 'desc')
             ->filters(self::getFilters())
@@ -153,6 +166,12 @@ class TorrentResource extends Resource
     /** @return array<BulkAction> */
     private static function getBulkActions(): array
     {
+        /** @var array<int|string, string> $posStateOptions */
+        $posStateOptions = Torrent::listPosStates(true);
+        /** @var array<int|string, string> $promotionTypeOptions */
+        $promotionTypeOptions = Torrent::listPromotionTypes(true);
+        /** @var array<int|string, string> $promotionTimeTypeOptions */
+        $promotionTimeTypeOptions = Torrent::listPromotionTimeTypes(true);
         $actions = [];
         if (Permission::canSetTorrentPosState()) {
             $actions[] = BulkAction::make('posState')
@@ -160,7 +179,7 @@ class TorrentResource extends Resource
                 ->form([
                     Select::make('pos_state')
                         ->label(__('label.torrent.pos_state'))
-                        ->options(Torrent::listPosStates(true))
+                        ->options($posStateOptions)
                         ->required(),
                     DateTimePicker::make('pos_state_until')
                         ->label(__('label.deadline')),
@@ -185,11 +204,11 @@ class TorrentResource extends Resource
                 ->form([
                     Select::make('sp_state')
                         ->label(__('label.torrent.sp_state'))
-                        ->options(Torrent::listPromotionTypes(true))
+                        ->options($promotionTypeOptions)
                         ->required(),
                     Select::make('promotion_time_type')
                         ->label(__('label.torrent.promotion_time_type'))
-                        ->options(Torrent::listPromotionTimeTypes(true))
+                        ->options($promotionTimeTypeOptions)
                         ->required(),
                     DateTimePicker::make('promotion_until')
                         ->label(__('label.deadline')),
@@ -244,7 +263,9 @@ class TorrentResource extends Resource
                     $idArr = $records->pluck('id')->toArray();
                     try {
                         $moderationRep = self::torrentModerationRepository();
-                        $moderationRep->syncTags($idArr, $data['tags'], $data['remove'] ?? false);
+                        /** @var array<int|string, mixed> $syncTagIds */
+                        $syncTagIds = is_array($data['tags'] ?? null) ? $data['tags'] : [];
+                        $moderationRep->syncTags($idArr, $syncTagIds, $data['remove'] ?? false);
                     } catch (Exception $exception) {
                         Logger::writeWithContext((string) ($exception->getMessage().$exception->getTraceAsString()), (string) 'error', (bool) false);
                         Notification::make()->danger()->body(class_basename($exception))->send();
@@ -281,7 +302,9 @@ class TorrentResource extends Resource
 
         if (Permission::canDeleteTorrent()) {
             $actions[] = DeleteBulkAction::make('bulk-delete')->using(function (Collection $records) {
-                TorrentOps::deleteTorrents($records->pluck('id')->toArray(), (bool) false);
+                /** @var array<int> $deleteIds */
+                $deleteIds = $records->pluck('id')->toArray();
+                TorrentOps::deleteTorrents($deleteIds, (bool) false);
             });
         }
 
@@ -291,6 +314,8 @@ class TorrentResource extends Resource
     /** @return array<Action> */
     private static function getActions(): array
     {
+        /** @var array<int|string, string> $approvalStatusOptions */
+        $approvalStatusOptions = Torrent::listApprovalStatus(true);
         $actions = [];
         if (self::shouldShowApproval() && Permission::canApproveTorrent()) {
             $actions[] = Action::make('approval')
@@ -300,7 +325,7 @@ class TorrentResource extends Resource
                         ->label(__('label.torrent.approval_status'))
                         ->inline()
                         ->required()
-                        ->options(Torrent::listApprovalStatus(true)),
+                        ->options($approvalStatusOptions),
                     Textarea::make('comment')->label(__('label.comment')),
                 ])
                 ->action(function (Torrent $record, array $data) {
@@ -315,7 +340,7 @@ class TorrentResource extends Resource
 
         }
         if (Permission::canDeleteTorrent()) {
-            $actions[] = DeleteAction::make('delete')->using(function ($record) {
+            $actions[] = DeleteAction::make('delete')->using(function (Torrent $record) {
                 TorrentOps::deleteTorrents($record->id, (bool) false);
             });
         }
@@ -331,6 +356,14 @@ class TorrentResource extends Resource
     /** @return array<Filter|SelectFilter> */
     private static function getFilters(): array
     {
+        /** @var array<int|string, string> $posStateFilterOptions */
+        $posStateFilterOptions = Torrent::listPosStates(true);
+        /** @var array<int|string, string> $promotionTypeFilterOptions */
+        $promotionTypeFilterOptions = Torrent::listPromotionTypes(true);
+        /** @var array<int|string, string> $approvalStatusFilterOptions */
+        $approvalStatusFilterOptions = Torrent::listApprovalStatus(true);
+        /** @var array<int|string, string> $categoryFilterOptions */
+        $categoryFilterOptions = Category::query()->pluck('name', 'id')->toArray();
         $filters = [
             Filter::make('owner')
                 ->schema([
@@ -349,17 +382,17 @@ class TorrentResource extends Resource
                 ->label(__('label.torrent.hr')),
 
             SelectFilter::make('pos_state')
-                ->options(Torrent::listPosStates(true))
+                ->options($posStateFilterOptions)
                 ->label(__('label.torrent.pos_state'))
                 ->multiple(),
 
             SelectFilter::make('sp_state')
-                ->options(Torrent::listPromotionTypes(true))
+                ->options($promotionTypeFilterOptions)
                 ->label(__('label.torrent.sp_state'))
                 ->multiple(),
 
             SelectFilter::make('approval_status')
-                ->options(Torrent::listApprovalStatus(true))
+                ->options($approvalStatusFilterOptions)
                 ->label(__('label.torrent.approval_status'))
                 ->multiple(),
 
@@ -368,7 +401,7 @@ class TorrentResource extends Resource
                 ->label(__('label.tag.label'))
                 ->multiple(),
             SelectFilter::make('category')
-                ->options(Category::query()->pluck('name', 'id')->toArray())
+                ->options($categoryFilterOptions)
                 ->label(__('label.torrent.category'))
                 ->multiple(),
         ];
@@ -401,7 +434,7 @@ class TorrentResource extends Resource
                     ->placeholder('GB')
                     ->label(__('label.torrent.size_begin')),
             ])->query(function (Builder $query, array $data) {
-                return $query->when($data['size_begin'], fn (Builder $query, $value) => $query->where('size', '>=', $value * 1024 * 1024 * 1024));
+                return $query->when($data['size_begin'], fn (Builder $query, $value) => $query->where('size', '>=', Cast::toFloat($value) * 1024 * 1024 * 1024));
             });
         $filters[] = Filter::make('size_end')
             ->schema([
@@ -410,7 +443,7 @@ class TorrentResource extends Resource
                     ->placeholder('GB')
                     ->label(__('label.torrent.size_end')),
             ])->query(function (Builder $query, array $data) {
-                return $query->when($data['size_end'], fn (Builder $query, $value) => $query->where('size', '<=', $value * 1024 * 1024 * 1024));
+                return $query->when($data['size_end'], fn (Builder $query, $value) => $query->where('size', '<=', Cast::toFloat($value) * 1024 * 1024 * 1024));
             });
 
         return $filters;

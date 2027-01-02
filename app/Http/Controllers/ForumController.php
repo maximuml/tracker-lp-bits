@@ -21,6 +21,7 @@ use App\Repositories\CommentRepository;
 use App\Services\ForumPageService;
 use App\Services\ForumService;
 use App\Support\Avatar;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
 use App\Support\Pagination;
@@ -71,7 +72,7 @@ class ForumController extends BasePageController
             return redirect('/forums?'.$request->getQueryString());
         }
 
-        $action = (string) $request->input('action', '');
+        $action = Cast::toStr($request->input('action', ''));
         // Forms can carry params in the URL (?action=hltopic&topicid=N) —
         // forward the query string so the target endpoint still sees them.
         $qs = $request->getQueryString();
@@ -154,7 +155,7 @@ class ForumController extends BasePageController
         $rows = $this->commentRepository->getLatest($perpage, $offset);
 
         $userIds = array_filter(array_unique(array_column($rows, 'user')));
-        UserDisplay::preload(array_map('intval', $userIds));
+        UserDisplay::preload(array_map(static fn ($v): int => Cast::toInt($v), $userIds));
         $userDisplayMap = [];
         foreach ($userIds as $uid) {
             $userDisplayMap[(int) $uid] = UserDisplay::username((int) $uid, false, true, true, false, false, true);

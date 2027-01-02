@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Policies\UsercpPolicy;
 use App\Services\UsercpPageService;
 use App\Support\Cache;
+use App\Support\Cast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -106,8 +107,8 @@ class UsercpController extends BasePageController
             return redirect('/usercp'.($qs ? '?'.$qs : ''));
         }
 
-        $action = (string) $request->input('action', '');
-        $type = (string) $request->input('type', '');
+        $action = Cast::toStr($request->input('action', ''));
+        $type = Cast::toStr($request->input('type', ''));
 
         $allowedActions = ['personal', 'tracker', 'forum', 'security'];
         if ($action !== '' && ! in_array($action, $allowedActions, true)) {
@@ -126,7 +127,7 @@ class UsercpController extends BasePageController
      */
     public function saveTheme(Request $request): Response
     {
-        $theme = $request->validate(['theme' => 'required|in:auto,light,dark'])['theme'];
+        $theme = Cast::toStr($request->validate(['theme' => 'required|in:auto,light,dark'])['theme']);
 
         /** @var User $user */
         $user = Auth::user();

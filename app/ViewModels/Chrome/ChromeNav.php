@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ViewModels\Chrome;
 
 use App\Enums\Permission\PermissionEnum;
+use App\Support\Cast;
 use App\Support\PageLayoutContext;
 use App\Support\SearchBox;
 use App\Support\Settings;
@@ -27,7 +28,7 @@ final class ChromeNav
             $script = $m[1];
         }
         $user = $context->user;
-        $userId = (int) ($user['id'] ?? 0);
+        $userId = Cast::toInt($user['id'] ?? null);
 
         $selected = match (1) {
             preg_match('/index/i', $script) => 'home',
@@ -47,8 +48,8 @@ final class ChromeNav
             default => '',
         };
 
-        $normalSectionName = SearchBox::value($context->cache, (int) (Settings::get('main.browsecat') ?? 1), 'section_name');
-
+        $normalSectionName = SearchBox::value($context->cache, Cast::toInt(Settings::get('main.browsecat') ?? 1), 'section_name');
+        /** @var array<string, string>|string $normalSectionName */
         $items = [
             ['key' => 'home', 'href' => '/web/index', 'label' => __('functions.text_home')],
             ['key' => 'forums', 'href' => '/forums', 'label' => __('functions.text_forums')],

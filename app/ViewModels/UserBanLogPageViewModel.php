@@ -32,6 +32,7 @@ final class UserBanLogPageViewModel extends ViewModel
      */
     public static function fromPageData(array $data): self
     {
+        /** @var array{q: string, header: array<string, string>, rows: array<int, array<string, mixed>>, pager: array<string, mixed>, serverRequestUri: string, isModerator: bool} $data */
         return new self(...array_intersect_key($data, array_flip(['q', 'header', 'rows', 'pager', 'serverRequestUri', 'isModerator'])));
     }
 
@@ -40,6 +41,7 @@ final class UserBanLogPageViewModel extends ViewModel
      */
     public function toArray(): array
     {
+        /** @var array<string, mixed> */
         return get_object_vars($this);
     }
 }

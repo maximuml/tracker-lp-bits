@@ -54,9 +54,8 @@ class NexusModel extends Model
 
     /**
      * @param  mixed  $field
-     * @return mixed
      */
-    public function getDeadlineText($field = 'deadline')
+    public function getDeadlineText($field = 'deadline'): string
     {
         /** @var string $field */
         $raw = $this->getRawOriginal($field);

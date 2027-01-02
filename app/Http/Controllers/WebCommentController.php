@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Repositories\CommentRepository;
 use App\Services\CommentService;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Http\SafeReturnUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +43,7 @@ class WebCommentController extends Controller
         $composeType = 'reply';
         $body = '';
         if ($request->input('sub') === 'quote') {
-            $commentId = (int) $request->input('cid', 0);
+            $commentId = Cast::toInt($request->input('cid', 0));
             if ($commentId <= 0) {
                 abort(404, __('comment.std_no_comment_id'));
             }
@@ -55,7 +56,7 @@ class WebCommentController extends Controller
         }
 
         $returnUrl = $this->buildScript($type, $parentId);
-        $headTitle = __('comment.head_add_comment_to').$parent['name'];
+        $headTitle = __('comment.head_add_comment_to').Cast::toStr($parent['name'] ?? null);
         $pageTitle = view('components.title-link', ['before' => __('comment.text_add_comment_to'), 'url' => $returnUrl, 'text' => $parent['name']])->render();
         $formAction = $this->legacyAction('add', ['type' => $type]);
 
@@ -64,9 +65,9 @@ class WebCommentController extends Controller
 
     public function store(StoreCommentRequest $request): RedirectResponse
     {
-        $type = $request->validated('type');
-        $parentId = (int) $request->validated('pid');
-        $body = trim($request->validated('body'));
+        $type = Cast::toStr($request->validated('type'));
+        $parentId = Cast::toInt($request->validated('pid'));
+        $body = trim(Cast::toStr($request->validated('body')));
 
         if ($body === '') {
             abort(403, __('comment.std_comment_body_empty'));
@@ -89,17 +90,17 @@ class WebCommentController extends Controller
         }
 
         $user = $this->currentUser();
-        if ((int) $arr['user'] !== (int) $user->id && ! $this->permissionChecker->userCan(PermissionEnum::COM_MANAGE->value, false, (int) $user->id)) {
+        if (Cast::toInt($arr['user']) !== (int) $user->id && ! $this->permissionChecker->userCan(PermissionEnum::COM_MANAGE->value, false, (int) $user->id)) {
             abort(403, __('comment.std_permission_denied'));
         }
 
-        $parentId = (int) $arr['parent_id'];
+        $parentId = Cast::toInt($arr['parent_id']);
         $returnUrl = $this->buildScript($type, $parentId);
-        $headTitle = __('comment.head_edit_comment_to').$arr['name'];
+        $headTitle = __('comment.head_edit_comment_to').Cast::toStr($arr['name'] ?? null);
         $pageTitle = view('components.title-link', ['before' => __('comment.text_edit_comment_to'), 'url' => $returnUrl, 'text' => $arr['name']])->render();
         $formAction = $this->legacyAction('edit', ['type' => $type, 'cid' => $commentId]);
-        $returnto = SafeReturnUrl::filter((string) ($request->headers->get('referer') ?? ''), $returnUrl);
-        $body = (string) $arr['text'];
+        $returnto = SafeReturnUrl::filter(Cast::toStr($request->headers->get('referer') ?? ''), $returnUrl);
+        $body = Cast::toStr($arr['text']);
         $composeType = 'edit';
 
         return view('comments.edit', compact('headTitle', 'pageTitle', 'formAction', 'returnto', 'composeType', 'body'));
@@ -107,8 +108,8 @@ class WebCommentController extends Controller
 
     public function update(UpdateCommentRequest $request, int $commentId): RedirectResponse
     {
-        $type = $request->validated('type');
-        $body = trim($request->validated('body'));
+        $type = Cast::toStr($request->validated('type'));
+        $body = trim(Cast::toStr($request->validated('body')));
 
         if ($body === '') {
             abort(403, __('comment.std_comment_body_empty'));
@@ -120,15 +121,15 @@ class WebCommentController extends Controller
         if (! $arr) {
             abort(404, __('comment.std_invalid_id'));
         }
-        if ((int) $arr['user'] !== (int) $user->id && ! $this->permissionChecker->userCan(PermissionEnum::COM_MANAGE->value, false, (int) $user->id)) {
+        if (Cast::toInt($arr['user']) !== (int) $user->id && ! $this->permissionChecker->userCan(PermissionEnum::COM_MANAGE->value, false, (int) $user->id)) {
             abort(403, __('comment.std_permission_denied'));
         }
 
         $this->commentRepository->update($commentId, $body, (int) $user->id);
-        $this->commentService->deleteCache($type, (int) $arr['parent_id']);
+        $this->commentService->deleteCache($type, Cast::toInt($arr['parent_id']));
 
-        $defaultUrl = $this->buildScript($type, (int) $arr['parent_id']);
-        $returnto = $request->validated('returnto', '');
+        $defaultUrl = $this->buildScript($type, Cast::toInt($arr['parent_id']));
+        $returnto = Cast::toStr($request->validated('returnto', ''));
 
         return redirect(SafeReturnUrl::filter(trim($returnto), $defaultUrl));
     }
@@ -147,15 +148,15 @@ class WebCommentController extends Controller
             abort(404, __('comment.std_invalid_id'));
         }
 
-        $referer = (string) ($request->headers->get('referer') ?? '');
+        $referer = Cast::toStr($request->headers->get('referer') ?? '');
         $formAction = $this->legacyAction('delete', ['type' => $type, 'cid' => $commentId]);
         $heading = __('comment.std_delete_comment');
         $message = __('comment.std_delete_comment_note');
         $confirmLabel = (string) __('comment.std_here');
         $confirmSuffix = (string) __('comment.std_if_sure');
         $cancelLabel = $this->lang('text_back');
-        $cancelUrl = SafeReturnUrl::filter($referer, $this->buildScript($type, (int) $arr['pid']));
-        $returnto = $referer === '' ? '' : SafeReturnUrl::filter($referer, $this->buildScript($type, (int) $arr['pid']));
+        $cancelUrl = SafeReturnUrl::filter($referer, $this->buildScript($type, Cast::toInt($arr['pid'])));
+        $returnto = $referer === '' ? '' : SafeReturnUrl::filter($referer, $this->buildScript($type, Cast::toInt($arr['pid'])));
 
         return view('comments.delete', compact('heading', 'message', 'formAction', 'commentId', 'confirmLabel', 'confirmSuffix', 'cancelLabel', 'cancelUrl', 'type', 'returnto'));
     }
@@ -174,8 +175,8 @@ class WebCommentController extends Controller
             abort(404, __('comment.std_invalid_id'));
         }
 
-        $parentId = (int) $arr['pid'];
-        $userPostId = (int) $arr['user'];
+        $parentId = Cast::toInt($arr['pid']);
+        $userPostId = Cast::toInt($arr['user']);
 
         if ($this->commentRepository->delete($commentId, $type, $parentId)) {
             $this->commentService->deleteCache($type, $parentId);
@@ -183,9 +184,9 @@ class WebCommentController extends Controller
         }
 
         $defaultUrl = $this->buildScript($type, $parentId);
-        $returnto = (string) $request->input('returnto', '');
+        $returnto = Cast::toStr($request->input('returnto', ''));
         if ($returnto === '') {
-            $returnto = (string) ($request->headers->get('referer') ?? '');
+            $returnto = Cast::toStr($request->headers->get('referer') ?? '');
         }
 
         return redirect(SafeReturnUrl::filter(trim($returnto), $defaultUrl));
@@ -205,9 +206,9 @@ class WebCommentController extends Controller
             abort(404, __('comment.std_invalid_id'));
         }
 
-        $parentId = (int) ($arr[$type] ?? 0);
+        $parentId = Cast::toInt($arr[$type] ?? null);
         $defaultUrl = $this->buildScript($type, $parentId);
-        $returnto = SafeReturnUrl::filter((string) ($request->headers->get('referer') ?? ''), $defaultUrl);
+        $returnto = SafeReturnUrl::filter(Cast::toStr($request->headers->get('referer') ?? ''), $defaultUrl);
 
         return view('comments.original', compact('arr', 'commentId', 'returnto'));
     }
@@ -229,12 +230,12 @@ class WebCommentController extends Controller
             abort(404, __('comment.std_unknown_action'));
         }
 
-        return (string) $type;
+        return Cast::toStr($type);
     }
 
     private function parentId(Request $request): int
     {
-        $pid = (int) $request->input('pid', 0);
+        $pid = Cast::toInt($request->input('pid', 0));
         if ($pid <= 0) {
             abort(404, __('comment.std_no_torrent_id'));
         }
@@ -247,11 +248,11 @@ class WebCommentController extends Controller
     {
         $viewer = $this->currentUser();
         $hideAuthor = ! empty($quote['anonymous'])
-            && (int) $quote['user'] !== (int) $viewer->id
+            && Cast::toInt($quote['user']) !== (int) $viewer->id
             && ! Permission::canViewAnonymous($viewer);
-        $author = $hideAuthor ? (string) __('functions.text_anonymous') : (string) ($quote['username'] ?? '');
+        $author = $hideAuthor ? (string) __('functions.text_anonymous') : Cast::toStr($quote['username'] ?? null);
 
-        return '[quote='.$author.']'.(string) ($quote['text'] ?? '').'[/quote]';
+        return '[quote='.$author.']'.Cast::toStr($quote['text'] ?? null).'[/quote]';
     }
 
     private function buildScript(string $type, int $parentId): string

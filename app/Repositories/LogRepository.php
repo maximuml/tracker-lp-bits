@@ -31,17 +31,20 @@ class LogRepository
 
     /**
      * @param  array<int|string, mixed>  $filters
-     * @return array<int|string, mixed>
+     * @return list<array{id: int|string, added: string, txt: string, uid: int|string, security_level: int|string}>
      */
     public function getSiteLog(array $filters, int $offset, int $perPage): array
     {
-        return $this->buildSiteLogQuery($filters)
+        /** @var list<array{id: int|string, added: string, txt: string, uid: int|string, security_level: int|string}> $rows */
+        $rows = $this->buildSiteLogQuery($filters)
             ->orderBy('added', 'desc')
             ->offset($offset)
             ->limit($perPage)
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     /**
@@ -77,7 +80,7 @@ class LogRepository
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return list<array{id: int|string, added: string, txt: string}>
      */
     public function getChronicle(string $queryString, int $offset, int $perPage): array
     {
@@ -86,7 +89,8 @@ class LogRepository
             $query->where('txt', 'like', "%{$queryString}%");
         }
 
-        return $query
+        /** @var list<array{id: int|string, added: string, txt: string}> $rows */
+        $rows = $query
             ->select('id', 'added', 'txt')
             ->orderBy('added', 'desc')
             ->offset($offset)
@@ -94,16 +98,23 @@ class LogRepository
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     /**
-     * @return ?array<int|string, mixed>
+     * @return array{id: int|string, added: string, txt: string}|null
      */
     public function getChronicleById(int $id): ?array
     {
         $row = DB::table('chronicle')->where('id', $id)->first();
 
-        return $row === null ? null : (array) $row;
+        if ($row === null) {
+            return null;
+        }
+
+        /** @var array{id: int|string, added: string, txt: string} */
+        return (array) $row;
     }
 
     public function addChronicle(int $userId, string $txt): void
@@ -152,7 +163,7 @@ class LogRepository
 
     /**
      * @param  array<int|string, mixed>  $filters
-     * @return array<int|string, mixed>
+     * @return list<array{id: int|string, added: string, body: string, title: string}>
      */
     public function getNews(array $filters, int $offset, int $perPage): array
     {
@@ -175,7 +186,8 @@ class LogRepository
             }
         }
 
-        return $query
+        /** @var list<array{id: int|string, added: string, body: string, title: string}> $rows */
+        $rows = $query
             ->select('id', 'added', 'body', 'title')
             ->orderBy('added', 'desc')
             ->offset($offset)
@@ -183,6 +195,8 @@ class LogRepository
             ->get()
             ->map(fn ($news) => $news->toArray())
             ->all();
+
+        return $rows;
     }
 
     public function getPollCount(): int
@@ -190,7 +204,9 @@ class LogRepository
         return (int) Poll::query()->count();
     }
 
-    /** @return  array<int|string, mixed> */
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getPollsExceptFirst(): array
     {
         $count = $this->getPollCount();
@@ -198,13 +214,16 @@ class LogRepository
             return [];
         }
 
-        return Poll::query()
+        /** @var list<array<string, mixed>> $rows */
+        $rows = Poll::query()
             ->orderBy('id', 'desc')
             ->offset(1)
             ->limit($count - 1)
             ->get()
             ->map(fn ($poll) => $poll->toArray())
             ->all();
+
+        return $rows;
     }
 
     public function deletePoll(int $pollId): void
@@ -214,7 +233,7 @@ class LogRepository
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return array<int, int>
      */
     public function getPollVoteCounts(int $pollId): array
     {

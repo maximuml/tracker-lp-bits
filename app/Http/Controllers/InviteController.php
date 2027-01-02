@@ -17,6 +17,7 @@ use App\Models\Invite;
 use App\Models\Setting;
 use App\Repositories\InviteRepository;
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
@@ -54,7 +55,7 @@ class InviteController extends BasePageController
      */
     public function takeConfirm(Request $request): RedirectResponse
     {
-        $id = (int) $request->input('id', $request->query('id', 0));
+        $id = Cast::toInt($request->input('id', $request->query('id', 0)));
         $currentUserId = (int) $this->actor->id;
         // Matches the view-side canConfirm gate: the inviter confirms their own
         // invitees, anyone else's requires sysop or above — same ceiling the
@@ -63,7 +64,7 @@ class InviteController extends BasePageController
 
         if ($id > 0 && ($currentUserId === $id || $isStaff)) {
             $ids = array_values(array_filter(array_map(
-                'intval',
+                static fn ($v): int => Cast::toInt($v),
                 (array) $request->input('conusr', [])
             )));
             if ($ids !== []) {
@@ -82,7 +83,7 @@ class InviteController extends BasePageController
     {
         $currentUser = $this->actor->toLegacyArray();
         $currentUserId = (int) ($this->actor->id);
-        $id = $request->input('id') !== null ? (int) $request->input('id') : $currentUserId;
+        $id = $request->input('id') !== null ? Cast::toInt($request->input('id')) : $currentUserId;
 
         if (! Validators::isId($id) || ($currentUserId !== $id && ! Permission::can(PermissionEnum::VIEW_INVITE))) {
             return $this->abortResponse(__('invite.std_sorry'), __('invite.std_permission_denied'));
@@ -93,11 +94,11 @@ class InviteController extends BasePageController
             return $this->abortResponse(__('invite.std_sorry'), 'Invalid id');
         }
 
-        $type = (string) ($request->input('type') ?? '');
-        $menuSelected = (string) ($request->input('menu', 'invitee'));
-        $enabled = (string) $request->input('enabled', '');
-        $status = (string) $request->input('status', '');
-        $sent = (string) $request->input('sent', '');
+        $type = Cast::toStr($request->input('type') ?? '');
+        $menuSelected = Cast::toStr($request->input('menu', 'invitee'));
+        $enabled = Cast::toStr($request->input('enabled', ''));
+        $status = Cast::toStr($request->input('status', ''));
+        $sent = Cast::toStr($request->input('sent', ''));
         $SITENAME = Setting::getSiteName();
         $invitesystem = SiteConfig::current()->main->inviteSystem() ? 'yes' : 'no';
 
@@ -108,7 +109,7 @@ class InviteController extends BasePageController
             'type' => $type,
             'menuSelected' => $menuSelected,
             'user' => $userData,
-            'inviteTitle' => (($userData['username'] ?? '').__('invite.text_invite_system')),
+            'inviteTitle' => (Cast::toStr($userData['username'] ?? null).__('invite.text_invite_system')),
             'inviteTabs' => $this->inviteTabs($request, $id),
             'CURUSER' => $currentUser,
             'SITENAME' => $SITENAME,
@@ -145,7 +146,7 @@ class InviteController extends BasePageController
             $temporaryInvites = $this->inviteRepository->listPendingForInviter($currentUserId);
 
             $inviteOptions = [];
-            if ((int) ($inv['invites'] ?? 0) > 0) {
+            if (Cast::toInt($inv['invites'] ?? null) > 0) {
                 $inviteOptions[] = ['value' => 'permanent', 'text' => (string) __('invite.text_permanent')];
             }
             foreach ($temporaryInvites as $tmp) {
@@ -157,7 +158,7 @@ class InviteController extends BasePageController
 
             $invitation_body = sprintf(__('invite.text_invitation_body'), $SITENAME).$this->actor->username;
             $showPreUsername = SiteConfig::current()->system->isInvitePreEmailAndUsername();
-            $_s = ((int) ($inv['invites'] ?? 0) !== 1) ? (__('invite.text_s')) : '';
+            $_s = (Cast::toInt($inv['invites'] ?? null) !== 1) ? (__('invite.text_s')) : '';
 
             $data = array_merge($data, [
                 'inv' => $inv,

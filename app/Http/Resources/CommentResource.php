@@ -9,6 +9,7 @@ use App\Models\Comment;
 use App\Models\User;
 use App\Services\AttachmentRenderService;
 use App\Support\Time;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -19,7 +20,7 @@ class CommentResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  mixed  $request
+     * @param  Request  $request
      * @return array<int|string, mixed>
      */
     public function toArray($request): array

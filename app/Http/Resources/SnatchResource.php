@@ -9,6 +9,7 @@ use App\Enums\UserPrivacy;
 use App\Models\Snatch;
 use App\Models\User;
 use App\Support\Format;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -19,7 +20,7 @@ class SnatchResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  mixed  $request
+     * @param  Request  $request
      * @return array<int|string, mixed>
      *
      * @see viewsnatches.php
@@ -40,7 +41,7 @@ class SnatchResource extends JsonResource
     }
 
     /**
-     * @param  mixed  $request
+     * @param  Request  $request
      */
     private function revealSnatchUser($request): bool
     {

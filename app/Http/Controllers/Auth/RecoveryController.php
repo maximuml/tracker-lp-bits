@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Services\PasswordRecoveryService;
 use App\Services\WebAuthService;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
 use App\Support\Network;
@@ -38,8 +39,8 @@ class RecoveryController extends Controller
 
         $langFolder = $this->resolveLangFolder($request);
 
-        $id = (int) $request->query('id', 0);
-        $secret = (string) $request->query('secret', '');
+        $id = Cast::toInt($request->query('id', 0));
+        $secret = Cast::toStr($request->query('secret', ''));
         $hasResetLink = $request->query->has('id') || $request->query->has('secret');
         $resetToken = $id > 0 && $secret !== ''
             ? $this->recoveryService->validateResetToken($id, $secret)
@@ -80,7 +81,7 @@ class RecoveryController extends Controller
 
         $langFolder = $this->resolveLangFolder($request);
 
-        $sitelanguage = (int) $request->query('sitelanguage', 0);
+        $sitelanguage = Cast::toInt($request->query('sitelanguage', 0));
         if ($sitelanguage > 0) {
             $folder = Locale::folderForId($sitelanguage, $langFolder);
             if ($folder !== '') {
@@ -102,15 +103,15 @@ class RecoveryController extends Controller
         }
 
         $validated = $request->validated();
-        $id = (int) $validated['id'];
-        $secret = (string) $validated['secret'];
+        $id = Cast::toInt($validated['id'] ?? null);
+        $secret = Cast::toStr($validated['secret'] ?? null);
 
         try {
             $this->recoveryService->resetPassword(
                 $id,
                 $secret,
-                (string) $validated['password'],
-                (string) $validated['password_confirmation'],
+                Cast::toStr($validated['password'] ?? null),
+                Cast::toStr($validated['password_confirmation'] ?? null),
             );
         } catch (AuthenticationException $exception) {
             return Redirect::to($this->recoverUrl($id, $secret))
@@ -132,8 +133,13 @@ class RecoveryController extends Controller
         $captchaMarkup = SafeHtml::fromPlainText('');
 
         if ($captchaEnabled && $resetToken === null) {
-            $captchaMarkup = Captcha::renderHtml('yes', (string) $request->query('secret', ''), 'grid');
+            $captchaMarkup = Captcha::renderHtml('yes', Cast::toStr($request->query('secret', '')), 'grid');
         }
+
+        /** @var ViewErrorBag $errorsBag */
+        $errorsBag = $request->hasSession()
+            ? $request->session()->get('errors', new ViewErrorBag)
+            : new ViewErrorBag;
 
         $response = response()->view('auth.recover', [
             'vm' => new AuthPageViewModel(
@@ -143,11 +149,9 @@ class RecoveryController extends Controller
                 captchaMarkup: $captchaMarkup,
                 remaining: $this->authService->remainingAttempts(Network::clientIp()),
                 maxAttempts: $this->authService->maxLoginAttempts(),
-                error: $request->hasSession() ? $request->session()->get('error') : null,
+                error: $request->hasSession() ? (($errorValue = $request->session()->get('error')) !== null ? Cast::toStr($errorValue) : null) : null,
                 siteName: Setting::getSiteName(),
-                errors: $request->hasSession()
-                    ? $request->session()->get('errors', new ViewErrorBag)
-                    : new ViewErrorBag,
+                errors: $errorsBag,
                 resetUserId: $resetUserId,
                 resetToken: $resetToken,
                 resetError: $resetError,

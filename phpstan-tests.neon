@@ -9,6 +9,8 @@ includes:
 
 parameters:
     level: max
+    bootstrapFiles:
+        - tests/phpstan/bootstrap.php
     parallel:
         processTimeout: 3600.0
     paths:

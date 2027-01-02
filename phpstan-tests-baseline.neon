@@ -116,11 +116,6 @@ parameters:
 			count: 5
 			path: tests/Builders/TorrentListingScenario.php
 		-
-			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Builders/TorrentListingScenario.php
-		-
 			message: '#^Parameter \#1 \$user of method Database\\Factories\\TorrentFactory\:\:owner\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1481,11 +1476,6 @@ parameters:
 			count: 1
 			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
 		-
-			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:shouldHaveReceived\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
-		-
 			message: '#^Call to an undefined method Illuminate\\Http\\RedirectResponse\|Illuminate\\View\\View\:\:getTargetUrl\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1769,11 +1759,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passkey\.$#'
 			identifier: property.notFound
 			count: 2
-			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
-		-
-			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:shouldHaveReceived\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
 			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
 		-
 			message: '#^Property App\\Models\\SearchBox\:\:\$showsubcat \(bool\) does not accept int\.$#'
@@ -2176,11 +2161,6 @@ parameters:
 			count: 2
 			path: tests/Integration/Repositories/LogRepositoryTest.php
 		-
-			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: tests/Integration/Repositories/LogRepositoryTest.php
-		-
 			message: '#^Cannot call method assertExitCode\(\) on Illuminate\\Testing\\PendingCommand\|int\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -2305,11 +2285,6 @@ parameters:
 			identifier: property.nonObject
 			count: 1
 			path: tests/Integration/Repositories/TorrentApprovalRepositoryTest.php
-		-
-			message: '#^Cannot access property \$text on App\\Models\\Comment\|null\.$#'
-			identifier: property.nonObject
-			count: 3
-			path: tests/Integration/Repositories/TorrentDetailRepositoryTest.php
 		-
 			message: '#^Parameter \#3 \$meiliSearchRepository of class App\\Repositories\\TorrentEditRepository constructor expects App\\Contracts\\Repositories\\MeiliSearchRepositoryInterface, Mockery\\MockInterface given\.$#'
 			identifier: argument.type

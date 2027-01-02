@@ -1183,12 +1183,6 @@ parameters:
 			path: app/Filament/Resources/System/SettingResource/Pages/EditSetting.php
 
 		-
-			message: '#^Parameter \#1 \$options of method Filament\\Forms\\Components\\Select\:\:options\(\) expects array\<array\<string\>\|string\>\|Closure\|Illuminate\\Contracts\\Support\\Arrayable\|string\|null, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Filament/Resources/System/TorrentStateResource.php
-
-		-
 			message: '#^Cannot access property \$uid on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -3055,94 +3049,10 @@ parameters:
 			path: app/Models/Torrent.php
 
 		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/Torrent.php
-
-		-
 			message: '#^Cannot call method where\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
 			path: app/Models/Torrent.php
-
-		-
-			message: '#^Method App\\Models\\Torrent\:\:getSubCategoryLabel\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Models/Torrent.php
-
-		-
-			message: '#^Cannot access offset ''begin'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot access offset ''deadline'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot access offset ''notice_days'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method greaterThanOrEqualTo\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method gt\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method lessThanOrEqualTo\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot call method lt\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Method App\\Models\\TorrentState\:\:getNoticeDaysTextAttribute\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TorrentState.php
-
-		-
-			message: '#^Parameter \#1 \$time of static method Carbon\\Carbon\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/TorrentState.php
 
 		-
 			message: '#^Binary operation "\." between ''user\.genders\.'' and mixed results in an error\.$#'
@@ -3182,12 +3092,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Models\\User\:\:getAvatarAttribute\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\User\:\:getConnectionName\(\) should return string but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Models/User.php

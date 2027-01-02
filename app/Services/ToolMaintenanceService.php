@@ -61,6 +61,9 @@ class ToolMaintenanceService
      */
     public function sendMail($to, $subject, $body, $exception = false): bool
     {
+        /** @var string $to */
+        /** @var string $subject */
+        /** @var string $body */
         $log = '[SEND_MAIL]';
         $factory = new EsmtpTransportFactory;
         $smtpConfig = SiteConfig::fromDb()->smtp;
@@ -160,6 +163,7 @@ class ToolMaintenanceService
      */
     public function listUserAllPermissions($uid): array
     {
+        /** @var int|string $uid */
         if (isset($this->uidPermissionsCached[$uid])) {
             return $this->uidPermissionsCached[$uid];
         }
@@ -177,6 +181,7 @@ class ToolMaintenanceService
         // were permanently empty, so only class permissions remain.
         $allPermissions = $this->listUserClassPermissions($class);
         Logger::writeWithContext((string) ("{$log}, allPermissions: ".json_encode($allPermissions)), (string) 'info', (bool) false);
+        /** @var array<int, int|string> $allPermissions */
         $result = array_combine($allPermissions, $allPermissions);
         $this->uidPermissionsCached[$uid] = $result;
 
@@ -189,6 +194,7 @@ class ToolMaintenanceService
      */
     public function generateUniqueInviteHash(array $hashArr, int $total, int $left, int $deep = 0): array
     {
+        /** @var array<string, string> $hashArr */
         Logger::writeWithContext((string) "total: {$total}, left: {$left}, deep: {$deep}", (string) 'info', (bool) false);
         if ($deep > 10) {
             throw new \RuntimeException("deep: $deep > 10");

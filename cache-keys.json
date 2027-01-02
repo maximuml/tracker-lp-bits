@@ -1124,13 +1124,13 @@
         },
         {
             "file": "app/Support/Style.php",
-            "line": 44,
+            "line": 46,
             "op": "write",
             "family": "stylesheet_content"
         },
         {
             "file": "app/Support/Style.php",
-            "line": 55,
+            "line": 57,
             "op": "write",
             "family": "stylesheet_content"
         },

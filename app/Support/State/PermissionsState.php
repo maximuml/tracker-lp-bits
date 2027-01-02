@@ -14,7 +14,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class PermissionsState implements RequestScopedState
 {
-    /** @var array<int|string, mixed> */
+    /** @var array<int|string, array<int|string, bool>> */
     public array $userCanCache = [];
 
     public int $sequence = 0;

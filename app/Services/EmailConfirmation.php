@@ -13,6 +13,7 @@ use App\Repositories\UserAccountRepository;
 use App\Support\AuthCookie;
 use App\Support\Cache;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Email;
 use App\Support\Mail;
@@ -58,7 +59,7 @@ class EmailConfirmation
         // W1-05: Verify token via SecureTokenService (atomic consumption)
         $tokenRow = $this->tokenService->consume(self::CONFIRMATION_TOKEN_TABLE, $confirmToken);
 
-        if ($tokenRow === null || (int) $tokenRow['user_id'] !== $id) {
+        if ($tokenRow === null || Cast::toInt($tokenRow['user_id']) !== $id) {
             abort(404);
         }
 
@@ -94,7 +95,7 @@ class EmailConfirmation
         $this->authService->assertNotBanned($ip);
         $this->verifyCaptcha($data, $ip);
 
-        $email = Email::sanitizeForDisplay(trim((string) ($data['email'] ?? '')));
+        $email = Email::sanitizeForDisplay(trim(Cast::toStr($data['email'] ?? null)));
 
         if ($email === '') {
             throw new AuthenticationException(__('confirm_resend.std_fields_blank'));
@@ -142,8 +143,8 @@ class EmailConfirmation
         }
 
         $payload = [
-            'imagehash' => (string) ($data['imagehash'] ?? ''),
-            'imagestring' => (string) ($data['imagestring'] ?? ''),
+            'imagehash' => Cast::toStr($data['imagehash'] ?? null),
+            'imagestring' => Cast::toStr($data['imagestring'] ?? null),
             'request' => $data,
         ];
 

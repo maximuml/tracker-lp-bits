@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\GetrssRequest;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
@@ -59,7 +60,7 @@ class RssController extends BasePageController
         $showstandard = (bool) SearchBox::valueWithContext($brsectiontype, 'showstandard');
         $showprocessing = (bool) SearchBox::valueWithContext($brsectiontype, 'showprocessing');
         $showaudiocodec = (bool) SearchBox::valueWithContext($brsectiontype, 'showaudiocodec');
-        $catsperrow = (int) SearchBox::valueWithContext($brsectiontype, 'catsperrow');
+        $catsperrow = Cast::toInt(SearchBox::valueWithContext($brsectiontype, 'catsperrow'));
         $catpadding = SearchBox::valueWithContext($brsectiontype, 'catpadding');
 
         $brcats = Category::listByModeWithContext($brsectiontype);
@@ -122,7 +123,7 @@ class RssController extends BasePageController
         $baseUrl = SiteConfig::current()->basic->baseUrl() ?: RequestValues::serverValue('HTTP_HOST', 'localhost');
 
         $allowedShowrows = ['10', '50'];
-        $showrows = (string) $request->input('showrows', '10');
+        $showrows = Cast::toStr($request->input('showrows', '10'));
         if (! in_array($showrows, $allowedShowrows, true)) {
             return $this->getrssMessageResponse(__('getrss.std_error'), __('getrss.std_no_row'));
         }
@@ -131,8 +132,8 @@ class RssController extends BasePageController
 
         $brcats = Category::listByModeWithContext($browsecatmode);
         foreach ($brcats as $cat) {
-            if ($request->filled('cat'.$cat['id'])) {
-                $query['cat'.$cat['id']] = 1;
+            if ($request->filled('cat'.Cast::toStr($cat['id'] ?? null))) {
+                $query['cat'.Cast::toStr($cat['id'] ?? null)] = 1;
             }
         }
 
@@ -159,8 +160,8 @@ class RssController extends BasePageController
                 ];
                 $key = $subcatKeyMap[$table];
                 foreach (SearchBox::itemListWithContext($table, $browsecatmode) as $item) {
-                    if ($request->filled($key.$item['id'])) {
-                        $query[$key.$item['id']] = 1;
+                    if ($request->filled($key.Cast::toStr($item['id'] ?? null))) {
+                        $query[$key.Cast::toStr($item['id'] ?? null)] = 1;
                     }
                 }
             }
@@ -179,11 +180,11 @@ class RssController extends BasePageController
             $query['iuplder'] = 1;
         }
 
-        $searchstr = trim((string) $request->input('search', ''));
+        $searchstr = trim(Cast::toStr($request->input('search', '')));
         if ($searchstr !== '') {
             $query['search'] = $searchstr;
             if ($request->filled('search_mode')) {
-                $searchMode = (int) $request->input('search_mode');
+                $searchMode = Cast::toInt($request->input('search_mode'));
                 if (! in_array($searchMode, [0, 2], true)) {
                     $searchMode = 0;
                 }
@@ -193,14 +194,14 @@ class RssController extends BasePageController
 
         $sticky = $request->input('sticky');
         if (is_array($sticky) && ! empty($sticky)) {
-            $query['sticky'] = implode(',', array_map('intval', $sticky));
+            $query['sticky'] = implode(',', array_map(static fn ($v): int => Cast::toInt($v), $sticky));
         }
 
         if ($request->filled('paid')) {
-            $query['paid'] = (int) $request->input('paid');
+            $query['paid'] = Cast::toInt($request->input('paid'));
         }
 
-        $inclbookmarked = (int) $request->input('inclbookmarked', 0);
+        $inclbookmarked = Cast::toInt($request->input('inclbookmarked', 0));
         $addinclbm = '';
         if (in_array($inclbookmarked, [0, 1], true)) {
             $addinclbm = '&inclbookmarked='.$inclbookmarked;

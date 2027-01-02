@@ -13,6 +13,7 @@ use App\Enums\OfferAllowed;
 use App\Enums\Permission\PermissionEnum;
 use App\Repositories\MessageRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\Log;
 use App\Support\PageResponses;
@@ -98,7 +99,7 @@ final class OfferService
         Permission::assertCan(PermissionEnum::ADD_OFFER);
 
         $curuser = $this->curUser();
-        $userId = (int) ($curuser['id'] ?? 0);
+        $userId = Cast::toInt($curuser['id'] ?? null);
         if (! Validators::isId($userId)) {
             throw ValidationException::withMessages(['userid' => __('offers.std_smell_rat')]);
         }
@@ -106,23 +107,23 @@ final class OfferService
         // UX-audit-3 №3: input-validation failures redirect back with the
         // error flashed and input preserved — a full-page abort destroyed
         // everything the user typed into the offer form.
-        $name = (string) $request->input('name');
+        $name = Cast::toStr($request->input('name'));
         if ($name === '') {
             throw ValidationException::withMessages(['name' => __('offers.std_must_enter_name')]);
         }
 
-        $cat = (int) ($request->input('type') ?? $request->input('category'));
+        $cat = Cast::toInt($request->input('type') ?? $request->input('category'));
         if (! Validators::isId($cat)) {
             throw ValidationException::withMessages(['type' => __('offers.std_must_select_category')]);
         }
 
-        $descrmain = (string) ($request->input('body') ?? $request->input('descr'));
+        $descrmain = Cast::toStr($request->input('body') ?? $request->input('descr'));
         if (! $descrmain) {
             throw ValidationException::withMessages(['body' => __('offers.std_must_enter_description')]);
         }
 
         $pic = '';
-        $picture = (string) $request->input('picture');
+        $picture = Cast::toStr($request->input('picture'));
         if ($picture !== '') {
             if (! preg_match('/^https?:\/\/[^\s\'"<>]+\.(jpg|gif|png)$/i', $picture)) {
                 throw ValidationException::withMessages(['picture' => __('offers.std_wrong_image_format')]);
@@ -152,16 +153,16 @@ final class OfferService
             $this->abort(__('offers.std_error'), 'mysql puked');
         }
 
-        $this->offerRepository->addStaffMessage($userId, (string) ($curuser['username'] ?? ''), $name, $id);
+        $this->offerRepository->addStaffMessage($userId, Cast::toStr($curuser['username'] ?? null), $name, $id);
         Cache::clearStaffMessage();
-        Log::writeWithContext("offer {$name} was added by ".($curuser['username'] ?? ''), 'normal');
+        Log::writeWithContext("offer {$name} was added by ".Cast::toStr($curuser['username'] ?? null), 'normal');
 
         return redirect("/web/offers?id={$id}&off_details=1");
     }
 
     public function handleDelete(Request $request): RedirectResponse
     {
-        $offerId = (int) $request->input('id');
+        $offerId = Cast::toInt($request->input('id'));
         if (! Validators::isId($offerId)) {
             throw ValidationException::withMessages(['offerid' => __('offers.std_smell_rat')]);
         }
@@ -175,15 +176,15 @@ final class OfferService
         }
 
         $offerName = (string) ($offerRecord->name ?? '');
-        $offerUserid = (int) ($offerRecord->userid ?? 0);
+        $offerUserid = Cast::toInt($offerRecord->userid ?? null);
         $curuser = $this->curUser();
-        $userId = (int) ($curuser['id'] ?? 0);
+        $userId = Cast::toInt($curuser['id'] ?? null);
 
         if ($userId !== $offerUserid && ! Permission::can(PermissionEnum::OFFER_MANAGE)) {
             $this->abort(__('offers.std_error'), __('offers.std_cannot_delete_others_offer'));
         }
 
-        $sure = (int) $request->input('sure');
+        $sure = Cast::toInt($request->input('sure'));
         if ($sure !== 0 && $sure !== 1) {
             throw ValidationException::withMessages(['sure' => __('offers.std_smell_rat')]);
         }
@@ -192,7 +193,7 @@ final class OfferService
             $this->abort(__('offers.std_delete_offer'), __('offers.std_delete_offer_note').view('offers.delete-confirm-form', ['url' => '/web/offers/delete', 'id' => $offerId])->render(), false);
         }
 
-        $reason = (string) $request->input('reason');
+        $reason = Cast::toStr($request->input('reason'));
         $this->offerRepository->deleteOffer($offerId);
         $this->offerVoteRepository->deleteOfferVotes($offerId);
         $this->offerCommentRepository->deleteOfferComments($offerId);
@@ -200,7 +201,7 @@ final class OfferService
         if ($userId !== $offerUserid) {
             $locale = Locale::userLocale($offerUserid);
             $subject = Locale::trans('offer.msg_offer_deleted', [], $locale);
-            $msg = Locale::trans('offer.msg_your_offer', [], $locale).$offerName.Locale::trans('offer.msg_was_deleted_by', [], $locale)."[url=/userdetails?id={$userId}]".($curuser['username'] ?? '').'[/url]'.Locale::trans('offer.msg_blank', [], $locale).($reason !== '' ? Locale::trans('offer.msg_reason_is', [], $locale).$reason : '');
+            $msg = Locale::trans('offer.msg_your_offer', [], $locale).$offerName.Locale::trans('offer.msg_was_deleted_by', [], $locale)."[url=/userdetails?id={$userId}]".Cast::toStr($curuser['username'] ?? null).'[/url]'.Locale::trans('offer.msg_blank', [], $locale).($reason !== '' ? Locale::trans('offer.msg_reason_is', [], $locale).$reason : '');
 
             $this->messageRepository->add([
                 'sender' => null,
@@ -211,30 +212,30 @@ final class OfferService
             ]);
         }
 
-        Log::writeWithContext('Offer: '.$offerId.' ('.$offerName.') was deleted by '.($curuser['username'] ?? '').($reason !== '' ? " ({$reason})" : ''), 'normal');
+        Log::writeWithContext('Offer: '.$offerId.' ('.$offerName.') was deleted by '.Cast::toStr($curuser['username'] ?? null).($reason !== '' ? " ({$reason})" : ''), 'normal');
 
         return redirect('/web/offers');
     }
 
     public function handleEdit(Request $request): RedirectResponse
     {
-        $id = (int) $request->input('id');
+        $id = Cast::toInt($request->input('id'));
         if (! Validators::isId($id)) {
             $this->abort(__('offers.std_error'), __('offers.std_smell_rat'));
         }
 
         $offerOwner = $this->offerRepository->getOfferOwner($id);
         $curuser = $this->curUser();
-        $userId = (int) ($curuser['id'] ?? 0);
+        $userId = Cast::toInt($curuser['id'] ?? null);
 
         if ($offerOwner !== $userId && ! Permission::can(PermissionEnum::OFFER_MANAGE)) {
             $this->abort(__('offers.std_error'), __('offers.std_access_denied'));
         }
 
-        $name = (string) $request->input('name');
+        $name = Cast::toStr($request->input('name'));
 
         $pic = '';
-        $picture = (string) $request->input('picture');
+        $picture = Cast::toStr($request->input('picture'));
         if ($picture !== '') {
             if (! preg_match('/^https?:\/\/[^\s\'"<>]+\.(jpg|gif|png)$/i', $picture)) {
                 $this->abort(__('offers.std_error'), __('offers.std_wrong_image_format'));
@@ -242,7 +243,7 @@ final class OfferService
             $pic = '[img]'.$picture."[/img]\n";
         }
 
-        $descr = $pic.(string) $request->input('body');
+        $descr = $pic.Cast::toStr($request->input('body'));
         if ($name === '') {
             throw ValidationException::withMessages(['name' => __('offers.std_must_enter_name')]);
         }
@@ -250,7 +251,7 @@ final class OfferService
             throw ValidationException::withMessages(['body' => __('offers.std_must_enter_description')]);
         }
 
-        $cat = (int) $request->input('category');
+        $cat = Cast::toInt($request->input('category'));
         if (! Validators::isId($cat)) {
             throw ValidationException::withMessages(['category' => __('offers.std_must_select_category')]);
         }

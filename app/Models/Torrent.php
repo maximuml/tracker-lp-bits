@@ -60,6 +60,7 @@ use App\Enums\TorrentVisible;
 use App\Models\Traits\HasTorrentAccessors;
 use App\Models\Traits\HasTorrentRelationships;
 use App\Models\Traits\HasTorrentScopes;
+use App\Support\Cast;
 use App\Support\Locale;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Support\Htmlable;
@@ -127,7 +128,7 @@ class Torrent extends NexusModel
         'price',
     ];
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int|string, array<string, mixed>> */
     public static $posStates = [
         TorrentPosState::NONE->value => ['text' => 'Normal', 'icon_counts' => 0],
         TorrentPosState::STICKY_SECOND->value => ['text' => 'Sticky second', 'icon_counts' => 1],
@@ -176,7 +177,7 @@ class Torrent extends NexusModel
 
     const BONUS_REWARD_VALUES = [50, 100, 200, 500, 1000];
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int|string, array<string, mixed>> */
     public static array $approvalStatus = [
         TorrentApprovalStatus::NONE->value => [
             'text' => 'None',
@@ -289,10 +290,11 @@ class Torrent extends NexusModel
     {
         $result = self::$approvalStatus;
         $keyValue = [];
-        foreach ($result as $status => &$info) {
+        foreach ($result as $status => $info) {
+            /** @var array<string, mixed> $info */
             $text = Locale::trans("torrent.approval.status_text.{$status}", [], null);
-            $info['text'] = $text;
-            $keyValue[$status] = $info[$valueField];
+            $result[$status]['text'] = $text;
+            $keyValue[$status] = $result[$status][Cast::toStr($valueField)];
         }
         if ($onlyKeyValue) {
             return $keyValue;
@@ -310,10 +312,9 @@ class Torrent extends NexusModel
     {
         $result = self::promotionTypes();
         $keyValue = [];
-        foreach ($result as $status => &$info) {
-            $text = $info['text'];
-            $info['text'] = $text;
-            $keyValue[$status] = $info[$valueField];
+        foreach ($result as $status => $info) {
+            /** @var array<string, mixed> $info */
+            $keyValue[$status] = $info[Cast::toStr($valueField)];
         }
         if ($onlyKeyValue) {
             return $keyValue;
@@ -341,9 +342,10 @@ class Torrent extends NexusModel
     {
         $result = self::$posStates;
         $keyValues = [];
-        foreach ($result as $key => &$value) {
-            $value['text'] = Locale::trans('torrent.pos_state_'.$key, [], null);
-            $keyValues[$key] = $value[$valueField];
+        foreach ($result as $key => $value) {
+            /** @var array<string, mixed> $value */
+            $result[$key]['text'] = Locale::trans('torrent.pos_state_'.$key, [], null);
+            $keyValues[$key] = $result[$key][Cast::toStr($valueField)];
         }
         if ($onlyKeyValue) {
             return $keyValues;
@@ -380,7 +382,7 @@ class Torrent extends NexusModel
             return '';
         }
 
-        return $searchBox->getTaxonomyLabel($field);
+        return Cast::toStr($searchBox->getTaxonomyLabel($field));
     }
 
     private static function meiliSearchRepository(): MeiliSearchRepositoryInterface

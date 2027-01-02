@@ -218,13 +218,13 @@
         },
         {
             "file": "app/Models/TorrentState.php",
-            "line": 125,
+            "line": 127,
             "op": "write",
             "family": "const:Setting::TORRENT_GLOBAL_STATE_CACHE_KEY"
         },
         {
             "file": "app/Models/TorrentState.php",
-            "line": 139,
+            "line": 143,
             "op": "invalidate",
             "family": "const:Setting::TORRENT_GLOBAL_STATE_CACHE_KEY"
         },

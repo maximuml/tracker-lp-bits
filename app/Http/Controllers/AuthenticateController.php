@@ -15,7 +15,6 @@ use App\Models\User;
 use App\Repositories\AuthenticateRepository;
 use App\Services\PasskeyLoginService;
 use App\Support\AuthCookie;
-use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Logger;
 use App\Support\Network;
@@ -50,17 +49,16 @@ class AuthenticateController extends Controller
     public function login(LoginRequest $request): array
     {
         try {
-            /** @var array<string, mixed> $result */
             $result = $this->repository->login(
                 $request->username,
                 $request->password,
-                Cast::toStr($request->input('two_step_code', '')),
+                (string) $request->input('two_step_code', ''),
                 Network::clientIp(),
             );
         } catch (\InvalidArgumentException|AuthenticationException|NexusException $e) {
             abort(401, $e->getMessage());
         }
-        $includes = explode(',', Cast::toStr($request->get('include', '')));
+        $includes = explode(',', $request->get('include', ''));
         if (in_array('site_info', $includes)) {
             $result['site_info'] = [
                 'site_name' => SiteConfig::current()->basic->siteName(),
@@ -89,7 +87,7 @@ class AuthenticateController extends Controller
      */
     public function logoutAll(Request $request): array
     {
-        $result = $this->repository->logout(Cast::toInt(Auth::id()));
+        $result = $this->repository->logout((int) Auth::id());
 
         return $this->success($result);
     }
@@ -108,9 +106,9 @@ class AuthenticateController extends Controller
      */
     public function passkeyLogin(PasskeyLoginRequest $request): RedirectResponse
     {
-        $passkey = Cast::toStr($request->input('passkey'));
-        $timestamp = Cast::toInt($request->input('timestamp'));
-        $signature = Cast::toStr($request->input('signature'));
+        $passkey = $request->input('passkey');
+        $timestamp = (int) $request->input('timestamp');
+        $signature = (string) $request->input('signature');
 
         $loginSecret = SiteConfig::current()->security->loginSecret();
         $deadline = SiteConfig::current()->security->loginSecretDeadline();
@@ -181,12 +179,12 @@ class AuthenticateController extends Controller
      */
     public function passkeyLoginV2(PasskeyLoginV2Request $request, PasskeyLoginService $service): RedirectResponse
     {
-        $passkey = Cast::toStr($request->input('passkey'));
-        $timestamp = Cast::toInt($request->input('timestamp'));
-        $nonce = Cast::toStr($request->input('nonce'));
-        $signature = Cast::toStr($request->input('signature'));
-        $keyId = Cast::toStr($request->input('key_id'));
-        $action = Cast::toStr($request->input('action', PasskeyLoginService::ACTION_LOGIN));
+        $passkey = (string) $request->input('passkey');
+        $timestamp = (int) $request->input('timestamp');
+        $nonce = (string) $request->input('nonce');
+        $signature = (string) $request->input('signature');
+        $keyId = (string) $request->input('key_id');
+        $action = (string) $request->input('action', PasskeyLoginService::ACTION_LOGIN);
 
         if (! $service->verify($passkey, $timestamp, $nonce, $signature, $keyId, $action)) {
             return redirect('/web/index');

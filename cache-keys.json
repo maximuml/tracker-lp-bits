@@ -20,13 +20,13 @@
         },
         {
             "file": "app/Http/Controllers/AuthenticateController.php",
-            "line": 141,
+            "line": 139,
             "op": "write",
             "family": "passkey_login_used:{\u2026}"
         },
         {
             "file": "app/Http/Controllers/AuthenticateController.php",
-            "line": 269,
+            "line": 267,
             "op": "write",
             "family": "key:Token::challengeKey"
         },

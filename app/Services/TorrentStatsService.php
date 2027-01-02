@@ -169,7 +169,7 @@ class TorrentStatsService
      * Latest comment per torrent, keyed by torrent id.
      *
      * @param  array<int, int>  $torrentIds
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{user: int|string, added: string, text: string, ...}>
      */
     public function getLastComments(array $torrentIds): array
     {
@@ -185,7 +185,7 @@ class TorrentStatsService
             /** @var array<string, mixed> $row */
             $row = (array) $lastcom;
             $key = is_numeric($lastcom->torrent ?? null) ? (int) $lastcom->torrent : 0;
-            /** @var array<string, mixed> $merged */
+            /** @var array{user: int|string, added: string, text: string, ...} $merged */
             $merged = array_merge($row, array_values($row));
             $map[$key] = $merged;
         }

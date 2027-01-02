@@ -35,7 +35,7 @@ final class Locale
      */
     public static function available(): array
     {
-        return array_values(array_map('strval', Language::listAvailable()));
+        return array_values(array_map(static fn (mixed $v): string => Cast::toStr($v), Language::listAvailable()));
     }
 
     public static function folderFromCookie(?string $cookieValue, bool $transToLocale = false): string
@@ -174,6 +174,7 @@ final class Locale
             $locale = self::folderFromCookie(RequestValues::cookieValue('c_lang_folder', ''), (bool) true);
         }
 
+        /** @var array<string, int|float|string|null> $replace */
         return trans($key, $replace, $locale);
     }
 

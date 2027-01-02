@@ -32,6 +32,7 @@ final class SearchBox
         if (SearchBoxState::instance()->rows === null) {
             $cached = $cache !== null ? $cache->get('search_box_content') : false;
             if ($cached !== false && is_array($cached)) {
+                /** @var array<int|string, array<int|string, mixed>> $cached */
                 SearchBoxState::instance()->rows = $cached;
             } else {
                 SearchBoxState::instance()->rows = self::searchBoxRepository()->getAllRows();
@@ -41,7 +42,9 @@ final class SearchBox
             }
         }
 
-        return SearchBoxState::instance()->rows[$mode][$item] ?? '';
+        $rows = SearchBoxState::instance()->rows ?? [];
+
+        return ($rows[$mode] ?? [])[$item] ?? '';
     }
 
     /**
@@ -59,6 +62,7 @@ final class SearchBox
         if ($cache !== null) {
             $ret = $cache->get($cacheKey);
             if ($ret !== false && is_array($ret)) {
+                /** @var array<int, array<string, mixed>> $ret */
                 return $ret;
             }
         }

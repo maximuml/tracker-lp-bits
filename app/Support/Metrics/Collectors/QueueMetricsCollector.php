@@ -40,7 +40,7 @@ final class QueueMetricsCollector implements MetricsCollector
             $queues = (array) config('metrics.queues', [
                 'tracker-critical', 'default', 'nexus_queue', 'mail', 'search', 'maintenance',
             ]);
-
+            /** @var array<int, string> $queues */
             foreach ($queues as $queue) {
                 $lines[] = $this->fmt->line('nexus_horizon_pending_jobs', (float) $redis->llen("queues:{$queue}"), ['queue' => $queue]);
                 $lines[] = $this->fmt->line('nexus_horizon_delayed_jobs', (float) $redis->zcard("queues:{$queue}:delayed"), ['queue' => $queue]);

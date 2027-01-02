@@ -18,10 +18,12 @@ use App\Services\BonusService;
 use App\Services\HitAndRunPageService;
 use App\Services\PermissionChecker;
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\PageResponses;
 use App\Support\Pagination;
 use App\ViewModels\HitAndRun\MyHrPageViewModel;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -52,11 +54,13 @@ class MyController extends Controller
 
         $data = $this->bonusPageService->build($request)->toArray();
 
+        /** @var array<int, array<string, mixed>> $allBonus */
+        $allBonus = (array) ($data['allBonus'] ?? []);
         $actionRedirect = $this->bonusService->handleExchangeActionPublic(
             $request,
-            $data['allBonus'],
+            $allBonus,
             $this->actor,
-            $data['lockText']
+            Cast::toStr($data['lockText'] ?? null)
         );
         if ($actionRedirect instanceof RedirectResponse) {
             return $actionRedirect;
@@ -73,11 +77,13 @@ class MyController extends Controller
 
         $data = $this->bonusPageService->build($request)->toArray();
 
+        /** @var array<int, array<string, mixed>> $allBonus */
+        $allBonus = (array) ($data['allBonus'] ?? []);
         $response = $this->bonusService->handleExchange(
             $request,
-            $data['allBonus'],
+            $allBonus,
             $this->actor,
-            $data['lockText']
+            Cast::toStr($data['lockText'] ?? null)
         );
 
         return $response instanceof RedirectResponse ? $response : redirect('/web/mybonus');
@@ -97,10 +103,10 @@ class MyController extends Controller
 
         $requestedUserId = $request->query('userid');
         if (! empty($requestedUserId)) {
-            if (! $this->permissionChecker->userCan(PermissionEnum::VIEW_USER_HISTORY->value, false, $viewerId) && (int) $requestedUserId != $viewerId) {
+            if (! $this->permissionChecker->userCan(PermissionEnum::VIEW_USER_HISTORY->value, false, $viewerId) && Cast::toInt($requestedUserId) != $viewerId) {
                 PageResponses::permissionDenied();
             }
-            $userid = (int) $requestedUserId;
+            $userid = Cast::toInt($requestedUserId);
             $pagerParams['userid'] = $userid;
         }
 
@@ -111,6 +117,7 @@ class MyController extends Controller
 
         $status = $request->query('status') ?? HitAndRunStatus::INSPECTING->value;
         $status = is_array($status) ? HitAndRunStatus::INSPECTING->value : $status;
+        /** @var array<int|string, array{text: string}> $allStatus */
         $allStatus = HitAndRun::listStatus();
         $pagerParams['status'] = $status;
         $filterParams = $pagerParams;
@@ -135,6 +142,7 @@ class MyController extends Controller
 
         $list = [];
         if ($rescount > 0) {
+            /** @var Collection<int, HitAndRun> $list */
             $list = $this->hitAndRunRepository->paginateForUser($userid, $status, $offset, $pageSize, $searchId);
         }
 
@@ -142,7 +150,7 @@ class MyController extends Controller
         $page = $this->hitAndRunPageService->build($userid, $viewerId, $list);
 
         $hasActionRemove = collect($list)->contains(
-            fn ($row) => $row->uid == $this->actor->id && in_array($row->status, HitAndRun::CAN_PARDON_STATUS)
+            fn ($row) => $row instanceof HitAndRun && $row->uid == $this->actor->id && in_array($row->status, HitAndRun::CAN_PARDON_STATUS)
         );
         if ($hasActionRemove) {
             $msg = Locale::trans('hr.remove_confirm_msg', ['bonus' => $cancelHrBonus], null);

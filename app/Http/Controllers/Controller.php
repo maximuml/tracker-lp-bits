@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Support\Api;
+use App\Support\Cast;
 use App\Support\Logger;
 use App\Support\Settings;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -66,14 +67,14 @@ class Controller extends BaseController
      */
     protected function getReturnMsg(array $backtrace)
     {
-        $title = $this->title ?? '';
+        $title = Cast::toStr($this->title ?? '');
         if (empty($title)) {
-            $title = $backtrace['class'];
+            $title = Cast::toStr($backtrace['class'] ?? null);
             $pos = strripos($title, '\\');
             $title = substr($title, $pos + 1);
             $title = str_replace('Controller', '', $title);
         }
-        $action = $backtrace['function'];
+        $action = Cast::toStr($backtrace['function'] ?? null);
         $map = [
             'index' => 'list',
             'show' => 'detail',
@@ -94,7 +95,7 @@ class Controller extends BaseController
             $extraFieldsStr = $request->input('extra_fields', '');
             $this->extraFields = is_string($extraFieldsStr) ? explode(',', $extraFieldsStr) : [];
         }
-        Logger::writeWithContext((string) sprintf('field: %s, extraFields: %s', $field, json_encode($this->extraFields)), (string) 'info', (bool) false);
+        Logger::writeWithContext((string) sprintf('field: %s, extraFields: %s', Cast::toStr($field), json_encode($this->extraFields)), (string) 'info', (bool) false);
 
         return in_array($field, $this->extraFields);
     }
@@ -112,7 +113,7 @@ class Controller extends BaseController
         $results = [];
         foreach ($names as $name) {
             if (in_array($name, $this->extraSettingNames)) {
-                $results[$name] = Settings::get($name);
+                $results[Cast::toStr($name)] = Settings::get(Cast::toStr($name));
             }
         }
         if (! empty($results)) {

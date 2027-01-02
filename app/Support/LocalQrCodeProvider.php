@@ -24,7 +24,7 @@ final class LocalQrCodeProvider implements IQRCodeProvider
             'scale' => max(1, (int) round($size / 37)),
         ]);
 
-        return (new QRCode($options))->render($qrText);
+        return Cast::toStr((new QRCode($options))->render($qrText));
     }
 
     public function getMimeType(): string
@@ -44,6 +44,6 @@ final class LocalQrCodeProvider implements IQRCodeProvider
             'scale' => max(1, (int) round($size / 37)),
         ]);
 
-        return (new QRCode($options))->render($qrText);
+        return Cast::toStr((new QRCode($options))->render($qrText));
     }
 }

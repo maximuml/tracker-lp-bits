@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Cache;
 
+use App\Support\Cast;
 use App\Support\RedisGuard;
 use Illuminate\Support\Facades\Redis;
 
@@ -27,7 +28,10 @@ class NexusCache
 
     public static function instance(): ?self
     {
-        return app(static::class);
+        /** @var self|null $instance */
+        $instance = app(static::class);
+
+        return $instance;
     }
 
     public function __construct()
@@ -254,6 +258,6 @@ class NexusCache
                 : (float) $value;
         }
 
-        return unserialize($value, ['allowed_classes' => false]);
+        return unserialize(Cast::toStr($value), ['allowed_classes' => false]);
     }
 }

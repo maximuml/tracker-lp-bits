@@ -2215,24 +2215,6 @@ parameters:
 			path: app/Filament/Widgets/UserTrend.php
 
 		-
-			message: '#^Binary operation "\." between ''pic/location/'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Http/Controllers/AdminToolsController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Http/Controllers/AdminToolsController.php
-
-		-
-			message: '#^Parameter \$rows of class App\\ViewModels\\LocationPageViewModel constructor expects array\<int, array\<string, mixed\>\>, list\<array\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/AdminToolsController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -2249,48 +2231,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Http/Controllers/AnnounceController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Part \$data\[''localeJs''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Http/Controllers/AttendanceController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/Auth/RecoveryController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Http/Controllers/Auth/RecoveryController.php
-
-		-
-			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/RecoveryController.php
-
-		-
-			message: '#^Parameter \$errors of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects Illuminate\\Support\\ViewErrorBag\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Auth/RecoveryController.php
 
 		-
 			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
@@ -2345,18 +2285,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/BookmarkController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 6
-			path: app/Http/Controllers/CompatRedirectController.php
-
-		-
-			message: '#^Cannot use array destructuring on mixed\.$#'
-			identifier: offsetAccess.nonArray
-			count: 1
-			path: app/Http/Controllers/CompatRedirectController.php
 
 		-
 			message: '#^Cannot access offset ''answer'' on mixed\.$#'
@@ -2507,12 +2435,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/PeerController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Http/Controllers/RewardController.php
 
 		-
 			message: '#^Binary operation "\." between ''aud''\|''cod''\|''med''\|''pro''\|''sou''\|''sta'' and mixed results in an error\.$#'
@@ -2725,18 +2647,6 @@ parameters:
 			path: app/Http/Controllers/TorrentController.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/TorrentDeleteController.php
-
-		-
-			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 4
-			path: app/Http/Controllers/TorrentDeleteController.php
-
-		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -2855,12 +2765,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/UploadController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 6
-			path: app/Http/Controllers/UserController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

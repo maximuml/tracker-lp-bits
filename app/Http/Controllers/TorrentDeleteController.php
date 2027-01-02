@@ -15,6 +15,7 @@ use App\Http\Requests\FastDeleteTorrentRequest;
 use App\Models\Torrent;
 use App\Repositories\MessageRepository;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\Locale;
@@ -44,7 +45,7 @@ class TorrentDeleteController extends BasePageController
 
         $currentUserId = (int) ($this->actor->id);
 
-        $id = (int) $request->input('id');
+        $id = Cast::toInt($request->input('id'));
         if ($id <= 0) {
             return $this->abortResponse(__('fastdelete.std_delete_failed'), __('fastdelete.std_missing_form_data'));
         }
@@ -146,7 +147,7 @@ class TorrentDeleteController extends BasePageController
             return $this->abortResponse(__('delete.std_delete_failed'), __('delete.std_not_owner'));
         }
 
-        $rt = (int) $request->post('reasontype');
+        $rt = Cast::toInt($request->post('reasontype'));
         if ($rt < 1 || $rt > 5) {
             return $this->abortResponse(__('delete.std_delete_failed'), (__('delete.std_invalid_reason')).$rt.'.');
         }
@@ -155,20 +156,20 @@ class TorrentDeleteController extends BasePageController
         if ($rt == 1) {
             $reasonstr = 'Dead: 0 seeders, 0 leechers = 0 peers total';
         } elseif ($rt == 2) {
-            $reasonstr = 'Dupe'.(! empty($reason[0]) ? ': '.trim($reason[0]) : '!');
+            $reasonstr = 'Dupe'.(! empty($reason[0]) ? ': '.trim(Cast::toStr($reason[0] ?? null)) : '!');
         } elseif ($rt == 3) {
-            $reasonstr = 'Nuked'.(! empty($reason[1]) ? ': '.trim($reason[1]) : '!');
+            $reasonstr = 'Nuked'.(! empty($reason[1]) ? ': '.trim(Cast::toStr($reason[1] ?? null)) : '!');
         } elseif ($rt == 4) {
             if (empty($reason[2])) {
                 return $this->abortResponse(__('delete.std_delete_failed'), __('delete.std_describe_violated_rule'));
             }
             $siteName = SiteConfig::current()->basic->siteName();
-            $reasonstr = $siteName.' rules broken: '.trim($reason[2]);
+            $reasonstr = $siteName.' rules broken: '.trim(Cast::toStr($reason[2] ?? null));
         } else {
             if (empty($reason[3])) {
                 return $this->abortResponse(__('delete.std_delete_failed'), __('delete.std_enter_reason'));
             }
-            $reasonstr = trim($reason[3]);
+            $reasonstr = trim(Cast::toStr($reason[3] ?? null));
         }
 
         // The row lock inside deleteTorrents() serializes a concurrent
@@ -206,7 +207,7 @@ class TorrentDeleteController extends BasePageController
             ]);
         }
 
-        $returnto = (string) $request->post('returnto');
+        $returnto = Cast::toStr($request->post('returnto'));
 
         return $this->renderPage($request, 'delete', true, [
             'vm' => new DeletePageViewModel(

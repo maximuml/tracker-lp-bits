@@ -284,6 +284,7 @@ class TechnicalInformation
     /** @param  array<string, mixed>  $track */
     private function audioTrackVm(array $track): AudioTrackViewModel
     {
+        /** @var array{index: int|string, language?: string, title?: string, badges?: array<string, mixed>, rows: array<string, string>} $track */
         $head = '#'.(int) $track['index'];
         $headParts = [];
         if (! empty($track['language'])) {

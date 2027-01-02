@@ -38,7 +38,7 @@ final class SiteAccess
         }
 
         $setting = SiteConfig::current()->security->toArray();
-        $guestVisitType = (string) ($setting['guest_visit_type'] ?? '');
+        $guestVisitType = Cast::toStr($setting['guest_visit_type'] ?? '');
 
         if ($guestVisitType === '' || $guestVisitType === 'normal') {
             return;
@@ -54,6 +54,7 @@ final class SiteAccess
             throw new HttpResponseException(new Response('', 500));
         }
 
+        /** @var string $guestVisitValue */
         $guestVisitValue = $setting[$valueKey];
 
         if ($guestVisitType === 'static_page') {
@@ -170,7 +171,7 @@ final class SiteAccess
         if ($row instanceof User) {
             $row = $row->toArray();
         }
-
+        /** @var array{id: int|string, passkey?: string, seedbonus: int|float|string, ip: string, class?: int|string} $row */
         if (empty($row['passkey'])) {
             $passkey = app(PasskeyGenerator::class)->generate();
             $authRepository->updateUserPasskey((int) $row['id'], $passkey);

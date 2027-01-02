@@ -3073,90 +3073,6 @@ parameters:
 			path: app/Models/MessageTemplate.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Method App\\Models\\NexusModel\:\:getConnectionName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Method App\\Models\\NexusModel\:\:listStaticProps\(\) should return array\<int\|string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#1 \$format of function sprintf expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#1 \$id of static method App\\Support\\UserDisplay\:\:adminUsername\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Illuminate\\Database\\Eloquent\\Model\:\:getRawOriginal\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Part \$key \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Part \$textTransPrefix \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
 			message: '#^Part \$ability \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
@@ -3165,7 +3081,7 @@ parameters:
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 2
+			count: 1
 			path: app/Models/SearchBox.php
 
 		-
@@ -3175,31 +3091,7 @@ parameters:
 			path: app/Models/SearchBox.php
 
 		-
-			message: '#^Cannot access offset ''mode'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access offset ''taxonomy_labels'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
 			message: '#^Cannot access offset ''torrent_field'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: app/Models/SearchBox.php
@@ -3207,12 +3099,6 @@ parameters:
 		-
 			message: '#^Cannot access offset string on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: app/Models/SearchBox.php
 
@@ -3237,53 +3123,11 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:listCategoryId\(\) should return array\<int\|string, mixed\>\|string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:listTaxonomyItems\(\) should return Illuminate\\Support\\Collection\<int, stdClass\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:pluckTaxonomyNames\(\) should return Illuminate\\Support\\Collection\<int\|string, string\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:pluckTaxonomyNamesSorted\(\) should return Illuminate\\Support\\Collection\<int\|string, string\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_filter expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Models/SearchBox.php
 
 		-
 			message: '#^Parameter \#1 \$searchBoxId of method App\\Repositories\\TagRepository\:\:listAll\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$separator of function implode expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Models/SearchBox.php
@@ -3295,27 +3139,9 @@ parameters:
 			path: app/Models/SearchBox.php
 
 		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#2 \$array of function implode expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'
 			identifier: argument.type
 			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Models/SearchBox.php
 
 		-
@@ -3325,82 +3151,10 @@ parameters:
 			path: app/Models/SearchBox.php
 
 		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
 			message: '#^Cannot access offset mixed on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: app/Models/SecondIcon.php
-
-		-
-			message: '#^Cannot call method sAdd\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Cannot call method unlink\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getBackupExportPath\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getPermissionUserTokenAllowed\(\) should return array\<int\|string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getRequireSeedSectionPromotionState\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getRequireSeedSectionTags\(\) should return array\<int\|string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getRequireSeedSectionTorrentCountMax\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getSiteName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Parameter \#1 \$string of function rtrim expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Setting.php
 
 		-
 			message: '#^Cannot access offset ''downloaded'' on mixed\.$#'

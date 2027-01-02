@@ -10,6 +10,7 @@ use App\Models\HitAndRun;
 use App\Repositories\HitAndRunLookupRepository;
 use App\Repositories\MessageRepository;
 use App\Repositories\UserCleanupRepository;
+use App\Support\Cast;
 use App\Support\Decimal;
 use App\Support\Json;
 use App\Support\Locale;
@@ -36,6 +37,7 @@ class HitAndRunCronjobService
     public function cronjobUpdateStatus($uid = null, $torrentId = null, $ignoreTime = false)
     {
         $setting = HitAndRun::getConfig('*');
+        /** @var array{mode: string|null, inspect_time: int|string, seed_time_minimum: int|string|float, leech_time_minimum: int|string|float, ignore_when_ratio_reach: int|string|float} $setting */
         if (HitAndRunMode::fromStringSafe($setting['mode'] ?? null)->isEnabled()) {
             $this->doCronjobUpdateStatus($setting, $uid, $torrentId, $ignoreTime);
             $this->checkAndDisableUser($setting);
@@ -51,6 +53,9 @@ class HitAndRunCronjobService
      */
     private function doCronjobUpdateStatus(array $setting, $uid = null, $torrentId = null, $ignoreTime = false)
     {
+        /** @var array{mode: string|null, inspect_time: int|string, seed_time_minimum: int|string|float, leech_time_minimum: int|string|float, ignore_when_ratio_reach: int|string|float} $setting */
+        /** @var int|string|null $uid */
+        /** @var int|string|null $torrentId */
         Logger::writeWithContext((string) ('setting: '.json_encode($setting).", uid: {$uid}, torrentId: {$torrentId}, ignoreTime: ".var_export($ignoreTime, true)), (string) 'info', (bool) false);
         $size = 1000;
         $page = 1;
@@ -73,7 +78,7 @@ class HitAndRunCronjobService
             $query->where('torrent_id', $torrentId);
         }
         if (! $ignoreTime) {
-            $query->where('created_at', '<', Carbon::now()->subHours($setting['inspect_time']));
+            $query->where('created_at', '<', Carbon::now()->subHours(Cast::toInt($setting['inspect_time'])));
         }
         $successCounts = 0;
         $disabledUsers = [];
@@ -87,7 +92,7 @@ class HitAndRunCronjobService
             $rows = (clone $query)->where('hit_and_runs.id', '>', $lastId)->orderBy('hit_and_runs.id')->limit($size)->get();
             Logger::writeWithContext((string) ("{$logPrefix}, counts: ".$rows->count()), (string) 'info', (bool) false);
             if ($rows->isEmpty()) {
-                Logger::writeWithContext((string) ("{$logPrefix}, no more data...".QueryLog::last()), (string) 'info', (bool) false);
+                Logger::writeWithContext((string) ("{$logPrefix}, no more data...".Cast::toStr(QueryLog::last())), (string) 'info', (bool) false);
                 break;
             }
             foreach ($rows as $row) {
@@ -193,18 +198,21 @@ class HitAndRunCronjobService
     {
         $logPrefix = 'setting: '.json_encode($setting);
         $disableCounts = HitAndRun::getConfig('ban_user_when_counts_reach');
+        /** @var int|string $disableCounts */
         if ($disableCounts <= 0) {
             Logger::writeWithContext((string) "{$logPrefix}, disableCounts: {$disableCounts} <= 0, invalid, return", (string) 'error', (bool) false);
 
             return;
         }
-        $result = $this->hitAndRunRepository->listUnreachedCountsAtLeast((int) $disableCounts);
+        $result = $this->hitAndRunRepository->listUnreachedCountsAtLeast(Cast::toInt($disableCounts));
         if ($result->isEmpty()) {
-            Logger::writeWithContext((string) ("{$logPrefix}, No user to disable: ".QueryLog::last()), (string) 'info', (bool) false);
+            Logger::writeWithContext((string) ("{$logPrefix}, No user to disable: ".Cast::toStr(QueryLog::last())), (string) 'info', (bool) false);
 
             return;
         }
-        $users = $this->userCleanupRepository->listBanCandidates($result->pluck('uid')->all());
+        /** @var array<int, int|string> $banUids */
+        $banUids = $result->pluck('uid')->all();
+        $users = $this->userCleanupRepository->listBanCandidates($banUids);
         Logger::writeWithContext((string) ("{$logPrefix}, Going to disable user: ".json_encode($users)), (string) 'info', (bool) false);
         foreach ($users as $user) {
             $locale = $user->locale;

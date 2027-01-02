@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Environment;
 use App\Support\Logger;
@@ -76,6 +77,7 @@ class BackupService
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($webRoot, \RecursiveDirectoryIterator::SKIP_DOTS), \RecursiveIteratorIterator::LEAVES_ONLY);
             // let's iterate
             foreach ($files as $name => $file) {
+                /** @var string $name */
                 $localeName = substr($name, strlen($webRoot) + 1);
                 $start = strstr($localeName, DIRECTORY_SEPARATOR, true) ?: $localeName;
                 if (in_array($start, $excludes)) {
@@ -115,8 +117,9 @@ class BackupService
      */
     public function backupDatabase($transfer = false): array
     {
-        $connectionName = config('database.default');
+        $connectionName = Cast::toStr(config('database.default'));
         $config = config("database.connections.$connectionName");
+        /** @var array{username: string, password: string, host: string, port: int|string, database: string} $config */
         $filename = sprintf('%s/%s.database.%s.sql', $this->getBackupExportPath(), basename(base_path()), date('Ymd.His'));
         $tmpFile = tempnam(sys_get_temp_dir(), 'db.cnf');
         if ($tmpFile === false) {
@@ -125,7 +128,7 @@ class BackupService
         // Audit5 N40: bare values break the option file on `#` or quotes
         // in the password — MySQL option files allow double-quoted values
         // with backslash escaping.
-        $quoteOption = static fn (mixed $value): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], (string) $value).'"';
+        $quoteOption = static fn (mixed $value): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], Cast::toStr($value)).'"';
         $optionContent = sprintf(
             "[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n",
             $quoteOption($config['username']),
@@ -184,6 +187,8 @@ class BackupService
         if ($backupDatabase['result_code'] != 0) {
             throw new \RuntimeException('backup database fail: '.json_encode($backupDatabase));
         }
+        /** @var array{filename: string} $backupWeb */
+        /** @var array{filename: string} $backupDatabase */
         $baseFilename = sprintf('%s/%s.%s', $this->getBackupExportPath(), basename(base_path()), date('Ymd.His'));
         if (Environment::commandExists('tar') && ($method === 'tar' || $method === null)) {
             $filename = $baseFilename.'.tar.gz';
@@ -275,12 +280,14 @@ class BackupService
      */
     public function cronjobBackup($force = false): bool|array
     {
+        /** @var bool $force */
         $setting = SiteConfig::current()->backup->toArray();
         if ($setting['enabled'] != 'yes' && ! $force) {
             Logger::writeWithContext((string) 'Backup not enabled.', (string) 'info', (bool) false);
 
             return false;
         }
+        /** @var array{enabled: string, frequency: string, hour: int|string, minute: int|string} $setting */
         $now = now();
         $frequency = $setting['frequency'];
         $settingHour = (int) $setting['hour'];
@@ -315,6 +322,7 @@ class BackupService
         $transferResult = $this->transferService->transfer($backupResult['filename'], $backupResult['result_code'], $setting);
         $backupResult['transfer_result'] = $transferResult;
         Logger::writeWithContext((string) ('[BACKUP_ALL_DONE]: '.json_encode($backupResult)), (string) 'info', (bool) false);
+        /** @var array{filename: string, result_code: int} $backupResult */
         $this->cleanupBackupFiles(basename($backupResult['filename']));
 
         return $backupResult;
@@ -323,6 +331,7 @@ class BackupService
     /** @param  mixed  $basename */
     private function cleanupBackupFiles($basename): void
     {
+        /** @var string $basename */
         $nameParts = explode('.', $basename);
         $firstPart = $nameParts[0];
         $lastPart = $nameParts[count($nameParts) - 1];

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Config;
 
+use App\Support\Cast;
+
 final class SystemConfig extends Config
 {
     public function alarmEmailReceiver(string $default = ''): string
@@ -25,7 +27,7 @@ final class SystemConfig extends Config
     {
         $value = $this->data['access_admin_class_min'] ?? $default;
 
-        return $value !== null ? (int) $value : null;
+        return $value !== null ? Cast::toInt($value) : null;
     }
 
     public function changeUsernameMinIntervalInDays(int $default = 365): int

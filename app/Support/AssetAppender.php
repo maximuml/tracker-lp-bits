@@ -105,7 +105,7 @@ final class AssetAppender
     {
         $request = app()->bound('request') ? app('request') : null;
         if ($request instanceof Request) {
-            return (string) $request->attributes->get('csp_nonce', '');
+            return Cast::toStr($request->attributes->get('csp_nonce', ''));
         }
 
         return '';

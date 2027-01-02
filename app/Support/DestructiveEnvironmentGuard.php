@@ -41,7 +41,7 @@ final class DestructiveEnvironmentGuard
     {
         // APP_ENV is the *claim* ("this run intends to be a test") — read the
         // superglobal first because phpunit.xml sets it via <server>.
-        $env = (string) ($config['app_env'] ?? self::resolveClaim('APP_ENV', 'app.env', ''));
+        $env = Cast::toStr($config['app_env'] ?? self::resolveClaim('APP_ENV', 'app.env', ''));
 
         // Only enforce when the application believes it is in the testing
         // environment. Production and local dev are not gated here — they have
@@ -55,8 +55,8 @@ final class DestructiveEnvironmentGuard
         // $_SERVER: when bootstrap/cache/config.php exists, env overrides are
         // inert, so trusting them would let a "testing" claim pass while
         // queries still hit the dev database.
-        $database = (string) ($config['db_database'] ?? self::resolveReality('DB_DATABASE', 'database.connections.mysql.database', ''));
-        $redisPrefix = (string) ($config['redis_prefix'] ?? self::resolveReality('REDIS_PREFIX', 'database.redis.options.prefix', ''));
+        $database = Cast::toStr($config['db_database'] ?? self::resolveReality('DB_DATABASE', 'database.connections.mysql.database', ''));
+        $redisPrefix = Cast::toStr($config['redis_prefix'] ?? self::resolveReality('REDIS_PREFIX', 'database.redis.options.prefix', ''));
 
         if (! self::matchesAnyMarker($database, self::DB_MARKERS)) {
             throw new RuntimeException(sprintf(

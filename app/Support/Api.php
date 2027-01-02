@@ -99,7 +99,7 @@ final class Api
         return match (count($args)) {
             0 => self::success('OK'),
             1 => self::success('OK', $args[0]),
-            default => self::success((string) $args[0], $args[1] ?? []),
+            default => self::success(Cast::toStr($args[0] ?? ''), $args[1] ?? []),
         };
     }
 
@@ -116,7 +116,7 @@ final class Api
         return match (count($args)) {
             0 => self::fail('ERROR'),
             1 => self::fail('ERROR', $args[0]),
-            default => self::fail((string) $args[0], $args[1] ?? []),
+            default => self::fail(Cast::toStr($args[0] ?? ''), $args[1] ?? []),
         };
     }
 }

@@ -1088,13 +1088,13 @@
         },
         {
             "file": "app/Support/Country.php",
-            "line": 32,
+            "line": 33,
             "op": "write",
             "family": "country_{\u2026}"
         },
         {
             "file": "app/Support/Metrics/Collectors/DatabaseMetricsCollector.php",
-            "line": 27,
+            "line": 28,
             "op": "write",
             "family": "metrics:db_up"
         },

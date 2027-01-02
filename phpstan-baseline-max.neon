@@ -3937,24 +3937,6 @@ parameters:
 			path: app/Services/PasskeyUserLookup.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Api.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/AssetAppender.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Attachment/AttachmentService.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4
@@ -4015,48 +3997,6 @@ parameters:
 			path: app/Support/Config/AccountConfig.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/Config/AuthorityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/BackupConfig.php
-
-		-
-			message: '#^Cannot access offset ''enabled'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Config/CaptchaConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/Config/SecurityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/SmtpConfig.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Config/SystemConfig.php
-
-		-
-			message: '#^Method App\\Support\\Country\:\:row\(\) should return array\<string, mixed\>\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Country.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 1
@@ -4099,18 +4039,6 @@ parameters:
 			path: app/Support/Database.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/DestructiveEnvironmentGuard.php
-
-		-
-			message: '#^Parameter \#1 \$arg of function escapeshellarg expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Environment.php
-
-		-
 			message: '#^Parameter \#1 \$qualifiedName of method Dom\\Element\:\:getAttribute\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4133,12 +4061,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Support/Html/HtmlSanitizer.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Html/Tag.php
 
 		-
 			message: '#^Method App\\Support\\LocalQrCodeProvider\:\:dataUri\(\) should return string but returns mixed\.$#'
@@ -4203,18 +4125,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
-			path: app/Support/Metrics/Collectors/AppInfoCollector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
 			count: 5
 			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
 
@@ -4265,12 +4175,6 @@ parameters:
 			identifier: cast.string
 			count: 1
 			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
-			message: '#^Cannot call method publish\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Support/ModelEventPublisher.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -4337,18 +4241,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Support/SearchBox.php
-
-		-
-			message: '#^Cannot access offset decimal\-int\-string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Smilies.php
-
-		-
-			message: '#^Method App\\Support\\Smilies\:\:pathFor\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Smilies.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

@@ -16,6 +16,7 @@ use App\Support\AjaxRedirects;
 use App\Support\Api;
 use App\Support\Cache\NexusCache;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\HeaderBag;
 use App\Support\Logger;
 use App\Support\RedisGuard;
@@ -49,7 +50,7 @@ class UtilityController extends BasePageController
             return redirect('/ajax'.($qs ? '?'.$qs : ''));
         }
 
-        $action = (string) $request->input('action', '');
+        $action = Cast::toStr($request->input('action', ''));
 
         // Count shim hits per action so the /ajax route can be dropped
         // once this family goes quiet (exposed via /metrics; unmapped
@@ -78,15 +79,15 @@ class UtilityController extends BasePageController
         }
 
         $currentUser = $this->actor->toLegacyArray();
-        Logger::writeWithContext((string) ('hacking attempt made by '.($this->actor->value('username', 'guest')).',uid '.($this->actor->id)), (string) 'error', (bool) false);
+        Logger::writeWithContext((string) ('hacking attempt made by '.Cast::toStr($this->actor->value('username', 'guest')).',uid '.($this->actor->id)), (string) 'error', (bool) false);
 
         return response()->json(Api::call(1, "Invalid action: {$action}", $request->only(['action', 'params'])));
     }
 
     public function image(Request $request): Response|RedirectResponse
     {
-        $action = (string) $request->input('action', '');
-        $imagehash = (string) $request->input('imagehash', '');
+        $action = Cast::toStr($request->input('action', ''));
+        $imagehash = Cast::toStr($request->input('imagehash', ''));
 
         if ($action !== 'regimage') {
             return response('Invalid captcha action', 404);
@@ -109,7 +110,7 @@ class UtilityController extends BasePageController
 
         $responseStatus = $status !== null && $status >= 100 ? $status : 200;
 
-        return response($content, $responseStatus, $headers);
+        return response(Cast::toStr($content), $responseStatus, $headers);
     }
 
     public function preview(Request $request): View|RedirectResponse
@@ -187,10 +188,10 @@ class UtilityController extends BasePageController
 
     public function ok(Request $request): View|RedirectResponse
     {
-        $type = (string) $request->input('type', '');
+        $type = Cast::toStr($request->input('type', ''));
         $email = '';
         if ($type === 'signup') {
-            $email = (string) $request->input('email', '');
+            $email = Cast::toStr($request->input('email', ''));
         }
 
         $title = match ($type) {

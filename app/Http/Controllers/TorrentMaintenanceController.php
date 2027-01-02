@@ -15,6 +15,7 @@ use App\Repositories\MessageRepository;
 use App\Repositories\PeerRepository;
 use App\Repositories\TorrentAjaxRepository;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
@@ -39,7 +40,7 @@ class TorrentMaintenanceController extends BasePageController
 
     public function torrentInfo(Request $request): View|RedirectResponse|Response
     {
-        $id = (int) $request->input('id', 0);
+        $id = Cast::toInt($request->input('id', 0));
         if ($id <= 0) {
             abort(404);
         }
@@ -101,7 +102,7 @@ class TorrentMaintenanceController extends BasePageController
                     ? ($this->isIndexedArray(is_array($value) ? $value : iterator_to_array($value)) ? 'list' : 'dictionary')
                     : (is_int($value) ? 'integer' : 'string'),
                 'length' => strlen(Bencode::encode($value)),
-                'value' => ($parent === 'info' && $item === 'pieces') ? '0x'.bin2hex(substr((string) $value, 0, 25)).'...' : $value,
+                'value' => ($parent === 'info' && $item === 'pieces') ? '0x'.bin2hex(substr(Cast::toStr($value), 0, 25)).'...' : $value,
                 'children' => is_iterable($value)
                     ? $this->torrentStructureNodes(is_array($value) ? $value : iterator_to_array($value), (string) $item)
                     : null,
@@ -113,7 +114,7 @@ class TorrentMaintenanceController extends BasePageController
 
     public function flush(FlushTorrentRequest $request): Response|RedirectResponse
     {
-        $id = (int) $request->input('id', 0);
+        $id = Cast::toInt($request->input('id', 0));
         if ($id <= 0) {
             return $this->abortResponse('Error', 'Invalid ID.');
         }
@@ -169,12 +170,12 @@ class TorrentMaintenanceController extends BasePageController
 
         $baseUrl = SiteConfig::current()->basic->baseUrl() ?: RequestValues::serverValue('HTTP_HOST', 'localhost');
         foreach ($snatchedRows as $snatchRow) {
-            $locale = Locale::userLocale((int) $snatchRow['userid']);
+            $locale = Locale::userLocale(Cast::toInt($snatchRow['userid'] ?? null));
             $rsSubject = Locale::trans('torrent.msg_reseed_request', [], $locale);
             $pnMsg = Locale::trans('torrent.msg_reseed_user', [], $locale)
                 .$this->actor->username
                 .Locale::trans('torrent.msg_ask_reseed', [], $locale)
-                .'[url='.Url::absolute($baseUrl).'/web/details/'.$reseedid.']'.$snatchRow['torrent_name'].'[/url]'
+                .'[url='.Url::absolute($baseUrl).'/web/details/'.$reseedid.']'.Cast::toStr($snatchRow['torrent_name'] ?? null).'[/url]'
                 .Locale::trans('torrent.msg_thank_you', [], $locale);
             $this->messageRepository->add([
                 'sender' => null,

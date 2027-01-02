@@ -335,7 +335,7 @@ final class MessageServiceTest extends TestCase
         $request = Request::create('/messages.php', 'POST', [
             'receiver' => $recipient->id,
             'body' => 'Hello world',
-            'subject' => 'Test subject',
+            'subject' => '  Test subject  ',
         ]);
 
         $result = $this->callService(fn () => $this->service->takeMessage($request));

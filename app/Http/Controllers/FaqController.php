@@ -9,6 +9,7 @@ use App\Enums\FaqType;
 use App\Http\Requests\FaqActionsRequest;
 use App\Http\Requests\FaqManageSubmitRequest;
 use App\Http\Requests\FaqPostRequest;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html;
 use App\Support\Html\HtmlSanitizer;
@@ -39,8 +40,10 @@ class FaqController extends BasePageController
         $langFolder = Locale::currentLangDir('en');
         $cacheKey = "{$langFolder}_faq";
 
+        /** @var array<int, array{items?: list<array<string, mixed>>, ...}> $categories */
         $categories = RedisGuard::remember($cacheKey, 900, function () {
             $langId = $this->infoRepository->resolveRuleLangId(Locale::guestIdWithContext());
+            /** @var array<int|string, array{items?: list<array<string, mixed>>, ...}> $categories */
             $categories = $this->infoRepository->faqCategories($langId);
             foreach ($categories as &$category) {
                 if (! isset($category['items']) || ! is_array($category['items'])) {
@@ -48,7 +51,7 @@ class FaqController extends BasePageController
                 }
                 foreach ($category['items'] as &$item) {
                     $item['answerCleaned'] = Html::cleanListChildren(HtmlSanitizer::sanitize(
-                        (string) ($item['answer'] ?? ''),
+                        Cast::toStr($item['answer'] ?? null),
                     ));
                 }
                 unset($item);
@@ -63,7 +66,7 @@ class FaqController extends BasePageController
                 continue;
             }
             foreach ($category['items'] as &$item) {
-                $item['answerHtml'] = SafeHtml::fromStaffHtml((string) ($item['answerCleaned'] ?? ''));
+                $item['answerHtml'] = SafeHtml::fromStaffHtml(Cast::toStr($item['answerCleaned'] ?? null));
             }
             unset($item);
         }
@@ -103,26 +106,26 @@ class FaqController extends BasePageController
 
         $baseUrl = SiteConfig::current()->basic->baseUrl() ?: RequestValues::serverValue('HTTP_HOST', 'localhost');
         $redirectBase = Url::absolute($baseUrl);
-        $action = (string) ($request->query('action') ?? '');
+        $action = Cast::toStr($request->query('action') ?? '');
 
         if ($action === 'delete') {
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
         if ($action === 'edit') {
-            $id = (int) ($request->query('id') ?? 0);
+            $id = Cast::toInt($request->query('id') ?? 0);
             $arr = $this->infoRepository->getFaqById($id);
             if ($arr === null) {
                 return $this->abortResponse('Error', 'Invalid id');
             }
-            $arr['question'] = htmlspecialchars((string) $arr['question']);
-            $arr['answer'] = htmlspecialchars((string) $arr['answer']);
+            $arr['question'] = htmlspecialchars(Cast::toStr($arr['question'] ?? null));
+            $arr['answer'] = htmlspecialchars(Cast::toStr($arr['answer'] ?? null));
 
             $categories = [];
             if ($arr['type'] === FaqType::ITEM->value) {
-                $categories = $this->infoRepository->getFaqCategoriesByLang((int) $arr['lang_id']);
+                $categories = $this->infoRepository->getFaqCategoriesByLang(Cast::toInt($arr['lang_id'] ?? null));
             } elseif ($arr['type'] === FaqType::CATEG->value) {
-                $arr['lang_name'] = $this->infoRepository->getLanguageName((int) $arr['lang_id']);
+                $arr['lang_name'] = $this->infoRepository->getLanguageName(Cast::toInt($arr['lang_id'] ?? null));
             }
 
             return $this->renderPage($request, 'faqactions', true, [
@@ -169,30 +172,32 @@ class FaqController extends BasePageController
 
         $baseUrl = SiteConfig::current()->basic->baseUrl() ?: RequestValues::serverValue('HTTP_HOST', 'localhost');
         $redirectBase = Url::absolute($baseUrl);
-        $action = (string) ($request->query('action') ?? '');
+        $action = Cast::toStr($request->query('action') ?? '');
 
         if ($action === 'reorder' && $request->isMethod('post')) {
-            $this->infoRepository->reorderFaq((array) $request->post('order'));
+            /** @var array<int|string, int> $faqOrder */
+            $faqOrder = (array) $request->post('order');
+            $this->infoRepository->reorderFaq($faqOrder);
 
             return redirect($redirectBase.'/web/faqmanage');
         }
 
         if ($action === 'edititem' && $request->isMethod('post')) {
-            $this->infoRepository->updateFaq((int) $request->post('id'), [
-                'question' => (string) $request->post('question'),
-                'answer' => (string) $request->post('answer'),
-                'flag' => (int) $request->post('flag'),
-                'categ' => (int) $request->post('categ'),
+            $this->infoRepository->updateFaq(Cast::toInt($request->post('id')), [
+                'question' => Cast::toStr($request->post('question')),
+                'answer' => Cast::toStr($request->post('answer')),
+                'flag' => Cast::toInt($request->post('flag')),
+                'categ' => Cast::toInt($request->post('categ')),
             ]);
 
             return redirect($redirectBase.'/web/faqmanage');
         }
 
         if ($action === 'editsect' && $request->isMethod('post')) {
-            $this->infoRepository->updateFaq((int) $request->post('id'), [
-                'question' => (string) $request->post('title'),
+            $this->infoRepository->updateFaq(Cast::toInt($request->post('id')), [
+                'question' => Cast::toStr($request->post('title')),
                 'answer' => '',
-                'flag' => (int) $request->post('flag'),
+                'flag' => Cast::toInt($request->post('flag')),
                 'categ' => 0,
             ]);
 
@@ -200,7 +205,7 @@ class FaqController extends BasePageController
         }
 
         if ($action === 'delete') {
-            $id = (int) ($request->input('id') ?? 0);
+            $id = Cast::toInt($request->input('id') ?? 0);
             if ($request->input('confirm') === 'yes') {
                 $this->infoRepository->deleteFaq($id);
 
@@ -222,8 +227,8 @@ class FaqController extends BasePageController
                 'link_id' => $max['maxlinkid'] + 1,
                 'type' => FaqType::ITEM->value,
                 'lang_id' => $langId,
-                'question' => (string) $request->post('question'),
-                'answer' => (string) $request->post('answer'),
+                'question' => Cast::toStr($request->post('question')),
+                'answer' => Cast::toStr($request->post('answer')),
                 'flag' => (int) ($request->post('flag') ?? 0),
                 'categ' => $categ,
                 'order' => $max['maxorder'] + 1,
@@ -239,7 +244,7 @@ class FaqController extends BasePageController
                 'link_id' => $max['maxlinkid'] + 1,
                 'type' => FaqType::CATEG->value,
                 'lang_id' => $language,
-                'question' => (string) $request->post('title'),
+                'question' => Cast::toStr($request->post('title')),
                 'answer' => '',
                 'flag' => (int) ($request->post('flag') ?? 0),
                 'categ' => 0,

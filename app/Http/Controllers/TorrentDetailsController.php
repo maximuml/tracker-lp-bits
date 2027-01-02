@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Repositories\TorrentDetailRepository;
 use App\Repositories\TorrentPurchaseRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
 use App\Support\CustomField;
@@ -101,8 +102,8 @@ class TorrentDetailsController extends Controller
         $currentUser = ActorContext::current()->toLegacyArray();
 
         $headTitle = empty($request->input('cmtpage'))
-            ? (__('details.head_details_for_torrent')).'"'.$row['name'].'"'
-            : (__('details.head_comments_for_torrent')).'"'.$row['name'].'"';
+            ? (__('details.head_details_for_torrent')).'"'.Cast::toStr($row['name'] ?? null).'"'
+            : (__('details.head_comments_for_torrent')).'"'.Cast::toStr($row['name'] ?? null).'"';
 
         $denyLog = $row['approval_status'] == TorrentApprovalStatus::DENY->value
             ? $this->torrentDetailRepository->getLatestApprovalDenyLog($id)
@@ -116,10 +117,10 @@ class TorrentDetailsController extends Controller
             'uploaded' => $request->has('uploaded'),
             'edited' => $request->has('edited'),
             'existed' => $request->has('existed'),
-            'returnto' => ($returnto = (string) $request->input('returnto', '')) === ''
+            'returnto' => ($returnto = Cast::toStr($request->input('returnto', ''))) === ''
                 ? ''
                 : SafeReturnUrl::filter($returnto, '/'),
-            'dllist' => (int) $request->input('dllist', 0) === 1,
+            'dllist' => Cast::toInt($request->input('dllist', 0)) === 1,
         ];
 
         if ($requestFlags['hit']) {
@@ -135,21 +136,24 @@ class TorrentDetailsController extends Controller
 
         $viewData = $this->buildDetailsViewData($id, $row, $currentUser, $denyLog, $hasBuy, $tagIds, $requestFlags, $customField);
 
+        /** @var array{id: int, ...} $viewModelArgs */
+        $viewModelArgs = array_merge([
+            'id' => $id,
+            'torrentId' => $id,
+            'torrentRow' => $row,
+            'user' => $user,
+            'currentUser' => $currentUser,
+            'headTitle' => $headTitle,
+            'tagIds' => $tagIds,
+            'denyLog' => $denyLog,
+            'hasBuy' => $hasBuy,
+            'requestFlags' => $requestFlags,
+            'torrentBookmarked' => ActorContext::current()->id > 0
+                && TorrentBookmark::isBookmarked($this->cache, ActorContext::current()->id, $id),
+        ], $viewData);
+
         return response()->view('torrent.details', [
-            'vm' => new TorrentDetailsPageViewModel(...array_merge([
-                'id' => $id,
-                'torrentId' => $id,
-                'torrentRow' => $row,
-                'user' => $user,
-                'currentUser' => $currentUser,
-                'headTitle' => $headTitle,
-                'tagIds' => $tagIds,
-                'denyLog' => $denyLog,
-                'hasBuy' => $hasBuy,
-                'requestFlags' => $requestFlags,
-                'torrentBookmarked' => ActorContext::current()->id > 0
-                    && TorrentBookmark::isBookmarked($this->cache, ActorContext::current()->id, $id),
-            ], $viewData)),
+            'vm' => new TorrentDetailsPageViewModel(...$viewModelArgs), // @phpstan-ignore argument.type (spread array_merge теряет точные типы ключей)
         ], 200, $headers);
     }
 
@@ -162,13 +166,13 @@ class TorrentDetailsController extends Controller
      */
     private function buildDetailsViewData(int $id, array $row, array $currentUser, ?TorrentOperationLog $denyLog, bool $hasBuy, array $tagIds, array $requestFlags, CustomField $customField): array
     {
-        $tagHtml = $this->tagRepository->renderSpan((int) ($row['search_box_id'] ?? 0), $tagIds);
+        $tagHtml = $this->tagRepository->renderSpan(Cast::toInt($row['search_box_id'] ?? null), $tagIds);
         $downloadUrl = $this->downloadRepository->getDownloadUrl($id, $currentUser);
-        $customFieldsHtml = $customField->renderOnTorrentDetailsPage($id, (int) ($row['search_box_id'] ?? 0));
+        $customFieldsHtml = $customField->renderOnTorrentDetailsPage($id, Cast::toInt($row['search_box_id'] ?? null));
 
         $technicalInfoResult = null;
         if (SiteConfig::current()->main->enableTechnicalInfo() && ! empty($row['technical_info'])) {
-            $escaped = Strings::escapeHtml((string) $row['technical_info']);
+            $escaped = Strings::escapeHtml(Cast::toStr($row['technical_info'] ?? null));
             $technicalData = is_string($escaped) ? $escaped : '';
             $isBdInfo = false;
             if (! empty($technicalData)) {
@@ -191,7 +195,7 @@ class TorrentDetailsController extends Controller
             $technicalInfoResult = $technicalInfo->renderOnDetailsPage();
         }
 
-        $rawDescr = (string) ($row['descr'] ?? '');
+        $rawDescr = Cast::toStr($row['descr'] ?? null);
         $screenshots = [];
         if (preg_match_all('/\[img\](?<url>[^<\[\s]+)\[\/img\]/i', $rawDescr, $m) > 0) {
             foreach (array_unique($m['url']) as $shotUrl) {

@@ -460,7 +460,7 @@ final class OfferServiceTest extends TestCase
         $ownerId = $this->createUser();
         $staffId = $this->createUser(['class' => UserClass::ADMINISTRATOR->value]);
         $offerId = $this->insertOffer($ownerId, ['name' => 'My precious offer']);
-        Auth::guard('nexus-web')->setUser(User::find($staffId));
+        Auth::guard('nexus-web')->setUser(User::findOrFail($staffId));
         $this->authenticatedUser(['id' => $staffId, 'username' => 'staffuser', 'class' => UserClass::ADMINISTRATOR->value]);
         $this->seedSettings();
 
@@ -490,7 +490,7 @@ final class OfferServiceTest extends TestCase
         $ownerId = $this->createUser();
         $staffId = $this->createUser(['class' => UserClass::ADMINISTRATOR->value]);
         $offerId = $this->insertOffer($ownerId, ['name' => 'No reason offer']);
-        Auth::guard('nexus-web')->setUser(User::find($staffId));
+        Auth::guard('nexus-web')->setUser(User::findOrFail($staffId));
         $this->authenticatedUser(['id' => $staffId, 'username' => 'staffuser', 'class' => UserClass::ADMINISTRATOR->value]);
         $this->seedSettings();
 

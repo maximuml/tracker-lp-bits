@@ -3427,24 +3427,6 @@ parameters:
 			path: app/Support/Country.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Support/CurrentUser.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/CurrentUser.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/CurrentUser.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 3
@@ -3465,42 +3447,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
-			path: app/Support/Mail.php
-
-		-
-			message: '#^Parameter \#1 \$value of static method App\\Support\\Mail\:\:stripHeaderBreaks\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Support/Mail.php
-
-		-
-			message: '#^Parameter \#2 \$value of function ini_set expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Support/Mail.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Menu.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/Menu.php
-
-		-
-			message: '#^Parameter \#4 \$label of method App\\Support\\Menu\:\:item\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Menu.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
 			count: 2
 			path: app/Support/Metrics/Collectors/AppInfoCollector.php
 
@@ -3511,52 +3457,10 @@ parameters:
 			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
 
 		-
-			message: '#^Binary operation "\." between mixed and ''/health'' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Metrics/Collectors/SearchMetricsCollector.php
-
-		-
 			message: '#^Cannot call method publish\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Support/ModelEventPublisher.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/PageResponses.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Support/Promotion.php
-
-		-
-			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/QueryLog.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 4
-			path: app/Support/Ratio.php
 
 		-
 			message: '#^Cannot access offset decimal\-int\-string on mixed\.$#'
@@ -3569,36 +3473,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Support/Smilies.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 2
-			path: app/Support/Torrent/TorrentStatus.php
-
-		-
-			message: '#^Method App\\Support\\TorrentBookmark\:\:bookmarkArray\(\) should return array\<int, int\> but returns array\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/TorrentBookmark.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Tracker.php
-
-		-
-			message: '#^Parameter \#1 \$string of function trim expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/UserClass.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/UserPartitionSync.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

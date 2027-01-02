@@ -8,6 +8,7 @@ use App\Auth\Permission;
 use App\Enums\UserPrivacy;
 use App\Models\Peer;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -18,7 +19,7 @@ class PeerResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @return array<int|string, mixed>
      */
     public function toArray($request): array
@@ -42,7 +43,7 @@ class PeerResource extends JsonResource
     }
 
     /**
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      */
     private function revealPeerUser($request): bool
     {

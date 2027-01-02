@@ -8,8 +8,11 @@ use App\Auth\Permission;
 use App\Models\SearchBox;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Time;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -22,7 +25,7 @@ class TorrentResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @return array<int|string, mixed>
      */
     public function toArray($request): array
@@ -76,7 +79,7 @@ class TorrentResource extends JsonResource
             'thanks' => ThankResource::collection($this->whenLoaded('thanks')),
             'reward_logs' => RewardResource::collection($this->whenLoaded('reward_logs')),
         ];
-        /** @var \App\Models\Torrent $torrent */
+        /** @var Torrent $torrent */
         $torrent = $this->resource;
         $subCategories = [];
         foreach (SearchBox::$taxonomies as $field => $info) {
@@ -84,7 +87,7 @@ class TorrentResource extends JsonResource
             if ($torrent->{$field} > 0 && $torrent->relationLoaded($relation)) {
                 $subCategories[$field] = [
                     'label' => $torrent->getSubCategoryLabel($field),
-                    'value' => $torrent->{$relation} instanceof \Illuminate\Database\Eloquent\Model ? \App\Support\Cast::toStr($torrent->{$relation}->getAttribute('name') ?? '') : '',
+                    'value' => $torrent->{$relation} instanceof Model ? Cast::toStr($torrent->{$relation}->getAttribute('name') ?? '') : '',
                 ];
             }
         }

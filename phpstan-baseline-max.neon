@@ -3979,42 +3979,6 @@ parameters:
 			path: app/Support/AuthCookie.php
 
 		-
-			message: '#^Binary operation "\." between mixed and ''''\|''\:go''\|''\:php'' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Support/Cache.php
-
-		-
-			message: '#^Cannot call method publish\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Support/Cache.php
-
-		-
-			message: '#^Method App\\Support\\Cache\\NexusCache\:\:instance\(\) should return App\\Support\\Cache\\NexusCache\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Cache/NexusCache.php
-
-		-
-			message: '#^Parameter \#1 \$data of function unserialize expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Cache/NexusCache.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Support/Config/AccountConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/AccountConfig.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
@@ -4231,30 +4195,6 @@ parameters:
 			path: app/Support/Html/Tag.php
 
 		-
-			message: '#^Method App\\Support\\LocalQrCodeProvider\:\:dataUri\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/LocalQrCodeProvider.php
-
-		-
-			message: '#^Method App\\Support\\LocalQrCodeProvider\:\:getQRCodeImage\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/LocalQrCodeProvider.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''strval'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Locale.php
-
-		-
-			message: '#^Parameter \#2 \$replace of function trans expects array\<string, bool\|\(Closure\(string\)\: string\)\|float\|int\|string\|null\>, array\<string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Locale.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
@@ -4325,18 +4265,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Parameter \#3 \$labels of method App\\Support\\Metrics\\PrometheusFormatter\:\:line\(\) expects array\<string, string\>, array\<string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Support/Metrics/Collectors/QueueMetricsCollector.php
-
-		-
-			message: '#^Part \$queue \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/Support/Metrics/Collectors/QueueMetricsCollector.php
 
 		-
 			message: '#^Binary operation "\." between mixed and ''/health'' results in an error\.$#'
@@ -4435,18 +4363,6 @@ parameters:
 			path: app/Support/NotificationFeed.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/PageLayoutContext.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/PageLayoutContext.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2
@@ -4487,18 +4403,6 @@ parameters:
 			identifier: cast.double
 			count: 4
 			path: app/Support/Ratio.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/SearchBox.php
-
-		-
-			message: '#^Method App\\Support\\SearchBox\:\:itemList\(\) should return array\<int, array\<string, mixed\>\> but returns array\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/SearchBox.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -4691,18 +4595,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Support/UserClass.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/UserDisplay.php
-
-		-
-			message: '#^Parameter \#1 \$class of static method App\\Support\\UserClass\:\:name\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Support/UserDisplay.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

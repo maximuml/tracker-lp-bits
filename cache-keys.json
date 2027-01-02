@@ -968,97 +968,97 @@
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 64,
+            "line": 67,
             "op": "invalidate",
             "family": "category_content"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 66,
+            "line": 69,
             "op": "invalidate",
             "family": "category_list_mode_{\u2026}"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 74,
+            "line": 77,
             "op": "invalidate",
             "family": "{\u2026}_list_mode_{\u2026}"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 76,
+            "line": 79,
             "op": "invalidate",
             "family": "{\u2026}_list_mode_0"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 88,
+            "line": 91,
             "op": "invalidate",
             "family": "search_box_content"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 94,
+            "line": 97,
             "op": "invalidate",
             "family": "category_icon_content"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 104,
+            "line": 107,
             "op": "invalidate",
             "family": "user_{\u2026}_inbox_count"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 105,
+            "line": 108,
             "op": "invalidate",
             "family": "user_{\u2026}_unread_message_count"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 115,
+            "line": 120,
             "op": "invalidate",
             "family": "all_agent_allows"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 116,
+            "line": 121,
             "op": "invalidate",
             "family": "all_agent_denies"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 123,
+            "line": 128,
             "op": "invalidate",
             "family": "torrent_hash_{\u2026}_content"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 124,
+            "line": 129,
             "op": "invalidate",
             "family": "torrent_not_exists:{\u2026}"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 147,
+            "line": 152,
             "op": "invalidate",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 153,
+            "line": 158,
             "op": "invalidate",
             "family": "var:Cache.php:$key"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 155,
+            "line": 160,
             "op": "invalidate",
             "family": "{\u2026}_"
         },
         {
             "file": "app/Support/Cache.php",
-            "line": 161,
+            "line": 166,
             "op": "invalidate",
             "family": "var:Cache.php:$key"
         },
@@ -1112,13 +1112,13 @@
         },
         {
             "file": "app/Support/SearchBox.php",
-            "line": 39,
+            "line": 40,
             "op": "write",
             "family": "search_box_content"
         },
         {
             "file": "app/Support/SearchBox.php",
-            "line": 73,
+            "line": 77,
             "op": "write",
             "family": "var:SearchBox.php:$cacheKey"
         },

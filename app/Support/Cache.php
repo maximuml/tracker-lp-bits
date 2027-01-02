@@ -52,9 +52,12 @@ final class Cache
         Logger::writeWithContext('clear_setting_cache');
         self::forgetWithLocales('nexus_settings_in_laravel');
         self::forgetWithLocales('nexus_settings_in_nexus');
+        /** @var string|null $channel */
         $channel = Env::get('CHANNEL_NAME_SETTING');
         if (! empty($channel)) {
-            Redis::connection()->client()->publish($channel, 'update');
+            /** @var \Redis $client */
+            $client = Redis::connection()->client();
+            $client->publish($channel, 'update');
         }
     }
 
@@ -109,7 +112,9 @@ final class Cache
     public static function clearAgentAllowDeny(): void
     {
         Logger::writeWithContext('clear_agent_allow_deny_cache');
+        /** @var string $allowCacheKey */
         $allowCacheKey = Env::get('CACHE_KEY_AGENT_ALLOW', 'all_agent_allows');
+        /** @var string $denyCacheKey */
         $denyCacheKey = Env::get('CACHE_KEY_AGENT_DENY', 'all_agent_denies');
         foreach (['', ':php', ':go'] as $suffix) {
             self::forgetWithLocales($allowCacheKey.$suffix);

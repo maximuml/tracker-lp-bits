@@ -41,6 +41,7 @@ final class SiteConfig
     /** @param array<string, mixed> $data */
     public function __construct(array $data = [])
     {
+        /** @var array<string, array<string, mixed>> $data */
         $this->main = new MainConfig($data['main'] ?? []);
         $this->torrent = new TorrentConfig($data['torrent'] ?? []);
         $this->account = new AccountConfig($data['account'] ?? []);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories\TorrentSearch;
 
+use App\Support\Cast;
+
 /**
  * Build the sort order and pager link from the sort/type search params.
  *
@@ -73,7 +75,7 @@ final class SortingBuilder
                 ];
             }
 
-            $pagerlink = 'sort='.intval($searchParams['sort']).'&type='.$linkascdesc.'&';
+            $pagerlink = 'sort='.Cast::toInt($searchParams['sort'] ?? 0).'&type='.$linkascdesc.'&';
 
         } else {
 

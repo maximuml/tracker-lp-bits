@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View\Composers;
 
 use App\Contracts\Repositories\PageLayoutRepositoryInterface;
+use App\Support\Cast;
 use App\ViewModels\Chrome\ChromeRepositories;
 use App\ViewModels\SiteChromeViewModel;
 use Illuminate\Support\Facades\App;
@@ -38,9 +39,9 @@ final class SiteChromeComposer
         }
 
         $data = $view->getData();
-        $variant = (string) ($data['chromeVariant'] ?? 'boxed');
+        $variant = Cast::toStr($data['chromeVariant'] ?? 'boxed');
         $view->with('chromeVariant', $variant);
-        $view->with('shell', (string) ($data['shell'] ?? match ($variant) {
+        $view->with('shell', Cast::toStr($data['shell'] ?? match ($variant) {
             'boxed' => 'boxed',
             'auth' => 'auth',
             default => 'bare',

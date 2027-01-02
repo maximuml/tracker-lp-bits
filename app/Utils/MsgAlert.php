@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Utils;
 
+use App\Support\Cast;
 use App\Support\RedisGuard;
 use App\Support\UserDisplay;
 use Illuminate\Container\Attributes\Scoped;
@@ -19,8 +20,14 @@ final class MsgAlert
 
     public function __construct()
     {
+        /** @var list<string> $result */
         $result = RedisGuard::attempt(
-            fn () => Redis::connection()->client()->lRange($this->getListKey(), 0, 10),
+            function () {
+                /** @var \Redis $client */
+                $client = Redis::connection()->client();
+
+                return $client->lRange($this->getListKey(), 0, 10);
+            },
             []
         );
         if (! empty($result)) {
@@ -28,10 +35,16 @@ final class MsgAlert
             $valid = [];
             foreach ($result as $item) {
                 $arr = json_decode($item, true);
-                if (is_array($arr) && $arr['deadline'] > $nowTimestamp) {
-                    $valid[$arr['name']] = $arr;
+                if (is_array($arr) && ($arr['deadline'] ?? 0) > $nowTimestamp) {
+                    /** @var array<string, mixed> $arr */
+                    $valid[Cast::toStr($arr['name'] ?? '')] = $arr;
                 } else {
-                    RedisGuard::attempt(fn () => Redis::connection()->client()->lRem($this->getListKey(), $item, 0));
+                    RedisGuard::attempt(function () use ($item) {
+                        /** @var \Redis $client */
+                        $client = Redis::connection()->client();
+
+                        return $client->lRem($this->getListKey(), $item, 0);
+                    });
                 }
             }
             $this->alerts = $valid;
@@ -55,7 +68,12 @@ final class MsgAlert
         if (! isset($this->alerts[$name])) {
             $params = compact('name', 'deadline', 'text', 'url', 'color');
             $this->alerts[$name] = $params;
-            RedisGuard::attempt(fn () => Redis::connection()->client()->rPush($this->getListKey(), json_encode($params)));
+            RedisGuard::attempt(function () use ($params) {
+                /** @var \Redis $client */
+                $client = Redis::connection()->client();
+
+                return $client->rPush($this->getListKey(), json_encode($params));
+            });
         }
     }
 
@@ -75,6 +93,7 @@ final class MsgAlert
         $nowTimestamp = time();
         $alerts = [];
         foreach (self::getInstance()->alerts as $item) {
+            /** @var array{url: string, text: string, color: string, deadline: int|float} $item */
             if ($item['deadline'] > $nowTimestamp) {
                 $alerts[] = [
                     'url' => $item['url'] ?: '',

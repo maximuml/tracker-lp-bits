@@ -146,6 +146,7 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
                     $query->where('visible', TorrentVisible::NO->value);
                 }
             });
+        /** @var Builder<Torrent> $query */
         $query = $apiQueryBuilder->build();
         $this->applyViewerScope($query, $request, $user);
         if (! $apiQueryBuilder->hasSort() || ! $apiQueryBuilder->hasSort('id')) {
@@ -217,6 +218,7 @@ class TorrentRepository extends BaseRepository implements TorrentRepositoryInter
     }
 
     /**
+     * @param  ApiQueryBuilder<Torrent>  $apiQueryBuilder
      * @param  iterable<int, Torrent>  $torrentList
      * @return mixed
      */

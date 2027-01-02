@@ -134,6 +134,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     }
 
     /**
+     * @param  ApiQueryBuilder<User>  $apiQueryBuilder
      * @param  array<int, User>  $userList
      * @return array<int, User>
      */

@@ -2253,24 +2253,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
-			path: app/Http/Controllers/AttachmentController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 11
-			path: app/Http/Controllers/AttachmentController.php
-
-		-
-			message: '#^Parameter \#1 \$value of static method App\\Enums\\UserTheme\:\:fromStringSafe\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/AttachmentController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 2
 			path: app/Http/Controllers/AttendanceController.php
 
@@ -2713,24 +2695,6 @@ parameters:
 			path: app/Http/Controllers/ModerationController.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 6
-			path: app/Http/Controllers/NewsController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 8
-			path: app/Http/Controllers/NewsController.php
-
-		-
-			message: '#^Parameter \#1 \$model of class App\\Events\\NewsCreated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/NewsController.php
-
-		-
 			message: '#^Cannot call method isNotEmpty\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
@@ -2741,18 +2705,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/PeerController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/Http/Controllers/PollController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 8
-			path: app/Http/Controllers/PollController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'

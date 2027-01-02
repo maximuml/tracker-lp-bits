@@ -18,6 +18,7 @@ use App\Enums\TorrentPromotion;
 use App\Enums\TorrentStateNotice;
 use App\Models\Traits\NexusActivityLogTrait;
 use App\Support\Cache as AppCache;
+use App\Support\Cast;
 use App\Support\Logger;
 use App\Support\ModelEventPublisher;
 use Carbon\Carbon;
@@ -70,7 +71,7 @@ class TorrentState extends NexusModel
 
     public function getNoticeDaysTextAttribute(): string
     {
-        return self::noticeOptions()[$this->notice_days] ?? '';
+        return self::noticeOptions()[Cast::toInt($this->notice_days)] ?? '';
     }
 
     /**
@@ -119,10 +120,11 @@ class TorrentState extends NexusModel
         return self::query()->upcoming($moment)->first();
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return  list<array<string, mixed>> */
     public static function cachedStates(): array
     {
-        return Cache::remember(Setting::TORRENT_GLOBAL_STATE_CACHE_KEY, 600, function () {
+        /** @var list<array<string, mixed>> $states */
+        $states = Cache::remember(Setting::TORRENT_GLOBAL_STATE_CACHE_KEY, 600, function () {
             return self::query()
                 ->where('global_sp_state', '!=', TorrentPromotion::NORMAL->value)
                 ->orderByRaw('begin is null')
@@ -131,6 +133,8 @@ class TorrentState extends NexusModel
                 ->get()
                 ->toArray();
         });
+
+        return $states;
     }
 
     public static function flushCache(): void
@@ -154,7 +158,7 @@ class TorrentState extends NexusModel
         foreach ($states as $state) {
             $begin = self::parseDateTimeValue($state['begin'] ?? null);
             $deadline = self::parseDateTimeValue($state['deadline'] ?? null);
-            $noticeDays = (int) ($state['notice_days'] ?? TorrentStateNotice::NONE->value);
+            $noticeDays = Cast::toInt($state['notice_days'] ?? TorrentStateNotice::NONE->value);
 
             $hasBegun = ! $begin || $begin->lessThanOrEqualTo($moment);
             $notExpired = ! $deadline || $deadline->greaterThanOrEqualTo($moment);
@@ -207,11 +211,12 @@ class TorrentState extends NexusModel
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return array{begin: Carbon, end: Carbon}
      */
     protected function getRangeForComparison(TorrentState $state): array
     {
         $min = Carbon::createFromTimestamp(0);
+        /** @var Carbon $max */
         $max = Carbon::create(9999, 12, 31, 23, 59, 59);
 
         $begin = self::parseDateTimeValue($state->begin) ?? $min;
@@ -234,6 +239,7 @@ class TorrentState extends NexusModel
             return null;
         }
 
+        /** @var int|float|string|\DateTimeInterface $value */
         return Carbon::parse($value);
     }
 
@@ -242,7 +248,7 @@ class TorrentState extends NexusModel
      */
     public static function validateNoOverlap(array $attributes, ?int $ignoreId = null): void
     {
-        $globalState = (int) Arr::get($attributes, 'global_sp_state', TorrentPromotion::NORMAL->value);
+        $globalState = Cast::toInt(Arr::get($attributes, 'global_sp_state', TorrentPromotion::NORMAL->value));
         if ($globalState === TorrentPromotion::NORMAL->value) {
             return;
         }
@@ -301,11 +307,12 @@ class TorrentState extends NexusModel
 
     /**
      * @param  array<int|string, mixed>  $attributes
-     * @return array<int|string, mixed>
+     * @return array{begin: Carbon, end: Carbon}
      */
     protected static function getRangeForArray(array $attributes): array
     {
         $min = Carbon::createFromTimestamp(0);
+        /** @var Carbon $max */
         $max = Carbon::create(9999, 12, 31, 23, 59, 59);
 
         $begin = self::parseDateTimeValue($attributes['begin'] ?? null) ?? $min;
@@ -339,7 +346,7 @@ class TorrentState extends NexusModel
         ]);
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return  array<int, string> */
     public static function noticeOptions(): array
     {
         return [

@@ -41,17 +41,20 @@ class SecondIcon extends NexusModel
     public static function formatFormData(array $data): array
     {
         foreach (SearchBox::$taxonomies as $torrentField => $taxonomyTableModel) {
+            /** @var array{mode: int|string|null, ...} $data */
             $mode = $data['mode'];
-            if ($mode === null || empty($data[$torrentField][$mode])) {
+            $fieldValue = $data[$torrentField] ?? null;
+            if ($mode === null || ! is_array($fieldValue) || empty($fieldValue[$mode])) {
                 $data[$torrentField] = 0;
             } else {
-                $data[$torrentField] = $data[$torrentField][$mode];
+                $data[$torrentField] = $fieldValue[$mode];
             }
         }
         if ($data['mode'] === null) {
             $data['mode'] = 0;
         }
 
+        /** @var array<string, mixed> $data */
         return $data;
     }
 

@@ -53,6 +53,7 @@ class TrackerUrl extends NexusModel
     public static function saveUrlCache(): void
     {
         // 添加 id 与 URL 映射 — best-effort: skip when Redis is down.
+        /** @var \Redis|null $redis */
         $redis = RedisGuard::attempt(static fn () => Redis::connection()->client());
         if ($redis === null) {
             return;
@@ -88,6 +89,7 @@ class TrackerUrl extends NexusModel
      */
     public static function getById(int $trackerUrlId)
     {
+        /** @var \Redis|null $redis */
         $redis = RedisGuard::attempt(static fn () => Redis::connection()->client());
         if ($redis === null) {
             // Redis down — read straight from the table. listAll() is ordered

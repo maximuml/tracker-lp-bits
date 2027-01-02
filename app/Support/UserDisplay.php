@@ -234,8 +234,9 @@ final class UserDisplay
     public static function plainUsername(int|string $id): string
     {
         $row = UserDisplay::row($id);
+        /** @var array{username?: string}|false $row */
 
-        return (string) ($row['username'] ?? '');
+        return Cast::toStr(is_array($row) ? ($row['username'] ?? '') : '');
     }
 
     public static function avatarImage(string $url, string $langFolder): View
@@ -314,7 +315,7 @@ final class UserDisplay
                 $pics .= $pic($disabledpic, 'Disabled')."\n";
             }
 
-            $username = SafeHtml::fromPlainText((string) $arr['username']);
+            $username = SafeHtml::fromPlainText(Cast::toStr($arr['username'] ?? ''));
             $rainbow = isset($arr['__is_rainbow']) && $arr['__is_rainbow'];
             $hasSetRainbow = false;
             if ($underline) {
@@ -330,8 +331,10 @@ final class UserDisplay
             }
 
             $href = "/userdetails?id=$id";
-            $classNameColored = UserClass::name($arr['class'], true, false, false);
-            $className = UserClass::name($arr['class'], false, true, true, ['with_alias' => true]);
+            /** @var int|string $userClassValue */
+            $userClassValue = $arr['class'] ?? 0;
+            $classNameColored = UserClass::name($userClassValue, true, false, false);
+            $className = UserClass::name($userClassValue, false, true, true, ['with_alias' => true]);
             $title = $arr['title'] ?? '';
 
             if ($link) {

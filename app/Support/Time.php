@@ -270,7 +270,7 @@ final class Time
     ): array|false|null {
         $actor = ActorContext::current();
         $TIMENOW = defined('TIMENOW') ? (int) TIMENOW : time();
-        $timeStr = $time instanceof Carbon ? $time->toDateTimeString() : (string) $time;
+        $timeStr = $time instanceof Carbon ? $time->toDateTimeString() : Cast::toStr($time);
 
         if ($actor->isAuthenticated() && ($actor->value('timetype', 1)) != UserTimeType::TIMEALIVE->value && ! $forceago) {
             return [
@@ -331,7 +331,7 @@ final class Time
         if (empty($time)) {
             return null;
         }
-
+        /** @var int|float|string|\DateTimeInterface|null $time */
         if (! RuntimeContext::instance()->isLegacy()) {
             try {
                 return Carbon::parse($time)->diffForHumans();
@@ -340,7 +340,7 @@ final class Time
                     Logger::writeWithContext($e->getMessage().$e->getTraceAsString(), 'error');
                 }
 
-                return $time;
+                return Cast::toStr($time);
             }
         }
 
@@ -397,8 +397,9 @@ final class Time
             return null;
         }
 
+        /** @var int|float|string|\DateTimeInterface|null $time */
         if (! RuntimeContext::instance()->isLegacy()) {
-            $attr = $time instanceof Carbon ? $time->toDateTimeString() : (string) $time;
+            $attr = $time instanceof Carbon ? $time->toDateTimeString() : Cast::toStr($time);
             try {
                 $inner = SafeHtml::fromPlainText(Carbon::parse($time)->diffForHumans());
             } catch (\Exception $e) {
@@ -434,15 +435,15 @@ final class Time
         if (empty($datetime)) {
             return null;
         }
-
+        /** @var int|float|string|\DateTimeInterface $datetime */
         try {
             return Carbon::parse($datetime)->format($format);
         } catch (\Exception) {
             if (\function_exists('do_log')) {
-                Logger::writeWithContext("Invalid datetime: $datetime", 'error');
+                Logger::writeWithContext('Invalid datetime: '.Cast::toStr($datetime), 'error');
             }
 
-            return (string) $datetime;
+            return Cast::toStr($datetime);
         }
     }
 
@@ -477,7 +478,7 @@ final class Time
         if ($dt === false) {
             $dt = new \DateTime;
         }
-        $dt->setTimezone(new \DateTimeZone(Env::get('TIMEZONE', 'UTC')));
+        $dt->setTimezone(new \DateTimeZone(Cast::toStr(Env::get('TIMEZONE', 'UTC'))));
         $format = $withTimeZone ? 'Y-m-d\\TH:i:s.vP' : 'Y-m-d H:i:s.v';
 
         return $dt->format($format);

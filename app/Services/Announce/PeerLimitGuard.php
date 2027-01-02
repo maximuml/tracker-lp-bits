@@ -11,6 +11,7 @@ use App\Enums\UserClass as UserClassEnum;
 use App\Exceptions\TrackerException;
 use App\Exceptions\TrackerWarningException;
 use App\Models\Peer;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Url;
@@ -44,7 +45,7 @@ final class PeerLimitGuard implements PeerLimitGuardInterface
         }
 
         if (SiteConfig::current()->main->waitSystem()) {
-            $elapsed = TIMENOW - (int) ($this->torrent['ts'] ?? 0);
+            $elapsed = TIMENOW - Cast::toInt($this->torrent['ts'] ?? null);
             // Wait window in hours; $elapsed is in seconds.
             $wait = match (true) {
                 $ratio < 0.4 => 24,
@@ -95,7 +96,7 @@ final class PeerLimitGuard implements PeerLimitGuardInterface
         }
 
         $torrentValues = $this->torrent;
-
+        /** @var array{seeders: int|string, leechers: int|string, times_completed: int|string, ...} $torrentValues */
         $base = [
             'interval' => MIN_ANNOUNCE_WAIT_SECOND,
             'min interval' => MIN_ANNOUNCE_WAIT_SECOND,

@@ -14,7 +14,7 @@
         },
         {
             "file": "app/Http/Controllers/AttachmentController.php",
-            "line": 202,
+            "line": 203,
             "op": "invalidate",
             "family": "attachment_{\u2026}_content"
         },
@@ -56,13 +56,13 @@
         },
         {
             "file": "app/Http/Controllers/NewsController.php",
-            "line": 197,
+            "line": 198,
             "op": "invalidate",
             "family": "recent_news"
         },
         {
             "file": "app/Http/Controllers/PollController.php",
-            "line": 339,
+            "line": 340,
             "op": "invalidate",
             "family": "current_poll_content"
         },

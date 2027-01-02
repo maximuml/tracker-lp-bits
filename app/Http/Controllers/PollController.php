@@ -17,6 +17,7 @@ use App\Models\Poll;
 use App\Repositories\IndexRepository;
 use App\Repositories\PollRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Pagination;
@@ -60,8 +61,8 @@ class PollController extends BasePageController
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
-        $action = (string) $request->input('action', '');
-        $pollid = (int) $request->input('pollid', 0);
+        $action = Cast::toStr($request->input('action', ''));
+        $pollid = Cast::toInt($request->input('pollid', 0));
         $poll = [];
 
         if ($action === 'edit') {
@@ -78,18 +79,18 @@ class PollController extends BasePageController
         if ($pollid <= 0) {
             $lastPoll = $this->pollRepository->lastPoll();
             if (! empty($lastPoll)) {
-                $hours = (int) floor((time() - strtotime((string) $lastPoll['added'])) / 3600);
+                $hours = (int) floor((time() - strtotime(Cast::toStr($lastPoll['added'] ?? null))) / 3600);
                 $days = (int) floor($hours / 24);
                 if ($days >= 1) {
                     $t = $days.(__('makepoll.text_day')).Strings::addS($days);
                 } else {
                     $t = $hours.(__('makepoll.text_hour')).Strings::addS($hours);
                 }
-                $pollAge = ['question' => (string) $lastPoll['question'], 'age' => $t];
+                $pollAge = ['question' => Cast::toStr($lastPoll['question'] ?? null), 'age' => $t];
             }
         }
 
-        $pollid = (int) ($poll['id'] ?? $pollid);
+        $pollid = Cast::toInt($poll['id'] ?? $pollid);
 
         return $this->renderPage($request, 'makepoll', true, [
             'vm' => new MakepollPageViewModel(
@@ -97,7 +98,7 @@ class PollController extends BasePageController
                 pollid: $pollid,
                 // Raw value — Blade escapes at output; pre-encoding here
                 // double-encoded entities into the posted-back field.
-                returnto: (string) ($request->input('returnto') ?? $request->headers->get('referer') ?? ''),
+                returnto: Cast::toStr($request->input('returnto') ?? $request->headers->get('referer') ?? ''),
                 pollAge: $pollAge,
                 title: $pollid > 0
                     ? (__('makepoll.head_edit_poll'))
@@ -113,17 +114,17 @@ class PollController extends BasePageController
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
-        $pollid = (int) $request->input('pollid', 0);
+        $pollid = Cast::toInt($request->input('pollid', 0));
         // Audit P4: store the raw text — output is escaped by Blade at
         // render time. Pre-encoding here double-encoded entities into the
         // column and inflated length past the 40-char limit, unlike the
         // API channel which never pre-encodes.
-        $question = (string) $request->input('question', '');
-        $returnto = (string) $request->input('returnto', '');
+        $question = Cast::toStr($request->input('question', ''));
+        $returnto = Cast::toStr($request->input('returnto', ''));
 
         $options = [];
         for ($i = 0; $i <= 19; $i++) {
-            $options["option{$i}"] = (string) $request->input("option{$i}", '');
+            $options["option{$i}"] = Cast::toStr($request->input("option{$i}", ''));
         }
 
         if ($question === '' || $options['option0'] === '' || $options['option1'] === '') {
@@ -149,7 +150,7 @@ class PollController extends BasePageController
 
     public function polloverview(Request $request): View|RedirectResponse|Response
     {
-        $pollid = (int) $request->input('id', 0);
+        $pollid = Cast::toInt($request->input('id', 0));
 
         if ($pollid > 0) {
             $poll = $this->pollRepository->findWithOptions($pollid);
@@ -172,7 +173,7 @@ class PollController extends BasePageController
 
             $answerRows = array_map(static function ($answerRow) use ($userDisplayMap) {
                 $row = (array) $answerRow;
-                $uid = (int) ($row['userid'] ?? 0);
+                $uid = Cast::toInt($row['userid'] ?? 0);
                 $row['usernameHtml'] = $userDisplayMap[$uid] ?? UserDisplay::username($uid);
 
                 return $row;
@@ -180,7 +181,7 @@ class PollController extends BasePageController
 
             $pollOptions = [];
             for ($i = 0; $i < 20; $i++) {
-                $option = (string) ($poll["option{$i}"] ?? '');
+                $option = Cast::toStr($poll["option{$i}"] ?? null);
                 if ($option !== '') {
                     $pollOptions[] = ['index' => $i, 'text' => $option];
                 }
@@ -221,7 +222,7 @@ class PollController extends BasePageController
      */
     public function index(Request $request): array
     {
-        $perPage = (int) $request->input('limit', 20);
+        $perPage = Cast::toInt($request->input('limit', 20));
 
         $polls = $this->pollRepository->paginateWithAnswers($perPage);
 
@@ -293,7 +294,7 @@ class PollController extends BasePageController
             return $this->success([], 'No poll');
         }
 
-        $poll = $this->pollRepository->findWithAnswers((int) $pollArr['id']);
+        $poll = $this->pollRepository->findWithAnswers(Cast::toInt($pollArr['id'] ?? null));
 
         return $this->success($poll ? new PollResource($poll) : null);
     }
@@ -308,8 +309,8 @@ class PollController extends BasePageController
 
         $data = $request->validated();
 
-        $pollId = (int) $data['poll_id'];
-        $choice = (int) $data['choice'];
+        $pollId = Cast::toInt($data['poll_id'] ?? null);
+        $choice = Cast::toInt($data['choice'] ?? null);
 
         $poll = $this->pollRepository->findPoll($pollId);
         if (! $poll) {

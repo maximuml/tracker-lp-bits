@@ -2253,24 +2253,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
-			path: app/Http/Controllers/AttachmentController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 11
-			path: app/Http/Controllers/AttachmentController.php
-
-		-
-			message: '#^Parameter \#1 \$value of static method App\\Enums\\UserTheme\:\:fromStringSafe\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/AttachmentController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
 			count: 2
 			path: app/Http/Controllers/AttendanceController.php
 
@@ -2419,6 +2401,48 @@ parameters:
 			path: app/Http/Controllers/FileController.php
 
 		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 8
+			path: app/Http/Controllers/ForumController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 5
+			path: app/Http/Controllers/ForumController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_unique expects an array of values castable to string, list\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ForumController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ForumController.php
+
+		-
+			message: '#^Cannot access property \$status on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/HealthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\HealthController\:\:fetchMeiliHealth\(\) should return array\<string, mixed\>\|null but returns array\<mixed, mixed\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/HealthController.php
+
+		-
+			message: '#^Parameter \#1 \$host of method App\\Http\\Controllers\\HealthController\:\:fetchMeiliHealth\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/HealthController.php
+
+		-
 			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2449,22 +2473,28 @@ parameters:
 			path: app/Http/Controllers/MessageController.php
 
 		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: app/Http/Controllers/ModerationController.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 6
-			path: app/Http/Controllers/NewsController.php
+			path: app/Http/Controllers/ModerationController.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 8
-			path: app/Http/Controllers/NewsController.php
+			count: 3
+			path: app/Http/Controllers/ModerationController.php
 
 		-
-			message: '#^Parameter \#1 \$model of class App\\Events\\NewsCreated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
+			message: '#^Parameter \#1 \$id of static method App\\Support\\UserDisplay\:\:username\(\) expects int\|string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/NewsController.php
+			count: 4
+			path: app/Http/Controllers/ModerationController.php
 
 		-
 			message: '#^Cannot call method isNotEmpty\(\) on mixed\.$#'
@@ -2477,18 +2507,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/PeerController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/Http/Controllers/PollController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 8
-			path: app/Http/Controllers/PollController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -2567,6 +2585,30 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/SnatchController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Http/Controllers/StaffMessageController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Http/Controllers/StaffMessageController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StaffMessageController.php
+
+		-
+			message: '#^Parameter \$classIds of job class App\\Jobs\\BulkUserMessageJob constructor expects array\<int, int\> in App\\Jobs\\BulkUserMessageJob\:\:dispatch\(\), array\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StaffMessageController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -2749,6 +2791,24 @@ parameters:
 			path: app/Http/Controllers/TorrentEditController.php
 
 		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/TorrentMaintenanceController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: app/Http/Controllers/TorrentMaintenanceController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/TorrentMaintenanceController.php
+
+		-
 			message: '#^Binary operation "\." between ''\['' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -2807,6 +2867,36 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/UserDetailController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Http/Controllers/UsercpController.php
+
+		-
+			message: '#^Property App\\Models\\User\:\:\$theme \(string\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/UsercpController.php
+
+		-
+			message: '#^Binary operation "\." between ''hacking attempt…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/UtilityController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 5
+			path: app/Http/Controllers/UtilityController.php
+
+		-
+			message: '#^Parameter \#1 \$content of function response expects array\|Illuminate\\Contracts\\View\\View\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/UtilityController.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

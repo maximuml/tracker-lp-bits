@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\Cast;
 use App\Support\Settings;
 use Illuminate\Console\Command;
 
@@ -35,8 +36,8 @@ final class GeneratePasskeySigningKey extends Command
         $newKey = bin2hex(random_bytes(32));
 
         if ($rotate) {
-            $currentKey = (string) Settings::get('passkey_login_signing_key_current', '');
-            $currentKeyId = (string) Settings::get('passkey_login_signing_key_id_current', '');
+            $currentKey = Cast::toStr(Settings::get('passkey_login_signing_key_current', ''));
+            $currentKeyId = Cast::toStr(Settings::get('passkey_login_signing_key_id_current', ''));
 
             if ($currentKey !== '' && $currentKeyId !== '') {
                 Settings::saveBatch('security', [

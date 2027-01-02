@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Contracts\Repositories\ToolRepositoryInterface;
+use App\Support\Cast;
 use App\Support\Environment;
 use App\Support\Logger;
 use Illuminate\Console\Command;
@@ -57,7 +58,9 @@ class BackupRestoreDrill extends Command
 
             return 1;
         }
+        /** @var string $connectionName */
         $connectionName = config('database.default');
+        /** @var array<string, mixed> $config */
         $config = config("database.connections.{$connectionName}");
 
         $credsFile = $this->createTempCredsFile($config);
@@ -89,7 +92,7 @@ class BackupRestoreDrill extends Command
             }
 
             if ($this->option('compare')) {
-                $mismatches = $this->compareRowCounts($credsFile, (string) $config['database'], $testDb);
+                $mismatches = $this->compareRowCounts($credsFile, Cast::toStr($config['database']), $testDb);
                 if ($mismatches !== []) {
                     foreach ($mismatches as $mismatch) {
                         $this->error($mismatch);
@@ -245,10 +248,10 @@ class BackupRestoreDrill extends Command
         }
         $optionContent = sprintf(
             "[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n",
-            $config['username'],
-            $config['password'],
-            $config['host'] ?? '127.0.0.1',
-            $config['port'] ?? 3306
+            Cast::toStr($config['username'] ?? ''),
+            Cast::toStr($config['password'] ?? ''),
+            Cast::toStr($config['host'] ?? '127.0.0.1'),
+            Cast::toStr($config['port'] ?? 3306)
         );
         file_put_contents($tmpFile, $optionContent);
         chmod($tmpFile, 0600);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\Cast;
 use Illuminate\Console\Command;
 use Tests\Attributes\TestCategory;
 
@@ -35,6 +36,7 @@ final class TestClassifyCommand extends Command
         );
 
         foreach ($directory as $file) {
+            /** @var \SplFileInfo $file */
             if (! $file->isFile() || $file->getExtension() !== 'php') {
                 continue;
             }
@@ -62,7 +64,7 @@ final class TestClassifyCommand extends Command
                 foreach ($matches[1] as $args) {
                     preg_match_all('/TestCategory::(\w+)/', $args, $constMatches);
                     foreach ($constMatches[1] as $const) {
-                        $value = constant(TestCategory::class.'::'.$const);
+                        $value = Cast::toStr(constant(TestCategory::class.'::'.$const));
                         $stats[$value] = ($stats[$value] ?? 0) + 1;
                     }
                 }

@@ -26,6 +26,7 @@ use App\Events\UserDisabled;
 use App\Events\UserEnabled;
 use App\Events\UserUpdated;
 use App\Services\OutboxService;
+use App\Support\Cast;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -90,14 +91,16 @@ final class RecordModelEventToOutbox
                 aggregateType: $aggregateType,
                 eventType: $eventType,
                 payload: $event->model->toArray(),
-                aggregateId: (int) $event->model->getKey(),
+                aggregateId: Cast::toInt($event->model->getKey()),
             );
         } elseif (isset($event->data) && is_array($event->data)) {
-            $id = (int) ($event->data['id'] ?? 0);
+            /** @var array<string, mixed> $eventData */
+            $eventData = $event->data;
+            $id = Cast::toInt($eventData['id'] ?? 0);
             $this->outboxService->record(
                 aggregateType: $aggregateType,
                 eventType: $eventType,
-                payload: $event->data,
+                payload: $eventData,
                 aggregateId: $id > 0 ? $id : null,
             );
         }

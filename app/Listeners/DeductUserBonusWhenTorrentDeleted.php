@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Support\Cast;
 use App\Support\Logger;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -36,6 +37,6 @@ class DeductUserBonusWhenTorrentDeleted implements ShouldQueue
             return;
         }
         $torrent = $event->data;
-        Logger::writeWithContext((string) sprintf("torrent: %d is deleted, and it's pieces_hash is: %s", (int) ($torrent['id'] ?? 0), (string) ($torrent['pieces_hash'] ?? '')), (string) 'info', (bool) false);
+        Logger::writeWithContext((string) sprintf("torrent: %d is deleted, and it's pieces_hash is: %s", Cast::toInt($torrent['id'] ?? 0), Cast::toStr($torrent['pieces_hash'] ?? '')), (string) 'info', (bool) false);
     }
 }

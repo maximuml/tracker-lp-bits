@@ -79,328 +79,202 @@ parameters:
 			path: app/Auth/NexusWebUserProvider.php
 
 		-
-			message: '#^Cannot call method getExtension\(\) on mixed\.$#'
-			identifier: method.nonObject
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 1
-			path: app/Console/Commands/AppUsageReportCommand.php
+			path: app/DTOs/Announce/AnnounceContext.php
 
 		-
-			message: '#^Cannot call method getPathname\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Console/Commands/AppUsageReportCommand.php
-
-		-
-			message: '#^Cannot call method isFile\(\) on mixed\.$#'
-			identifier: method.nonObject
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
 			count: 1
-			path: app/Console/Commands/AppUsageReportCommand.php
+			path: app/DTOs/Announce/AnnounceUser.php
 
 		-
-			message: '#^Parameter \#1 \$filename of function file_get_contents expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/AppUsageReportCommand.php
-
-		-
-			message: '#^Cannot access offset ''database'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Parameter \#1 \$config of method App\\Console\\Commands\\BackupRestoreDrill\:\:createTempCredsFile\(\) expects array\<string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Parameter \#5 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Part \$connectionName \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Console/Commands/BackupRestoreDrill.php
-
-		-
-			message: '#^Parameter \#5 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/DeleteExpiredToken.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Console/Commands/GeneratePasskeySigningKey.php
-
-		-
-			message: '#^Cannot access offset ''controller'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Console/Commands/RouteInventoryCommand.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/RouteInventoryCommand.php
-
-		-
-			message: '#^Parameter \#1 \$methods of method App\\Console\\Commands\\RouteInventoryCommand\:\:isMutation\(\) expects array\<int, string\>, array\<string\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/RouteInventoryCommand.php
-
-		-
-			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/RouteInventoryCommand.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/RouteInventoryCommand.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Console/Commands/SettingsValidateCommand.php
-
-		-
-			message: '#^Parameter \#2 \$nameAndValue of method App\\Support\\SettingsSchemaValidator\:\:validatePrefix\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/SettingsValidateCommand.php
-
-		-
-			message: '#^Cannot call method getExtension\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/TestClassifyCommand.php
-
-		-
-			message: '#^Cannot call method getPathname\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: app/Console/Commands/TestClassifyCommand.php
-
-		-
-			message: '#^Cannot call method isFile\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/TestClassifyCommand.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function file_get_contents expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/TestClassifyCommand.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/Console/Commands/TestClassifyCommand.php
-
-		-
-			message: '#^Part \$database \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Console/Commands/TestMigrateFresh.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Binary operation "\." between mixed and non\-falsy\-string results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Cannot call method translate\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Method App\\Console\\Commands\\TranslateLang\:\:getLangPath\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Method App\\Console\\Commands\\TranslateLang\:\:translateText\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$data of method App\\Console\\Commands\\TranslateLang\:\:translateArray\(\) expects array\<int\|string, mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function file_exists expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function file_get_contents expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function file_put_contents expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_ends_with expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$path of function basename expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$string of function strtolower expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Parameter \#1 \$text of method App\\Console\\Commands\\TranslateLang\:\:translateText\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$filename \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$jsonFile \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$langPath \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$runEnv \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$source \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$targetLang \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 2
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$this\-\>cache\[\$text\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Part \$translated \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Console/Commands/TranslateLang.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 4
-			path: app/Console/Commands/TranslateLang.php
+			path: app/DTOs/Announce/AnnounceUser.php
 
 		-
-			message: '#^Property App\\Console\\Commands\\TranslateLang\:\:\$cache \(array\<int\|string, mixed\>\) does not accept mixed\.$#'
-			identifier: assign.propertyType
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
 			count: 1
-			path: app/Console/Commands/TranslateLang.php
+			path: app/DTOs/Announce/AnnounceUser.php
+
+		-
+			message: '#^Cannot cast mixed to float\.$#'
+			identifier: cast.double
+			count: 1
+			path: app/DTOs/Auth/ActorContext.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/DTOs/Auth/ActorContext.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
-			path: app/Console/Commands/UsersLegacyHashReportCommand.php
+			path: app/DTOs/Forum/ListPostsDto.php
 
 		-
-			message: '#^Parameter \#1 \$haystack of function str_starts_with expects string, mixed given\.$#'
-			identifier: argument.type
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 1
-			path: app/Console/Commands/ValidateProduction.php
+			path: app/DTOs/Forum/ListTopicsDto.php
 
 		-
-			message: '#^Part \$env \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Console/Commands/ValidateProduction.php
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: app/DTOs/Forum/StoreForumDto.php
 
 		-
-			message: '#^Part \$sameSite \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/DTOs/Forum/StoreForumDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
 			count: 1
-			path: app/Console/Commands/ValidateProduction.php
+			path: app/DTOs/Forum/StorePostDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/DTOs/Forum/StoreTopicDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/DTOs/Forum/StoreTopicDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: app/DTOs/Forum/UpdateForumDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/DTOs/Forum/UpdateForumDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/DTOs/Forum/UpdatePostDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/DTOs/Forum/UpdateTopicDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/DTOs/Forum/UpdateTopicDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/DTOs/Message/ListUnreadDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 3
+			path: app/DTOs/Message/MessageListDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/DTOs/Message/MessageListDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/DTOs/Message/StoreMessageDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/DTOs/Message/StoreMessageDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/DTOs/Message/UpdateMessageDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/DTOs/ScrapeRequestDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/DTOs/Usercp/ForumSettingsDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/DTOs/Usercp/ForumSettingsDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/DTOs/Usercp/PersonalSettingsDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 5
+			path: app/DTOs/Usercp/PersonalSettingsDto.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 6
+			path: app/DTOs/Usercp/SecuritySettingsDto.php
+
+		-
+			message: '#^Cannot access property \$value on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/DTOs/Usercp/TrackerSettingsDto.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/DTOs/Usercp/TrackerSettingsDto.php
+
+		-
+			message: '#^Method App\\DTOs\\Usercp\\TrackerSettingsDto\:\:enumIntOrString\(\) should return int but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/DTOs/Usercp/TrackerSettingsDto.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -2611,138 +2485,6 @@ parameters:
 			path: app/Policies/TopicPolicy.php
 
 		-
-			message: '#^Cannot call method bound\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Cannot call method make\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 4
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Parameter \#2 \$jobs of class App\\Support\\Metrics\\Collectors\\QueueMetricsCollector constructor expects Laravel\\Horizon\\Contracts\\JobRepository\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Parameter \#2 \$outboxEventRepository of class App\\Support\\Metrics\\Collectors\\OutboxMetricsCollector constructor expects App\\Repositories\\OutboxEventRepository, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Cannot access offset ''request'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Cannot call method make\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 5
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Cannot call method refresh\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$authRepository of class App\\Auth\\NexusWebUserProvider constructor expects App\\Contracts\\Repositories\\AuthRepositoryInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$cookie of static method App\\Support\\AuthCookie\:\:userFromCookie\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$passkey of method App\\Repositories\\AnnounceUserRepository\:\:findByPasskey\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$request of class App\\Auth\\NexusWebGuard constructor expects Illuminate\\Http\\Request, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$string of function strlen expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#2 \$userRepository of class App\\Auth\\NexusWebUserProvider constructor expects App\\Contracts\\Repositories\\UserRepositoryInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#3 \$webAuthService of class App\\Auth\\NexusWebGuard constructor expects App\\Services\\WebAuthService, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#4 \$currentUser of class App\\Auth\\NexusWebGuard constructor expects App\\Support\\CurrentUser, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#5 \$userRepository of class App\\Auth\\NexusWebGuard constructor expects App\\Contracts\\Repositories\\UserRepositoryInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AuthServiceProvider.php
-
-		-
-			message: '#^Parameter \#2 \$action of static method Illuminate\\Routing\\Router\:\:post\(\) expects array\|\(callable\(\)\: mixed\)\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/Filament/AppPanelProvider.php
-
-		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Providers/RouteServiceProvider.php
-
-		-
 			message: '#^Method App\\Repositories\\Topten\\SectionQueries\:\:toArray\(\) should return list\<array\<string, mixed\>\> but returns list\<array\>\.$#'
 			identifier: return.type
 			count: 1
@@ -2753,114 +2495,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Repositories/TorrentSearch/SortingBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Api.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/AssetAppender.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Attachment/AttachmentService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/Config/AuthorityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/BackupConfig.php
-
-		-
-			message: '#^Cannot access offset ''enabled'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Config/CaptchaConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/Config/SecurityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/SmtpConfig.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Config/SystemConfig.php
-
-		-
-			message: '#^Method App\\Support\\Country\:\:row\(\) should return array\<string, mixed\>\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Country.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/DestructiveEnvironmentGuard.php
-
-		-
-			message: '#^Parameter \#1 \$arg of function escapeshellarg expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Environment.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Html/Tag.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Metrics/Collectors/AppInfoCollector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
-
-		-
-			message: '#^Cannot call method publish\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Support/ModelEventPublisher.php
-
-		-
-			message: '#^Cannot access offset decimal\-int\-string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Smilies.php
-
-		-
-			message: '#^Method App\\Support\\Smilies\:\:pathFor\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Smilies.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

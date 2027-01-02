@@ -98,6 +98,7 @@ use App\Services\Usercp\UsercpPersonalBuilder;
 use App\Services\Usercp\UsercpSecurityBuilder;
 use App\Services\Usercp\UsercpTrackerBuilder;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\CurrentUser;
 use App\Support\DestructiveEnvironmentGuard;
 use App\Support\Env;
@@ -121,6 +122,7 @@ use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
@@ -220,7 +222,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
 
         // W6-01: /metrics collectors — one per domain, resolved once per request.
-        $this->app->singleton(MetricsRegistry::class, static function ($app): MetricsRegistry {
+        $this->app->singleton(MetricsRegistry::class, static function (Application $app): MetricsRegistry {
             $fmt = new PrometheusFormatter;
 
             return new MetricsRegistry([
@@ -255,7 +257,7 @@ class AppServiceProvider extends ServiceProvider
         // .env was copied manually or the key was cleared, encrypted cookies
         // and sessions would be silently broken or use a known key.
         if ($this->app->isProduction()) {
-            $key = (string) Env::get('APP_KEY', '');
+            $key = Cast::toStr(Env::get('APP_KEY', ''));
             if ($key === '' || $key === 'ChangeMeToYourGeneratedAppKeyNow') {
                 throw new \RuntimeException(
                     'APP_KEY is missing or set to a placeholder. '
@@ -267,7 +269,7 @@ class AppServiceProvider extends ServiceProvider
         // Does not throw — the app may still function (e.g. cron is loopback
         // only without a token) — but logs a warning so operators notice.
         if ($this->app->isProduction()) {
-            $cronToken = (string) Env::get('CRON_TOKEN', '');
+            $cronToken = Cast::toStr(Env::get('CRON_TOKEN', ''));
             if ($cronToken !== '' && strlen($cronToken) < 32) {
                 logger()->warning('CRON_TOKEN is set but shorter than 32 characters — consider using a stronger token.');
             }
@@ -276,7 +278,9 @@ class AppServiceProvider extends ServiceProvider
         // The DB::listen counter is registered unconditionally so that
         // nexus_db_query_count stays truthful when the query log is off.
         if (! $this->app->isProduction()) {
-            DB::connection(config('database.default'))->enableQueryLog();
+            /** @var string|null $dbConnectionName */
+            $dbConnectionName = config('database.default');
+            DB::connection($dbConnectionName)->enableQueryLog();
         }
         DB::listen(static function (): void {
             RequestContext::instance()->incrementDbQueryCount();
@@ -285,7 +289,7 @@ class AppServiceProvider extends ServiceProvider
         // W1-03: Share the per-request CSP nonce with Vite/Livewire so
         // that injected scripts and styles use nonce-based CSP instead
         // of 'unsafe-inline'/'unsafe-eval'.
-        $cspNonce = (string) request()->attributes->get('csp_nonce', '');
+        $cspNonce = Cast::toStr(request()->attributes->get('csp_nonce', ''));
         if ($cspNonce !== '') {
             Vite::useCspNonce($cspNonce);
         }
@@ -297,7 +301,7 @@ class AppServiceProvider extends ServiceProvider
         // accessors (e.g. Poll::options before migration, dynamic columns).
         Model::preventLazyLoading(! $this->app->isProduction());
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
-        $forceScheme = strtolower((string) Env::get('FORCE_SCHEME', ''));
+        $forceScheme = strtolower(Cast::toStr(Env::get('FORCE_SCHEME', '')));
         if ($this->app->environment('production') && in_array($forceScheme, ['https', 'http'], true)) {
             URL::forceScheme($forceScheme);
         }

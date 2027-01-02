@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\Cast;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -77,7 +78,7 @@ final class ValidateProduction extends Command
             return;
         }
 
-        if (str_starts_with($key, 'base64:')) {
+        if (str_starts_with(Cast::toStr($key), 'base64:')) {
             return;
         }
 
@@ -100,6 +101,7 @@ final class ValidateProduction extends Command
      */
     private function checkAppEnv(): void
     {
+        /** @var string $env */
         $env = config('app.env');
 
         if ($env !== 'production') {
@@ -112,6 +114,7 @@ final class ValidateProduction extends Command
      */
     private function checkSessionConfig(): void
     {
+        /** @var string $sameSite */
         $sameSite = config('session.same_site');
         $secure = config('session.secure');
         $httpOnly = config('session.http_only');

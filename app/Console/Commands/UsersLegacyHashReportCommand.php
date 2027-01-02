@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Repositories\UserStatRepository;
+use App\Support\Cast;
 use App\Support\PasswordHasher;
 use Illuminate\Console\Command;
 
@@ -33,8 +34,8 @@ final class UsersLegacyHashReportCommand extends Command
     {
         $rows = $userStatRepository->listLegacyHashAlgoCounts();
 
-        $total = (int) $rows->sum('total');
-        $legacy = (int) $rows->where('algo', '!=', PasswordHasher::ALGO_ARGON2ID)->sum('total');
+        $total = Cast::toInt($rows->sum('total'));
+        $legacy = Cast::toInt($rows->where('algo', '!=', PasswordHasher::ALGO_ARGON2ID)->sum('total'));
 
         $this->table(
             ['passhash_algo', 'users', '%'],

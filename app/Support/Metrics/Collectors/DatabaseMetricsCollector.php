@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Metrics\Collectors;
 
+use App\Support\Cast;
 use App\Support\Metrics\MetricsCollector;
 use App\Support\Metrics\PrometheusFormatter;
 use App\Support\RequestContext;
@@ -44,6 +45,6 @@ final class DatabaseMetricsCollector implements MetricsCollector
 
     private function cacheTtl(): int
     {
-        return (int) config('metrics.dependency_cache_ttl', 15);
+        return Cast::toInt(config('metrics.dependency_cache_ttl', 15));
     }
 }

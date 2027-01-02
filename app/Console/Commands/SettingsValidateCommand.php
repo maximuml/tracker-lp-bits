@@ -43,6 +43,7 @@ class SettingsValidateCommand extends Command
             return self::FAILURE;
         }
 
+        /** @var array<string, mixed> $allSettings */
         $allSettings = Settings::fromDb();
         $values = $allSettings[$prefix] ?? [];
         if (! is_array($values)) {
@@ -51,6 +52,7 @@ class SettingsValidateCommand extends Command
             return self::SUCCESS;
         }
 
+        /** @var array<string, mixed> $values */
         $errors = $validator->validatePrefix($prefix, $values);
         if (empty($errors)) {
             $this->info("Prefix '{$prefix}': valid (".count($values).' keys)');

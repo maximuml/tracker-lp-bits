@@ -29,6 +29,7 @@ class TestMigrateFresh extends Command
 
     public function handle(): int
     {
+        /** @var string $database */
         $database = config('database.connections.mysql.database');
 
         if (! is_string($database) || ! str_contains(strtolower($database), 'testing')) {

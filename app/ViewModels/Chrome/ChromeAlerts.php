@@ -8,6 +8,7 @@ use App\Contracts\Repositories\PageLayoutRepositoryInterface;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\TorrentPromotion;
 use App\Models\TorrentState;
+use App\Support\Cast;
 use App\Support\Html\SafeHtml;
 use App\Support\PageLayoutContext;
 use App\Support\Settings;
@@ -46,7 +47,9 @@ final class ChromeAlerts
         $alerts = [];
 
         $timeline = TorrentState::resolveTimeline();
+        /** @var array{global_sp_state: int|string, begin: string, deadline: string, remark: string}|null $currentPromotion */
         $currentPromotion = $timeline['current'] ?? null;
+        /** @var array{global_sp_state: int|string, begin: string, deadline: string, remark: string}|null $upcomingPromotion */
         $upcomingPromotion = $timeline['upcoming'] ?? null;
         $remarkTpl = (string) (__('functions.full_site_promotion_remark'));
         if ($currentPromotion) {
@@ -84,7 +87,7 @@ final class ChromeAlerts
                 $context->neverDeleteAccount = $context->neverDeleteAccount <= $context->vipClass ? $context->neverDeleteAccount : $context->vipClass;
                 if ($context->userClass() < $context->neverDeleteAccount) {
                     $secs = $context->deleteNotTransferTwoAccount * 24 * 60 * 60;
-                    $addedtime = strtotime((string) ($user['added'] ?? ''));
+                    $addedtime = strtotime(Cast::toStr($user['added'] ?? null));
                     if ($addedtime + $secs / 3 < TIMENOW) {
                         $kicktimeout = Time::format(date('Y-m-d H:i:s', $addedtime + $secs), false, false, true);
                         $alerts[] = [
@@ -111,10 +114,10 @@ final class ChromeAlerts
         if (! preg_match('/index/i', $context->scriptFileName)) {
             $newNews = $context->cache?->get('user_'.$userId.'_unread_news_count');
             if ($newNews == '') {
-                $newNews = $repo->getUnreadNewsCount($user['last_home'] ?? null);
+                $newNews = $repo->getUnreadNewsCount(is_string($lastHome = $user['last_home'] ?? null) ? $lastHome : null);
                 $context->cache?->put('user_'.$userId.'_unread_news_count', $newNews, 300);
             }
-            $newNews = (int) $newNews;
+            $newNews = Cast::toInt($newNews);
             if ($newNews > 0) {
                 $alerts[] = [
                     'url' => '/web/index',
@@ -129,7 +132,7 @@ final class ChromeAlerts
             $staffMessages = $chrome->staffMessages->countStaffMessage($userId, 0);
             $chrome->staffMessages->updateStaffMessageCountCache($userId, 'new', $staffMessages);
         }
-        $staffMessages = (int) $staffMessages;
+        $staffMessages = Cast::toInt($staffMessages);
         if ($staffMessages > 0) {
             $alerts[] = [
                 'url' => '/staffbox',
@@ -144,7 +147,7 @@ final class ChromeAlerts
                 $toApprovalCounts = $repo->getTorrentApprovalNoneCount();
                 $context->cache?->put('TORRENT_APPROVAL_NONE', $toApprovalCounts, 60);
             }
-            $toApprovalCounts = (int) $toApprovalCounts;
+            $toApprovalCounts = Cast::toInt($toApprovalCounts);
             if ($toApprovalCounts) {
                 $alerts[] = [
                     'url' => '/web/torrents?approval_status=0&incldead=0',
@@ -160,7 +163,7 @@ final class ChromeAlerts
                 $complaints = $repo->getOpenComplaintsCount();
                 $context->cache?->put('COMPLAINTS_COUNT_CACHE', $complaints, 600);
             }
-            $complaints = (int) $complaints;
+            $complaints = Cast::toInt($complaints);
             if ($complaints) {
                 $alerts[] = [
                     'url' => '/web/complains?action=list',
@@ -173,7 +176,7 @@ final class ChromeAlerts
                 $numReports = $repo->getOpenReportsCount();
                 $context->cache?->put('staff_new_report_count', $numReports, 900);
             }
-            $numReports = (int) $numReports;
+            $numReports = Cast::toInt($numReports);
             if ($numReports) {
                 $alerts[] = [
                     'url' => '/web/reports',
@@ -186,7 +189,7 @@ final class ChromeAlerts
                 $numCheaters = $repo->getOpenCheatersCount();
                 $context->cache?->put('staff_new_cheater_count', $numCheaters, 900);
             }
-            $numCheaters = (int) $numCheaters;
+            $numCheaters = Cast::toInt($numCheaters);
             if ($numCheaters) {
                 $alerts[] = [
                     'url' => '/cheaterbox',

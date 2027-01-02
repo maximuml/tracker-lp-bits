@@ -6,6 +6,7 @@ namespace App\ViewModels\Search;
 
 use App\Contracts\Repositories\SearchBoxRepositoryInterface;
 use App\Models\SearchBox;
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\Path;
 use App\Support\RequestValues;
@@ -49,18 +50,20 @@ final class SearchCategoryTableFactory
         $withTaxonomies = [];
         if ($searchBox->showsubcat) {
             if (! empty($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS])) {
-                foreach ($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] as $taxonomyLabelInfo) {
+                /** @var array<int, array{torrent_field: string}> $taxonomyLabelInfos */
+                $taxonomyLabelInfos = (array) $searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS];
+                foreach ($taxonomyLabelInfos as $taxonomyLabelInfo) {
                     $torrentField = $taxonomyLabelInfo['torrent_field'];
                     $showField = 'show'.$torrentField;
                     if ($searchBox->{$showField}) {
-                        $withTaxonomies[$torrentField] = SearchBox::$taxonomies[$torrentField]['table'];
+                        $withTaxonomies[$torrentField] = Cast::toStr(SearchBox::$taxonomies[$torrentField]['table'] ?? null);
                     }
                 }
             } else {
                 foreach (SearchBox::$taxonomies as $torrentField => $taxonomyTableModel) {
                     $showField = 'show'.$torrentField;
                     if ($searchBox->{$showField}) {
-                        $withTaxonomies[$torrentField] = $taxonomyTableModel['table'];
+                        $withTaxonomies[$torrentField] = Cast::toStr($taxonomyTableModel['table'] ?? null);
                     }
                 }
             }
@@ -73,6 +76,7 @@ final class SearchCategoryTableFactory
         foreach ($categoryCollection->chunk($searchBox->catsperrow) as $chunk) {
             $cells = [];
             foreach ($chunk as $item) {
+                /** @var object{id: int|string, mode: int|string, name: string, class_name: string, image: string, icon: object{cssfile: string|null, folder: string, multilang: int|string}|null} $item */
                 if ($item->mode != -1) {
                     $checked = false;
                     if ($checkedValues !== '') {
@@ -80,7 +84,7 @@ final class SearchCategoryTableFactory
                             || (isset($checkedValuesArr["cat{$item->id}"]) && $checkedValuesArr["cat{$item->id}"] == 1)
                             || (isset($checkedValuesArr['cat']) && $checkedValuesArr['cat'] == $item->id);
                     } elseif (! empty($options['user_notifs'])) {
-                        $checked = str_contains($options['user_notifs'], sprintf('[%s%s]', 'cat', $item->id));
+                        $checked = str_contains(is_string($notifs = $options['user_notifs']) ? $notifs : '', sprintf('[%s%s]', 'cat', $item->id));
                     }
 
                     $icon = $item->icon;
@@ -134,6 +138,7 @@ final class SearchCategoryTableFactory
             foreach ($taxonomyCollection->chunk($searchBox->catsperrow) as $chunk) {
                 $cells = [];
                 foreach ($chunk as $item) {
+                    /** @var object{id: int|string, mode: int|string, name: string} $item */
                     if ($item->mode != -1) {
                         $checked = false;
                         if ($checkedValues !== '') {
@@ -141,7 +146,7 @@ final class SearchCategoryTableFactory
                                 || (isset($checkedValuesArr["{$namePrefix}{$item->id}"]) && $checkedValuesArr["{$namePrefix}{$item->id}"] == 1)
                                 || (isset($checkedValuesArr[$namePrefix]) && $checkedValuesArr[$namePrefix] == $item->id);
                         } elseif (! empty($options['user_notifs'])) {
-                            $checked = str_contains($options['user_notifs'], sprintf('[%s%s]', substr($torrentField, 0, 3), $item->id));
+                            $checked = str_contains(is_string($notifs = $options['user_notifs']) ? $notifs : '', sprintf('[%s%s]', substr($torrentField, 0, 3), $item->id));
                         }
 
                         $cells[] = SearchCategoryCell::taxonomy(
@@ -158,13 +163,13 @@ final class SearchCategoryTableFactory
                 $taxonomyRows[] = $cells;
             }
             $groups[] = new SearchCategoryTableGroup(
-                label: (string) $searchBox->getTaxonomyLabel($torrentField),
+                label: Cast::toStr($searchBox->getTaxonomyLabel($torrentField)),
                 rows: $taxonomyRows,
             );
         }
 
         return new SearchCategoryTableViewModel(
-            sectionName: ! empty($options['section_name']) ? (($searchBox->section_name[$lang] ?? '') ?: null) : null,
+            sectionName: ! empty($options['section_name']) ? ((is_string($sn = $searchBox->section_name[$lang] ?? null) ? $sn : '') ?: null) : null,
             groups: $groups,
         );
     }

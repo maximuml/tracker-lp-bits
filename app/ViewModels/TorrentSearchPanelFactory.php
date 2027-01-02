@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\SearchBox;
 use App\Models\Tag;
 use App\Models\Torrent;
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\Logger;
 
@@ -111,6 +112,7 @@ final class TorrentSearchPanelFactory
             foreach ($taxonomyCollection->chunk(max(1, (int) $searchBox->catsperrow)) as $chunk) {
                 $cells = [];
                 foreach ($chunk as $item) {
+                    /** @var object{id: int|string, name: string, mode: int|string} $item */
                     if ($item->mode == -1) {
                         $cells[] = ['selectAll' => true, 'checkPrefix' => $torrentField];
 
@@ -124,7 +126,7 @@ final class TorrentSearchPanelFactory
                         : ($userNotifs !== null && $userNotifs !== '' && str_contains($userNotifs, sprintf('[%s%s]', substr($torrentField, 0, 3), $item->id)));
                     $fieldValue = $queryFilters[$torrentField] ?? null;
                     if ($this->isChecked($queryFilters["{$torrentField}{$item->id}"] ?? null) || $this->matchesId($fieldValue, (int) $item->id)) {
-                        $sectionLabel = (string) $searchBox->getTaxonomyLabel($torrentField);
+                        $sectionLabel = Cast::toStr($searchBox->getTaxonomyLabel($torrentField));
                         $appliedFilters[] = $this->appliedFilter(
                             $sectionLabel.': '.((string) $item->name !== '' ? (string) $item->name : '#'.$item->id),
                             $queryFilters,
@@ -147,12 +149,12 @@ final class TorrentSearchPanelFactory
                 }
                 $rows[] = $cells;
             }
-            $taxonomySections[] = ['label' => $searchBox->getTaxonomyLabel($torrentField), 'rows' => $rows];
+            $taxonomySections[] = ['label' => Cast::toStr($searchBox->getTaxonomyLabel($torrentField)), 'rows' => $rows];
         }
 
         $searchModes = [];
         foreach (SearchBox::listSearchModes() as $modeValue => $modeLabel) {
-            $searchModes[(string) $modeValue] = (string) $modeLabel;
+            $searchModes[Cast::toStr($modeValue)] = Cast::toStr($modeLabel);
         }
         $promotionOptions = $this->promotionOptions();
         $this->appendStatusFilters($appliedFilters, $queryFilters, $searchModes, $promotionOptions, $defaultIncludeDead);
@@ -178,6 +180,9 @@ final class TorrentSearchPanelFactory
             $resetUrl .= '?'.http_build_query(array_intersect_key($queryFilters, ['search' => true, 'search_area' => true]));
         }
 
+        /** @var array<int|string, string> $approvalStatuses */
+        $approvalStatuses = $showApprovalStatusFilter ? Torrent::listApprovalStatus(true) : [];
+
         return new TorrentSearchPanelViewModel(
             categoryRows: $categoryRows,
             taxonomySections: $taxonomySections,
@@ -193,8 +198,8 @@ final class TorrentSearchPanelFactory
                 $appliedFilters,
             ),
             resetUrl: $resetUrl,
-            approvalStatuses: $showApprovalStatusFilter ? Torrent::listApprovalStatus(true) : [],
-            defaultSearchMode: (string) SearchBox::getDefaultSearchMode(),
+            approvalStatuses: $approvalStatuses,
+            defaultSearchMode: Cast::toStr(SearchBox::getDefaultSearchMode()),
             tagId: $tagId,
             basePath: $basePath,
         );
@@ -283,6 +288,7 @@ final class TorrentSearchPanelFactory
             && $query['approval_status'] !== ''
             && is_scalar($query['approval_status'])
             && is_numeric($query['approval_status'])) {
+            /** @var array<int|string, string> $statuses */
             $statuses = Torrent::listApprovalStatus(true);
             $value = (int) $query['approval_status'];
             if (isset($statuses[$value])) {
@@ -300,7 +306,7 @@ final class TorrentSearchPanelFactory
             if (! in_array($value, ['0', '2'], true)) {
                 $value = '0';
             }
-            if ($value !== (string) SearchBox::getDefaultSearchMode() && isset($searchModes[$value])) {
+            if ($value !== Cast::toStr(SearchBox::getDefaultSearchMode()) && isset($searchModes[$value])) {
                 $filters[] = $this->appliedFilter(
                     $this->appliedFilterLabel((string) __('torrents.label_search_mode'), $searchModes[$value]),
                     $query,
@@ -407,7 +413,7 @@ final class TorrentSearchPanelFactory
             if (! in_array($searchMode, ['0', '2'], true)) {
                 $searchMode = '0';
             }
-            if ($searchMode !== (string) SearchBox::getDefaultSearchMode()) {
+            if ($searchMode !== Cast::toStr(SearchBox::getDefaultSearchMode())) {
                 $count++;
             }
         }
@@ -446,18 +452,20 @@ final class TorrentSearchPanelFactory
             return $withTaxonomies;
         }
         if (! empty($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS])) {
-            foreach ($searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS] as $taxonomyLabelInfo) {
+            /** @var array<int, array{torrent_field: string}> $taxonomyLabelInfos */
+            $taxonomyLabelInfos = (array) $searchBox->extra[SearchBox::EXTRA_TAXONOMY_LABELS];
+            foreach ($taxonomyLabelInfos as $taxonomyLabelInfo) {
                 $torrentField = $taxonomyLabelInfo['torrent_field'];
                 $showField = 'show'.$torrentField;
                 if ($searchBox->{$showField}) {
-                    $withTaxonomies[$torrentField] = SearchBox::$taxonomies[$torrentField]['table'];
+                    $withTaxonomies[$torrentField] = Cast::toStr(SearchBox::$taxonomies[$torrentField]['table'] ?? null);
                 }
             }
         } else {
             foreach (SearchBox::$taxonomies as $torrentField => $taxonomyTableModel) {
                 $showField = 'show'.$torrentField;
                 if ($searchBox->{$showField}) {
-                    $withTaxonomies[$torrentField] = $taxonomyTableModel['table'];
+                    $withTaxonomies[$torrentField] = Cast::toStr($taxonomyTableModel['table'] ?? null);
                 }
             }
         }

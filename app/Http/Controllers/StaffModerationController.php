@@ -17,6 +17,7 @@ use App\Repositories\MessageRepository;
 use App\Repositories\ModtaskRepository;
 use App\Repositories\UserDetailRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Http\SafeReturnUrl;
@@ -79,7 +80,7 @@ class StaffModerationController extends BasePageController
             // outrank the target, otherwise a moderator could demote an
             // administrator to pending and lock them out.
             $target = $this->userDetailRepository->getUser($userId);
-            if ($target === null || (int) ($target['class'] ?? 0) >= (int) UserDisplay::currentClass()) {
+            if ($target === null || Cast::toInt($target['class'] ?? null) >= (int) UserDisplay::currentClass()) {
                 Log::writeWithContext(
                     'User '.($this->actor->username)." (id: {$currentUserId}) is hacking user's profile. IP : ".Network::clientIp(),
                     'mod'
@@ -436,7 +437,7 @@ class StaffModerationController extends BasePageController
         }
 
         $rules = array_map(function (array $arr): array {
-            $arr['textHtml'] = Format::formatComment($arr['text']);
+            $arr['textHtml'] = Format::formatComment(Cast::toStr($arr['text'] ?? null));
 
             return $arr;
         }, $this->ruleRepository->listAllWithLang());

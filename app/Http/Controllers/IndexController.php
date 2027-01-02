@@ -9,6 +9,7 @@ use App\Http\Requests\IndexPostRequest;
 use App\Repositories\IndexRepository;
 use App\Services\IndexPageService;
 use App\Services\PollVoteService;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,11 +65,11 @@ class IndexController extends Controller
     {
         $choice = $request->input('choice');
 
-        if ($choice === null || $choice === '' || (int) $choice != floor((float) $choice) || $this->actor->isGuest()) {
+        if ($choice === null || $choice === '' || Cast::toInt($choice) != floor(Cast::toFloat($choice)) || $this->actor->isGuest()) {
             return redirect('/web/index');
         }
 
-        $ok = $this->pollVoteService->vote($this->actor->toLegacyArray(), (int) $choice);
+        $ok = $this->pollVoteService->vote($this->actor->toLegacyArray(), Cast::toInt($choice));
 
         return redirect($ok ? '/' : '/web/index');
     }

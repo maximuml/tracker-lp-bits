@@ -11,6 +11,7 @@ use App\Enums\Permission\PermissionEnum;
 use App\Models\User;
 use App\Support\Avatar;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -38,10 +39,10 @@ final class CommentTableFactory
         $commanageClass = (int) SiteConfig::current()->authority->permission('commanage', 0);
         $contentWidth = \defined('CONTENT_WIDTH') ? (int) CONTENT_WIDTH : 100;
 
-        $uidArr = array_values(array_filter(array_map('intval', array_column($rows, 'user'))));
+        $uidArr = array_values(array_filter(array_map(static fn ($v): int => Cast::toInt($v), array_column($rows, 'user'))));
         $neededColumns = ['id', 'class', 'enabled', 'privacy', 'avatar', 'signature', 'uploaded', 'downloaded', 'last_access', 'username', 'donor', 'leechwarn', 'warned', 'title'];
         $userInfoArr = $this->userRepository->getByIds($uidArr, $neededColumns);
-        UserDisplay::preload(array_merge($uidArr, array_filter(array_map('intval', array_column($rows, 'editedby')))));
+        UserDisplay::preload(array_merge($uidArr, array_filter(array_map(static fn ($v): int => Cast::toInt($v), array_column($rows, 'editedby')))));
 
         $canManage = Permission::can(PermissionEnum::COM_MANAGE);
         // Audit5 N06: anonymous comments leaked the author in the web table
@@ -50,12 +51,13 @@ final class CommentTableFactory
         $dt = date('Y-m-d H:i:s', TIMENOW - 900);
 
         $renderedFmt = $this->cache !== null && $rows !== []
-            ? $this->cache->getMany(array_map(static fn ($row) => 'fmt_comment_'.md5((string) $row['text']), $rows))
+            ? $this->cache->getMany(array_map(static fn ($row) => 'fmt_comment_'.md5(Cast::toStr($row['text'] ?? null)), $rows))
             : [];
 
         $viewRows = [];
         foreach ($rows as $row) {
-            $userRow = $userInfoArr->get($row['user'], User::defaultUser())->toArray();
+            /** @var array{user: int|string, anonymous: int|string, id: int|string, added: string, editedby: int|string, editdate: string, text: string, ...} $row */
+            $userRow = $userInfoArr->get(Cast::toInt($row['user']), User::defaultUser())->toArray();
 
             $hideAuthor = ! empty($row['anonymous'])
                 && (int) $row['user'] !== (int) $this->actor->id
@@ -77,7 +79,7 @@ final class CommentTableFactory
                 editedBy: ! empty($row['editedby']) ? ($hideAuthor && (int) $row['editedby'] === (int) $row['user'] ? SafeHtml::fromPlainText((string) __('functions.text_anonymous')) : UserDisplay::username((int) $row['editedby'])) : null,
                 editedAt: ! empty($row['editedby']) ? Time::formatHtml((string) $row['editdate'], true, false) : null,
                 online: ($userRow['last_access'] ?? '') > $dt,
-                pmTitle: $hideAuthor ? '' : self::plainTitle('functions.title_send_message_to').(string) ($userRow['username'] ?? ''),
+                pmTitle: $hideAuthor ? '' : self::plainTitle('functions.title_send_message_to').Cast::toStr($userRow['username'] ?? null),
                 canDelete: $canManage,
                 canEdit: (int) $row['user'] === (int) ($this->actor->id) || UserDisplay::currentClass() >= $commanageClass,
             );

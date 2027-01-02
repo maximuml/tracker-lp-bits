@@ -121,6 +121,7 @@ class AppPanelProvider extends PanelProvider
     {
         parent::register();
         Livewire::setUpdateRoute(function ($handle) {
+            /** @var array<string, mixed>|(callable(): mixed)|string|null $handle */
             return Route::post('/livewire/update', $handle)->middleware('filament');
         });
     }

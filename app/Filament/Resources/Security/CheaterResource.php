@@ -9,6 +9,7 @@ use App\Filament\Resources\Security\CheaterResource\Pages\ListCheaters;
 use App\Models\Cheater;
 use App\Models\User;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Format;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -70,16 +71,28 @@ class CheaterResource extends Resource
                 TextColumn::make('torrent.name')
                     ->label(__('label.cheater.torrent'))
                     ->limit(40)
-                    ->url(fn ($record) => $record->torrentid > 0 ? "/details/{$record->torrentid}" : null),
+                    ->url(function ($record) {
+                        /** @var Cheater $record */
+                        return $record->torrentid > 0 ? "/details/{$record->torrentid}" : null;
+                    }),
                 TextColumn::make('uploaded')->label(__('label.cheater.uploaded'))
-                    ->formatStateUsing(fn ($record) => Format::size((int) $record->uploaded)),
+                    ->formatStateUsing(function ($record) {
+                        /** @var Cheater $record */
+                        return Format::size(Cast::toInt($record->uploaded));
+                    }),
                 TextColumn::make('downloaded')->label(__('label.cheater.downloaded'))
-                    ->formatStateUsing(fn ($record) => Format::size((int) $record->downloaded)),
+                    ->formatStateUsing(function ($record) {
+                        /** @var Cheater $record */
+                        return Format::size(Cast::toInt($record->downloaded));
+                    }),
                 TextColumn::make('anctime')->label(__('label.cheater.anctime'))->sortable(),
                 TextColumn::make('dealtwith')
                     ->badge()
                     ->colors(['danger' => 0, 'success' => 1])
-                    ->formatStateUsing(fn ($record) => $record->dealtwith ? __('label.cheater.dealt') : __('label.cheater.undealt'))
+                    ->formatStateUsing(function ($record) {
+                        /** @var Cheater $record */
+                        return $record->dealtwith ? __('label.cheater.dealt') : __('label.cheater.undealt');
+                    })
                     ->label(__('label.cheater.status')),
                 TextColumn::make('dealtby')->label(__('label.cheater.dealtby'))->placeholder('N/A'),
                 TextColumn::make('added')->dateTime('Y-m-d H:i')->sortable()->label(__('label.added')),
@@ -96,8 +109,12 @@ class CheaterResource extends Resource
                     ->label(__('label.cheater.mark_dealt'))
                     ->icon('heroicon-o-check')
                     ->color('success')
-                    ->visible(fn ($record) => $record->dealtwith == 0)
+                    ->visible(function ($record) {
+                        /** @var Cheater $record */
+                        return $record->dealtwith == 0;
+                    })
                     ->action(function ($record) {
+                        /** @var Cheater $record */
                         $record->update([
                             'dealtwith' => 1,
                             'dealtby' => Auth::id() ?? 0,
@@ -118,6 +135,7 @@ class CheaterResource extends Resource
                     ->deselectRecordsAfterCompletion()
                     ->action(function (Collection $records) {
                         $records->where('dealtwith', 0)->each(function ($record) {
+                            /** @var Cheater $record */
                             $record->update([
                                 'dealtwith' => 1,
                                 'dealtby' => Auth::id() ?? 0,

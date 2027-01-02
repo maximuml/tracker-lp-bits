@@ -10,6 +10,7 @@ use App\Filament\Resources\Security\BanResource\Pages\EditBan;
 use App\Filament\Resources\Security\BanResource\Pages\ListBans;
 use App\Models\Ban;
 use App\Models\User;
+use App\Support\Cast;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -58,15 +59,15 @@ class BanResource extends Resource
                     ->required()
                     ->ip()
                     ->helperText(__('label.ban.first_ip_help'))
-                    ->dehydrateStateUsing(fn ($state) => Ban::ipToLong($state) ?: 0)
-                    ->formatStateUsing(fn ($record) => $record && $record->first > 0 ? Ban::longToIp((int) $record->first) : ''),
+                    ->dehydrateStateUsing(fn ($state) => Ban::ipToLong(Cast::toStr($state)) ?: 0)
+                    ->formatStateUsing(fn ($record) => $record instanceof Ban && $record->first > 0 ? Ban::longToIp((int) $record->first) : ''),
                 TextInput::make('last_ip')
                     ->label(__('label.ban.last_ip'))
                     ->required()
                     ->ip()
                     ->helperText(__('label.ban.last_ip_help'))
-                    ->dehydrateStateUsing(fn ($state) => Ban::ipToLong($state) ?: 0)
-                    ->formatStateUsing(fn ($record) => $record && $record->last > 0 ? Ban::longToIp((int) $record->last) : ''),
+                    ->dehydrateStateUsing(fn ($state) => Ban::ipToLong(Cast::toStr($state)) ?: 0)
+                    ->formatStateUsing(fn ($record) => $record instanceof Ban && $record->last > 0 ? Ban::longToIp((int) $record->last) : ''),
                 Textarea::make('comment')
                     ->label(__('label.ban.comment'))
                     ->required()
@@ -85,7 +86,10 @@ class BanResource extends Resource
                 TextColumn::make('id')->sortable(),
                 TextColumn::make('ip_range')
                     ->label(__('label.ban.ip_range'))
-                    ->state(fn ($record) => Ban::longToIp((int) $record->first).' - '.Ban::longToIp((int) $record->last)),
+                    ->state(function ($record) {
+                        /** @var Ban $record */
+                        return Ban::longToIp((int) $record->first).' - '.Ban::longToIp((int) $record->last);
+                    }),
                 TextColumn::make('comment')->label(__('label.ban.comment'))->limit(50),
                 TextColumn::make('addedByUser.username')
                     ->label(__('label.ban.addedby'))

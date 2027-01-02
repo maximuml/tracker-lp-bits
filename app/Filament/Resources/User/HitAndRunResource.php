@@ -10,6 +10,7 @@ use App\Filament\Resources\User\HitAndRunResource\Pages\ViewHitAndRun;
 use App\Models\HitAndRun;
 use App\Models\User;
 use App\Repositories\HitAndRunRepository;
+use App\Support\Cast;
 use App\Support\UserDisplay;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteBulkAction;
@@ -57,7 +58,10 @@ class HitAndRunResource extends Resource
                 TextColumn::make('user.username')
                     ->searchable()
                     ->label(__('label.username'))
-                    ->formatStateUsing(fn ($record) => new HtmlString((string) UserDisplay::username($record->uid, false, true, true, true))),
+                    ->formatStateUsing(function ($record) {
+                        /** @var HitAndRun $record */
+                        return new HtmlString((string) UserDisplay::username($record->uid, false, true, true, true));
+                    }),
 
                 TextColumn::make('torrent.name')->limit(30)->label(__('label.torrent.label')),
                 TextColumn::make('snatch.uploadText')->label(__('label.uploaded')),
@@ -79,7 +83,7 @@ class HitAndRunResource extends Resource
                     ->query(function (Builder $query, array $data) {
                         return $query->when($data['uid'], fn (Builder $query, $uid) => $query->where('uid', $uid));
                     }),
-                SelectFilter::make('status')->options(HitAndRun::listStatus(true))->label(__('label.status')),
+                SelectFilter::make('status')->options(self::hitAndRunStatusOptions())->label(__('label.status')),
                 Filter::make('created_at_begin')
                     ->schema([
                         DatePicker::make('created_at_begin')
@@ -124,10 +128,16 @@ class HitAndRunResource extends Resource
                 TextEntry::make('statusText')
                     ->label(__('label.status')),
                 TextEntry::make('uid')
-                    ->formatStateUsing(fn ($record) => UserDisplay::adminUsername($record->uid))
+                    ->formatStateUsing(function ($record) {
+                        /** @var HitAndRun $record */
+                        return UserDisplay::adminUsername(Cast::toInt($record->uid));
+                    })
                     ->label(__('label.username')),
                 TextEntry::make('torrent_id')
-                    ->formatStateUsing(fn ($record) => $record->torrent->name)
+                    ->formatStateUsing(function ($record) {
+                        /** @var HitAndRun $record */
+                        return $record->torrent->name;
+                    })
                     ->label(__('label.torrent.label')),
                 TextEntry::make('snatch.uploadedText')
                     ->label(__('label.uploaded')),
@@ -140,7 +150,10 @@ class HitAndRunResource extends Resource
                 TextEntry::make('inspectTimeLeft')
                     ->label(__('label.inspect_time_left')),
                 TextEntry::make('comment')
-                    ->formatStateUsing(fn ($record) => new HtmlString(nl2br($record->comment)))
+                    ->formatStateUsing(function ($record) {
+                        /** @var HitAndRun $record */
+                        return new HtmlString(nl2br(Cast::toStr($record->comment)));
+                    })
                     ->label(__('label.comment')),
                 TextEntry::make('created_at')
                     ->label(__('label.created_at')),
@@ -170,5 +183,16 @@ class HitAndRunResource extends Resource
             //            'edit' => Pages\EditHitAndRun::route('/{record}/edit'),
             'view' => ViewHitAndRun::route('/{record}'),
         ];
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    private static function hitAndRunStatusOptions(): array
+    {
+        /** @var array<int|string, string> $options */
+        $options = HitAndRun::listStatus(true);
+
+        return $options;
     }
 }

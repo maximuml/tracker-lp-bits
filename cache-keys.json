@@ -2,13 +2,13 @@
     "entries": [
         {
             "file": "app/Filament/Resources/Security/CheaterResource.php",
-            "line": 139,
+            "line": 157,
             "op": "invalidate",
             "family": "staff_cheater_count"
         },
         {
             "file": "app/Filament/Resources/Security/CheaterResource.php",
-            "line": 140,
+            "line": 158,
             "op": "invalidate",
             "family": "staff_new_cheater_count"
         },

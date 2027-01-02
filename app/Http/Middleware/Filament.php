@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Cast;
 use App\Support\Url;
 use Filament\Facades\Filament as FilamentFacade;
 use Filament\Http\Middleware\Authenticate;
@@ -65,8 +66,8 @@ class Filament extends Authenticate
         }
 
         foreach ($components as $component) {
-            $snapshot = json_decode((string) (is_array($component) ? ($component['snapshot'] ?? '') : ''), true);
-            $path = is_array($snapshot) ? ($snapshot['memo']['path'] ?? null) : null;
+            $snapshot = json_decode(Cast::toStr(is_array($component) ? ($component['snapshot'] ?? '') : ''), true);
+            $path = is_array($snapshot) && is_array($snapshot['memo'] ?? null) ? ($snapshot['memo']['path'] ?? null) : null;
 
             if (! is_string($path) || ($path = trim($path, '/')) === '') {
                 return false;

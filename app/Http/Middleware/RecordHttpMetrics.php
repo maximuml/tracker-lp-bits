@@ -33,6 +33,7 @@ final class RecordHttpMetrics
     {
         $startTime = hrtime(true);
 
+        /** @var Response $response */
         $response = $next($request);
 
         // Skip metrics endpoint itself to avoid self-counting
@@ -46,6 +47,7 @@ final class RecordHttpMetrics
         RedisGuard::attempt(static function () use ($status, $elapsed) {
             // One multi/exec round trip instead of ~15 sequential
             // commands — this middleware runs on every HTTP request.
+            /** @var \Redis $client */
             $client = Redis::connection()->client();
             $client->multi();
             $client->incr("metrics:http_requests:{$status}");

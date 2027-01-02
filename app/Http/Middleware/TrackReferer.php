@@ -51,6 +51,7 @@ class TrackReferer
 
     public function handle(Request $request, Closure $next): Response
     {
+        /** @var Response $response */
         $response = $next($request);
 
         if (! $request->isMethod('GET')) {

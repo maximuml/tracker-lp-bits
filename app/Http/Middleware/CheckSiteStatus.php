@@ -24,6 +24,9 @@ class CheckSiteStatus
             throw new NexusException(Locale::trans('misc.site_down_for_maintenance', [], null));
         }
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }

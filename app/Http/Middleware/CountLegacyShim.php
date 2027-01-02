@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Support\RedisGuard;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Redis\Connections\Connection;
 use Illuminate\Support\Facades\Redis;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -29,6 +30,7 @@ final class CountLegacyShim
 
     public function handle(Request $request, Closure $next): Response
     {
+        /** @var Response $response */
         $response = $next($request);
 
         $status = $response->getStatusCode();
@@ -36,6 +38,7 @@ final class CountLegacyShim
 
         if (in_array($status, self::COUNTED_STATUSES, true) && is_string($uri) && $uri !== '') {
             RedisGuard::attempt(static function () use ($uri, $status) {
+                /** @var Connection $redis */
                 $redis = Redis::connection();
                 $redis->incr("metrics:legacy_shim:{$uri}:{$status}");
                 $redis->sadd('metrics:legacy_shim_keys', "{$uri}:{$status}");

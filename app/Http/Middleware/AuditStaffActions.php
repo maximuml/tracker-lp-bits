@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\UserClass;
 use App\Models\User;
+use App\Support\Cast;
 use App\Support\Environment;
 use App\Support\Log;
 use Closure;
@@ -102,6 +103,7 @@ final class AuditStaffActions
      */
     public function handle(Request $request, Closure $next): Response
     {
+        /** @var Response $response */
         $response = $next($request);
 
         if ($request->isMethod('GET') || $request->isMethod('HEAD') || $request->isMethod('OPTIONS')) {
@@ -118,7 +120,7 @@ final class AuditStaffActions
         }
 
         $path = ltrim((string) $request->path(), '/');
-        if (! self::isAuditablePath($path, (string) $request->input('action'))) {
+        if (! self::isAuditablePath($path, Cast::toStr($request->input('action')))) {
             return $response;
         }
 

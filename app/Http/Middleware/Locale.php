@@ -38,6 +38,7 @@ class Locale
         Carbon::setLocale($locale);
 
         /** @var Response $response */
+        /** @var \Symfony\Component\HttpFoundation\Response $response */
         $response = $next($request);
         if ($response instanceof Response || $response instanceof JsonResponse) {
             $response->header('X-Request-Id', $this->requestContext->getRequestId())->header('X-Nexusphp-Version', VERSION_NUMBER);

@@ -26,6 +26,9 @@ final class RefreshActorContext
         $this->container->forgetInstance(ActorContext::class);
         $request->route()?->flushController();
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }

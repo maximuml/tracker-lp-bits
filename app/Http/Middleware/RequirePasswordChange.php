@@ -64,6 +64,9 @@ final class RequirePasswordChange
             return redirect('/usercp?action=security');
         }
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }

@@ -6,6 +6,7 @@ namespace App\Listeners;
 
 use App\Repositories\TorrentDetailRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Logger;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
@@ -30,12 +31,12 @@ class ClearTorrentCache implements ShouldQueue
     {
         $torrentId = 0;
         if (property_exists($event, 'model') && $event->model instanceof Model) {
-            $torrentId = (int) $event->model->getKey();
+            $torrentId = Cast::toInt($event->model->getKey());
         }
         if ($torrentId > 0) {
             $infoHash = (string) $this->torrentDetailRepository->valueInfoHash($torrentId);
             Cache::clearTorrent($infoHash);
-            Logger::writeWithContext((string) ("success clear torrent: {$torrentId} cache with info_hash: ".rawurlencode($infoHash)), (string) 'info', (bool) false);
+            Logger::writeWithContext(Cast::toStr("success clear torrent: {$torrentId} cache with info_hash: ".rawurlencode($infoHash)), (string) 'info', (bool) false);
         } else {
             Logger::writeWithContext((string) 'no torrent id', (string) 'error', (bool) false);
         }

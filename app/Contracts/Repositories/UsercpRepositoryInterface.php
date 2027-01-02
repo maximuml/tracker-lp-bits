@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 interface UsercpRepositoryInterface
 {
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{id: int, name: string, abilitiesText: string, created_at: string}>
      */
     public function getUserTokens(User $user): array;
 

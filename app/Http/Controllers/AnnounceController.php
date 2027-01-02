@@ -23,6 +23,7 @@ class AnnounceController extends Controller
     public function announce(Request $request): Response
     {
         try {
+            /** @var array<string, mixed> $validated */
             $validated = $request->validate(AnnounceRequest::announceRules());
 
             $validEvents = ['started', 'completed', 'stopped', 'paused'];

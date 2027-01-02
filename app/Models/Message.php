@@ -37,7 +37,7 @@ class Message extends NexusModel
         'saved' => 'boolean',
     ];
 
-    /** @return  BelongsTo<User, $this> */
+    /** @return  BelongsTo<User, $this, User> */
     public function send_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender')->withDefault(['id' => 0, 'username' => 'System']);

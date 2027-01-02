@@ -34,7 +34,7 @@ class StaffMessage extends NexusModel
         'added' => 'datetime',
     ];
 
-    /** @return  BelongsTo<User, $this> */
+    /** @return  BelongsTo<User, $this, User> */
     public function send_user()
     {
         return $this->belongsTo(User::class, 'sender')->withDefault(['id' => 0, 'username' => 'System']);

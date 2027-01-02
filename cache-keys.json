@@ -1160,31 +1160,31 @@
         },
         {
             "file": "app/ViewModels/Chrome/ChromeAlerts.php",
-            "line": 115,
+            "line": 118,
             "op": "write",
             "family": "user_{\u2026}_unread_news_count"
         },
         {
             "file": "app/ViewModels/Chrome/ChromeAlerts.php",
-            "line": 145,
+            "line": 148,
             "op": "write",
             "family": "TORRENT_APPROVAL_NONE"
         },
         {
             "file": "app/ViewModels/Chrome/ChromeAlerts.php",
-            "line": 161,
+            "line": 164,
             "op": "write",
             "family": "COMPLAINTS_COUNT_CACHE"
         },
         {
             "file": "app/ViewModels/Chrome/ChromeAlerts.php",
-            "line": 174,
+            "line": 177,
             "op": "write",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/ViewModels/Chrome/ChromeAlerts.php",
-            "line": 187,
+            "line": 190,
             "op": "write",
             "family": "staff_new_cheater_count"
         },

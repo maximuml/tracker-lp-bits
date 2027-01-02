@@ -3901,24 +3901,6 @@ parameters:
 			path: tests/Integration/Repositories/DashboardRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 5
-			path: tests/Integration/Repositories/FriendsRepositoryTest.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: tests/Integration/Repositories/FriendsRepositoryTest.php
-
-		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Integration/Repositories/FriendsRepositoryTest.php
-
-		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 3
@@ -4999,36 +4981,6 @@ parameters:
 			path: tests/Integration/Repositories/UserListingRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset ''country'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''country_flagpic'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''country_name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
-			message: '#^Cannot access offset ''name'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
 			message: '#^Cannot access offset ''pdl'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -5041,32 +4993,14 @@ parameters:
 			path: tests/Integration/Repositories/UserListingRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset ''username'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
 			message: '#^Cannot access offset int on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 5
 			path: tests/Integration/Repositories/UserListingRepositoryTest.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
-			path: tests/Integration/Repositories/UserListingRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Tests\\Integration\\Repositories\\UserListingRepositoryTest\:\:fetchUsername\(\) expects int, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: tests/Integration/Repositories/UserListingRepositoryTest.php
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Config;
 
 use App\Enums\UserClass as UserClassEnum;
+use App\Support\Cast;
 
 final class AccountConfig extends Config
 {
@@ -42,14 +43,14 @@ final class AccountConfig extends Config
     {
         $value = $this->data['neverdelete'] ?? $default ?? UserClassEnum::VIP->value;
 
-        return (int) $value;
+        return Cast::toInt($value);
     }
 
     public function neverdeletepacked(?int $default = null): int
     {
         $value = $this->data['neverdeletepacked'] ?? $default ?? UserClassEnum::VIP->value;
 
-        return (int) $value;
+        return Cast::toInt($value);
     }
 
     public function psdlfive(int $default = 0): int
@@ -116,7 +117,7 @@ final class AccountConfig extends Config
         $key = "{$class}_alias";
         $value = $this->data[$key] ?? null;
 
-        return $value !== null ? (string) $value : null;
+        return $value !== null ? Cast::toStr($value) : null;
     }
 
     public function classMinSeedPoints(int|string $class): ?int
@@ -124,7 +125,7 @@ final class AccountConfig extends Config
         $key = "{$class}_min_seed_points";
         $value = $this->data[$key] ?? null;
 
-        return $value !== null ? (int) $value : null;
+        return $value !== null ? Cast::toInt($value) : null;
     }
 
     /**

@@ -303,7 +303,7 @@ class SearchBox extends NexusModel
         return $results;
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return list<int> */
     public static function listAuthorizedSectionId(): array
     {
         return [self::getBrowseMode()];

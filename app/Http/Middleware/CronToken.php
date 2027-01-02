@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Cast;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,19 +25,25 @@ final class CronToken
     public function handle(Request $request, Closure $next): Response
     {
         if ($this->isLoopback($request)) {
-            return $next($request);
+            /** @var Response $response */
+            $response = $next($request);
+
+            return $response;
         }
 
-        $expectedToken = (string) config('app.cron_token', '');
+        $expectedToken = Cast::toStr(config('app.cron_token', ''));
 
         if ($expectedToken !== '') {
-            $providedToken = (string) $request->header('X-Cron-Token', '');
+            $providedToken = Cast::toStr($request->header('X-Cron-Token', ''));
             if ($providedToken === '') {
-                $providedToken = (string) $request->query('token', '');
+                $providedToken = Cast::toStr($request->query('token', ''));
             }
 
             if ($providedToken !== '' && hash_equals($expectedToken, $providedToken)) {
-                return $next($request);
+                /** @var Response $response */
+                $response = $next($request);
+
+                return $response;
             }
         }
 
@@ -49,7 +56,7 @@ final class CronToken
         // which may be influenced by X-Forwarded-For from a trusted
         // proxy. The cron endpoint must only be accessible from the
         // actual loopback interface (local scheduler) without a token.
-        $ip = (string) ($request->server->get('REMOTE_ADDR') ?? '');
+        $ip = Cast::toStr($request->server->get('REMOTE_ADDR') ?? '');
 
         return $ip === '127.0.0.1' || $ip === '::1';
     }

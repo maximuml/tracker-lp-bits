@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Cast;
 use App\Support\RedisGuard;
 use Closure;
 use Illuminate\Http\Request;
@@ -24,8 +25,12 @@ class ThrottleRequests extends BaseThrottleRequests
 
     public function handle($request, Closure $next, $maxAttempts = 60, $decayMinutes = 1, $prefix = '')
     {
+        /** @var Request $request */
         if (config('nexus.rate_limiting') === false) {
-            return $next($request);
+            /** @var Response $response */
+            $response = $next($request);
+
+            return $response;
         }
 
         // Redis down: the RateLimiter store is bound at boot to whatever
@@ -41,7 +46,7 @@ class ThrottleRequests extends BaseThrottleRequests
         // limiters (throttle:name → 3 args) from inline ones
         // (throttle:60,1 → 4 args) via func_num_args().
         try {
-            return parent::handle(...func_get_args());
+            return parent::handle(...func_get_args()); // @phpstan-ignore argument.type (spread func_get_args передаёт mixed; точные аргументы проверяет родитель)
         } catch (\Throwable $e) {
             if (! RedisGuard::isConnectivityFailure($e)) {
                 throw $e;
@@ -56,12 +61,15 @@ class ThrottleRequests extends BaseThrottleRequests
     {
         $store = Cache::store('file');
         $key = 'throttle_fallback:'.sha1((string) $request->ip().'|'.$request->path());
-        $attempts = (int) $store->get($key, 0);
+        $attempts = Cast::toInt($store->get($key, 0));
         if ($attempts >= self::FALLBACK_MAX_ATTEMPTS) {
             return response('Too Many Requests', Response::HTTP_TOO_MANY_REQUESTS);
         }
         $store->put($key, $attempts + 1, self::FALLBACK_DECAY_SECONDS);
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }

@@ -33,6 +33,9 @@ final class PasskeyV2Enabled
             abort(404);
         }
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }

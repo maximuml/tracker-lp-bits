@@ -24,6 +24,7 @@ class TrustProxies extends Middleware
      */
     protected function proxies()
     {
+        /** @var array<int, string>|string|null $proxies */
         $proxies = config('nexus.trusted_proxies', '');
 
         // An empty or whitespace-only value means "trust no proxy".

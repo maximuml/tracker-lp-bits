@@ -37,6 +37,9 @@ final class RejectGetMutations
             ]);
         }
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }

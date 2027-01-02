@@ -11,6 +11,7 @@ use App\Http\NexusUrlRewriter;
 use App\Support\AssetAppender;
 use App\Support\Bootstrap;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config;
 use App\Support\CurrentUser;
 use App\Support\Locale;
@@ -54,7 +55,7 @@ final class NexusRequestMiddleware
         // per request so the flag stays correct.
         $runtime = $this->app->make(RuntimeContext::class);
         $runtime->markLegacy();
-        $requestUri = (string) $request->server->get('REQUEST_URI', '');
+        $requestUri = Cast::toStr($request->server->get('REQUEST_URI', ''));
         if (preg_match('#^/(?:announce|scrape)(?:\.php)?(?:/|$|\?)#', $requestUri) === 1) {
             $runtime->markTracker();
         }
@@ -84,7 +85,10 @@ final class NexusRequestMiddleware
             $this->pageLayoutRepository->prepareAccess($this->app->make(ActorContext::class));
         }
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 
     /**
@@ -113,7 +117,7 @@ final class NexusRequestMiddleware
             Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         }
 
-        ini_set('date.timezone', Config::get('nexus.timezone', null));
+        ini_set('date.timezone', Cast::toStr(Config::get('nexus.timezone', null)));
 
         $script = RequestContext::instance()->getScript();
         if (! in_array($script, ['announce', 'scrape'], true)) {
@@ -152,7 +156,7 @@ final class NexusRequestMiddleware
 
     private function detectScript(Request $request): string
     {
-        $scriptName = (string) $request->server->get('SCRIPT_NAME', '');
+        $scriptName = Cast::toStr($request->server->get('SCRIPT_NAME', ''));
         $script = preg_replace('/\.php$/', '', basename($scriptName)) ?? '';
         $script = preg_replace('/[^a-zA-Z0-9_-]/', '', $script) ?? '';
         if ($script === 'index' || $script === '') {

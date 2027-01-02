@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Cast;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -35,7 +36,7 @@ final class MetricsAccess
 
     public function handle(Request $request, Closure $next): Response
     {
-        $token = (string) config('metrics.token', '');
+        $token = Cast::toStr(config('metrics.token', ''));
 
         if (App::isProduction()) {
             if ($token === '') {
@@ -45,18 +46,27 @@ final class MetricsAccess
             }
 
             if ($this->bearerMatches($request, $token)) {
-                return $next($request);
+                /** @var Response $response */
+                $response = $next($request);
+
+                return $response;
             }
 
             return $this->deny('Metrics access denied: invalid or missing bearer token');
         }
 
         if ($token !== '' && $this->bearerMatches($request, $token)) {
-            return $next($request);
+            /** @var Response $response */
+            $response = $next($request);
+
+            return $response;
         }
 
         if ($this->isPrivateNetwork($request)) {
-            return $next($request);
+            /** @var Response $response */
+            $response = $next($request);
+
+            return $response;
         }
 
         return $this->deny($token === ''

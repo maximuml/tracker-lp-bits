@@ -8,6 +8,7 @@ use App\Support\RedisGuard;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Degrades request-scoped drivers when Redis is unreachable.
@@ -44,7 +45,10 @@ final class RedisDegradedMode
         }
 
         try {
-            return $next($request);
+            /** @var Response $response */
+            $response = $next($request);
+
+            return $response;
         } finally {
             // Restore so the degraded drivers do not leak into subsequent
             // requests in a long-lived process.

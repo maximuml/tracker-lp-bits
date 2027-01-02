@@ -23,6 +23,7 @@ final class SecurityHeaders
         View::share('cspNonce', $nonce);
         Vite::useCspNonce($nonce);
 
+        /** @var Response $response */
         $response = $next($request);
 
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');

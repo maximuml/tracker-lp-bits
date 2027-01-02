@@ -20,6 +20,7 @@ final class ResponseTimeHeader
     {
         $start = hrtime(true);
 
+        /** @var Response $response */
         $response = $next($request);
 
         $elapsedNs = hrtime(true) - $start;

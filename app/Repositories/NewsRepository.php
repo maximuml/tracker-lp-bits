@@ -17,11 +17,12 @@ class NewsRepository extends BaseRepository
 
     /**
      * @param  array<int|string, mixed>  $params
-     * @return mixed
+     * @return News
      */
     public function store(array $params)
     {
         /** @var array<string, mixed> $params */
+        /** @var News $model */
         $model = News::query()->create($params);
 
         return $model;

@@ -10,6 +10,7 @@ use App\Models\Attendance;
 use App\Repositories\AttendanceRepository;
 use App\Support\AssetAppender;
 use App\Support\Captcha;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\PageResponses;
 use App\ViewModels\AttendancePageViewModel;
@@ -88,7 +89,7 @@ class AttendanceController extends BasePageController
         AssetAppender::css('vendor/fullcalendar-5.10.2/main.min.css', 'header', true);
         AssetAppender::js('vendor/fullcalendar-5.10.2/main.min.js', 'footer', true);
         if (($data['localeJs'] ?? null) !== null) {
-            AssetAppender::js("vendor/fullcalendar-5.10.2/locales/{$data['localeJs']}.js", 'footer', true);
+            AssetAppender::js('vendor/fullcalendar-5.10.2/locales/'.Cast::toStr($data['localeJs'] ?? null).'.js', 'footer', true);
         }
 
         if ($data['hasAttendedToday']) {
@@ -99,8 +100,8 @@ class AttendanceController extends BasePageController
                 'cards' => $this->actor->value('attendance_card', 0),
             ]);
             $data['headerRight'] = view('components.attendance.header-right', [
-                'myRanking' => (int) $data['myRanking'],
-                'todayCounts' => (int) $data['todayCounts'],
+                'myRanking' => Cast::toInt($data['myRanking'] ?? null),
+                'todayCounts' => Cast::toInt($data['todayCounts'] ?? null),
             ]);
         } else {
             if ($captchaEnabled && $data['iv'] === 'yes') {
@@ -120,7 +121,7 @@ class AttendanceController extends BasePageController
     {
         $eventsExpr = Js::from($data['events'] ?? []);
         $validRangeExpr = Js::from($data['validRange'] ?? []);
-        $localeExpr = Js::from((string) ($data['localeJs'] ?? ''));
+        $localeExpr = Js::from(Cast::toStr($data['localeJs'] ?? null));
         $confirmExpr = Js::from((string) (__('attendance.retroactive_confirm_tip')));
 
         return <<<EOP

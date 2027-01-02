@@ -68,6 +68,7 @@ class TorrentUploadController extends Controller
         $has_allowed_offer = 0;
         $offerRows = [];
         if ($enableoffer === 'yes') {
+            /** @var array<int, array<string, mixed>> $offerRows */
             $offerRows = $this->offerRepository->listAllowedForUser(ActorContext::current()->id)
                 ->toArray();
             $has_allowed_offer = count($offerRows);

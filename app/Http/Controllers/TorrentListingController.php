@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Repositories\TorrentSearchRepository;
 use App\Support\Cache;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\CurrentUser;
 use App\Support\Html\SafeHtml;
 use App\Support\RequestContext;
@@ -53,22 +54,32 @@ class TorrentListingController extends Controller
             Cache::clearUser($user->id, (string) $user->passkey);
         }
 
-        $data = $this->torrentSearchRepository->getListingData($request->query->all(), $this->requestContext->getScript());
+        /** @var array<string, mixed> $listingQuery */
+        $listingQuery = $request->query->all();
+        $data = $this->torrentSearchRepository->getListingData($listingQuery, $this->requestContext->getScript());
         foreach (['pagertop', 'pagerbottom'] as $pagerKey) {
-            $data[$pagerKey] = ($data[$pagerKey] ?? null) instanceof SafeHtml ? $data[$pagerKey] : SafeHtml::fromPlainText((string) ($data[$pagerKey] ?? ''));
+            $data[$pagerKey] = ($data[$pagerKey] ?? null) instanceof SafeHtml ? $data[$pagerKey] : SafeHtml::fromPlainText(Cast::toStr($data[$pagerKey] ?? null));
         }
         $data['bookmarkedUsername'] = UserDisplay::username(ActorContext::current()->id);
+        /** @var array<int, array<string, mixed>> $listingRows */
+        $listingRows = (array) ($data['rows'] ?? []);
         $data['listVm'] = $this->torrentListFactory->create(
-            $data['rows'] ?? [],
-            (int) ($data['sectiontype'] ?? 0),
+            $listingRows,
+            Cast::toInt($data['sectiontype'] ?? null),
             $viewMode,
         );
+        /** @var array<string, mixed> $curuserData */
+        $curuserData = (array) ($data['CURUSER'] ?? []);
+        /** @var array<string, mixed> $panelQuery */
+        $panelQuery = $request->query->all();
+        /** @var list<string> $hotSearches */
+        $hotSearches = (array) ($data['hotSearches'] ?? []);
         $data['panelVm'] = $this->searchPanelFactory->create(
-            (int) ($data['sectiontype'] ?? 0),
+            Cast::toInt($data['sectiontype'] ?? null),
             (string) ($request->getQueryString() ?? ''),
-            isset($data['CURUSER']['notifs']) ? (string) $data['CURUSER']['notifs'] : null,
-            $data['hotSearches'] ?? [],
-            $request->query->all(),
+            isset($curuserData['notifs']) ? Cast::toStr($curuserData['notifs']) : null,
+            $hotSearches,
+            $panelQuery,
             (bool) ($data['showApprovalStatusFilter'] ?? false),
         );
 

@@ -17,6 +17,7 @@ use App\Repositories\UserListingRepository;
 use App\Services\MagicRewardService;
 use App\Support\Api;
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Locale;
@@ -47,7 +48,7 @@ class BonusHistoryController extends BasePageController
     public function bonusLog(Request $request): View|RedirectResponse|Response
     {
         $actor = $this->actor->toLegacyArray();
-        $uid = (int) ($request->input('uid') ?? $this->actor->id);
+        $uid = Cast::toInt($request->input('uid') ?? $this->actor->id);
 
         if (! Validators::isId($uid)) {
             return $this->abortResponse('Error', 'Invalid uid.');
@@ -69,13 +70,13 @@ class BonusHistoryController extends BasePageController
         }
 
         $defaultCategory = BonusLogs::CATEGORY_COMMON;
-        $category = $request->input('category') ?? $defaultCategory;
+        $category = Cast::toStr($request->input('category') ?? $defaultCategory);
         $categoryOptions = BonusLogs::listCategoryOptions();
         if (! isset($categoryOptions[$category])) {
             return $this->abortResponse('Error', "Invalid category: {$category}");
         }
 
-        $businessType = (int) ($request->input('business_type') ?? 0);
+        $businessType = Cast::toInt($request->input('business_type') ?? 0);
         $businessTypeOptions = BonusLogs::listBusinessTypeOptions();
         if ($businessType && ! isset($businessTypeOptions[$businessType])) {
             return $this->abortResponse('Error', "Invalid business_type: {$businessType}");
@@ -156,7 +157,7 @@ JS;
                 'pagerbottom' => $pagerbottom,
                 'pager' => $pager,
                 'rows' => $rows,
-                'requestUri' => (string) $request->server->get('REQUEST_URI', ''),
+                'requestUri' => Cast::toStr($request->server->get('REQUEST_URI', '')),
                 'columnBusinessTypeLabel' => Locale::trans('bonus-log.fields.business_type', [], null),
                 'columnOldTotalLabel' => Locale::trans('bonus-log.fields.old_total_value', [], null),
                 'columnValueLabel' => Locale::trans('bonus-log.fields.value', [], null),
@@ -174,15 +175,15 @@ JS;
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
-        $year = (int) ($request->query('year') ?? 0);
+        $year = Cast::toInt($request->query('year') ?? 0);
         if (! $year || $year < 2000) {
             $year = (int) date('Y');
         }
-        $month = (int) ($request->query('month') ?? 0);
+        $month = Cast::toInt($request->query('month') ?? 0);
         if (! $month || $month <= 0 || $month > 12) {
             $month = (int) date('m');
         }
-        $order = (string) ($request->query('order') ?? '');
+        $order = Cast::toStr($request->query('order') ?? '');
         if (! in_array($order, ['username', 'torrent_size', 'torrent_count'])) {
             $order = 'username';
         }
@@ -210,11 +211,11 @@ JS;
 
         $hasUpUserIds = [];
         foreach ($uploaders as $uploader) {
-            $hasUpUserIds[] = (int) ((array) $uploader)['userid'];
+            $hasUpUserIds[] = Cast::toInt(((array) $uploader)['userid'] ?? null);
         }
         $nonUploaderQuery = $this->userListingRepository->listAboveClassExcluding($uploaderClass, $hasUpUserIds);
 
-        $allUserIds = array_merge($hasUpUserIds, $nonUploaderQuery->pluck('userid')->map(fn ($id) => (int) $id)->all());
+        $allUserIds = array_merge($hasUpUserIds, $nonUploaderQuery->pluck('userid')->map(fn ($id) => Cast::toInt($id))->values()->all());
         UserDisplay::preload($allUserIds);
         $lastTorrents = $allUserIds === []
             ? collect()
@@ -222,29 +223,31 @@ JS;
 
         $rows = [];
         foreach ($uploaders as $uploader) {
+            /** @var array{userid: int|string, username: string, torrent_size: int|float|string, torrent_count: int|string} $row */
             $row = (array) $uploader;
             $last = (array) ($lastTorrents->get((int) $row['userid']) ?? []);
             $rows[] = [
-                'userid' => (int) $row['userid'],
+                'userid' => Cast::toInt($row['userid']),
                 'username' => $row['username'],
-                'torrent_size' => (float) ($row['torrent_size'] ?? 0),
-                'torrent_count' => (int) ($row['torrent_count'] ?? 0),
+                'torrent_size' => Cast::toFloat($row['torrent_size'] ?? null),
+                'torrent_count' => Cast::toInt($row['torrent_count'] ?? null),
                 'last_added' => $last['added'] ?? '',
-                'last_id' => (int) ($last['id'] ?? 0),
+                'last_id' => Cast::toInt($last['id'] ?? null),
                 'last_name' => $last['name'] ?? '',
             ];
         }
 
         foreach ($nonUploaderQuery as $nonUploader) {
+            /** @var array{userid: int|string, username: string} $row */
             $row = (array) $nonUploader->getAttributes();
             $last = (array) ($lastTorrents->get((int) $row['userid']) ?? []);
             $rows[] = [
-                'userid' => (int) $row['userid'],
+                'userid' => Cast::toInt($row['userid']),
                 'username' => $row['username'],
                 'torrent_size' => 0,
                 'torrent_count' => 0,
                 'last_added' => $last['added'] ?? '',
-                'last_id' => (int) ($last['id'] ?? 0),
+                'last_id' => Cast::toInt($last['id'] ?? null),
                 'last_name' => $last['name'] ?? '',
             ];
         }
@@ -284,8 +287,8 @@ JS;
     {
         $actor = $this->actor->toLegacyArray();
         $validated = $request->validated();
-        $torrentId = (int) $validated['id'];
-        $value = (int) abs((float) $validated['value']);
+        $torrentId = Cast::toInt($validated['id']);
+        $value = (int) abs(Cast::toFloat($validated['value']));
 
         $user = Auth::guard('nexus-web')->user();
         if (! $user instanceof User) {

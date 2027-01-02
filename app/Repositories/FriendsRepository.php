@@ -9,11 +9,12 @@ use Illuminate\Support\Facades\DB;
 class FriendsRepository
 {
     /**
-     * @return array<int|string, mixed>
+     * @return list<array{id: int|string, last_access: string, class: int|string, avatar: string|null, title: string|null}>
      */
     public function getFriends(int $userId): array
     {
-        return DB::table('friends as f')
+        /** @var list<array{id: int|string, last_access: string, class: int|string, avatar: string|null, title: string|null}> $rows */
+        $rows = DB::table('friends as f')
             ->leftJoin('users as u', 'f.friendid', '=', 'u.id')
             ->where('f.userid', $userId)
             ->select('f.friendid as id', 'u.last_access', 'u.class', 'u.avatar', 'u.title')
@@ -21,20 +22,25 @@ class FriendsRepository
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @return list<array{id: int|string}>
      */
     public function getBlocks(int $userId): array
     {
-        return DB::table('blocks')
+        /** @var list<array{id: int|string}> $rows */
+        $rows = DB::table('blocks')
             ->where('userid', $userId)
             ->select('blockid as id')
             ->orderBy('id')
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     public function exists(int $userId, string $type, int $targetId): bool

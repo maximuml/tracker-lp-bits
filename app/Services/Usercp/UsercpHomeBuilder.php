@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Repositories\TokenRepository;
 use App\Support\AssetAppender;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
@@ -49,7 +50,7 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
         $commentCount = $this->usercpLookupRepository->getCommentCount($userId);
 
         // Join date (raw — the view renders it through <x-time>)
-        $added = (string) $actor->value('added', '');
+        $added = Cast::toStr($actor->value('added'));
 
         // Forum posts + percentage
         $forumPosts = 0;
@@ -58,7 +59,7 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
         if ($cache !== null) {
             $cached = $cache->get('user_'.$userId.'_post_count');
             if ($cached !== false) {
-                $forumPosts = (int) $cached;
+                $forumPosts = Cast::toInt($cached);
             }
         }
         if ($forumPosts === 0) {
@@ -77,7 +78,7 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
             if ($cache !== null) {
                 $cachedTotal = $cache->get('total_posts_count');
                 if ($cachedTotal !== false) {
-                    $postCount = (int) $cachedTotal;
+                    $postCount = Cast::toInt($cachedTotal);
                 }
             }
             if ($postCount === 0) {
@@ -95,10 +96,10 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
         $enableLocationTweak = SiteConfig::current()->tweak->enableLocation();
         $ipLocation = SafeHtml::fromPlainText('');
         if ($enableLocationTweak) {
-            [$locPub, $locMod] = Network::ipLocationWithContext((string) $actor->value('ip', ''));
-            $ipLocation = Strings::hidden(e((string) $actor->value('ip', ''))." <span title='".e($locMod, false)."'>[".e($locPub).']</span>');
+            [$locPub, $locMod] = Network::ipLocationWithContext(Cast::toStr($actor->value('ip')));
+            $ipLocation = Strings::hidden(e(Cast::toStr($actor->value('ip')))." <span title='".e($locMod, false)."'>[".e($locPub).']</span>');
         } else {
-            $ipLocation = Strings::hidden(e((string) $actor->value('ip', '')));
+            $ipLocation = Strings::hidden(e(Cast::toStr($actor->value('ip'))));
         }
 
         // Passkey login form data (if passkey login enabled and deadline in
@@ -133,14 +134,14 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
 
         return new UsercpHomeSection(
             joinDate: ($added === '0000-00-00 00:00:00' || $added === '') ? null : $added,
-            email: (string) $actor->value('email', ''),
+            email: Cast::toStr($actor->value('email')),
             ipLocation: $ipLocation,
             showAvatar: ! empty($actor->value('avatar')),
-            avatarUrl: Url::rootRelative((string) $actor->value('avatar', '')),
+            avatarUrl: Url::rootRelative(Cast::toStr($actor->value('avatar'))),
             passkey: Strings::hidden(e($actor->passkey ?? '')),
             passkeyLogin: $passkeyLogin,
-            invites: (int) $actor->value('invites', 0),
-            seedbonus: (string) $actor->value('seedbonus', '0'),
+            invites: Cast::toInt($actor->value('invites')),
+            seedbonus: Cast::toStr($actor->value('seedbonus', '0')),
             commentCount: $commentCount,
             forumPosts: $forumPosts > 0
                 ? new UsercpPostStats(posts: $forumPosts, dayPosts: $dayPosts, percentages: $percentages)
@@ -174,7 +175,7 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
         foreach ($readTopicIds as $topicId) {
             $cached = $cachedCounts['topic_'.$topicId.'_post_count'] ?? false;
             if ($cached !== false) {
-                $postCounts[$topicId] = (int) $cached;
+                $postCounts[$topicId] = Cast::toInt($cached);
             } else {
                 $uncachedTopicIds[] = $topicId;
             }
@@ -211,7 +212,7 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
         }
         UserDisplay::preload(array_merge(
             array_map(fn ($t) => (int) (((array) $t)['userid'] ?? 0), $topicRows),
-            array_values(array_map(static fn ($row) => (int) ($row['userid'] ?? 0), array_filter($lastPostRows, 'is_array')))
+            array_values(array_map(static fn ($row) => Cast::toInt($row['userid'] ?? null), array_filter($lastPostRows, 'is_array')))
         ));
         $items = [];
         foreach ($topicRows as $topicArr) {
@@ -224,7 +225,7 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
             if (! is_array($arr)) {
                 $arr = [];
             }
-            $userid = (int) ($arr['userid'] ?? 0);
+            $userid = Cast::toInt($arr['userid'] ?? null);
 
             $items[] = new ReadTopicItem(
                 id: $topicId,
@@ -232,7 +233,7 @@ final class UsercpHomeBuilder implements UsercpHomeBuilderInterface
                 views: number_format($topicViews),
                 replies: max(0, $posts - 1),
                 author: UserDisplay::username((int) $topicArr['userid']),
-                lastPostAdded: ($added = (string) ($arr['added'] ?? '')) !== '' ? $added : null,
+                lastPostAdded: ($added = Cast::toStr($arr['added'] ?? null)) !== '' ? $added : null,
                 lastPostUsername: UserDisplay::username($userid),
             );
         }

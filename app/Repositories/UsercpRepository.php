@@ -26,7 +26,7 @@ final class UsercpRepository extends BaseRepository implements UsercpRepositoryI
     ) {}
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{id: int, name: string, abilitiesText: string, created_at: string}>
      */
     public function getUserTokens(User $user): array
     {
@@ -48,9 +48,9 @@ final class UsercpRepository extends BaseRepository implements UsercpRepositoryI
 
             $tokens[] = [
                 'id' => $token->id,
-                'name' => $token->name,
+                'name' => is_string($token->name) ? $token->name : '',
                 'abilitiesText' => $abilitiesText,
-                'created_at' => $token->created_at,
+                'created_at' => (string) ($token->created_at ?? ''),
             ];
         }
 

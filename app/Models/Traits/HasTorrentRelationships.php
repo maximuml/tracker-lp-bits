@@ -40,7 +40,7 @@ trait HasTorrentRelationships
         return $this->hasMany(Bookmark::class, 'torrentid');
     }
 
-    /** @return BelongsTo<User, $this> */
+    /** @return BelongsTo<User, $this, User|null> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner')->withDefault(User::getDefaultUserAttributes());

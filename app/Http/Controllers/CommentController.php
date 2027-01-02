@@ -11,6 +11,7 @@ use App\Models\Torrent;
 use App\Models\User;
 use App\Repositories\CommentRepository;
 use App\Services\CommentService;
+use App\Support\Cast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -18,8 +19,7 @@ use Illuminate\Validation\Rule;
 
 class CommentController extends Controller
 {
-    /** @var mixed */
-    private $repository;
+    private CommentRepository $repository;
 
     public function __construct(CommentRepository $repository, private readonly CommentService $commentService)
     {
@@ -40,20 +40,24 @@ class CommentController extends Controller
         // Audit5 N13: torrent comments follow the torrent view policy.
         // getList keys on parent_id, not torrent_id — authorize the actual parent.
         if ($request->type === 'torrent' || (! $request->filled('type') && $request->filled('parent_id'))) {
-            $parentId = (int) $request->input('parent_id', $request->input('torrent_id', 0));
+            $parentId = Cast::toInt($request->input('parent_id', $request->input('torrent_id', 0)));
             if ($parentId > 0) {
                 $torrent = Torrent::findOrFail($parentId);
                 Gate::forUser($request->user())->authorize('view', $torrent);
             }
         }
-        $comments = $this->repository->getList($request, Auth::user());
+        $authUser = Auth::user();
+        if (! $authUser instanceof User) {
+            throw new \RuntimeException('unauthenticated');
+        }
+        $comments = $this->repository->getList($request, $authUser);
         $resource = CommentResource::collection($comments);
 
         return $this->success($resource);
     }
 
     /**
-     * @return mixed
+     * @return array<string, mixed>
      */
     private function prepareData(Request $request)
     {
@@ -93,8 +97,8 @@ class CommentController extends Controller
             throw new \RuntimeException('unauthenticated');
         }
         $data = $this->prepareData($request);
-        $type = (string) $data['type'];
-        $id = $this->commentService->post($user, $type, (int) $data[$type], (string) $data['text'], (bool) $data['anonymous']);
+        $type = Cast::toStr($data['type'] ?? null);
+        $id = $this->commentService->post($user, $type, Cast::toInt($data[$type] ?? null), Cast::toStr($data['text'] ?? null), (bool) $data['anonymous']);
         $resource = new CommentResource(Comment::query()->findOrFail($id));
 
         return $this->success($resource);

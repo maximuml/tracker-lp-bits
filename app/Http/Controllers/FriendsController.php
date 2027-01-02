@@ -12,6 +12,7 @@ use App\Http\Requests\FriendAddRequest;
 use App\Http\Requests\FriendDeleteRequest;
 use App\Repositories\FriendsRepository;
 use App\Support\Avatar;
+use App\Support\Cast;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
 use App\Support\RequestValues;
@@ -34,12 +35,12 @@ class FriendsController extends BasePageController
     public function friends(Request $request): Response|RedirectResponse|View
     {
         $currentUser = (array) ($this->actor->toLegacyArray());
-        $userid = (int) ($request->input('id') ?? $this->actor->id);
+        $userid = Cast::toInt($request->input('id') ?? $this->actor->id);
         if ($userid <= 0 || ! Validators::isId($userid)) {
             return $this->abortResponse(__('friends.std_error'), (__('friends.std_invalid_id')).$userid.'.');
         }
 
-        $action = (string) ($request->input('action') ?? '');
+        $action = Cast::toStr($request->input('action') ?? '');
 
         if ($action === 'add') {
             if (! $request->isMethod('post')) {
@@ -77,7 +78,7 @@ class FriendsController extends BasePageController
             [$userid],
         );
 
-        $validUserIds = array_filter(array_unique(array_map('intval', $userIds)), fn ($uid) => $uid > 0);
+        $validUserIds = array_filter(array_unique(array_map(static fn ($v): int => Cast::toInt($v), $userIds)), fn ($uid) => $uid > 0);
         UserDisplay::preload(array_values($validUserIds));
         $userDisplayMap = [];
         foreach ($validUserIds as $uid) {
@@ -123,7 +124,7 @@ class FriendsController extends BasePageController
                 'blocks' => $blocks,
                 'titleUsername' => $userDisplayMap[$userid] ?? UserDisplay::username($userid),
                 'title' => (__('friends.head_personal_lists_for'))
-                    .(string) ($titleRow['username'] ?? $currentUser['username'] ?? ''),
+                    .Cast::toStr($titleRow['username'] ?? $currentUser['username'] ?? null),
                 'canViewUserList' => Permission::can(PermissionEnum::VIEW_USER_LIST),
             ])]);
     }
@@ -135,7 +136,7 @@ class FriendsController extends BasePageController
         $qs = $request->getQueryString();
         $suffix = $qs !== null && $qs !== '' ? '?'.$qs : '';
 
-        return match ((string) ($request->input('action') ?? '')) {
+        return match (Cast::toStr($request->input('action') ?? '')) {
             'add' => redirect()->to('/web/friends/add'.$suffix, 308),
             'delete' => redirect()->to('/web/friends/delete'.$suffix, 308),
             default => $this->friends($request),
@@ -166,7 +167,7 @@ class FriendsController extends BasePageController
     {
         $currentUser = (array) ($this->actor->toLegacyArray());
 
-        return (int) ($request->input('id') ?? $this->actor->id);
+        return Cast::toInt($request->input('id') ?? $this->actor->id);
     }
 
     private function handleAdd(Request $request, int $userid): RedirectResponse|Response
@@ -176,12 +177,12 @@ class FriendsController extends BasePageController
         }
 
         $targetid = $request->input('targetid');
-        $type = (string) ($request->input('type') ?? '');
+        $type = Cast::toStr($request->input('type') ?? '');
 
         if (! Validators::isId($targetid)) {
-            return $this->abortResponse(__('friends.std_error'), (__('friends.std_invalid_id')).$targetid.'.');
+            return $this->abortResponse(__('friends.std_error'), (__('friends.std_invalid_id')).Cast::toStr($targetid).'.');
         }
-        $targetid = (int) $targetid;
+        $targetid = Cast::toInt($targetid);
 
         [$tableIs, $frag, $fieldIs] = $this->resolveType($type);
         if ($tableIs === '') {
@@ -205,8 +206,8 @@ class FriendsController extends BasePageController
         }
 
         $targetid = $request->input('targetid');
-        $sure = (int) ($request->input('sure', 0));
-        $type = (string) ($request->input('type') ?? '');
+        $sure = Cast::toInt($request->input('sure', 0));
+        $type = Cast::toStr($request->input('type') ?? '');
 
         [$tableIs, $frag] = $this->resolveType($type);
         if ($tableIs === '') {
@@ -218,7 +219,7 @@ class FriendsController extends BasePageController
         if (! Validators::isId($targetid)) {
             return $this->abortResponse(__('friends.std_error'), (__('friends.std_invalid_id')).$userid.'.');
         }
-        $targetid = (int) $targetid;
+        $targetid = Cast::toInt($targetid);
 
         if (! $sure) {
             $sureLinkText = (string) __('friends.std_here');

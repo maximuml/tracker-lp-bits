@@ -12,6 +12,8 @@
  * differs between web (true) and console (false) contexts and the
  * code under analysis branches on it.
  */
+require_once __DIR__.'/../../scripts/patch-larastan-relations-stub.php';
+
 if (! defined('IN_TRACKER')) {
     define('IN_TRACKER', true);
 }

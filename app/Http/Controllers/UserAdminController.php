@@ -17,6 +17,7 @@ use App\Models\Setting;
 use App\Repositories\UserListingRepository;
 use App\Services\PermissionChecker;
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
 use App\Support\Log;
@@ -58,14 +59,14 @@ class UserAdminController extends BasePageController
 
     public function users(Request $request): View|RedirectResponse|Response
     {
-        if (! $this->permissionChecker->userCan(PermissionEnum::VIEW_USER_LIST->value, false, (int) ($this->actor->toLegacyArray()['id'] ?? 0))) {
+        if (! $this->permissionChecker->userCan(PermissionEnum::VIEW_USER_LIST->value, false, Cast::toInt($this->actor->toLegacyArray()['id'] ?? null))) {
             return $this->abortResponse('Error', 'Permission denied.');
         }
 
-        $search = trim((string) ($request->query('search') ?? ''));
-        $class = (string) ($request->query('class') ?? '-');
-        $country = (int) ($request->query('country') ?? 0);
-        $letter = trim((string) ($request->query('letter') ?? ''));
+        $search = trim(Cast::toStr($request->query('search') ?? ''));
+        $class = Cast::toStr($request->query('class') ?? '-');
+        $country = Cast::toInt($request->query('country') ?? 0);
+        $letter = trim(Cast::toStr($request->query('letter') ?? ''));
 
         if (strlen($letter) > 1) {
             return $this->abortResponse('Error', 'Invalid letter.');
@@ -99,7 +100,7 @@ class UserAdminController extends BasePageController
 
         $countryOptions = [['value' => 0, 'label' => __('users.select_any_country'), 'selected' => $country === 0]];
         foreach ($this->userListingRepository->getCountries() as $ct) {
-            $countryOptions[] = ['value' => (int) $ct['id'], 'label' => (string) $ct['name'], 'selected' => $country === (int) $ct['id']];
+            $countryOptions[] = ['value' => Cast::toInt($ct['id']), 'label' => (string) $ct['name'], 'selected' => $country === Cast::toInt($ct['id'])];
         }
 
         $perPage = 50;
@@ -108,18 +109,18 @@ class UserAdminController extends BasePageController
         [$pagertop, $pagerbottom, , $offset, , , $pager] = Pagination::pager($perPage, $count, '/web/users?'.$q.($q ? '&' : ''));
         $userRows = $this->userListingRepository->listUsers($filters, (int) $offset, $perPage);
 
-        UserDisplay::preload(array_values(array_map(fn ($arr) => (int) $arr['id'], $userRows)));
+        UserDisplay::preload(array_values(array_map(fn ($arr) => Cast::toInt($arr['id']), $userRows)));
         $rows = [];
         foreach ($userRows as $arr) {
             $rows[] = [
-                'id' => (int) $arr['id'],
-                'username_html' => UserDisplay::username((int) $arr['id']),
+                'id' => Cast::toInt($arr['id']),
+                'username_html' => UserDisplay::username(Cast::toInt($arr['id'])),
                 'addedFormatted' => Time::formatHtml($arr['added'], true, false),
                 'lastAccessFormatted' => Time::formatHtml($arr['last_access'], true, false),
-                'class_name' => UserClass::name((int) $arr['class'], false, true, true),
-                'country' => (int) $arr['country'],
-                'country_flagpic' => (string) ($arr['country_flagpic'] ?? ''),
-                'country_name' => (string) ($arr['country_name'] ?? ''),
+                'class_name' => UserClass::name(Cast::toInt($arr['class']), false, true, true),
+                'country' => Cast::toInt($arr['country']),
+                'country_flagpic' => Cast::toStr($arr['country_flagpic'] ?? null),
+                'country_name' => Cast::toStr($arr['country_name'] ?? null),
             ];
         }
 
@@ -376,7 +377,7 @@ class UserAdminController extends BasePageController
                         if ($locked === null || (bool) $locked->enabled) {
                             throw new \RuntimeException('already enabled');
                         }
-                        if ((float) $locked->seedbonus < $total) {
+                        if (Cast::toFloat($locked->seedbonus ?? null) < $total) {
                             throw new \RuntimeException('bonus not enough');
                         }
                         $this->ledger->debit($currentUserId, $total, BusinessType::SELF_ENABLE, $title);

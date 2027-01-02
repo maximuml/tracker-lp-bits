@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\UserMeta;
 use App\Support\Logger;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class BonusCalculationRepository extends BaseRepository
@@ -69,7 +70,7 @@ class BonusCalculationRepository extends BaseRepository
     }
 
     /**
-     * @return mixed
+     * @return Collection<int, BonusLogs>
      */
     public function getList(string $category = '', int $userId = 0, int $businessType = 0, int $page = 1, int $perPage = 50)
     {

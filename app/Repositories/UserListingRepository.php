@@ -12,15 +12,18 @@ use Illuminate\Support\Facades\DB;
 
 class UserListingRepository
 {
-    /** @return  array<int|string, mixed> */
+    /** @return  list<array{id: int|string, name: string}> */
     public function getCountries(): array
     {
-        return DB::table('countries')
+        /** @var list<array{id: int|string, name: string}> $rows */
+        $rows = DB::table('countries')
             ->select('id', 'name')
             ->orderBy('name')
             ->get()
             ->map(fn ($row) => (array) $row)
             ->all();
+
+        return $rows;
     }
 
     /** @param  array<int|string, mixed>  $filters */
@@ -31,7 +34,7 @@ class UserListingRepository
 
     /**
      * @param  array<int|string, mixed>  $filters
-     * @return array<int|string, mixed>
+     * @return list<array{id: int|string, class: int|string, added: string, last_access: string, country: int|string, country_flagpic: string|null, country_name: string|null}>
      */
     public function listUsers(array $filters, int $offset, int $perPage): array
     {
@@ -43,7 +46,10 @@ class UserListingRepository
             ->offset($offset)
             ->limit($perPage);
 
-        return $query->get()->map(fn ($row) => (array) $row)->all();
+        /** @var list<array{id: int|string, class: int|string, added: string, last_access: string, country: int|string, country_flagpic: string|null, country_name: string|null}> $rows */
+        $rows = $query->get()->map(fn ($row) => (array) $row)->all();
+
+        return $rows;
     }
 
     /**

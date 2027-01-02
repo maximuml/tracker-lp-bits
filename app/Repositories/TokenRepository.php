@@ -37,7 +37,7 @@ class TokenRepository extends BaseRepository
         return $this->formatPermissions($permissions);
     }
 
-    /** @return  array<int|string, mixed> */
+    /** @return array<string, string> */
     public function listUserTokenPermissionAllowed(): array
     {
         return $this->formatPermissions(Setting::getPermissionUserTokenAllowed());
@@ -45,7 +45,7 @@ class TokenRepository extends BaseRepository
 
     /**
      * @param  array<int|string, mixed>  $permissions
-     * @return array<int|string, mixed>
+     * @return array<string, string>
      */
     private function formatPermissions(array $permissions): array
     {

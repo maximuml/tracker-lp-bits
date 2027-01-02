@@ -99,7 +99,7 @@ class BonusLogResource extends Resource
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return LengthAwarePaginator<int, array<string, mixed>>
+     * @return LengthAwarePaginator<int, BonusLogs>
      */
     private static function listRecords(BonusCalculationRepository $rep, int $page, int $perPage, array $filters = []): LengthAwarePaginator
     {

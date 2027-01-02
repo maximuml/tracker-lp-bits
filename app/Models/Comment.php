@@ -48,13 +48,13 @@ class Comment extends NexusModel
         ],
     ];
 
-    /** @return  BelongsTo<User, $this> */
+    /** @return  BelongsTo<User, $this, User|null> */
     public function create_user()
     {
         return $this->belongsTo(User::class, 'user')->withDefault(User::getDefaultUserAttributes());
     }
 
-    /** @return  BelongsTo<User, $this> */
+    /** @return  BelongsTo<User, $this, User|null> */
     public function update_user()
     {
         return $this->belongsTo(User::class, 'editedby')->withDefault(User::getDefaultUserAttributes());

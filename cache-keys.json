@@ -38,7 +38,7 @@
         },
         {
             "file": "app/Http/Controllers/FaqController.php",
-            "line": 42,
+            "line": 44,
             "op": "write",
             "family": "var:FaqController.php:$cacheKey"
         },
@@ -80,7 +80,7 @@
         },
         {
             "file": "app/Http/Controllers/SettingsController.php",
-            "line": 353,
+            "line": 357,
             "op": "invalidate",
             "family": "site_lang_lang_list"
         },
@@ -128,25 +128,25 @@
         },
         {
             "file": "app/Http/Controllers/TorrentRssController.php",
-            "line": 97,
+            "line": 99,
             "op": "write",
             "family": "key:PasskeyUserLookup::userCacheKey"
         },
         {
             "file": "app/Http/Controllers/TorrentRssController.php",
-            "line": 205,
+            "line": 209,
             "op": "write",
             "family": "var:TorrentRssController.php:$normalCacheKey"
         },
         {
             "file": "app/Http/Controllers/TorrentRssController.php",
-            "line": 217,
+            "line": 222,
             "op": "write",
             "family": "var:TorrentRssController.php:$prependCacheKey"
         },
         {
             "file": "app/Http/Controllers/TorrentRssController.php",
-            "line": 315,
+            "line": 320,
             "op": "write",
             "family": "var:TorrentRssController.php:$cacheKey"
         },
@@ -626,13 +626,13 @@
         },
         {
             "file": "app/Services/EmailConfirmation.php",
-            "line": 192,
+            "line": 193,
             "op": "write",
             "family": "var:EmailConfirmation.php:$cacheKey"
         },
         {
             "file": "app/Services/EmailConfirmation.php",
-            "line": 193,
+            "line": 194,
             "op": "write",
             "family": "var:EmailConfirmation.php:$cacheKey"
         },
@@ -842,13 +842,13 @@
         },
         {
             "file": "app/Services/MessageService.php",
-            "line": 150,
+            "line": 151,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },
         {
             "file": "app/Services/MessageService.php",
-            "line": 223,
+            "line": 224,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },

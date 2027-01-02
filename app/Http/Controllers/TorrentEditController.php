@@ -16,6 +16,7 @@ use App\Repositories\HitAndRunRepository;
 use App\Repositories\SearchBoxSchemaBuilder;
 use App\Repositories\TorrentDetailRepository;
 use App\Repositories\TorrentEditRepository;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Config\SiteConfig;
 use App\Support\CustomField;
@@ -52,7 +53,7 @@ class TorrentEditController extends Controller
             return redirect('/edit'.($qs ? '?'.$qs : ''));
         }
 
-        $id = (int) $request->input('id', 0);
+        $id = Cast::toInt($request->input('id', 0));
         if ($id <= 0) {
             abort(404);
         }
@@ -66,21 +67,21 @@ class TorrentEditController extends Controller
         if (empty($row)) {
             abort(404);
         }
-        $sectionmode = (int) ($row['search_box_id'] ?? 0);
+        $sectionmode = Cast::toInt($row['search_box_id'] ?? null);
         $row['cat_mode'] = $sectionmode;
 
         $currentUser = $this->actor->user?->toLegacyArray();
-        $headTitle = (__('edit.head_edit_torrent')).'"'.$row['name'].'"';
+        $headTitle = (__('edit.head_edit_torrent')).'"'.Cast::toStr($row['name'] ?? null).'"';
         $cats = Category::listByModeWithContext($sectionmode);
 
-        $canEdit = $this->actor->id === (int) ($row['owner'] ?? 0)
+        $canEdit = $this->actor->id === Cast::toInt($row['owner'] ?? null)
             || Permission::can(PermissionEnum::TORRENT_MANAGE);
 
         $priceRow = null;
         if (Permission::can(PermissionEnum::TORRENT_SET_PRICE) && SiteConfig::current()->torrent->paidTorrentEnabled()) {
             $maxPrice = SiteConfig::current()->torrent->maxPrice();
             $priceRow = [
-                'value' => (string) $row['price'],
+                'value' => Cast::toStr($row['price'] ?? null),
                 'placeholder' => $maxPrice > 0
                     ? Locale::trans('label.torrent.max_price_help', ['max_price' => $maxPrice], null)
                     : '',
@@ -94,15 +95,16 @@ class TorrentEditController extends Controller
         $pick = null;
         if (Permission::can(PermissionEnum::TORRENT_SET_STICKY)) {
             $promotionOptions = Permission::can(PermissionEnum::TORRENT_ON_PROMOTION)
-                ? Html::promotionSelection((int) $row['sp_state'], 0)
+                ? Html::promotionSelection(Cast::toInt($row['sp_state'] ?? null), 0)
                 : null;
 
             $posStates = [];
             foreach (Torrent::listPosStates() as $key => $value) {
+                /** @var array{text: string} $value */
                 $posStates[] = ['key' => (string) $key, 'text' => $value['text']];
             }
 
-            $addedTimeStamp = strtotime((string) $row['added']);
+            $addedTimeStamp = strtotime(Cast::toStr($row['added'] ?? null));
             $promotionDurations = [];
             foreach ([900, 1800, 3600, 5400, 7200, 14400, 21600, 28800, 43200, 64800, 86400, 129600, 259200, 604800, 1296000, 2592000, 7776000, 15552000, 31104000] as $seconds) {
                 $promotionDurations[] = [
@@ -113,12 +115,12 @@ class TorrentEditController extends Controller
 
             $pick = new TorrentEditPickViewModel(
                 promotionOptions: $promotionOptions,
-                promotionTimeType: (int) $row['promotion_time_type'],
-                promotionUntil: $row['promotion_until'] > $row['added'] ? (string) $row['promotion_until'] : '',
+                promotionTimeType: Cast::toInt($row['promotion_time_type'] ?? null),
+                promotionUntil: $row['promotion_until'] > $row['added'] ? Cast::toStr($row['promotion_until'] ?? null) : '',
                 promotionDurations: $promotionDurations,
                 posStates: $posStates,
-                posStateSelected: (string) $row['pos_state'],
-                posStateUntil: (string) $row['pos_state_until'],
+                posStateSelected: Cast::toStr($row['pos_state'] ?? null),
+                posStateUntil: Cast::toStr($row['pos_state_until'] ?? null),
                 specialLabel: (string) (__('edit.row_special_torrent')),
                 positionLabel: html_entity_decode((string) (__('edit.row_torrent_position')), ENT_QUOTES | ENT_HTML401, 'UTF-8'),
                 deadlineLabel: SafeHtml::fromPlainText(Locale::trans('label.deadline', [], null)."\u{00a0}"),
@@ -135,7 +137,7 @@ class TorrentEditController extends Controller
                 headTitle: $headTitle,
                 tagIds: $this->torrentDetailRepository->getTagIds($id),
                 cats: $cats,
-                returnto: (string) $request->input('returnto', ''),
+                returnto: Cast::toStr($request->input('returnto', '')),
                 requestUri: is_string($request->server('REQUEST_URI')) ? $request->server('REQUEST_URI') : '',
                 taxonomySelect: $this->searchBoxSchemaBuilder->renderTaxonomySelect($sectionmode, $row),
                 tagCheckbox: $this->tagRepository->renderCheckbox($sectionmode, (array) $this->torrentDetailRepository->getTagIds($id)),
@@ -150,7 +152,7 @@ class TorrentEditController extends Controller
                 anonymousChecked: YesNo::isYes($row['anonymous'] ?? null),
                 pick: $pick,
                 showDeleteForm: $showDeleteForm,
-                descrContent: (string) ($row['descr'] ?? ''),
+                descrContent: Cast::toStr($row['descr'] ?? null),
                 technicalInfoEnabled: SiteConfig::current()->main->enableTechnicalInfo(),
                 modeClass: 'mode_'.$sectionmode,
                 showReplaceFile: Permission::can(PermissionEnum::TORRENT_MANAGE),
@@ -166,6 +168,6 @@ class TorrentEditController extends Controller
         $defaultUrl = "/web/details/$id?edited=1";
         $returl = $request->input('returnto', $defaultUrl);
 
-        return redirect(SafeReturnUrl::filter(trim((string) $returl), $defaultUrl));
+        return redirect(SafeReturnUrl::filter(trim(Cast::toStr($returl)), $defaultUrl));
     }
 }

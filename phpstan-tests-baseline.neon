@@ -2656,11 +2656,6 @@ parameters:
 			count: 1
 			path: tests/Integration/Services/Offer/OfferListBuilderTest.php
 		-
-			message: '#^Parameter \#1 \$user of method Illuminate\\Contracts\\Auth\\Guard\:\:setUser\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, App\\Models\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Services/OfferServiceTest.php
-		-
 			message: '#^Cannot access property \$attempts on App\\Models\\OutboxEvent\|null\.$#'
 			identifier: property.nonObject
 			count: 1

@@ -80,7 +80,7 @@
         },
         {
             "file": "app/Http/Controllers/SettingsController.php",
-            "line": 353,
+            "line": 357,
             "op": "invalidate",
             "family": "site_lang_lang_list"
         },

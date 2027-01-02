@@ -13,6 +13,7 @@ use App\Models\TorrentOperationLog;
 use App\Repositories\SearchBoxSchemaBuilder;
 use App\Repositories\TorrentModerationRepository;
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Locale;
@@ -26,6 +27,7 @@ use App\Support\YesNo;
 /**
  * Assembles {@see TorrentDetailsViewModel} — the presentation assembly
  * that used to build `*Html` strings inside TorrentDetailsController.
+ @phpstan-type TorrentRowShape array{owner: int|string, seeders: int|string, leechers: int|string, hits: int|string, numfiles: int|string, times_completed: int|string, views: int|string, anonymous: int|string, banned: int|string, sp_state: int|string, promotion_time_type: int|string, approval_status: int|string, price: int|string|float, search_box_id: int|string, type: int|string, added: string, promotion_until: string|null, name: string, save_as: string, info_hash: string, last_action: string|null, ...}
  */
 final class TorrentDetailsViewFactory
 {
@@ -35,7 +37,7 @@ final class TorrentDetailsViewFactory
     ) {}
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      * @param  array<int|string, mixed>  $currentUser
      * @param  array<string, mixed>  $requestFlags
      */
@@ -47,7 +49,7 @@ final class TorrentDetailsViewFactory
         bool $hasBuy,
         array $requestFlags,
     ): TorrentDetailsViewModel {
-        $isOwner = (int) ($currentUser['id'] ?? 0) === (int) ($row['owner'] ?? 0);
+        $isOwner = Cast::toInt($currentUser['id'] ?? null) === Cast::toInt($row['owner'] ?? null);
         $owned = Permission::can(PermissionEnum::TORRENT_MANAGE) || $isOwner;
         $downloadAllowed = $isOwner || ! YesNo::isNo($currentUser['downloadpos'] ?? null);
 
@@ -55,7 +57,7 @@ final class TorrentDetailsViewFactory
             title: $this->buildTitle($row),
             owner: $this->buildOwner($row, $isOwner),
             taxonomy: $this->buildTaxonomy($row),
-            actions: $this->buildActions($id, $row, $hasBuy, $owned, $downloadAllowed, (string) ($requestFlags['returnto'] ?? '')),
+            actions: $this->buildActions($id, $row, $hasBuy, $owned, $downloadAllowed, Cast::toStr($requestFlags['returnto'] ?? null)),
             info: $this->buildInfoRow($id, $row),
             hotMeter: $this->buildHotMeter($id, $row),
             peers: new PeersRow($id, (int) $row['seeders'], (int) $row['leechers']),
@@ -73,7 +75,7 @@ final class TorrentDetailsViewFactory
     }
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      */
     private function buildTitle(array $row): TorrentTitleLine
     {
@@ -117,7 +119,7 @@ final class TorrentDetailsViewFactory
     }
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      */
     private function buildOwner(array $row, bool $isOwner): OwnerAttribution
     {
@@ -141,13 +143,14 @@ final class TorrentDetailsViewFactory
     }
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      * @return list<TaxonomyEntry>
      */
     private function buildTaxonomy(array $row): array
     {
         $entries = [];
         foreach ($this->searchBoxSchemaBuilder->listTaxonomyInfo((int) ($row['search_box_id'] ?? 0), $row) as $item) {
+            /** @var array{label: string, value: string} $item */
             $entries[] = new TaxonomyEntry((string) ($item['label'] ?? ''), (string) ($item['value'] ?? ''));
         }
 
@@ -155,7 +158,7 @@ final class TorrentDetailsViewFactory
     }
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      * @return list<TorrentAction>
      */
     private function buildActions(int $id, array $row, bool $hasBuy, bool $owned, bool $downloadAllowed, string $returnto): array
@@ -249,7 +252,7 @@ JS, \json_encode($approvalTitle)), 'footer', false);
     }
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      */
     private function buildInfoRow(int $id, array $row): TorrentInfoRow
     {
@@ -262,7 +265,7 @@ JS, \json_encode($approvalTitle)), 'footer', false);
     }
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      */
     private function buildHotMeter(int $id, array $row): HotMeterRow
     {
@@ -282,7 +285,7 @@ JS, \json_encode($approvalTitle)), 'footer', false);
     }
 
     /**
-     * @param  array<int|string, mixed>  $row
+     * @param  TorrentRowShape  $row
      */
     private function buildDenyBanner(array $row, ?TorrentOperationLog $denyLog): ?DenyBanner
     {

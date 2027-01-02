@@ -14,6 +14,7 @@ use App\Models\Torrent;
 use App\Repositories\TorrentModerationRepository;
 use App\Services\TorrentStatsService;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
@@ -56,7 +57,7 @@ final class TorrentListViewFactory
     ) {}
 
     /**
-     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<int, array{id: int|string, owner: int|string, comments: int|string, category: int|string, name: string, pos_state: int|string, sp_state: int|string, added: string|int|\DateTimeInterface, price: int|string|float, promotion_time_type: int|string, promotion_until: string|null, approval_status: int|string, search_box_id: int|string, cover: string|null, seeders: int|string, leechers: int|string, times_completed: int|string, anonymous: int|string, banned: int|string, size: int|string|float, ...}>  $rows
      */
     public function create(array $rows, int $searchBoxId, TorrentListView $viewMode = TorrentListView::List, string $basePath = '/web/torrents'): TorrentListViewModel
     {
@@ -71,7 +72,7 @@ final class TorrentListViewFactory
 
         $torrentIdArr = $ownerIdArr = [];
         foreach ($rows as $row) {
-            $torrentIdArr[] = $row['id'];
+            $torrentIdArr[] = (int) $row['id'];
             $ownerIdArr[] = $row['owner'];
         }
         UserDisplay::preload($ownerIdArr);
@@ -82,16 +83,17 @@ final class TorrentListViewFactory
         $showCover = false;
         if ($searchBoxId) {
             $searchBoxExtra = SearchBox::value($cache, $searchBoxId, 'extra');
+            /** @var array<string, mixed> $searchBoxExtra */
             if (! empty($searchBoxExtra[\App\Models\SearchBox::EXTRA_DISPLAY_COVER_ON_TORRENT_LIST])) {
                 $showCover = true;
             }
         }
 
-        $lastBrowse = min((int) $this->actor->value('last_browse'), TIMENOW);
+        $lastBrowse = min(Cast::toInt($this->actor->value('last_browse')), TIMENOW);
         $wait = 0;
         if (UserDisplay::currentClass() < UC_VIP && $waitsystem === 'yes') {
             $ratio = Ratio::forUserIdNumeric($this->actor->id);
-            $gigs = $this->actor->value('uploaded') / (1024 * 1024 * 1024);
+            $gigs = Cast::toFloat($this->actor->value('uploaded')) / (1024 * 1024 * 1024);
             if ($gigs > 10) {
                 if ($ratio < 0.4) {
                     $wait = 24;
@@ -110,9 +112,9 @@ final class TorrentListViewFactory
         // (and its lang lookups) for empty listings.
         $columns = $rows === []
             ? []
-            : $this->columns($wait > 0, $showComments, (string) ($this->actor->value('timetype', '')), $basePath);
+            : $this->columns($wait > 0, $showComments, Cast::toStr($this->actor->value('timetype', '')), $basePath);
 
-        $caticonrow = Category::iconRowWithContext($this->actor->value('caticon'));
+        $caticonrow = Category::iconRowWithContext(Cast::toStr($this->actor->value('caticon')));
         $hasSecondIcon = is_array($caticonrow) && (bool) ($caticonrow['secondicon'] ?? false);
 
         $posStates = $this->actor->value('appendsticky') ? Torrent::listPosStates() : [];
@@ -122,6 +124,7 @@ final class TorrentListViewFactory
         $promotionNote = ($this->actor->value('appendpromotion', null)) == UserAppendPromotion::HIGHLIGHT->value;
         $canViewAnonymous = Permission::canViewAnonymous();
 
+        /** @var array<int, array{user: int|string, added: string, text: string}> $lastcoms */
         $lastcoms = [];
         if ($showComments && $showLastCom) {
             $commentedTorrentIds = [];
@@ -137,6 +140,7 @@ final class TorrentListViewFactory
             foreach ($commentedTorrentIds as $id) {
                 $cached = $cachedLastcoms['torrent_'.$id.'_last_comment_content'] ?? false;
                 if ($cached) {
+                    /** @var array{user: int|string, added: string, text: string} $cached */
                     $lastcoms[$id] = $cached;
                 } else {
                     $uncachedTorrentIds[] = $id;
@@ -202,6 +206,7 @@ final class TorrentListViewFactory
             $stickyCount = 0;
             $stickyTitle = '';
             if ($this->actor->value('appendsticky')) {
+                /** @var array{text: string, icon_counts: int|string} $posState */
                 $posState = $posStates[$row['pos_state']] ?? ['text' => '', 'icon_counts' => 0];
                 $stickyCount = (int) ($posState['icon_counts'] ?? 0);
                 $stickyTitle = (string) $posState['text'];
@@ -210,9 +215,9 @@ final class TorrentListViewFactory
             $badges = new TorrentBadgeSet(
                 paid: isset($row['price']) && $row['price'] > 0,
                 promotion: Promotion::badgeWithContext(
-                    $row['sp_state'], '', true, $row['added'],
-                    $row['promotion_time_type'], $row['promotion_until'],
-                    $row['__ignore_global_sp_state'] ?? false,
+                    Cast::toInt($row['sp_state']), '', true, $row['added'] instanceof \DateTimeInterface ? $row['added']->format('Y-m-d H:i:s') : Cast::toStr($row['added']),
+                    Cast::toInt($row['promotion_time_type']), $row['promotion_until'],
+                    (bool) ($row['__ignore_global_sp_state'] ?? false),
                 ),
                 hitAndRun: TorrentAccess::requiresHrIcon($row),
                 approval: $this->moderationRep->shouldShowApprovalStatusIcon($row['approval_status'])
@@ -247,7 +252,7 @@ final class TorrentListViewFactory
             $waitText = null;
             $waitClass = null;
             if ($wait) {
-                $elapsed = floor((TIMENOW - strtotime((string) $row['added'])) / 3600);
+                $elapsed = floor((TIMENOW - strtotime($row['added'] instanceof \DateTimeInterface ? $row['added']->format('Y-m-d H:i:s') : Cast::toStr($row['added']))) / 3600);
                 if ($elapsed < $wait) {
                     $waitClass = Palette::waitRampClass((int) ($wait - $elapsed));
                     $waitText = number_format($wait - $elapsed).__('functions.text_h');
@@ -284,7 +289,7 @@ final class TorrentListViewFactory
             }
 
             if ($row['seeders']) {
-                $seedRatio = $row['leechers'] ? $row['seeders'] / $row['leechers'] : 1;
+                $seedRatio = $row['leechers'] ? Cast::toFloat($row['seeders']) / Cast::toFloat($row['leechers']) : 1;
                 $seedersColor = Ratio::seedLeechColorClass($seedRatio) ?: null;
                 $seedersUrl = '/web/details/'.$id.'?hit=1&dllist=1#seeders';
                 $seedersZeroClass = '';
@@ -318,7 +323,7 @@ final class TorrentListViewFactory
                 nameUrl: '/web/details/'.$id.'?hit=1',
                 displayName: $dispname,
                 nameTitle: $nameTitle,
-                isNew: $appendNew && strtotime((string) $row['added']) >= $lastBrowse,
+                isNew: $appendNew && strtotime($row['added'] instanceof \DateTimeInterface ? $row['added']->format('Y-m-d H:i:s') : Cast::toStr($row['added'])) >= $lastBrowse,
                 isBanned: $row['banned'] == 1,
                 badges: $badges,
                 tags: $tags,
@@ -395,9 +400,9 @@ final class TorrentListViewFactory
                 continue;
             }
             if ($getName === 'page') {
-                $getValue = (string) max(0, (int) $getValue);
+                $getValue = (string) max(0, Cast::toInt($getValue));
             }
-            $queryParams[(string) $getName] = (string) $getValue;
+            $queryParams[(string) $getName] = Cast::toStr($getValue);
         }
         $oldlink = $queryParams ? http_build_query($queryParams, '', '&').'&' : '';
         $sort = request()->query('sort', '');

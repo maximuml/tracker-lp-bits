@@ -1214,13 +1214,13 @@
         },
         {
             "file": "app/ViewModels/TorrentListViewFactory.php",
-            "line": 148,
+            "line": 152,
             "op": "write",
             "family": "torrent_{\u2026}_last_comment_content"
         },
         {
             "file": "app/ViewModels/TorrentListViewFactory.php",
-            "line": 168,
+            "line": 172,
             "op": "write",
             "family": "fmt_tt_{\u2026}"
         }

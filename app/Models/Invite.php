@@ -35,7 +35,7 @@ class Invite extends NexusModel
         'expired_at' => 'datetime',
     ];
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int, array{text: string}> */
     public static $validInfo = [
         InviteValid::NO->value => ['text' => 'No'],
         InviteValid::YES->value => ['text' => 'Yes'],

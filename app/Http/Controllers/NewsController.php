@@ -18,6 +18,7 @@ use App\Models\News;
 use App\Repositories\IndexRepository;
 use App\Repositories\NewsRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Http\SafeReturnUrl;
 use App\ViewModels\NewsPageViewModel;
@@ -39,7 +40,7 @@ class NewsController extends BasePageController
     {
         $baseUrl = SiteConfig::current()->basic->baseUrl();
 
-        $action = (string) ($request->input('action') ?? '');
+        $action = Cast::toStr($request->input('action') ?? '');
 
         if ($action === 'delete') {
             if (! Permission::can(PermissionEnum::NEWS_MANAGE)) {
@@ -61,7 +62,7 @@ class NewsController extends BasePageController
             if (! Permission::can(PermissionEnum::NEWS_MANAGE)) {
                 return $this->abortResponse(__('news.std_error'), ('Permission denied.'));
             }
-            $newsid = (int) $request->input('newsid', 0);
+            $newsid = Cast::toInt($request->input('newsid', 0));
             if ($newsid <= 0) {
                 return $this->abortResponse(__('news.std_error'), __('news.std_invalid_news_id'));
             }
@@ -72,7 +73,7 @@ class NewsController extends BasePageController
             }
 
             $newsTitle = __('news.text_edit_site_news');
-            $returnto = (string) ($request->input('returnto') ?? $request->headers->get('referer', ''));
+            $returnto = Cast::toStr($request->input('returnto') ?? $request->headers->get('referer', ''));
 
             return $this->renderPage($request, 'news', true, [
                 'vm' => NewsPageViewModel::fromPageData([
@@ -115,7 +116,7 @@ class NewsController extends BasePageController
      */
     public function index(Request $request): array
     {
-        $perPage = (int) $request->input('limit', 20);
+        $perPage = Cast::toInt($request->input('limit', 20));
 
         $news = $this->newsRepository->paginateLatest($perPage);
 
@@ -207,7 +208,7 @@ class NewsController extends BasePageController
         $qs = $request->getQueryString();
         $suffix = $qs !== null && $qs !== '' ? '?'.$qs : '';
 
-        return match ((string) ($request->input('action') ?? '')) {
+        return match (Cast::toStr($request->input('action') ?? '')) {
             'add' => redirect()->to('/web/news/add'.$suffix, 308),
             'edit' => redirect()->to('/web/news/edit'.$suffix, 308),
             'delete' => redirect()->to('/web/news/delete'.$suffix, 308),
@@ -223,15 +224,15 @@ class NewsController extends BasePageController
         // UX-audit-3 №4: empty body/subject are input-validation failures, not
         // permission denials — a full-page abort destroys the typed article.
         // Redirect back with the error flashed and the input preserved.
-        $body = (string) $request->input('body', '');
+        $body = Cast::toStr($request->input('body', ''));
         if ($body === '') {
             return redirect()->back()->withErrors(['body' => __('news.std_news_body_empty')])->withInput();
         }
-        $title = (string) $request->input('subject', '');
+        $title = Cast::toStr($request->input('subject', ''));
         if ($title === '') {
             return redirect()->back()->withErrors(['subject' => __('news.std_news_title_empty')])->withInput();
         }
-        $added = (int) $request->input('added', 0);
+        $added = Cast::toInt($request->input('added', 0));
         if ($added <= 0) {
             $added = now()->toDateTimeString();
         }
@@ -266,7 +267,7 @@ class NewsController extends BasePageController
         if (! Permission::can(PermissionEnum::NEWS_MANAGE)) {
             return $this->abortResponse(__('news.std_error'), ('Permission denied.'));
         }
-        $newsid = (int) $request->input('newsid', 0);
+        $newsid = Cast::toInt($request->input('newsid', 0));
         if ($newsid <= 0) {
             return $this->abortResponse(__('news.std_error'), __('news.std_invalid_news_id'));
         }
@@ -276,11 +277,11 @@ class NewsController extends BasePageController
             return $this->abortResponse(__('news.std_error'), __('news.std_invalid_news_id').$newsid);
         }
 
-        $body = (string) $request->input('body', '');
+        $body = Cast::toStr($request->input('body', ''));
         if ($body === '') {
             return redirect()->back()->withErrors(['body' => __('news.std_news_body_empty')])->withInput();
         }
-        $title = (string) $request->input('subject', '');
+        $title = Cast::toStr($request->input('subject', ''));
         if ($title === '') {
             return redirect()->back()->withErrors(['subject' => __('news.std_news_title_empty')])->withInput();
         }
@@ -302,16 +303,16 @@ class NewsController extends BasePageController
         if (! Permission::can(PermissionEnum::NEWS_MANAGE)) {
             return $this->abortResponse(__('news.std_error'), ('Permission denied.'));
         }
-        $newsid = (int) $request->input('newsid', 0);
+        $newsid = Cast::toInt($request->input('newsid', 0));
         if ($newsid <= 0) {
             return $this->abortResponse(__('news.std_error'), __('news.std_invalid_news_id'));
         }
 
         $returnto = $request->input('returnto') !== null && $request->input('returnto') !== ''
-            ? (string) $request->input('returnto')
+            ? Cast::toStr($request->input('returnto'))
             : (string) $request->headers->get('referer', '');
 
-        if ((int) $request->input('sure', 0) !== 1) {
+        if (Cast::toInt($request->input('sure', 0)) !== 1) {
             $confirm = view('components.news.delete_confirm', [
                 'actionUrl' => (string) url('/web/news/delete'),
                 'newsid' => $newsid,

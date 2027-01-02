@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Repositories\HitAndRunRepository;
 use App\Repositories\SearchBoxSchemaBuilder;
 use App\Repositories\UploadRepository;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Config\SiteConfig;
 use App\Support\CurrentUser;
@@ -110,7 +111,8 @@ class TorrentUploadController extends Controller
         if ($errorsBag instanceof ViewErrorBag) {
             $defaultBag = $errorsBag->getBag('default');
             foreach ($defaultBag->keys() as $errorKey) {
-                $anchor = $errorAnchors[$errorKey] ?? (str_ends_with((string) $errorKey, '_sel') ? '#browsecat_section' : null);
+                /** @var string $errorKey */
+                $anchor = $errorAnchors[$errorKey] ?? (str_ends_with($errorKey, '_sel') ? '#browsecat_section' : null);
                 foreach ($defaultBag->get($errorKey) as $errorMessage) {
                     $uploadErrorList[] = ['message' => $errorMessage, 'anchor' => $anchor];
                 }
@@ -139,7 +141,7 @@ class TorrentUploadController extends Controller
         if (is_string($oldTags)) {
             $oldTags = explode(',', $oldTags);
         }
-        $checkedTags = array_values(array_filter(array_map('intval', (array) $oldTags)));
+        $checkedTags = array_values(array_filter(array_map(static fn ($v): int => Cast::toInt($v), (array) $oldTags)));
 
         $oldHr = $request->old("hr.{$browsecatmode}", $request->old('hr', ''));
 
@@ -154,7 +156,7 @@ class TorrentUploadController extends Controller
                 offerRows: $offerRows,
                 pageTitle: __('upload.head_upload'),
                 cats: Category::listByModeWithContext($browsecatmode),
-                trackerUrl: Tracker::schemaAndHost((int) (ActorContext::current()->value('tracker_url_id', 0)), true),
+                trackerUrl: Tracker::schemaAndHost(Cast::toInt(ActorContext::current()->value('tracker_url_id', 0)), true),
                 torrentDirWritable: is_writable(Path::resolve(SiteConfig::current()->main->torrentDir(), ROOT_PATH)),
                 nameValue: $nameValue,
                 nameInvalid: $nameInvalid,

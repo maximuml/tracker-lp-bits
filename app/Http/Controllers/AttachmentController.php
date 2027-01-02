@@ -12,6 +12,7 @@ use App\Http\Requests\AttachmentUploadRequest;
 use App\Services\AttachmentMutationService;
 use App\Support\Attachment\AttachmentService;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
 use App\Support\Style;
@@ -54,8 +55,8 @@ class AttachmentController extends BasePageController
             }
             $uploaded = is_array($uploaded) ? $uploaded : [];
 
-            $altsize = (string) $request->input('altsize', '');
-            $callbackFunc = (string) $request->input('callback_func', '');
+            $altsize = Cast::toStr($request->input('altsize', ''));
+            $callbackFunc = Cast::toStr($request->input('callback_func', ''));
 
             $warnings = [];
             foreach ($uploaded as $item) {
@@ -94,20 +95,20 @@ class AttachmentController extends BasePageController
             $allowedextsblock = 'N/A';
         }
 
-        $cspNonce = (string) $request->attributes->get('csp_nonce', '');
+        $cspNonce = Cast::toStr($request->attributes->get('csp_nonce', ''));
         if ($script !== '' && $cspNonce !== '') {
             $script = (string) preg_replace('/<script(?![^>]*\snonce=)/i', '<script nonce="'.htmlspecialchars($cspNonce, ENT_QUOTES).'"', $script);
         }
 
         $content = view('attachment.index', [
             'vm' => new AttachmentPageViewModel(
-                theme: UserTheme::fromStringSafe(is_string($this->actor->value('theme', null)) ? $this->actor->value('theme') : null)->value,
+                theme: UserTheme::fromStringSafe(is_string($this->actor->value('theme', null)) ? Cast::toStr($this->actor->value('theme')) : null)->value,
                 fontSize: UserFontsize::fromMixed($this->actor->value('fontsize', null))->stringValue(),
                 css_uri: Style::cssUriWithContext(),
                 script: SafeHtml::fromTrustedHtml($script),
                 enableAttachment: $Attach->enable_attachment(),
-                callback_func: (string) $request->input('callback_func', ''),
-                altsize: (string) $request->input('altsize', ''),
+                callback_func: Cast::toStr($request->input('callback_func', '')),
+                altsize: Cast::toStr($request->input('altsize', '')),
                 warning: $warning,
                 count_left: $countLeft ?? $Attach->get_count_left(),
                 count_limit: (int) $Attach->get_count_limit(),
@@ -121,8 +122,8 @@ class AttachmentController extends BasePageController
 
     public function getattachment(Request $request): Response|RedirectResponse|StreamedResponse
     {
-        $id = (int) $request->input('id', 0);
-        $dlkey = (string) $request->input('dlkey', '');
+        $id = Cast::toInt($request->input('id', 0));
+        $dlkey = Cast::toStr($request->input('dlkey', ''));
 
         if ($id <= 0 || $dlkey === '') {
             return response('Invalid id or key.', 400, ['Content-Type' => 'text/plain; charset=utf-8']);
@@ -136,13 +137,13 @@ class AttachmentController extends BasePageController
         // `inline` serves the file for <img> embedding instead of download —
         // /attachments/ is `internal` in nginx (X-Accel-Redirect only), so
         // stored images must go through the app. Restricted to isimage rows.
-        $inline = (string) $request->input('inline', '') === '1'
-            && (int) ($row['isimage'] ?? 0) === 1;
+        $inline = Cast::toStr($request->input('inline', '')) === '1'
+            && Cast::toInt($row['isimage'] ?? null) === 1;
         $thumb = $inline
-            && (string) $request->input('thumb', '') === '1'
-            && (int) ($row['thumb'] ?? 0) === 1;
+            && Cast::toStr($request->input('thumb', '')) === '1'
+            && Cast::toInt($row['thumb'] ?? null) === 1;
 
-        $location = (string) ($row['location'] ?? '');
+        $location = Cast::toStr($row['location'] ?? null);
         if ($thumb) {
             $location .= '.thumb.jpg';
         }
@@ -166,7 +167,7 @@ class AttachmentController extends BasePageController
             return response('File not found or cannot be read.', 404, ['Content-Type' => 'text/plain; charset=utf-8']);
         }
 
-        $filename = basename((string) ($row['filename'] ?? ''));
+        $filename = basename(Cast::toStr($row['filename'] ?? null));
         $filename = str_replace(['"', '\\', "\r", "\n"], '', $filename);
         if ($filename === '') {
             $filename = 'attachment';
@@ -183,7 +184,7 @@ class AttachmentController extends BasePageController
         };
 
         if ($inline) {
-            $contentType = $thumb ? 'image/jpeg' : (string) ($row['filetype'] ?? '');
+            $contentType = $thumb ? 'image/jpeg' : Cast::toStr($row['filetype'] ?? null);
             if (! str_starts_with($contentType, 'image/')) {
                 $contentType = 'image/jpeg';
             }
@@ -220,7 +221,7 @@ class AttachmentController extends BasePageController
      */
     public function coverImage(Request $request): Response|StreamedResponse
     {
-        $path = ltrim((string) $request->query('p', ''), '/');
+        $path = ltrim(Cast::toStr($request->query('p', '')), '/');
 
         if ($path === '' || ! str_starts_with($path, 'covers/') || ! str_ends_with($path, '.jpg')) {
             return response('Invalid path.', 400, ['Content-Type' => 'text/plain; charset=utf-8']);

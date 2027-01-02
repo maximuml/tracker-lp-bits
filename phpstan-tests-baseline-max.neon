@@ -907,8 +907,8 @@ parameters:
 			path: tests/Builders/MessageScenario.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
+			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
 			count: 1
 			path: tests/Builders/TorrentListingScenario.php
 
@@ -982,6 +982,12 @@ parameters:
 			message: '#^Cannot access offset ''ret'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
+			path: tests/Feature/AjaxRestEndpointsTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
 			path: tests/Feature/AjaxRestEndpointsTest.php
 
 		-
@@ -2371,8 +2377,8 @@ parameters:
 			path: tests/Integration/Http/Controllers/AdminToolsControllerTest.php
 
 		-
-			message: '#^Call to an undefined method Mockery\\HigherOrderMessage\|Mockery\\VerificationDirector\:\:once\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
 			count: 1
 			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
 
@@ -2397,6 +2403,18 @@ parameters:
 		-
 			message: '#^Cannot access offset ''site_info'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
+
+		-
+			message: '#^Cannot call method once\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
+
+		-
+			message: '#^Cannot call method with\(\) on mixed\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: tests/Integration/Http/Controllers/AuthenticateControllerTest.php
 
@@ -3349,8 +3367,20 @@ parameters:
 			path: tests/Integration/Http/Controllers/TorrentMaintenanceControllerTest.php
 
 		-
-			message: '#^Call to an undefined method Mockery\\HigherOrderMessage\|Mockery\\VerificationDirector\:\:once\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:shouldHaveReceived\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
+
+		-
+			message: '#^Cannot call method once\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
+
+		-
+			message: '#^Cannot call method with\(\) on mixed\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: tests/Integration/Http/Controllers/TorrentRssControllerTest.php
 
@@ -4027,12 +4057,6 @@ parameters:
 			path: tests/Integration/Repositories/IpLogRepositoryTest.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: tests/Integration/Repositories/LogRepositoryTest.php
-
-		-
 			message: '#^Cannot access offset ''question'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -4048,6 +4072,12 @@ parameters:
 			message: '#^Cannot access offset ''txt'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 6
+			path: tests/Integration/Repositories/LogRepositoryTest.php
+
+		-
+			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 2
 			path: tests/Integration/Repositories/LogRepositoryTest.php
 
 		-
@@ -4519,6 +4549,12 @@ parameters:
 			path: tests/Integration/Repositories/StyleRepositoryTest.php
 
 		-
+			message: '#^Cannot access property \$id on App\\Models\\Tag\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: tests/Integration/Repositories/TagRepositoryTest.php
+
+		-
 			message: '#^Cannot access property \$name on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -4801,6 +4837,12 @@ parameters:
 			path: tests/Integration/Repositories/TorrentAjaxRepositoryTest.php
 
 		-
+			message: '#^Cannot access property \$text on App\\Models\\Comment\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/Integration/Repositories/TorrentDetailRepositoryTest.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -5045,12 +5087,6 @@ parameters:
 			identifier: argument.type
 			count: 5
 			path: tests/Integration/Repositories/UserModerationRepositoryTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Models\\Passkey will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 3
-			path: tests/Integration/Repositories/UserPasskeyRepositoryTest.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -5913,7 +5949,7 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 3
+			count: 4
 			path: tests/Integration/Services/IndexPageServiceTest.php
 
 		-

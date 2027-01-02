@@ -25,6 +25,7 @@ final class Country
     public static function row(?NexusCache $cache, int|string $id): ?array
     {
         $cacheKey = 'country_'.$id.'_content';
+        /** @var array<string, mixed>|false|null $row */
         $row = $cache?->get($cacheKey) ?? false;
 
         if ($row === false) {

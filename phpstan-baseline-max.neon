@@ -2683,166 +2683,124 @@ parameters:
 			path: app/Http/Responses/ProblemDetails.php
 
 		-
-			message: '#^Method App\\Jobs\\GenerateCoverThumbnail\:\:resolveAllowedIp\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Jobs/GenerateCoverThumbnail.php
-
-		-
-			message: '#^Parameter \#1 \$ip of static method App\\Jobs\\GenerateCoverThumbnail\:\:isPublicIp\(\) expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Jobs/GenerateCoverThumbnail.php
+			path: app/Listeners/AppendQueryCountHeader.php
 
 		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Listeners/ClearTorrentCache.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Listeners/DeductUserBonusWhenTorrentDeleted.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Listeners/DeductUserBonusWhenTorrentDeleted.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Listeners/PublishModelEventToRedis.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Listeners/RecordModelEventToOutbox.php
+
+		-
+			message: '#^Parameter \$payload of method App\\Services\\OutboxService\:\:record\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Jobs/GenerateTemporaryInvite.php
+			path: app/Listeners/RecordModelEventToOutbox.php
 
 		-
-			message: '#^Binary operation "\*" between mixed and float results in an error\.$#'
-			identifier: binaryOp.invalid
+			message: '#^Parameter \#1 \$name of static method Illuminate\\Database\\DatabaseManager\:\:connection\(\) expects string\|UnitEnum\|null, mixed given\.$#'
+			identifier: argument.type
 			count: 1
-			path: app/Jobs/SeedBonusJob.php
+			path: app/Listeners/ResetQueryLog.php
 
 		-
-			message: '#^Binary operation "\*" between mixed and float\<5\.0E\-324, max\> results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "\+" between mixed and \(float\|int\) results in an error\.$#'
-			identifier: binaryOp.invalid
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
 			count: 2
-			path: app/Jobs/SeedBonusJob.php
+			path: app/Livewire/MagicSection.php
 
 		-
-			message: '#^Binary operation "\+\=" between mixed and float results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 3
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "\+\=" between mixed and mixed results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Binary operation "/" between mixed and float\<0\.0, 3600\.0\>\|int\<1, 3600\> results in an error\.$#'
-			identifier: binaryOp.invalid
+			message: '#^Parameter \#2 \$arr of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<array\<string, mixed\>\>, mixed given\.$#'
+			identifier: argument.type
 			count: 2
-			path: app/Jobs/SeedBonusJob.php
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#3 \$torrent of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#4 \$privacyData of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<int, string\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#5 \$showLocationColumn of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects bool, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#7 \$peerIpInfo of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<int, list\<array\<string, string\>\>\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Parameter \#8 \$usernameHtmlMap of method App\\ViewModels\\Torrent\\PeerTableFactory\:\:buildTable\(\) expects array\<int, App\\Support\\Html\\SafeHtml\>, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Livewire/PeerList.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Livewire/SetlistLookup.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: app/Livewire/Shoutbox.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Livewire/Shoutbox.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
-			count: 3
-			path: app/Jobs/SeedBonusJob.php
+			count: 1
+			path: app/Livewire/TorrentFileList.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
 			count: 2
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#1 \$uid of method App\\Services\\SeedBonusService\:\:calculateForUser\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#1 \$uid of method App\\Services\\SeedBonusService\:\:haremAddition\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method App\\Repositories\\UserStatRepository\:\:addSeedAccumulators\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#7 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$all_bonus \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$idStr \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$seedBonusResult\[''official_bonus''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Part \$uid \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/SeedBonusJob.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/UpdateTorrentSeedersEtc.php
-
-		-
-			message: '#^Part \$idStr \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/UpdateTorrentSeedersEtc.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Jobs/UpdateUserSeedingLeechingTime.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Jobs/UpdateUserSeedingLeechingTime.php
-
-		-
-			message: '#^Part \$idStr \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Jobs/UpdateUserSeedingLeechingTime.php
+			path: app/Livewire/TorrentFileList.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -2993,114 +2951,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Repositories/TorrentSearch/SortingBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Api.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/AssetAppender.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Attachment/AttachmentService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Support/Config/AuthorityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/BackupConfig.php
-
-		-
-			message: '#^Cannot access offset ''enabled'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Config/CaptchaConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/Config/SecurityConfig.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Config/SmtpConfig.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Config/SystemConfig.php
-
-		-
-			message: '#^Method App\\Support\\Country\:\:row\(\) should return array\<string, mixed\>\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Country.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Support/DestructiveEnvironmentGuard.php
-
-		-
-			message: '#^Parameter \#1 \$arg of function escapeshellarg expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Environment.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Html/Tag.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Support/Metrics/Collectors/AppInfoCollector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
-
-		-
-			message: '#^Cannot call method publish\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Support/ModelEventPublisher.php
-
-		-
-			message: '#^Cannot access offset decimal\-int\-string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Support/Smilies.php
-
-		-
-			message: '#^Method App\\Support\\Smilies\:\:pathFor\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Smilies.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

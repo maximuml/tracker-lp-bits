@@ -60,6 +60,7 @@ class GenerateTemporaryInvite implements ShouldQueue
 
             return;
         }
+        /** @var string $idStr */
         $idArr = explode(',', $idStr);
         $count = count($idArr);
         $logPrefix .= ", count: $count";

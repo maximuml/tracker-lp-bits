@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Config;
 
+use App\Support\Cast;
+
 final class SecurityConfig extends Config
 {
     /**
@@ -33,7 +35,7 @@ final class SecurityConfig extends Config
     {
         $value = $this->data['login_secret_deadline'] ?? $default;
 
-        return $value !== null ? (string) $value : null;
+        return $value !== null ? Cast::toStr($value) : null;
     }
 
     public function maxIp(int $default = 0): int
@@ -55,7 +57,7 @@ final class SecurityConfig extends Config
     {
         $value = $this->data['login_type'] ?? null;
 
-        return $value !== null ? (string) $value : null;
+        return $value !== null ? Cast::toStr($value) : null;
     }
 
     public function loginSecret(string $default = ''): string
@@ -131,6 +133,6 @@ final class SecurityConfig extends Config
     {
         $value = $this->data['passkey_login_previous_key_deadline'] ?? $default;
 
-        return $value !== null ? (string) $value : null;
+        return $value !== null ? Cast::toStr($value) : null;
     }
 }

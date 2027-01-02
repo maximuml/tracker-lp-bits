@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Repositories\UserStatRepository;
 use App\Services\SeedBonusService;
 use App\Support\Cache as AppCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Json;
 use App\Support\Logger;
@@ -101,6 +102,7 @@ class SeedBonusJob implements ShouldQueue
 
             return;
         }
+        /** @var string $idStr */
         $idArr = array_filter(array_map('intval', explode(',', $idStr)), static fn (int $id) => $id > 0);
         $results = $userStatRepository->listStatRowsByIds($idArr, User::$commonFields)->all();
         if (empty($results)) {
@@ -125,12 +127,15 @@ class SeedBonusJob implements ShouldQueue
         $nowStr = now()->toDateTimeString();
         $logStr = '';
         foreach ($results as $userInfo) {
-            $uid = $userInfo['id'];
+            $uid = Cast::toInt($userInfo['id'] ?? 0);
+            $seedbonusValue = Cast::toFloat($userInfo['seedbonus'] ?? 0);
+            $seedPointsValue = Cast::toFloat($userInfo['seed_points'] ?? 0);
             $isDonor = UserDisplay::isDonor($userInfo);
             $seedBonusResult = $seedBonus->calculateForUser($uid);
+            /** @var array{seed_bonus: float|int, official_bonus: float|int, seed_points: float|int, torrent_peer_count: int, size: float|int} $seedBonusResult */
             $bonusLog = "[CLEANUP_CLI_CALCULATE_SEED_BONUS_HANDLE_USER], user: $uid, seedBonusResult: ".Json::encode($seedBonusResult);
             $all_bonus = $basicBonus = $seedBonusResult['seed_bonus'];
-            $oldValue = $userInfo['seedbonus'];
+            $oldValue = $seedbonusValue;
             $bonusLog .= ", all_bonus: $all_bonus";
             $oldValue += $basicBonus;
             if ($isDonor && $donortimes_bonus != 0) {
@@ -172,8 +177,8 @@ class SeedBonusJob implements ShouldQueue
                 $logStr .= sprintf(
                     '%s|%s|%s|%s|%s|%s|%s|%s',
                     date('Y-m-d H:i:s'), $uid,
-                    $userInfo['seed_points'], number_format($seed_points, 1, '.', ''), number_format($userInfo['seed_points'] + $seed_points, 1, '.', ''),
-                    $userInfo['seedbonus'], number_format($all_bonus, 1, '.', ''), number_format($userInfo['seedbonus'] + $all_bonus, 1, '.', '')
+                    $seedPointsValue, number_format($seed_points, 1, '.', ''), number_format($seedPointsValue + $seed_points, 1, '.', ''),
+                    $seedbonusValue, number_format($all_bonus, 1, '.', ''), number_format($seedbonusValue + $all_bonus, 1, '.', '')
                 ).PHP_EOL;
             }
         }

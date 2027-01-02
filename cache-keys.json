@@ -158,7 +158,7 @@
         },
         {
             "file": "app/Jobs/GenerateTemporaryInvite.php",
-            "line": 91,
+            "line": 92,
             "op": "invalidate",
             "family": "prop:GenerateTemporaryInvite.php:idRedisKey"
         },
@@ -188,19 +188,19 @@
         },
         {
             "file": "app/Jobs/SeedBonusJob.php",
-            "line": 182,
+            "line": 187,
             "op": "invalidate",
             "family": "prop:SeedBonusJob.php:idRedisKey"
         },
         {
             "file": "app/Jobs/UpdateTorrentSeedersEtc.php",
-            "line": 130,
+            "line": 131,
             "op": "invalidate",
             "family": "prop:UpdateTorrentSeedersEtc.php:idRedisKey"
         },
         {
             "file": "app/Jobs/UpdateUserSeedingLeechingTime.php",
-            "line": 123,
+            "line": 125,
             "op": "invalidate",
             "family": "prop:UpdateUserSeedingLeechingTime.php:idRedisKey"
         },
@@ -1088,13 +1088,13 @@
         },
         {
             "file": "app/Support/Country.php",
-            "line": 32,
+            "line": 33,
             "op": "write",
             "family": "country_{\u2026}"
         },
         {
             "file": "app/Support/Metrics/Collectors/DatabaseMetricsCollector.php",
-            "line": 27,
+            "line": 28,
             "op": "write",
             "family": "metrics:db_up"
         },

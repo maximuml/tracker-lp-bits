@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Repositories\SnatchRepository;
 use App\Repositories\UserStatRepository;
 use App\Support\Cache as AppCache;
+use App\Support\Cast;
 use App\Support\Logger;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -88,6 +89,7 @@ class UpdateUserSeedingLeechingTime implements ShouldQueue
 
             return;
         }
+        /** @var string $idStr */
         $userIdArr = array_filter(array_map('intval', explode(',', $idStr)), static fn (int $id) => $id > 0);
         if (empty($userIdArr)) {
             Logger::writeWithContext((string) "{$logPrefix}, empty idStr", (string) 'error', (bool) false);
@@ -103,9 +105,9 @@ class UpdateUserSeedingLeechingTime implements ShouldQueue
         }
         $snatchedMap = [];
         foreach ($res as $row) {
-            $snatchedMap[(int) $row->userid] = [
-                'seedtime' => (int) ($row->seedtime_sum ?? 0),
-                'leechtime' => (int) ($row->leechtime_sum ?? 0),
+            $snatchedMap[Cast::toInt($row->userid)] = [
+                'seedtime' => Cast::toInt($row->seedtime_sum ?? 0),
+                'leechtime' => Cast::toInt($row->leechtime_sum ?? 0),
             ];
         }
         $nowStr = now()->toDateTimeString();

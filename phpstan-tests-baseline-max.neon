@@ -3673,12 +3673,6 @@ parameters:
 			path: tests/Integration/Repositories/AuthenticateRepositoryTest.php
 
 		-
-			message: '#^Cannot access offset int on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Integration/Repositories/BaseRepositoryTest.php
-
-		-
 			message: '#^Cannot access property \$id on mixed\.$#'
 			identifier: property.nonObject
 			count: 3

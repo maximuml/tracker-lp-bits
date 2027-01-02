@@ -82,6 +82,7 @@ final class AuthCookie
             $decrypted = self::encrypter()->decryptString($token);
             $data = json_decode($decrypted, true);
             if (is_array($data)) {
+                /** @var array<string, mixed> $data */
                 return self::normalizePayload($data);
             }
         } catch (\RuntimeException) {
@@ -97,7 +98,7 @@ final class AuthCookie
      */
     private static function normalizePayload(array $data): ?array
     {
-        if (! isset($data['user_id'], $data['expires']) || (int) $data['expires'] < time()) {
+        if (! isset($data['user_id'], $data['expires']) || Cast::toInt($data['expires']) < time()) {
             return null;
         }
 
@@ -110,8 +111,8 @@ final class AuthCookie
         }
 
         return [
-            'user_id' => (int) $data['user_id'],
-            'expires' => (int) $data['expires'],
+            'user_id' => Cast::toInt($data['user_id']),
+            'expires' => Cast::toInt($data['expires']),
             'auth_version' => $authVersion,
         ];
     }
@@ -230,6 +231,7 @@ final class AuthCookie
      */
     private static function encrypter(): Encrypter
     {
+        /** @var Encrypter|null $encrypter */
         static $encrypter;
         if ($encrypter === null) {
             $key = self::appKey();
@@ -312,7 +314,7 @@ final class AuthCookie
             return null;
         }
 
-        $token = $cookie[self::COOKIE_NAME];
+        $token = Cast::toStr($cookie[self::COOKIE_NAME]);
 
         $payload = self::verifyToken($token);
         if ($payload === null) {
@@ -352,7 +354,7 @@ final class AuthCookie
             ? ($user['auth_version'] ?? null)
             : $user->auth_version;
 
-        return $currentVersion !== null && $payload['auth_version'] === (int) $currentVersion;
+        return $currentVersion !== null && $payload['auth_version'] === Cast::toInt($currentVersion);
     }
 
     /**

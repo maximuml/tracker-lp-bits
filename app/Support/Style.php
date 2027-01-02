@@ -37,7 +37,9 @@ final class Style
         if (StyleState::instance()->stylesheetRows === null) {
             $cached = $cache?->get('stylesheet_content') ?? false;
             if ($cached !== false) {
-                StyleState::instance()->stylesheetRows = is_array($cached) ? $cached : [];
+                /** @var array<int, array<string, mixed>> $cachedRows */
+                $cachedRows = is_array($cached) ? $cached : [];
+                StyleState::instance()->stylesheetRows = $cachedRows;
                 $fromCache = true;
             } else {
                 StyleState::instance()->stylesheetRows = self::styleRepository()->fetchAll();
@@ -79,7 +81,7 @@ final class Style
         // ADR 0019: Classic is the hard fallback — a stale defstylesheet or
         // user.stylesheet pointing at a pruned row must never emit a bare
         // 'theme.css' that 404s at the site root.
-        $uri = (string) ($uri ?: 'styles/Classic/');
+        $uri = Cast::toStr($uri ?: 'styles/Classic/');
 
         return $file === '' ? $uri : $uri.$file;
     }

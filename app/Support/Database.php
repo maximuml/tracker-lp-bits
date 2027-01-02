@@ -26,7 +26,7 @@ final class Database
      */
     public static function versionInfo(): array
     {
-        $version = (string) DB::connection()->getPdo()->getAttribute(\PDO::ATTR_SERVER_VERSION);
+        $version = Cast::toStr(DB::connection()->getPdo()->getAttribute(\PDO::ATTR_SERVER_VERSION));
         $dbType = Config::get('nexus.database.default', null);
         $minVersion = match ($dbType) {
             'mysql' => '5.7.8',
@@ -149,15 +149,19 @@ final class Database
     public static function getMysqlColumnInfo(string $table, ?string $column = null): array
     {
         $query = DB::table('information_schema.COLUMNS')
-            ->where('TABLE_SCHEMA', Config::get('database.connections.'.(string) Config::get('database.default').'.database'))
+            ->where('TABLE_SCHEMA', Config::get('database.connections.'.Cast::toStr(Config::get('database.default')).'.database'))
             ->where('TABLE_NAME', $table);
 
         if ($column !== null) {
-            return (array) $query->where('COLUMN_NAME', $column)->first() ?: [];
+            /** @var array<string, mixed> $row */
+            $row = (array) ($query->where('COLUMN_NAME', $column)->first() ?: []);
+
+            return $row;
         }
 
         $results = [];
         foreach ($query->get() as $row) {
+            /** @var array{COLUMN_NAME: string} $row */
             $row = (array) $row;
             $results[$row['COLUMN_NAME']] = $row;
         }

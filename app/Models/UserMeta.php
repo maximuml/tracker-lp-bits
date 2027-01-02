@@ -51,6 +51,9 @@ class UserMeta extends NexusModel
     ];
 
     /** @return  mixed */
+    /**
+     * @return array<string, string>
+     */
     public static function listProps()
     {
         return [

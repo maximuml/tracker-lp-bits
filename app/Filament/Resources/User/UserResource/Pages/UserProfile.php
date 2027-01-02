@@ -17,6 +17,7 @@ use App\Models\Invite;
 use App\Models\User;
 use App\Models\UserMeta;
 use App\Support\Admin;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Mail;
 use App\Support\Url;
@@ -113,6 +114,7 @@ class UserProfile extends ViewRecord implements HasActions
                 Hidden::make('action')->default($this->getUserRecord()->enabled ? 'disable' : 'enable'),
             ])
             ->action(function ($data) {
+                /** @var array<string, mixed> $data */
                 $userRep = $this->rep;
                 try {
                     if ($data['action'] == 'enable') {
@@ -133,6 +135,7 @@ class UserProfile extends ViewRecord implements HasActions
             ->modalHeading(__('admin.resources.user.actions.disable_two_step_authentication'))
             ->requiresConfirmation()
             ->action(function ($data) {
+                /** @var array<string, mixed> $data */
                 $userRep = $this->rep;
                 try {
                     $this->moderationRep->removeTwoStepAuthentication($this->currentUser(), $this->getUserRecord()->id);
@@ -180,10 +183,12 @@ class UserProfile extends ViewRecord implements HasActions
                     ->label(__('admin.resources.user.actions.change_bonus_etc_reason_label')),
             ])
             ->action(function ($data) {
+                /** @var array<string, mixed> $data */
                 $userRep = $this->rep;
                 try {
                     if ($data['field'] == 'tmp_invites') {
-                        $this->moderationRep->addTemporaryInvite($this->currentUser(), $this->getUserRecord()->id, $data['action'], $data['value'], $data['duration'], $data['reason']);
+                        $durationValue = ($data['duration'] ?? null) !== null ? Cast::toInt($data['duration']) : null;
+                        $this->moderationRep->addTemporaryInvite($this->currentUser(), $this->getUserRecord()->id, Cast::toStr($data['action'] ?? ''), Cast::toInt($data['value'] ?? 0), $durationValue, ($data['reason'] ?? null) !== null ? Cast::toStr($data['reason']) : null);
                     } else {
                         $this->moderationRep->incrementDecrement($this->currentUser(), $this->getUserRecord()->id, $data['action'], $data['field'], $data['value'], $data['reason']);
                     }
@@ -206,6 +211,7 @@ class UserProfile extends ViewRecord implements HasActions
                     ->required(),
             ])
             ->action(function ($data) {
+                /** @var array<string, mixed> $data */
                 $userRep = $this->rep;
                 try {
                     $userRep->resetPassword($this->getUserRecord()->id, $data['password'], $data['password_confirmation']);
@@ -341,7 +347,7 @@ class UserProfile extends ViewRecord implements HasActions
             ->action(function (array $data) {
                 $userRep = $this->rep;
                 try {
-                    $this->moderationRep->warnUser($this->currentUser(), $this->getUserRecord()->id, (int) $data['weeks'], (string) ($data['reason'] ?? ''));
+                    $this->moderationRep->warnUser($this->currentUser(), $this->getUserRecord()->id, Cast::toInt($data['weeks'] ?? 0), Cast::toStr($data['reason'] ?? ''));
                     $this->sendSuccessNotification();
                 } catch (Exception $exception) {
                     $this->sendFailNotification($exception->getMessage());
@@ -362,6 +368,7 @@ class UserProfile extends ViewRecord implements HasActions
 
             ])
             ->action(function ($data) {
+                /** @var array<string, mixed> $data */
                 $rep = $this->rep;
                 try {
                     $rep->addMeta($this->getUserRecord(), $data, $data);
@@ -377,7 +384,10 @@ class UserProfile extends ViewRecord implements HasActions
         return DeleteAction::make()->using(function () {
             $this->moderationRep->destroy($this->getUserRecord()->id);
 
-            return redirect(self::$resource::getUrl('index'));
+            /** @var class-string<\Filament\Resources\Resource> $resourceClass */
+            $resourceClass = self::$resource;
+
+            return redirect($resourceClass::getUrl('index'));
         });
     }
 
@@ -405,7 +415,7 @@ class UserProfile extends ViewRecord implements HasActions
             if (! $meta instanceof UserMeta) {
                 continue;
             }
-            $text = sprintf('[%s]', $meta->metaKeyText);
+            $text = sprintf('[%s]', Cast::toStr($meta->metaKeyText));
             if ($meta->meta_key == UserMeta::META_KEY_PERSONALIZED_USERNAME) {
                 $text .= sprintf('(%s)', $meta->getDeadlineText());
             }
@@ -451,6 +461,7 @@ class UserProfile extends ViewRecord implements HasActions
                     ->placeholder(__('admin.resources.user.actions.enable_disable_reason_placeholder')),
             ])
             ->action(function ($data) {
+                /** @var array<string, mixed> $data */
                 $userRep = $this->rep;
                 try {
                     $this->moderationRep->changeClass($this->currentUser(), $this->getUserRecord(), $data['class'], $data['reason'], $data);

@@ -1064,25 +1064,25 @@
         },
         {
             "file": "app/Support/Category.php",
-            "line": 43,
+            "line": 44,
             "op": "write",
             "family": "category_icon_content"
         },
         {
             "file": "app/Support/Category.php",
-            "line": 67,
+            "line": 69,
             "op": "write",
             "family": "category_content"
         },
         {
             "file": "app/Support/Category.php",
-            "line": 134,
+            "line": 137,
             "op": "write",
             "family": "category_list_mode_{\u2026}"
         },
         {
             "file": "app/Support/Category.php",
-            "line": 190,
+            "line": 201,
             "op": "write",
             "family": "secondicon_{\u2026}"
         },

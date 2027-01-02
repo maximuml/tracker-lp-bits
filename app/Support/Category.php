@@ -36,6 +36,7 @@ final class Category
         if (CategoryState::instance()->iconRows === null) {
             $cached = $cache !== null ? $cache->get('category_icon_content') : false;
             if ($cached !== false && is_array($cached)) {
+                /** @var array<int, array<string, mixed>> $cached */
                 CategoryState::instance()->iconRows = $cached;
             } else {
                 CategoryState::instance()->iconRows = self::categoryRepository()->getIconRows();
@@ -53,13 +54,14 @@ final class Category
      *
      * Mirrors `get_category_row($catid)`.
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|array<int, array<string, mixed>>|null
      */
     public static function row(?NexusCache $cache, int|string|null $catId = null): ?array
     {
         if (CategoryState::instance()->categoryRows === null) {
             $cached = $cache !== null ? $cache->get('category_content') : false;
             if ($cached !== false && is_array($cached)) {
+                /** @var array<int, array<string, mixed>> $cached */
                 CategoryState::instance()->categoryRows = $cached;
             } else {
                 CategoryState::instance()->categoryRows = self::categoryRepository()->getCategoryRows();
@@ -79,7 +81,7 @@ final class Category
     /**
      * Context-aware wrapper for {@see row()}.
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|array<int, array<string, mixed>>|null
      */
     public static function rowWithContext(int|string|null $catId = null): ?array
     {
@@ -124,6 +126,7 @@ final class Category
         if ($cache !== null) {
             $ret = $cache->get($cacheKey);
             if ($ret !== false && is_array($ret)) {
+                /** @var array<int, array<string, mixed>> $ret */
                 return $ret;
             }
         }
@@ -147,6 +150,7 @@ final class Category
     {
         if (! isset(CategoryState::instance()->iconDataCache[$categoryId])) {
             $categoryRow = self::rowWithContext($categoryId);
+            /** @var array{name?: string|int, class_name?: string|int}|null $categoryRow */
             $name = (string) ($categoryRow['name'] ?? '');
             CategoryState::instance()->iconDataCache[$categoryId] = [
                 'iconClass' => (string) ($categoryRow['class_name'] ?? ''),
@@ -170,12 +174,19 @@ final class Category
     public static function secondIconData(array $row): array
     {
         $cache = NexusCache::instance();
+        /** @var string $source */
         $source = $row['source'] ?? '';
+        /** @var string $medium */
         $medium = $row['medium'] ?? '';
+        /** @var string $codec */
         $codec = $row['codec'] ?? '';
+        /** @var string $standard */
         $standard = $row['standard'] ?? '';
+        /** @var string $processing */
         $processing = $row['processing'] ?? '';
+        /** @var string $audiocodec */
         $audiocodec = $row['audiocodec'] ?? '';
+        /** @var int|string $mode */
         $mode = $row['search_box_id'] ?? 0;
 
         // The query filters by search box (mode), so the key must carry it —
@@ -195,6 +206,7 @@ final class Category
             return ['iconClass' => '', 'name' => 'Not Allowed'];
         }
 
+        /** @var array{class_name?: string|int, name?: string|int} $sirow */
         return ['iconClass' => (string) ($sirow['class_name'] ?? ''), 'name' => (string) ($sirow['name'] ?? '')];
     }
 

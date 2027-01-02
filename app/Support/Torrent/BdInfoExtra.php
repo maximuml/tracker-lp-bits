@@ -11,11 +11,20 @@ use App\ViewModels\Torrent\BdInfoDiscViewModel;
 use App\ViewModels\Torrent\BdInfoViewModel;
 use Illuminate\View\View;
 
+/**
+ * @phpstan-type BdInfoDiscShape array{
+ *   disc_info: array<string, string>,
+ *   playlist_report: array<string, string>,
+ *   video: array<int|string, mixed>,
+ *   audio: array<int, array<string, mixed>>,
+ *   subtitles: array<int, array<string, mixed>>,
+ * }
+ */
 class BdInfoExtra
 {
     private string $bdInfo;
 
-    /** @var array<string, mixed> */
+    /** @var BdInfoDiscShape */
     private array $bdInfoArr;
 
     public function __construct(string $bdInfo)
@@ -27,7 +36,7 @@ class BdInfoExtra
     /**
      * 解析BDINFO文本为结构化数组
      *
-     * @return array<string, mixed>
+     * @return BdInfoDiscShape
      */
     private function parseBdInfo(string $bdInfo): array
     {
@@ -76,7 +85,7 @@ class BdInfoExtra
      * 解析格式1（有章节标题的格式）
      *
      * @param  array<int, string>  $lines
-     * @return array<string, mixed>
+     * @return BdInfoDiscShape
      */
     private function normalFormat(array $lines): array
     {
@@ -107,6 +116,7 @@ class BdInfoExtra
                     'audio' => [],
                     'subtitles' => [],
                 ];
+                /** @var BdInfoDiscShape $currentDisc */
                 $currentSection = 'disc_info';
                 $audioIndex = 0;
                 $subtitleIndex = 0;
@@ -180,8 +190,8 @@ class BdInfoExtra
      * 解析Summary格式（无章节标题的格式）
      *
      * @param  array<int, string>  $lines
-     * @param  array<string, mixed>  $result
-     * @return array<string, mixed>
+     * @param  BdInfoDiscShape  $result
+     * @return BdInfoDiscShape
      */
     private function summaryFormat(array $lines, array $result): array
     {
@@ -224,7 +234,7 @@ class BdInfoExtra
     /**
      * 解析Summary格式的视频信息
      *
-     * @param  array<string, mixed>  $video
+     * @param  array<int|string, mixed>  $video
      */
     private function summaryFormatVideo(string $line, array &$video): void
     {
@@ -286,7 +296,7 @@ class BdInfoExtra
     /**
      * 解析光盘信息
      *
-     * @param  array<string, mixed>  $discInfo
+     * @param  array<string, string>  $discInfo
      */
     private function parseDiscInfo(string $line, array &$discInfo): void
     {
@@ -306,7 +316,7 @@ class BdInfoExtra
     /**
      * 解析播放列表报告
      *
-     * @param  array<string, mixed>  $playlistReport
+     * @param  array<string, string>  $playlistReport
      */
     private function parsePlaylistReport(string $line, array &$playlistReport): void
     {
@@ -515,6 +525,7 @@ class BdInfoExtra
      */
     public function getFrameRate(): string
     {
+        /** @var string $description */
         $description = $this->bdInfoArr['video']['description'] ?? '';
         if (preg_match('/(\d+\.?\d*)\s+fps/', $description, $matches)) {
             return $matches[1].' fps';
@@ -533,6 +544,7 @@ class BdInfoExtra
         // 检查所有视频流，跳过隐藏视频流
         foreach ($this->bdInfoArr['video'] as $key => $video) {
             if (is_array($video) && isset($video['description']) && ! isset($video['hidden'])) {
+                /** @var array{description: string} $video */
                 $description = $video['description'];
                 if (preg_match('/([^\/]*?(?:profile|high|level|main)[^\/]*?)(?:\s*\/|$)/i', $description, $matches)) {
                     $profiles[] = trim($matches[1]);
@@ -542,6 +554,7 @@ class BdInfoExtra
 
         // 如果没有找到profile，检查是否是summaryFormat格式（关联数组）
         if (empty($profiles) && isset($this->bdInfoArr['video']['description'])) {
+            /** @var string $description */
             $description = $this->bdInfoArr['video']['description'];
             if (preg_match('/([^\/]*?(?:profile|high|level|main)[^\/]*?)(?:\s*\/|$)/i', $description, $matches)) {
                 $profiles[] = trim($matches[1]);
@@ -559,6 +572,7 @@ class BdInfoExtra
         foreach ($this->bdInfoArr['video'] as $index => $video) {
             // 处理数字索引的数组（多视频流格式）或关联数组（单视频流格式）
             if (is_array($video) && isset($video['description'])) {
+                /** @var array{description: string} $video */
                 $description = $video['description'];
                 $resolutionItem = '';
 
@@ -580,6 +594,7 @@ class BdInfoExtra
 
         // 如果没有找到分辨率，检查是否是summaryFormat格式（关联数组）
         if (empty($resolutions) && isset($this->bdInfoArr['video']['description'])) {
+            /** @var string $description */
             $description = $this->bdInfoArr['video']['description'];
             $resolutionItem = '';
 
@@ -605,6 +620,7 @@ class BdInfoExtra
     {
         // 从第一个视频流获取位深度信息
         $firstVideo = $this->bdInfoArr['video'][0] ?? null;
+        /** @var array{description?: string}|null $firstVideo */
         if ($firstVideo && isset($firstVideo['description'])) {
             $description = $firstVideo['description'];
             if (preg_match('/(\d+)\s+bits/', $description, $matches)) {
@@ -614,6 +630,7 @@ class BdInfoExtra
 
         // 如果没有找到位深度，检查是否是summaryFormat格式（关联数组）
         if (isset($this->bdInfoArr['video']['description'])) {
+            /** @var string $description */
             $description = $this->bdInfoArr['video']['description'];
             if (preg_match('/(\d+)\s+bits/', $description, $matches)) {
                 return $matches[1].' bits';
@@ -630,13 +647,16 @@ class BdInfoExtra
         // 检查所有视频流
         foreach ($this->bdInfoArr['video'] as $key => $video) {
             if (is_array($video) && isset($video['codec'])) {
+                /** @var array{codec: string} $video */
                 $formats[] = $video['codec'];
             }
         }
 
         // 如果没有找到格式，检查是否是summaryFormat格式（关联数组）
         if (empty($formats) && isset($this->bdInfoArr['video']['codec'])) {
-            $formats[] = $this->bdInfoArr['video']['codec'];
+            /** @var string $codecFormat */
+            $codecFormat = $this->bdInfoArr['video']['codec'];
+            $formats[] = $codecFormat;
         }
 
         return implode(' / ', $formats);
@@ -661,6 +681,7 @@ class BdInfoExtra
         $nits = [];
 
         foreach ($this->bdInfoArr['video'] as $video) {
+            /** @var array{description?: string} $video */
             $description = $video['description'] ?? '';
 
             // 从VIDEO描述中提取HDR格式
@@ -713,6 +734,7 @@ class BdInfoExtra
         $result = [];
         $audioIndex = 1;
         foreach ($this->bdInfoArr['audio'] as $audio) {
+            /** @var array{language?: string, codec?: string, channels?: string, bitrate?: string, description?: string, non_english_content?: array<int, string>} $audio */
             $audioInfo = [];
 
             // 语言
@@ -766,6 +788,7 @@ class BdInfoExtra
         $result = [];
         $subtitleIndex = 1;
         foreach ($this->bdInfoArr['subtitles'] as $subtitle) {
+            /** @var array{language?: string, non_english_content?: array<int, string>} $subtitle */
             if (! empty($subtitle['language'])) {
                 $subtitleInfo = [$subtitle['language']];
 
@@ -787,7 +810,7 @@ class BdInfoExtra
     /**
      * 获取所有DISC的数据
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, BdInfoDiscShape>
      */
     private function getAllDiscs(): array
     {
@@ -819,6 +842,7 @@ class BdInfoExtra
                     'audio' => [],
                     'subtitles' => [],
                 ];
+                /** @var BdInfoDiscShape $currentDisc */
                 $currentSection = 'disc_info';
                 $audioIndex = 0;
                 $subtitleIndex = 0;
@@ -946,8 +970,11 @@ class BdInfoExtra
             $summaryInfo = $this->getSummaryInfo();
             $this->bdInfoArr = $originalBdInfoArr;
 
+            /** @var array<string, string> $videos */
             $videos = $summaryInfo['videos'] ?: [];
+            /** @var array<string, string> $audios */
             $audios = $summaryInfo['audios'] ?: [];
+            /** @var array<string, string> $subtitles */
             $subtitles = $summaryInfo['subtitles'] ?: [];
             if (empty($videos) && empty($audios) && empty($subtitles)) {
                 continue;

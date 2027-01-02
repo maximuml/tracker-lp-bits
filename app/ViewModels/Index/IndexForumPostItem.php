@@ -25,6 +25,7 @@ final readonly class IndexForumPostItem
      */
     public static function fromRow(array $row): self
     {
+        /** @var array{tid: int|string, pid: int|string, subject: string, forumid: int|string, name: string, views: int|string, userpost: int|string, added: string} $row */
         return new self(
             tid: (int) ($row['tid'] ?? 0),
             pid: (int) ($row['pid'] ?? 0),

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\ViewModels;
 
+use App\Support\Cast;
+
 /**
  * ViewModel for the self-enable page (self-enable/index.blade.php).
  *
@@ -32,14 +34,17 @@ final class SelfEnablePageViewModel extends ViewModel
      */
     public static function fromPageData(array $data): self
     {
+        /** @var array<string, mixed> $t */
+        $t = (array) ($data['t'] ?? []);
+
         return new self(
-            title: (string) ($data['title'] ?? ''),
-            unit: (float) ($data['unit'] ?? 0),
+            title: Cast::toStr($data['title'] ?? null),
+            unit: Cast::toFloat($data['unit'] ?? null),
             enabled: (bool) ($data['enabled'] ?? false),
             latestBanLog: is_object($data['latestBanLog'] ?? null) ? $data['latestBanLog'] : null,
             isUserBonusEnough: (bool) ($data['isUserBonusEnough'] ?? false),
-            insufficientMessage: (string) ($data['insufficientMessage'] ?? ''),
-            t: (array) ($data['t'] ?? []),
+            insufficientMessage: Cast::toStr($data['insufficientMessage'] ?? null),
+            t: $t,
             showError: (bool) ($data['showError'] ?? false),
         );
     }
@@ -49,6 +54,7 @@ final class SelfEnablePageViewModel extends ViewModel
      */
     public function toArray(): array
     {
+        /** @var array<string, mixed> */
         return get_object_vars($this);
     }
 }

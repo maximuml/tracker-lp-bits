@@ -34,6 +34,7 @@ final class ToptenPageViewModel extends ViewModel
      */
     public static function fromPage(array $page, array $tabs): self
     {
+        /** @var array{sections: array<int, array<string, mixed>>, type: int|string, limit: int|string, subtype: string|null, enabledDonation: bool|int|string, dateFounded: string, generatedAt: string} $page */
         $sections = array_map(
             fn (array $section): ToptenSection => ToptenSection::fromArray($section),
             $page['sections'] ?? [],

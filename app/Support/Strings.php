@@ -215,7 +215,8 @@ final class Strings
         if ($emoji === null) {
             $emoji = Config::get('emoji', null);
         }
-        $text = (string) preg_replace_callback('/\[em([1-9][0-9]*)\]/isU', function ($matches) use ($emoji) {
+        /** @var array<int|string, string>|null $emoji */
+        $text = (string) preg_replace_callback('/\[em([1-9][0-9]*)\]/isU', function (array $matches) use ($emoji) {
             return $emoji[$matches[1]] ?? '';
         }, $text);
 
@@ -275,7 +276,7 @@ final class Strings
             $hash = stream_get_contents($hash);
         }
 
-        return str_pad((string) $hash, 20);
+        return str_pad(Cast::toStr($hash), 20);
     }
 
     /**
@@ -284,16 +285,15 @@ final class Strings
      * Mirrors `nexus_escape()`: `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`
      * on every string leaf.
      *
-     * @param  string|array<array-key, mixed>  $data
      * @return array<array-key, mixed>|string
      */
-    public static function escapeHtml(array|string $data): array|string
+    public static function escapeHtml(mixed $data): array|string
     {
         if (is_array($data)) {
             return array_map(self::escapeHtml(...), $data);
         }
 
-        return htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
+        return htmlspecialchars(Cast::toStr($data), ENT_QUOTES, 'UTF-8');
     }
 
     /**

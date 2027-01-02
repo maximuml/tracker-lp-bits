@@ -2215,22 +2215,16 @@ parameters:
 			path: app/Filament/Widgets/UserTrend.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Http/Controllers/AgentAllowController.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 3
-			path: app/Http/Controllers/Ajax/ShoutboxAjaxController.php
+			count: 1
+			path: app/Http/Controllers/AnnounceController.php
 
 		-
 			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 2
-			path: app/Http/Controllers/Auth/RegistrationController.php
+			count: 1
+			path: app/Http/Controllers/Auth/WebController.php
 
 		-
 			message: '#^Binary operation "\." between mixed and int results in an error\.$#'
@@ -2269,82 +2263,28 @@ parameters:
 			path: app/Http/Controllers/AuthenticateController.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Http/Controllers/IndexController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/IndexController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
 			count: 1
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Cannot call method isNotEmpty\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/PeerController.php
+			path: app/Http/Controllers/BookmarkController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
-			path: app/Http/Controllers/PeerController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/RulesController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/StaffModerationController.php
-
-		-
-			message: '#^Parameter \#1 \$text of static method App\\Support\\Format\:\:formatComment\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/StaffModerationController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/SystemBulkController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/TagController.php
+			path: app/Http/Controllers/FileController.php
 
 		-
 			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Http/Controllers/TagController.php
+			path: app/Http/Controllers/HitAndRunController.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/ThankController.php
+			count: 1
+			path: app/Http/Controllers/SnatchController.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -2380,7 +2320,19 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
-			path: app/Http/Controllers/TorrentController.php
+			path: app/Http/Controllers/TorrentBookmarkController.php
+
+		-
+			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\SearchBoxRepositoryInterface\:\:listSections\(\) expects array\<int\>\|int, array\<int\|string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/UploadController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Http/Controllers/UserDetailController.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

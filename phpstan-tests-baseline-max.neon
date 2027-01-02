@@ -6859,12 +6859,6 @@ parameters:
 			path: tests/Integration/Support/UserPartitionSyncTest.php
 
 		-
-			message: '#^Method Tests\\Integration\\Utils\\ApiQueryBuilderTest\:\:builderFor\(\) return type with generic class App\\Utils\\ApiQueryBuilder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: tests/Integration/Utils/ApiQueryBuilderTest.php
-
-		-
 			message: '#^Binary operation "\." between ''Search mode\: '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1

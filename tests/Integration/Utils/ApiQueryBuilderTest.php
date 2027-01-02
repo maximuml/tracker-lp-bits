@@ -31,6 +31,9 @@ final class ApiQueryBuilderTest extends TestCase
         Redis::connection()->flushdb();
     }
 
+    /**
+     * @return ApiQueryBuilder<\App\Models\Torrent>
+     */
     private function builderFor(string $queryString): ApiQueryBuilder
     {
         $request = Request::create('/api/v1/torrents'.$queryString, 'GET');

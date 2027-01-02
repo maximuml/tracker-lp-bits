@@ -7,6 +7,7 @@ namespace App\DTOs\Announce;
 use App\DTOs\AnnounceRequestDto;
 use App\Services\Announce\ResponseBuilder;
 use App\Services\Announce\TrafficResult;
+use App\Support\Cast;
 
 /**
  * Immutable context object passed through the announce pipeline.
@@ -61,7 +62,7 @@ final readonly class AnnounceContext
 
     public function torrentId(): int
     {
-        return (int) ($this->torrent['id'] ?? 0);
+        return Cast::toInt($this->torrent['id'] ?? 0);
     }
 
     public function peerIdBinary(): string

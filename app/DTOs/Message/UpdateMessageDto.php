@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Message;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -25,7 +26,7 @@ final readonly class UpdateMessageDto
 
         return new self(
             isset($validated['unread']) ? (bool) $validated['unread'] : null,
-            isset($validated['location']) ? (int) $validated['location'] : null,
+            isset($validated['location']) ? Cast::toInt($validated['location']) : null,
         );
     }
 }

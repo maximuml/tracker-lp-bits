@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -32,12 +33,12 @@ final readonly class StoreForumDto
         ]);
 
         return new self(
-            (string) $validated['name'],
-            $validated['description'] !== null ? (string) $validated['description'] : null,
-            (int) $validated['forid'],
-            (int) $validated['minclassread'],
-            (int) $validated['minclasswrite'],
-            (int) $validated['minclasscreate'],
+            Cast::toStr($validated['name']),
+            $validated['description'] !== null ? Cast::toStr($validated['description']) : null,
+            Cast::toInt($validated['forid']),
+            Cast::toInt($validated['minclassread']),
+            Cast::toInt($validated['minclasswrite']),
+            Cast::toInt($validated['minclasscreate']),
         );
     }
 

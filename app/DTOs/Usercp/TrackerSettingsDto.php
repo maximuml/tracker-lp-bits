@@ -9,6 +9,7 @@ use App\Enums\UserFontsize;
 use App\Enums\UserTheme;
 use App\Enums\UserTimeType;
 use App\Enums\UserTooltip;
+use App\Support\Cast;
 use App\Support\Validators;
 use Illuminate\Http\Request;
 
@@ -91,14 +92,14 @@ final readonly class TrackerSettingsDto
 
     private static function intId(mixed $value): ?int
     {
-        $id = (int) $value;
+        $id = Cast::toInt($value);
 
         return Validators::isId($id) ? $id : null;
     }
 
     private static function intInput(mixed $value): int
     {
-        return (int) $value;
+        return Cast::toInt($value);
     }
 
     private static function isYes(mixed $value): bool
@@ -117,7 +118,7 @@ final readonly class TrackerSettingsDto
             return $value;
         }
         if (is_int($value) || is_float($value)) {
-            return (string) $value;
+            return Cast::toStr($value);
         }
 
         return null;
@@ -129,7 +130,7 @@ final readonly class TrackerSettingsDto
             return $value;
         }
         if (is_int($value) || is_float($value)) {
-            return (string) $value;
+            return Cast::toStr($value);
         }
 
         return '';
@@ -172,7 +173,7 @@ final readonly class TrackerSettingsDto
             return $value;
         }
         if (is_string($value) && is_numeric($value)) {
-            return (int) $value;
+            return Cast::toInt($value);
         }
 
         return null;
@@ -184,17 +185,20 @@ final readonly class TrackerSettingsDto
     private static function enumIntOrString(mixed $value, string $enumClass): int
     {
         if (is_int($value) || (is_string($value) && ctype_digit($value))) {
-            return (int) $value;
+            return Cast::toInt($value);
         }
 
-        return $enumClass::fromStringSafe(self::stringOrEmpty($value))->value;
+        $enum = $enumClass::fromStringSafe(self::stringOrEmpty($value));
+        /** @var \BackedEnum $enum */
+
+        return Cast::toInt($enum->value);
     }
 
     private static function fontSize(Request $request): int
     {
         $raw = $request->input('fontsize', '');
         if (is_int($raw) || (is_string($raw) && ctype_digit($raw))) {
-            return (int) $raw;
+            return Cast::toInt($raw);
         }
 
         return UserFontsize::fromStringSafe(self::stringOrEmpty($raw))->value;

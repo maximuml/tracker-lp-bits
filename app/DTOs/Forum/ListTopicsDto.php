@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Forum;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 
 /**
@@ -19,6 +20,6 @@ final readonly class ListTopicsDto
     {
         $forumId = $request->input('forum_id');
 
-        return new self($forumId === null ? null : (int) $forumId);
+        return new self($forumId === null ? null : Cast::toInt($forumId));
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\DTOs\Announce;
 
 use App\Enums\UserClass;
+use App\Support\Cast;
 use App\Support\UserDisplay;
 
 /**
@@ -39,18 +40,18 @@ final readonly class AnnounceUser
     public static function fromRow(array $row): self
     {
         return new self(
-            id: (int) ($row['id'] ?? 0),
-            username: (string) ($row['username'] ?? ''),
-            classId: (int) ($row['class'] ?? 0),
+            id: Cast::toInt($row['id'] ?? 0),
+            username: Cast::toStr($row['username'] ?? ''),
+            classId: Cast::toInt($row['class'] ?? 0),
             enabled: (bool) ($row['enabled'] ?? false),
             parked: (bool) ($row['parked'] ?? false),
             downloadpos: (bool) ($row['downloadpos'] ?? false),
             showclienterror: (bool) ($row['showclienterror'] ?? false),
-            clientselect: isset($row['clientselect']) ? (int) $row['clientselect'] : null,
+            clientselect: isset($row['clientselect']) ? Cast::toInt($row['clientselect']) : null,
             uploaded: is_numeric($row['uploaded'] ?? null) ? $row['uploaded'] + 0 : 0,
             downloaded: is_numeric($row['downloaded'] ?? null) ? $row['downloaded'] + 0 : 0,
-            seedbonus: isset($row['seedbonus']) ? (float) $row['seedbonus'] : null,
-            trackerUrlId: isset($row['tracker_url_id']) ? (int) $row['tracker_url_id'] : null,
+            seedbonus: isset($row['seedbonus']) ? Cast::toFloat($row['seedbonus']) : null,
+            trackerUrlId: isset($row['tracker_url_id']) ? Cast::toInt($row['tracker_url_id']) : null,
             isDonor: isset($row['donor']) && UserDisplay::isDonor($row),
         );
     }

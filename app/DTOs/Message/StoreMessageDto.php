@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Message;
 
+use App\Support\Cast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -35,9 +36,9 @@ final readonly class StoreMessageDto
         ]);
 
         return new self(
-            (int) $validated['receiver'],
-            (string) $validated['subject'],
-            (string) $validated['msg'],
+            Cast::toInt($validated['receiver']),
+            Cast::toStr($validated['subject']),
+            Cast::toStr($validated['msg']),
             (int) Auth::id(),
             now()->toDateTimeString(),
         );

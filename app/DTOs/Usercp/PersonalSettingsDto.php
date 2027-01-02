@@ -7,6 +7,7 @@ namespace App\DTOs\Usercp;
 use App\Enums\UserAcceptPms;
 use App\Enums\UserGender;
 use App\Models\User;
+use App\Support\Cast;
 use App\Support\Validators;
 use Illuminate\Http\Request;
 
@@ -34,24 +35,24 @@ final readonly class PersonalSettingsDto
         $parked = $request->input('parked') === 'yes';
         $acceptpmsRaw = $request->input('acceptpms', 'yes');
         $acceptpms = is_int($acceptpmsRaw) || (is_string($acceptpmsRaw) && ctype_digit($acceptpmsRaw))
-            ? (int) $acceptpmsRaw
-            : UserAcceptPms::fromStringSafe((string) $acceptpmsRaw)->value;
+            ? Cast::toInt($acceptpmsRaw)
+            : UserAcceptPms::fromStringSafe(Cast::toStr($acceptpmsRaw))->value;
         $deletepms = $request->has('deletepms');
         $savepms = $request->has('savepms');
         $commentpm = $request->input('commentpm') === 'yes';
         $genderRaw = $request->input('gender', 'N/A');
         $gender = is_int($genderRaw) || (is_string($genderRaw) && ctype_digit($genderRaw))
-            ? (int) $genderRaw
-            : UserGender::fromStringSafe((string) $genderRaw)->value;
+            ? Cast::toInt($genderRaw)
+            : UserGender::fromStringSafe(Cast::toStr($genderRaw))->value;
 
-        $country = (int) $request->input('country', 0);
+        $country = Cast::toInt($request->input('country', 0));
         $country = Validators::isId($country) ? $country : null;
 
-        $trackerUrlId = (int) $request->input('tracker_url_id', 0);
+        $trackerUrlId = Cast::toInt($request->input('tracker_url_id', 0));
         $trackerUrlId = Validators::isId($trackerUrlId) ? $trackerUrlId : null;
 
         $avatar = self::sanitizeAvatar($request, $currentAvatar);
-        $info = trim((string) $request->input('info', ''));
+        $info = trim(Cast::toStr($request->input('info', '')));
 
         $notifs = self::buildNotifs($request);
 
@@ -72,14 +73,14 @@ final readonly class PersonalSettingsDto
 
     private static function sanitizeAvatar(Request $request, ?string $currentAvatar): ?string
     {
-        $avatar = trim((string) $request->input('avatar', ''));
+        $avatar = trim(Cast::toStr($request->input('avatar', '')));
 
         if ($avatar === '') {
             // The savatar select echoes the stored avatar as its first
             // option, so a value equal to the current avatar is not a
             // real pick. Only a different value counts as a selection
             // (the "Nothing" option or a bitbucket URL).
-            $savatar = trim((string) $request->input('savatar', ''));
+            $savatar = trim(Cast::toStr($request->input('savatar', '')));
             if ($savatar !== '' && $savatar !== $currentAvatar) {
                 $avatar = $savatar;
             } else {

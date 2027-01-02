@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\Cast;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Stichoza\GoogleTranslate\GoogleTranslate;
@@ -23,27 +24,27 @@ class TranslateLang extends Command
     /** @var string */
     protected $description = 'Translate Laravel language files (PHP or JSON) using Google Translate';
 
-    /** @var mixed */
+    /** @var GoogleTranslate */
     protected $tr;
 
     /** @var array<int|string, mixed> */
     protected $ignoreKeys = [];
 
-    /** @var array<int|string, mixed> */
+    /** @var array<int|string, string> */
     protected $cache = [];
 
-    /** @var mixed */
+    /** @var string */
     protected $cachePath;
 
-    /** @var mixed */
+    /** @var string */
     protected $langPath;
 
-    /** @var mixed */
+    /** @var string */
     protected $runEnv;
 
     const RUN_ENV_LARAVEL = 'laravel';
 
-    /** @var array<int|string, mixed> */
+    /** @var array<string, string> */
     private static array $runEnvToLangPathMaps = [
         self::RUN_ENV_LARAVEL => ROOT_PATH.'resources/lang',
     ];
@@ -51,9 +52,13 @@ class TranslateLang extends Command
     /** @return  int */
     public function handle()
     {
+        /** @var string $source */
         $source = $this->argument('source');
+        /** @var string $target */
         $target = $this->argument('target');
+        /** @var string|null $filename */
         $filename = $this->argument('filename');
+        /** @var string $runEnv */
         $runEnv = $this->runEnv = $this->argument('runEnv');
         $this->ignoreKeys = array_filter(explode(',', (string) $this->option('ignore')));
         $this->cachePath = storage_path("framework/lang-translate-cache.{$source}.{$target}.json");
@@ -87,6 +92,7 @@ class TranslateLang extends Command
             $this->translateSpecificFile($filename, $source, $target);
         } else {
             // 👇 未指定时，用户确认是否翻译所有文件
+            /** @var string $answer */
             $answer = $this->ask("你没有指定文件名，是否翻译目录 $sourceDir 下所有语言文件到 $target ？请输入 yes 确认");
             if (strtolower($answer) === 'yes') {
                 foreach (File::files($sourceDir) as $file) {
@@ -113,16 +119,11 @@ class TranslateLang extends Command
         return 0;
     }
 
-    /**
-     * @param  mixed  $sourceFile
-     * @param  mixed  $sourceLang
-     * @param  mixed  $targetLang
-     * @return mixed
-     */
-    protected function translatePhpFile($sourceFile, $sourceLang, $targetLang)
+    protected function translatePhpFile(string $sourceFile, string $sourceLang, string $targetLang): void
     {
         $relativePath = basename($sourceFile);
         $targetFile = $this->langPath."/{$targetLang}/{$relativePath}";
+        /** @var array<int|string, mixed> $data */
         $data = require $sourceFile;
         $translated = $this->translateArray($data);
 
@@ -139,13 +140,7 @@ class TranslateLang extends Command
         }
     }
 
-    /**
-     * @param  mixed  $jsonFile
-     * @param  mixed  $sourceLang
-     * @param  mixed  $targetLang
-     * @return mixed
-     */
-    protected function translateJsonFile($jsonFile, $sourceLang, $targetLang)
+    protected function translateJsonFile(string $jsonFile, string $sourceLang, string $targetLang): void
     {
         $targetFile = $this->langPath."/{$targetLang}/{$jsonFile}";
         $raw = file_get_contents($jsonFile);
@@ -154,6 +149,7 @@ class TranslateLang extends Command
 
             return;
         }
+        /** @var array<string, string> $content */
         $content = json_decode($raw, true);
         $translated = [];
 
@@ -179,7 +175,7 @@ class TranslateLang extends Command
 
     /**
      * @param  array<int|string, mixed>  $data
-     * @return mixed
+     * @return array<int|string, mixed>
      */
     protected function translateArray(array $data)
     {
@@ -194,7 +190,7 @@ class TranslateLang extends Command
             if (is_array($value)) {
                 $result[$key] = $this->translateArray($value);
             } else {
-                $result[$key] = $this->translateText($value);
+                $result[$key] = $this->translateText(Cast::toStr($value));
             }
         }
 
@@ -210,6 +206,7 @@ class TranslateLang extends Command
         }
 
         try {
+            /** @var string $translated */
             $translated = $this->tr->translate($text);
             $this->cache[$text] = $translated;
             $this->line("🌍 $text => $translated");
@@ -222,13 +219,7 @@ class TranslateLang extends Command
         }
     }
 
-    /**
-     * @param  mixed  $filename
-     * @param  mixed  $source
-     * @param  mixed  $target
-     * @return mixed
-     */
-    protected function translateSpecificFile($filename, $source, $target)
+    protected function translateSpecificFile(string $filename, string $source, string $target): void
     {
         $langPath = $this->langPath;
 
@@ -257,17 +248,17 @@ class TranslateLang extends Command
         }
     }
 
-    /** @return  mixed */
-    protected function loadCache()
+    protected function loadCache(): void
     {
         if (file_exists($this->cachePath)) {
             $raw = file_get_contents($this->cachePath);
-            $this->cache = $raw === false ? [] : json_decode($raw, true);
+            $decoded = $raw === false ? [] : json_decode($raw, true);
+            /** @var array<int|string, string> $decoded */
+            $this->cache = is_array($decoded) ? $decoded : [];
         }
     }
 
-    /** @return  mixed */
-    protected function saveCache()
+    protected function saveCache(): void
     {
         if (! $this->option('dry-run')) {
             file_put_contents($this->cachePath, json_encode($this->cache, JSON_UNESCAPED_UNICODE) ?: '{}');
@@ -298,8 +289,7 @@ class TranslateLang extends Command
         return (string) $formatted;
     }
 
-    /** @param  mixed  $runEnv */
-    private function getLangPath($runEnv): string
+    private function getLangPath(string $runEnv): string
     {
         if (isset(self::$runEnvToLangPathMaps[$runEnv])) {
             return self::$runEnvToLangPathMaps[$runEnv];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Repositories\TokenRepository;
+use App\Support\Cast;
 use App\Support\Logger;
 use App\Support\QueryLog;
 use App\Support\RequestContext;
@@ -52,8 +53,8 @@ class DeleteExpiredToken extends Command
         $this->info($log);
         Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
 
-        $result = $tokenRepository->deleteExpiredPersonalAccessTokens($uid !== null ? (int) $uid : null, (int) $days);
-        $log = sprintf('[%s], %s, result: %s, query: %s', RequestContext::instance()->getRequestId(), __METHOD__, var_export($result, true), QueryLog::last());
+        $result = $tokenRepository->deleteExpiredPersonalAccessTokens($uid !== null ? Cast::toInt($uid) : null, Cast::toInt($days));
+        $log = sprintf('[%s], %s, result: %s, query: %s', RequestContext::instance()->getRequestId(), __METHOD__, var_export($result, true), Cast::toStr(QueryLog::last()));
         $this->info($log);
         Logger::writeWithContext((string) $log, (string) 'info', (bool) false);
 

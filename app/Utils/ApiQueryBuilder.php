@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Utils;
 
+use App\Support\Cast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -20,6 +21,8 @@ use Illuminate\Http\Request;
  * &sorts=-created_at
  * &page=1
  * &per_page=10
+ *
+ * @template TModel of \Illuminate\Database\Eloquent\Model
  */
 class ApiQueryBuilder
 {
@@ -62,13 +65,23 @@ class ApiQueryBuilder
 
     const PARAM_NAME_SORTS = 'sorts';
 
+    /** @var Builder<TModel> */
     protected Builder $query;
 
+    /**
+     * @param  Builder<TModel>  $query
+     */
     public function __construct(protected readonly Request $request, Builder $query, protected readonly string $resourceName)
     {
         $this->query = $query;
     }
 
+    /**
+     * @template TForModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TForModel>  $query
+     * @return self<TForModel>
+     */
     public static function for(string $resourceName, Builder $query, ?Request $request = null): self
     {
         return new self($request ?? request(), $query, $resourceName);
@@ -76,6 +89,7 @@ class ApiQueryBuilder
 
     /**
      * @param  array<int, string>  $includes
+     * @return $this
      */
     public function allowIncludes(array $includes): self
     {
@@ -87,6 +101,7 @@ class ApiQueryBuilder
 
     /**
      * @param  array<int, string>  $filters
+     * @return $this
      */
     public function allowFilters(array $filters): self
     {
@@ -97,6 +112,7 @@ class ApiQueryBuilder
 
     /**
      * @param  array<int, string>  $sorts
+     * @return $this
      */
     public function allowSorts(array $sorts): self
     {
@@ -112,6 +128,7 @@ class ApiQueryBuilder
 
     /**
      * @param  array<int, string>  $counts
+     * @return $this
      */
     public function allowIncludeCounts(array $counts): self
     {
@@ -122,6 +139,7 @@ class ApiQueryBuilder
 
     /**
      * @param  array<int, string>  $fields
+     * @return $this
      */
     public function allowIncludeFields(array $fields): self
     {
@@ -133,6 +151,9 @@ class ApiQueryBuilder
         return $this;
     }
 
+    /**
+     * @return Builder<TModel>
+     */
     public function build(): Builder
     {
         $this->applyIncludes();
@@ -234,6 +255,9 @@ class ApiQueryBuilder
         });
     }
 
+    /**
+     * @param  Builder<TModel>  $query
+     */
     protected function applyFilterAnyOperator(Builder $query, string $field, string $operator, mixed $value): void
     {
         match ($operator) {
@@ -248,6 +272,7 @@ class ApiQueryBuilder
         };
     }
 
+    /** @return $this */
     public function registerCustomFilter(string $field, callable $callback): self
     {
         $this->customFilterCallbacks[$field] = $callback;
@@ -312,7 +337,7 @@ class ApiQueryBuilder
     private static function csvToList(mixed $value): array
     {
         if (! is_array($value)) {
-            return explode(',', (string) $value);
+            return explode(',', Cast::toStr($value));
         }
 
         $list = [];

@@ -28,6 +28,11 @@ abstract class SectionQueries
      */
     protected function toArray(Collection $rows): array
     {
-        return array_values($rows->map(fn ($row) => (array) $row)->all());
+        return array_values($rows->map(function ($row) {
+            /** @var array<string, mixed> $arr */
+            $arr = (array) $row;
+
+            return $arr;
+        })->all());
     }
 }

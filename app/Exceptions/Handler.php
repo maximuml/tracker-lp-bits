@@ -138,6 +138,7 @@ class Handler extends ExceptionHandler
         });
 
         $this->renderable(function (ValidationException $exception) use ($request) {
+            /** @var array<string, array<int, string>> $errors */
             $errors = $exception->errors();
             $msg = (string) Arr::first(array_merge(...array_values($errors)));
 

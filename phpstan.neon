@@ -61,10 +61,5 @@ parameters:
 
     treatPhpDocTypesAsCertain: false
 
-    ignoreErrors:
-        -
-            message: '#does not specify its types: TModel#'
-            path: app/Utils/ApiQueryBuilder.php
-
     universalObjectCratesClasses:
         - Illuminate\Http\Resources\Json\JsonResource

@@ -28,6 +28,7 @@ final class TorrentBookmark
 
         $ret = $cache?->get($cacheKey);
         if (is_array($ret)) {
+            /** @var array<int, int> $ret */
             return $ret;
         }
 

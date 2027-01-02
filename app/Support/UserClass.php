@@ -159,7 +159,7 @@ final class UserClass
         ) : '';
 
         if (isset($options['with_alias']) && $options['with_alias'] && (int) $class < self::VIP && isset(UserClassState::instance()->settingAccount["{$class}_alias"])) {
-            $alias = trim(UserClassState::instance()->settingAccount["{$class}_alias"]);
+            $alias = trim(Cast::toStr(UserClassState::instance()->settingAccount["{$class}_alias"] ?? ''));
             if ($alias !== '') {
                 $className = sprintf('%s(%s)', $className, $alias);
             }

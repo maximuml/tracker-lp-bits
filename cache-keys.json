@@ -1100,13 +1100,13 @@
         },
         {
             "file": "app/Support/Metrics/Collectors/SearchMetricsCollector.php",
-            "line": 34,
+            "line": 35,
             "op": "write",
             "family": "metrics:meili_up"
         },
         {
             "file": "app/Support/Metrics/Collectors/SearchMetricsCollector.php",
-            "line": 37,
+            "line": 38,
             "op": "write",
             "family": "metrics:meili_lag"
         },
@@ -1136,7 +1136,7 @@
         },
         {
             "file": "app/Support/TorrentBookmark.php",
-            "line": 35,
+            "line": 36,
             "op": "write",
             "family": "user_{\u2026}"
         },

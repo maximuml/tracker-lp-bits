@@ -32,6 +32,7 @@ final class ViewsnatchesPageViewModel extends ViewModel
      */
     public static function fromPageData(array $data): self
     {
+        /** @var array{id: int, torrentName: string, count: int, pagerbottom: string|SafeHtml, rows: array<int, array<string, mixed>>, canViewConfidential: bool} $data */
         return new self(...array_intersect_key($data, array_flip(['id', 'torrentName', 'count', 'pagerbottom', 'rows', 'canViewConfidential'])));
     }
 
@@ -40,6 +41,7 @@ final class ViewsnatchesPageViewModel extends ViewModel
      */
     public function toArray(): array
     {
+        /** @var array<string, mixed> */
         return get_object_vars($this);
     }
 }

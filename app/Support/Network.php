@@ -119,7 +119,7 @@ final class Network
             return ['*'];
         }
 
-        return array_values(array_filter(array_map('trim', explode(',', (string) $config))));
+        return array_values(array_filter(array_map('trim', explode(',', Cast::toStr($config)))));
     }
 
     /**
@@ -293,6 +293,7 @@ final class Network
 
                     return false;
                 }
+                /** @var string $database */
                 if (! is_readable($database)) {
                     Logger::writeWithContext("geoip2 database: $database is not readable.");
 
@@ -356,13 +357,16 @@ final class Network
      */
     public static function ipLocation(string $ip, string $unknownLabel, string $userIpLabel): array
     {
+        /** @var array<string, array{0: string, 1: string}> $locations */
         static $locations = [];
 
         if (isset($locations[$ip])) {
             return $locations[$ip];
         }
 
-        $geoName = self::geoIpInfo($ip)['name'] ?? null;
+        $geoInfo = self::geoIpInfo($ip);
+        /** @var string|null $geoName */
+        $geoName = is_array($geoInfo) ? ($geoInfo['name'] ?? null) : null;
 
         return $locations[$ip] = self::ipLocationLabels($geoName, $ip, $unknownLabel, $userIpLabel);
     }

@@ -82,8 +82,10 @@ final class ChromeHead
         if ($variant !== 'auth' && $context->user !== null) {
             $requireSearchBoxIds = SearchBox::requiredIds();
             if ($requireSearchBoxIds !== []) {
-                foreach ($chrome->searchBox->listIcon($requireSearchBoxIds) as $icon) {
-                    $cssfile = trim((string) ($icon['cssfile'] ?? ''), '/');
+                /** @var iterable<int, array{cssfile: string}> $iconRows */
+                $iconRows = $chrome->searchBox->listIcon($requireSearchBoxIds);
+                foreach ($iconRows as $icon) {
+                    $cssfile = trim($icon['cssfile'] ?? '', '/');
                     if ($cssfile !== '') {
                         $iconStyles[] = $cssfile.$cssUpdateDate;
                     }

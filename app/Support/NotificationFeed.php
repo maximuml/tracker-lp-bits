@@ -7,6 +7,7 @@ namespace App\Support;
 use App\Contracts\Repositories\NotificationFeedRepositoryInterface;
 use App\Contracts\Repositories\ShoutboxRepositoryInterface;
 use App\Contracts\Repositories\UserRepositoryInterface;
+use App\Models\StaffMessage;
 use App\Models\User;
 use App\Repositories\MessageRepository;
 use App\Repositories\StaffMessageRepository;
@@ -92,6 +93,7 @@ final class NotificationFeed
 
         $deliveredByChannel = [];
         foreach ($page as $item) {
+            /** @var array{_channel: string, _seq: int|string} $item */
             $deliveredByChannel[$item['_channel']][] = (int) $item['_seq'];
         }
 
@@ -103,6 +105,7 @@ final class NotificationFeed
             // Advance over the longest delivered prefix of the fetched
             // (already permission-filtered) id sequence.
             foreach ($items as $item) {
+                /** @var array{_seq: int|string} $item */
                 $id = (int) $item['_seq'];
                 if (! isset($delivered[$id])) {
                     break;
@@ -239,6 +242,7 @@ final class NotificationFeed
     {
         $items = [];
         foreach ($this->messageRepository->getUnreadPmNotifications($userId, $lastPmId, $limit, $oldestFirst) as $n) {
+            /** @var array{id: int|string} $n */
             $n['type'] = 'pm';
             $n['_channel'] = 'pm';
             $n['_seq'] = (int) substr((string) $n['id'], 3);
@@ -255,6 +259,7 @@ final class NotificationFeed
     {
         $items = [];
         foreach ($this->shoutboxRepository->getMentions($userId, $lastShoutId, $limit, $oldestFirst) as $mention) {
+            /** @var array{id: int|string, text: string, author_name?: string, date: int|string} $mention */
             $items[] = [
                 'id' => 'shout_'.$mention['id'],
                 'type' => 'shoutbox-mention',
@@ -278,6 +283,7 @@ final class NotificationFeed
     {
         $items = [];
         foreach ($this->feedRepository->newCommentsOnOwnTorrents($userId, $lastCommentId, $limit, $oldestFirst) as $row) {
+            /** @var array{id: int|string, text?: string, author_name?: string, torrent: int|string, torrent_name?: string, ts?: int|string} $row */
             $items[] = [
                 'id' => 'comment_'.$row['id'],
                 'type' => 'comment',
@@ -302,6 +308,7 @@ final class NotificationFeed
     {
         $items = [];
         foreach ($this->feedRepository->newPostsInOwnTopics($userId, $lastReplyId, $limit, $oldestFirst, $userClass) as $row) {
+            /** @var array{id: int|string, body?: string, author_name?: string, topicid: int|string, topic_subject?: string, ts?: int|string} $row */
             $items[] = [
                 'id' => 'reply_'.$row['id'],
                 'type' => 'topic_reply',
@@ -321,7 +328,7 @@ final class NotificationFeed
 
     private function staffMax(int $userId): int
     {
-        return (int) $this->staffMessageRepository->buildStaffMessageQuery($userId)->max('id');
+        return Cast::toInt($this->staffMessageRepository->buildStaffMessageQuery($userId)->max('id'));
     }
 
     /**
@@ -347,6 +354,7 @@ final class NotificationFeed
             ]);
 
         foreach ($rows as $row) {
+            /** @var StaffMessage&object{id: int|string, msg: string, sender_username: string|null, ts: int|string} $row */
             $items[] = [
                 'id' => 'staff_'.$row->id,
                 'type' => 'staff',
@@ -354,7 +362,7 @@ final class NotificationFeed
                 'body' => $this->truncate((string) $row->msg),
                 'from' => (string) ($row->sender_username ?? 'System'),
                 'url' => '/staffbox?action=viewanswer&msgid='.(int) $row->id,
-                'timestamp' => (int) $row->getAttribute('ts'),
+                'timestamp' => Cast::toInt($row->getAttribute('ts')),
                 '_channel' => 'staff',
                 '_seq' => (int) $row->id,
             ];
@@ -373,6 +381,8 @@ final class NotificationFeed
     private function sortMerged(array &$items): void
     {
         usort($items, static function (array $a, array $b): int {
+            /** @var array{timestamp?: int, type?: string, _seq?: int|string} $a */
+            /** @var array{timestamp?: int, type?: string, _seq?: int|string} $b */
             return ($b['timestamp'] ?? 0) <=> ($a['timestamp'] ?? 0)
                 ?: (self::CHANNEL_RANK[$b['type'] ?? ''] ?? 9) <=> (self::CHANNEL_RANK[$a['type'] ?? ''] ?? 9)
                 ?: ((int) ($b['_seq'] ?? 0)) <=> ((int) ($a['_seq'] ?? 0));
@@ -405,6 +415,7 @@ final class NotificationFeed
                     continue;
                 }
                 $item = $items[$idx];
+                /** @var array{timestamp?: int, type?: string, _seq?: int|string} $item */
                 $key = [
                     $item['timestamp'] ?? 0,
                     self::CHANNEL_RANK[$item['type'] ?? ''] ?? 9,

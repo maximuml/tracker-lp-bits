@@ -35,6 +35,7 @@ final class UserhistoryPageViewModel extends ViewModel
      */
     public static function fromPageData(array $data): self
     {
+        /** @var array{action: string, userid: int, subject: mixed, subjectName: string, title: string, postcount: int, commentcount: int, perpage: int, pager: array<string, mixed>, items: array<int, array<string, mixed>>} $data */
         return new self(...array_intersect_key($data, array_flip(['action', 'userid', 'subject', 'subjectName', 'title', 'postcount', 'commentcount', 'perpage', 'pager', 'items'])));
     }
 
@@ -43,6 +44,7 @@ final class UserhistoryPageViewModel extends ViewModel
      */
     public function toArray(): array
     {
+        /** @var array<string, mixed> */
         return get_object_vars($this);
     }
 }

@@ -5785,24 +5785,6 @@ parameters:
 			path: app/Services/Announce/CheaterDetector.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Services/Announce/HitAndRunHandler.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/Announce/HitAndRunHandler.php
-
-		-
-			message: '#^Part \$snatchInfo\[''downloaded''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/Services/Announce/HitAndRunHandler.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 23
@@ -5833,24 +5815,6 @@ parameters:
 			path: app/Services/Announce/PeerLimitGuard.php
 
 		-
-			message: '#^Cannot call method del\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Announce/RateLimiter.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/Announce/RateLimiter.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/Announce/RateLimiter.php
-
-		-
 			message: '#^Binary operation "\.\=" between mixed and string results in an error\.$#'
 			identifier: assignOp.invalid
 			count: 1
@@ -5873,18 +5837,6 @@ parameters:
 			identifier: cast.string
 			count: 2
 			path: app/Services/Announce/ResponseBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 7
-			path: app/Services/Announce/TrafficAccountant.php
-
-		-
-			message: '#^Method App\\Services\\Announce\\TrafficAccountant\:\:lockRowsForUpdate\(\) should return array\<string, mixed\>\|null but returns array\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Announce/TrafficAccountant.php
 
 		-
 			message: '#^Cannot access offset ''driver'' on mixed\.$#'
@@ -6199,24 +6151,6 @@ parameters:
 			path: app/Services/BackupTransferService.php
 
 		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BitbucketService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/BitbucketService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/BitbucketService.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -6231,42 +6165,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
-			count: 2
-			path: app/Services/Bonus/TrafficExchangeService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/Services/Bonus/TrafficExchangeService.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Bonus/TrafficExchangeService.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/BonusLedgerService.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Services/BonusLedgerService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/BonusLedgerService.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
 			count: 1
 			path: app/Services/BonusService.php
 
@@ -6275,54 +6173,6 @@ parameters:
 			identifier: cast.string
 			count: 2
 			path: app/Services/BonusService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Parameter \#1 \$class of function class_exists expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Property App\\Services\\Captcha\\CaptchaManager\:\:\$config \(array\<string, mixed\>\|null\) does not accept array\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Property App\\Services\\Captcha\\CaptchaManager\:\:\$config \(array\<string, mixed\>\|null\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/Captcha/CaptchaManager.php
-
-		-
-			message: '#^Cannot access offset ''code'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
-
-		-
-			message: '#^Cannot access offset ''image'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Captcha/Drivers/ImageCaptchaDriver.php
 
 		-
 			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\UserModerationRepositoryInterface\:\:destroy\(\) expects Illuminate\\Support\\Collection\<int, mixed\>\|int, Illuminate\\Support\\Collection\<int, App\\Models\\User\> given\.$#'
@@ -6373,24 +6223,6 @@ parameters:
 			path: app/Services/EmailConfirmation.php
 
 		-
-			message: '#^Binary operation "\." between ''/forums\?action…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/ForumComposeService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/ForumComposeService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 4
-			path: app/Services/ForumComposeService.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 19
@@ -6413,18 +6245,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/ForumLookupService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/Services/ForumModerationService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/ForumModerationService.php
 
 		-
 			message: '#^Anonymous function should return App\\Support\\Html\\SafeHtml but returns mixed\.$#'
@@ -6583,18 +6403,6 @@ parameters:
 			path: app/Services/Installer/InstallRequirements.php
 
 		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/Installer/InstallService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Services/Installer/InstallService.php
-
-		-
 			message: '#^Binary operation "\." between ''has section_name,…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -6613,6 +6421,24 @@ parameters:
 			path: app/Services/Installer/UpgradeService.php
 
 		-
+			message: '#^Binary operation "\." between ''&unread\='' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/MessagePageService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 8
+			path: app/Services/MessagePageService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 8
+			path: app/Services/MessagePageService.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 4
@@ -6623,66 +6449,6 @@ parameters:
 			identifier: cast.string
 			count: 7
 			path: app/Services/MessageService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/Offer/OfferAddBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Offer/OfferAddBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Offer/OfferAddBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/Offer/OfferEditBuilder.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Offer/OfferEditBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Offer/OfferEditBuilder.php
-
-		-
-			message: '#^Binary operation "\." between mixed and '' allowed offer '' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/OfferModerationService.php
-
-		-
-			message: '#^Binary operation "\." between mixed and '' closed poll '' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/OfferModerationService.php
-
-		-
-			message: '#^Binary operation "\." between mixed and string results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/OfferModerationService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Services/OfferModerationService.php
 
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
@@ -6913,16 +6679,28 @@ parameters:
 			path: app/Services/UploadFileService.php
 
 		-
+			message: '#^Binary operation "\+\=" between \(float\|int\) and mixed results in an error\.$#'
+			identifier: assignOp.invalid
+			count: 2
+			path: app/Services/UserStatsService.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 6
+			path: app/Services/UserStatsService.php
+
+		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 3
-			path: app/Services/Usercp/UsercpForumBuilder.php
+			count: 14
+			path: app/Services/Usercp/UsercpHomeBuilder.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
-			path: app/Services/Usercp/UsercpForumBuilder.php
+			count: 13
+			path: app/Services/Usercp/UsercpHomeBuilder.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'

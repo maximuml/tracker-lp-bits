@@ -34,6 +34,7 @@ class ImageCaptchaDriver implements CaptchaDriverInterface
      */
     public function render(array $context = []): SafeHtml
     {
+        /** @var array{labels?: array<string, string>, secret?: string, layout?: string} $context */
         $labels = $context['labels'] ?? [];
         $imageLabel = $labels['image'] ?? 'Security Image';
         $codeLabel = $labels['code'] ?? 'Security Code';
@@ -56,6 +57,7 @@ class ImageCaptchaDriver implements CaptchaDriverInterface
      */
     public function verify(array $payload, array $context = []): bool
     {
+        /** @var array{imagehash?: string, imagestring?: string} $payload */
         $imagehash = trim((string) ($payload['imagehash'] ?? ''));
         $imagestring = trim((string) ($payload['imagestring'] ?? ''));
 

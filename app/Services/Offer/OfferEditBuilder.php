@@ -41,8 +41,10 @@ final class OfferEditBuilder
         $body = (string) ($offer->descr ?? '');
         $id2 = (int) ($offer->category ?? 0);
 
+        /** @var int|string $browsecatmode */
         $catOptions = [];
         foreach (Category::listByModeWithContext($browsecatmode) as $row) {
+            /** @var array{id: int|string, name: string} $rowArr */
             $rowArr = (array) $row;
             $catOptions[] = new OfferCategoryOption((int) $rowArr['id'], (string) $rowArr['name']);
         }

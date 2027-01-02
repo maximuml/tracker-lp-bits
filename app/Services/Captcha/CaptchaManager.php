@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Captcha;
 
 use App\Services\Captcha\Exceptions\CaptchaValidationException;
+use App\Support\Cast;
 use App\Support\Config;
 use App\Support\Config\SiteConfig;
 use App\Support\Html\SafeHtml;
@@ -84,6 +85,7 @@ class CaptchaManager
             throw new \InvalidArgumentException("Captcha driver [$name] is not defined.");
         }
 
+        /** @var string|null $driverClass */
         $driverClass = Arr::get($config, 'class');
 
         if (! $driverClass || ! class_exists($driverClass)) {
@@ -101,7 +103,7 @@ class CaptchaManager
 
     protected function getDefaultDriver(): string
     {
-        return (string) $this->getConfigValue('default', 'image');
+        return Cast::toStr($this->getConfigValue('default', 'image'));
     }
 
     /**
@@ -128,12 +130,16 @@ class CaptchaManager
                 $config = is_file($path) ? require $path : [];
             }
 
-            $this->config = is_array($config) ? $config : [];
+            /** @var array<string, mixed> $configArr */
+            $configArr = is_array($config) ? $config : [];
+            $this->config = $configArr;
 
             try {
                 $settings = SiteConfig::current()->captcha->toArray();
                 if (! empty($settings)) {
-                    $this->config = array_replace_recursive($this->config, $settings);
+                    /** @var array<string, mixed> $merged */
+                    $merged = array_replace_recursive($this->config, $settings);
+                    $this->config = $merged;
                 }
             } catch (\Throwable $exception) {
                 // ignore database errors at bootstrap phase

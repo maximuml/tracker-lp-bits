@@ -6,6 +6,7 @@ namespace App\Models\Traits;
 
 use App\Http\Middleware\Locale;
 use App\Support\Avatar;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Logger;
 use App\Support\UserDisplay;
@@ -53,25 +54,34 @@ trait HasUserAccessors
     /** @return Attribute<string, mixed> */
     protected function uploadedText(): Attribute
     {
-        return new Attribute(
-            get: fn ($value, $attributes) => Format::size($attributes['uploaded'])
+        /** @var Attribute<string, mixed> $attribute */
+        $attribute = new Attribute(
+            get: fn (mixed $value, array $attributes) => Format::size(Cast::toFloat($attributes['uploaded'] ?? 0))
         );
+
+        return $attribute;
     }
 
     /** @return Attribute<string, mixed> */
     protected function downloadedText(): Attribute
     {
-        return new Attribute(
-            get: fn ($value, $attributes) => Format::size($attributes['downloaded'])
+        /** @var Attribute<string, mixed> $attribute */
+        $attribute = new Attribute(
+            get: fn (mixed $value, array $attributes) => Format::size(Cast::toFloat($attributes['downloaded'] ?? 0))
         );
+
+        return $attribute;
     }
 
     /** @return Attribute<string, mixed> */
     protected function genderText(): Attribute
     {
-        return new Attribute(
-            get: fn ($value, $attributes) => \App\Support\Locale::trans('user.genders.'.$attributes['gender'], [], null)
+        /** @var Attribute<string, mixed> $attribute */
+        $attribute = new Attribute(
+            get: fn (mixed $value, array $attributes) => \App\Support\Locale::trans('user.genders.'.Cast::toStr($attributes['gender'] ?? ''), [], null)
         );
+
+        return $attribute;
     }
 
     protected function getTwoFactorAuthenticationStatusAttribute(): string
@@ -84,7 +94,7 @@ trait HasUserAccessors
      */
     public function getAvatarAttribute($value): string
     {
-        if ($value) {
+        if (is_string($value) && $value) {
             if (substr($value, 0, 4) == 'http') {
                 return $value;
             } else {

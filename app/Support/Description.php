@@ -56,6 +56,7 @@ final class Description
             if (! empty($attachments)) {
                 $description = (string) preg_replace_callback($pattern, function ($matches) use ($attachments) {
                     $item = $attachments[$matches[2]] ?? null;
+                    /** @var array{driver: string, id?: int|string, thumb?: int|string, location: string}|null $item */
                     if ($item === null) {
                         return $matches[1];
                     }

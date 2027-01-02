@@ -141,7 +141,7 @@ final class RequestContext
 
         $host = $this->retrieveFromServer(['HTTP_X_FORWARDED_HOST', 'HTTP_HOST', 'host'], true);
 
-        return $this->getFirst(strval($host));
+        return $this->getFirst(Cast::toStr($host));
     }
 
     /** @param  array<int, string>  $fields */
@@ -228,11 +228,11 @@ final class RequestContext
             return true;
         }
         $ajax = $this->retrieveFromServer(['HTTP_X_REQUESTED_WITH'], true);
-        if (! empty($ajax) && strtolower($ajax) == 'xmlhttprequest') {
+        if (! empty($ajax) && strtolower(Cast::toStr($ajax)) == 'xmlhttprequest') {
             return true;
         }
         $json = $this->retrieveFromServer(['HTTP_ACCEPT'], true);
-        if (! empty($json) && strtolower($json) == 'application/json') {
+        if (! empty($json) && strtolower(Cast::toStr($json)) == 'application/json') {
             return true;
         }
 
@@ -243,11 +243,13 @@ final class RequestContext
     {
         $request = $this->requestOrNull();
         $serverBag = $request !== null ? $request->server : Request::capture()->server;
+        /** @var string $scriptFilename */
         $scriptFilename = $serverBag->get('SCRIPT_FILENAME', '');
         $argv = $serverBag->get('argv', []);
         if (! is_array($argv)) {
             $argv = [$argv];
         }
+        /** @var array<int, string> $argv */
         $prefix = $scriptFilename.implode('', $argv);
         $prefix = substr(md5($prefix), 0, 4);
         // 4 + 23 = 27 characters, after replace '.', 26
@@ -273,19 +275,19 @@ final class RequestContext
         if (empty($requestId)) {
             $requestId = $this->generateRequestId();
         }
-        $this->requestId = (string) $requestId;
+        $this->requestId = Cast::toStr($requestId);
     }
 
     private function setScript(): void
     {
-        $script = (string) $this->retrieveFromServer(['LEGACY_PAGE_SCRIPT']);
+        $script = Cast::toStr($this->retrieveFromServer(['LEGACY_PAGE_SCRIPT']));
         if ($script === '') {
-            $script = (string) $this->retrieveFromServer(['SCRIPT_FILENAME', 'SCRIPT_NAME', 'Script', 'script'], true);
+            $script = Cast::toStr($this->retrieveFromServer(['SCRIPT_FILENAME', 'SCRIPT_NAME', 'Script', 'script'], true));
             if (str_contains($script, '.')) {
                 $script = strstr(basename($script), '.', true);
             }
         }
-        $this->script = (string) $script;
+        $this->script = Cast::toStr($script);
     }
 
     private function setStartTimestamp(): void
@@ -295,6 +297,6 @@ final class RequestContext
 
     private function setPlatform(): void
     {
-        $this->platform = (string) $this->retrieveFromServer(['HTTP_PLATFORM', 'Platform', 'platform'], true);
+        $this->platform = Cast::toStr($this->retrieveFromServer(['HTTP_PLATFORM', 'Platform', 'platform'], true));
     }
 }

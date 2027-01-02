@@ -74,7 +74,7 @@
         },
         {
             "file": "app/Http/Controllers/SearchController.php",
-            "line": 187,
+            "line": 194,
             "op": "write",
             "family": "opensearch_description"
         },
@@ -710,19 +710,19 @@
         },
         {
             "file": "app/Services/ForumListingService.php",
-            "line": 110,
+            "line": 112,
             "op": "write",
             "family": "topic_{\u2026}_post_count"
         },
         {
             "file": "app/Services/ForumListingService.php",
-            "line": 137,
+            "line": 139,
             "op": "write",
             "family": "post_{\u2026}_content"
         },
         {
             "file": "app/Services/ForumListingService.php",
-            "line": 168,
+            "line": 175,
             "op": "write",
             "family": "fmt_tt_{\u2026}"
         },

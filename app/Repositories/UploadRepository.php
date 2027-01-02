@@ -28,7 +28,7 @@ class UploadRepository extends BaseRepository
     ) {}
 
     /**
-     * @return mixed
+     * @return Torrent
      *
      * @throws NexusException
      */

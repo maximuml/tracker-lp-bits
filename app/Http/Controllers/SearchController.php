@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Repositories\TorrentListingRepository;
 use App\Repositories\TorrentSearchRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -44,6 +45,7 @@ class SearchController extends BasePageController
             return redirect('/web/search'.($qs ? '?'.$qs : ''));
         }
 
+        /** @var array<string, mixed> $query */
         $query = $request->query->all();
         $search = $query['search'] ?? '';
         $search = is_scalar($search) ? trim((string) $search) : '';
@@ -59,14 +61,18 @@ class SearchController extends BasePageController
         }
 
         $data = $this->torrentSearchRepository->getListingData($query + ['incldead' => '0'], 'search');
-        $mode = (int) $data['sectiontype'];
+        $mode = Cast::toInt($data['sectiontype'] ?? null);
         $data['searchHeading'] = __('torrents.search_results_heading', ['term' => $search]);
-        $data['listVm'] = $this->torrentListFactory->create($data['rows'] ?? [], $mode, $viewMode, '/web/search');
+        /** @var array<int, array<string, mixed>> $listingRows */
+        $listingRows = (array) ($data['rows'] ?? []);
+        $data['listVm'] = $this->torrentListFactory->create($listingRows, $mode, $viewMode, '/web/search');
+        /** @var list<string> $hotSearches */
+        $hotSearches = (array) ($data['hotSearches'] ?? []);
         $data['panelVm'] = $this->searchPanelFactory->create(
             $mode,
             http_build_query($query),
             null,
-            $data['hotSearches'],
+            $hotSearches,
             $query,
             (bool) $data['showApprovalStatusFilter'],
             searchResults: true,
@@ -158,7 +164,7 @@ class SearchController extends BasePageController
             'Content-Type' => 'text/xml; charset=utf-8',
         ];
 
-        $q = trim((string) $request->input('q', ''));
+        $q = trim(Cast::toStr($request->input('q', '')));
         if ($q === '') {
             return response('', 200, $headers);
         }
@@ -168,6 +174,7 @@ class SearchController extends BasePageController
         $result = '';
         $i = 0;
         foreach ($suggestRows as $suggest) {
+            /** @var array{suggest: string, count: int|string} $suggest */
             $suggest = (array) $suggest;
             if (strlen((string) $suggest['suggest']) > 25) {
                 continue;

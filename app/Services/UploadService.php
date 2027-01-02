@@ -43,7 +43,7 @@ class UploadService
     ) {}
 
     /**
-     * @return mixed
+     * @return Torrent
      *
      * @throws NexusException
      */

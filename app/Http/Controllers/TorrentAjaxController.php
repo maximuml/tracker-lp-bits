@@ -12,9 +12,12 @@ use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserPrivacy;
 use App\Models\Torrent;
 use App\Models\User;
+use App\Repositories\TorrentModerationRepository;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Format;
+use App\Support\Html\SafeHtml;
 use App\Support\Ratio;
 use App\Support\Strings;
 use App\Support\Time;
@@ -64,7 +67,7 @@ class TorrentAjaxController extends BasePageController
 
     public function viewFileList(Request $request): Response|RedirectResponse
     {
-        $torrentId = (int) $request->input('id', 0);
+        $torrentId = Cast::toInt($request->input('id', 0));
         if ($torrentId <= 0) {
             return response('', 400, ['Content-Type' => 'text/html; charset=utf-8']);
         }
@@ -73,11 +76,16 @@ class TorrentAjaxController extends BasePageController
         }
 
         $files = $this->torrentAjaxRepository->fileList($torrentId)
-            ->map(fn ($fileRow): ViewFileListRow => new ViewFileListRow(
-                badge: FileBadge::forFilename((string) (((array) $fileRow)['filename'] ?? '')),
-                filename: (string) (((array) $fileRow)['filename'] ?? ''),
-                size: Format::size((float) (((array) $fileRow)['size'] ?? 0)),
-            ))
+            ->map(function ($fileRow): ViewFileListRow {
+                /** @var array{filename?: string, size?: int|float|string} $fileArr */
+                $fileArr = (array) $fileRow;
+
+                return new ViewFileListRow(
+                    badge: FileBadge::forFilename(Cast::toStr($fileArr['filename'] ?? null)),
+                    filename: Cast::toStr($fileArr['filename'] ?? null),
+                    size: Format::size(Cast::toFloat($fileArr['size'] ?? null)),
+                );
+            })
             ->all();
 
         return response()->view('viewfilelist.index', ['vm' => new ViewFileListViewModel(array_values($files))], 200, [
@@ -91,7 +99,7 @@ class TorrentAjaxController extends BasePageController
 
     public function viewPeerList(Request $request): Response|RedirectResponse
     {
-        $torrentId = (int) $request->input('id', 0);
+        $torrentId = Cast::toInt($request->input('id', 0));
         if ($torrentId <= 0) {
             return response('', 400, ['Content-Type' => 'text/html; charset=utf-8']);
         }
@@ -110,6 +118,7 @@ class TorrentAjaxController extends BasePageController
             'Content-Type' => 'text/html; charset=utf-8',
         ];
 
+        /** @var array{seeders: array<array<string, mixed>>, leechers: array<array<string, mixed>>, torrent: array<string, mixed>, privacyData: array<int, string>, showLocationColumn: bool, enablelocationTweak: mixed, peerIpInfo: array<int, list<array<string, string>>>, usernameHtmlMap: array<int, SafeHtml>, ...} $data */
         $data = $this->torrentAjaxRepository->peerList($torrentId, $currentUser);
         $curUserArr = $actor;
 
@@ -121,7 +130,7 @@ class TorrentAjaxController extends BasePageController
 
     public function viewSnatches(Request $request): View|RedirectResponse|Response
     {
-        $torrentId = (int) $request->input('id', 0);
+        $torrentId = Cast::toInt($request->input('id', 0));
         if ($torrentId <= 0) {
             return redirect('/web/torrents');
         }
@@ -129,6 +138,7 @@ class TorrentAjaxController extends BasePageController
             return redirect('/web/torrents');
         }
 
+        /** @var array{snatchedRows?: iterable<int, mixed>, ...} $data */
         $data = $this->torrentAjaxRepository->snatchList($torrentId);
         $actor = $this->actor->toLegacyArray();
         $data['rows'] = $this->decorateSnatchRows(
@@ -149,9 +159,10 @@ class TorrentAjaxController extends BasePageController
     {
         $perSecond = (string) (__('viewsnatches.text_per_second'));
         $snatchedRows = collect($snatchedRows);
-        UserDisplay::preload($snatchedRows->pluck('userid')->map(fn ($id) => (int) $id)->all());
+        UserDisplay::preload($snatchedRows->pluck('userid')->map(fn ($id) => Cast::toInt($id))->values()->all());
         $rows = [];
         foreach ($snatchedRows as $snatchRow) {
+            /** @var array{downloaded: int|float, uploaded: int|float, seedtime: int|float, leechtime: int|float, userid: int|string, ip?: string, completedat: string, last_action: string} $arr */
             $arr = (array) $snatchRow;
             $ratioText = '---';
             $ratioClass = null;
@@ -169,7 +180,7 @@ class TorrentAjaxController extends BasePageController
                 : Format::size(0);
 
             $userrow = UserDisplay::row($arr['userid']);
-            $privacy = is_array($userrow) ? (string) ($userrow['privacy'] ?? '') : '';
+            $privacy = is_array($userrow) ? Cast::toStr($userrow['privacy'] ?? null) : '';
             $anonymous = UserPrivacy::isStrong($privacy);
             $revealName = $anonymous
                 && (Permission::can(PermissionEnum::VIEW_ANONYMOUS) || (int) $arr['userid'] === $currentUserId);
@@ -179,7 +190,7 @@ class TorrentAjaxController extends BasePageController
                 'anonymous' => $anonymous,
                 'revealName' => $revealName,
                 'name' => UserDisplay::username($arr['userid']),
-                'ip' => (string) ($arr['ip'] ?? ''),
+                'ip' => Cast::toStr($arr['ip'] ?? null),
                 'trafficUp' => Format::size((float) $arr['uploaded']).'@'.$uprate.$perSecond,
                 'trafficDown' => Format::size((float) $arr['downloaded']).'@'.$downrate.$perSecond,
                 'ratioText' => $ratioText,
@@ -198,8 +209,8 @@ class TorrentAjaxController extends BasePageController
 
     public function getUserTorrentListAjax(Request $request): Response|RedirectResponse
     {
-        $targetUserId = (int) $request->input('userid', 0);
-        $type = (string) $request->input('type', '');
+        $targetUserId = Cast::toInt($request->input('userid', 0));
+        $type = Cast::toStr($request->input('type', ''));
 
         if ($targetUserId <= 0 || ! in_array($type, ['uploaded', 'seeding', 'leeching', 'completed', 'incomplete'], true)) {
             return response('', 400, ['Content-Type' => 'text/html; charset=utf-8']);
@@ -212,7 +223,7 @@ class TorrentAjaxController extends BasePageController
             return response('', 403, ['Content-Type' => 'text/html; charset=utf-8']);
         }
 
-        $page = (int) $request->input('page', 0);
+        $page = Cast::toInt($request->input('page', 0));
 
         $headers = [
             'Expires' => 'Mon, 26 Jul 1997 05:00:00 GMT',
@@ -222,6 +233,7 @@ class TorrentAjaxController extends BasePageController
             'Content-Type' => 'text/html; charset=utf-8',
         ];
 
+        /** @var array{rows: iterable<int, mixed>, count: int, seedTimeAndUploaded: mixed, torrentRep: TorrentModerationRepository, total_size: int|float|string, ...} $data */
         $data = $this->torrentAjaxRepository->userTorrentList($targetUserId, $type, $page, $currentUser);
 
         $data['userTorrentListVm'] = ($data['count'] > 0 && ! empty($data['rows']))
@@ -246,7 +258,7 @@ class TorrentAjaxController extends BasePageController
      */
     public function searchSuggest(Request $request): Response|RedirectResponse
     {
-        $searchstr = (string) $request->input('q', '');
+        $searchstr = Cast::toStr($request->input('q', ''));
         if ($searchstr === '') {
             return response((string) json_encode([], JSON_UNESCAPED_UNICODE), 200, ['Content-Type' => 'application/json; charset=utf-8']);
         }
@@ -260,12 +272,12 @@ class TorrentAjaxController extends BasePageController
 
     public function autocompleteTorrents(Request $request): Response|RedirectResponse|JsonResponse
     {
-        $query = (string) $request->input('q', '');
+        $query = Cast::toStr($request->input('q', ''));
         if ($query === '') {
             return response()->json(['torrents' => []]);
         }
 
-        $userId = (int) ($this->actor->toLegacyArray()['id'] ?? 0);
+        $userId = Cast::toInt($this->actor->toLegacyArray()['id'] ?? null);
         $user = $this->userRepository->findById($userId);
 
         if ($user === null) {

@@ -39,7 +39,7 @@ class CommentRepository
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{id: int|string, parent_type: string|null, parent_id: int|string|null, anonymous: int|string, user: int|string, avatar: string|null, added: string, text: string, username: string|null, parent_name: string|null, ...}>
      */
     public function getLatest(int $limit, int $offset): array
     {
@@ -53,7 +53,7 @@ class CommentRepository
             ->selectRaw('c.*, u.username, u.avatar, COALESCE(t.name, o.name) as parent_name, CASE WHEN c.torrent > 0 THEN "torrent" WHEN c.offer > 0 THEN "offer" ELSE NULL END as parent_type, COALESCE(c.torrent, c.offer) as parent_id')
             ->get()
             ->map(function (\stdClass $row): array {
-                /** @var array<string, mixed> */
+                /** @var array{id: int|string, parent_type: string|null, parent_id: int|string|null, anonymous: int|string, user: int|string, avatar: string|null, added: string, text: string, username: string|null, parent_name: string|null, ...} */
                 return (array) $row;
             })
             ->all();

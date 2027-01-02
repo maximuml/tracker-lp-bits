@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Support\Cast;
 use App\Support\UserDisplay;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\App;
@@ -179,7 +180,7 @@ final class HealthController extends Controller
                 return 'degraded';
             }
 
-            $data = $this->fetchMeiliHealth($host);
+            $data = $this->fetchMeiliHealth(Cast::toStr($host));
 
             if (is_array($data) && ($data['status'] ?? '') === 'available') {
                 return 'ok';
@@ -220,7 +221,7 @@ final class HealthController extends Controller
             // Check if at least one master is running (not paused)
             $running = false;
             foreach ($masters as $master) {
-                if (($master->status ?? '') === 'running') {
+                if ((is_object($master) && property_exists($master, 'status') ? $master->status : '') === 'running') {
                     $running = true;
                     break;
                 }
@@ -352,8 +353,12 @@ final class HealthController extends Controller
         }
 
         $data = $response->json();
+        if (! is_array($data)) {
+            return null;
+        }
+        /** @var array<string, mixed> $data */
 
-        return is_array($data) ? $data : null;
+        return $data;
     }
 
     private function schedulerHeartbeatAge(): ?int

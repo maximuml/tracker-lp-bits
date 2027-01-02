@@ -98,17 +98,17 @@ class CurrentUser
 
     public function id(): int
     {
-        return (int) ($this->get()['id'] ?? 0);
+        return Cast::toInt($this->get()['id'] ?? 0);
     }
 
     public function username(): string
     {
-        return (string) ($this->get()['username'] ?? '');
+        return Cast::toStr($this->get()['username'] ?? '');
     }
 
     public function classId(): int
     {
-        return (int) ($this->get()['class'] ?? 0);
+        return Cast::toInt($this->get()['class'] ?? 0);
     }
 
     public function enabled(): bool
@@ -118,12 +118,12 @@ class CurrentUser
 
     public function passkey(): string
     {
-        return (string) ($this->get()['passkey'] ?? '');
+        return Cast::toStr($this->get()['passkey'] ?? '');
     }
 
     public function seedbonus(): float
     {
-        return (float) ($this->get()['seedbonus'] ?? 0);
+        return Cast::toFloat($this->get()['seedbonus'] ?? 0);
     }
 
     /**

@@ -340,8 +340,8 @@ final class Ratio
         }
 
         return self::userRatioHtml(
-            (float) ($row['uploaded'] ?? 0),
-            (float) ($row['downloaded'] ?? 0),
+            Cast::toFloat($row['uploaded'] ?? 0),
+            Cast::toFloat($row['downloaded'] ?? 0),
             Locale::trans('label.ratio'),
             Locale::trans('label.infinite'),
         );
@@ -357,6 +357,6 @@ final class Ratio
             return 0.0;
         }
 
-        return self::userRatioNumeric((float) ($row['uploaded'] ?? 0), (float) ($row['downloaded'] ?? 0));
+        return self::userRatioNumeric(Cast::toFloat($row['uploaded'] ?? 0), Cast::toFloat($row['downloaded'] ?? 0));
     }
 }

@@ -109,7 +109,7 @@ final class Promotion
             $promotion,
             (string) ($posState ?? ''),
             $torrent ?? [],
-            UserAppendPromotion::tryFrom((int) (ActorContext::current()->value('appendpromotion', 2)))?->stringValue() ?? 'icon',
+            UserAppendPromotion::tryFrom(Cast::toInt(ActorContext::current()->value('appendpromotion', 2)))?->stringValue() ?? 'icon',
         );
     }
 
@@ -229,7 +229,7 @@ final class Promotion
             $promotionTimeType,
             $promotionUntil,
             $ignoreGlobal,
-            UserAppendPromotion::tryFrom((int) (ActorContext::current()->value('appendpromotion', 2)))?->stringValue() ?? 'icon',
+            UserAppendPromotion::tryFrom(Cast::toInt(ActorContext::current()->value('appendpromotion', 2)))?->stringValue() ?? 'icon',
             self::expireTorrentGlobals(),
         );
     }
@@ -276,7 +276,7 @@ final class Promotion
 
             PromotionState::instance()->globalSpecialState = TorrentPromotion::fromIntSafe(
                 is_array($current) && isset($current['global_sp_state'])
-                    ? (int) $current['global_sp_state']
+                    ? Cast::toInt($current['global_sp_state'])
                     : TorrentPromotion::NORMAL->value
             )->value;
         }

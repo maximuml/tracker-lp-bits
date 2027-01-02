@@ -30,10 +30,10 @@ final class Logger
     public static function write(string $log, string $level = 'info', bool $echo = false, ?array $user = null, ?string $passkey = null): void
     {
         if (self::$logLevel === null) {
-            self::$logLevel = (string) Env::get('LOG_LEVEL', 'debug');
+            self::$logLevel = Cast::toStr(Env::get('LOG_LEVEL', 'debug'));
         }
         if (self::$appEnv === null) {
-            self::$appEnv = (string) Env::get('APP_ENV', 'production');
+            self::$appEnv = Cast::toStr(Env::get('APP_ENV', 'production'));
         }
 
         $setLogLevelKey = self::logLevelIndex(self::$logLevel);
@@ -53,7 +53,7 @@ final class Logger
             $fd = @fopen(sys_get_temp_dir().'/nexus.log', 'a');
         }
 
-        $uid = $user['id'] ?? 0;
+        $uid = Cast::toInt($user['id'] ?? 0);
         // Deep-audit №3: this writer bypasses the Monolog pipeline, so the
         // SensitiveDataRedactor tap never sees the line. Apply the same
         // redaction inline, and never write the raw passkey: the first 8
@@ -106,17 +106,17 @@ final class Logger
             $curUser = $actor->user?->toLegacyArray();
             if (! empty($curUser)) {
                 $user = $curUser;
-                $passkey = (string) ($actor->passkey ?? '');
+                $passkey = Cast::toStr($actor->passkey ?? '');
             }
             if ($passkey === '') {
-                $passkey = (string) (request()->input('passkey') ?? request()->input('authkey') ?? '');
+                $passkey = Cast::toStr(request()->input('passkey') ?? request()->input('authkey') ?? '');
             }
         } else {
             try {
                 $authUser = Auth::user();
                 if ($authUser instanceof Model) {
                     $user = $authUser->getAttributes();
-                    $passkey = (string) ($authUser->getAttribute('passkey') ?? '');
+                    $passkey = Cast::toStr($authUser->getAttribute('passkey') ?? '');
                 }
             } catch (\Throwable $exception) {
                 $passkey = '!NO_AUTH';
@@ -145,6 +145,7 @@ final class Logger
             $path = sys_get_temp_dir();
         }
 
+        /** @var string|null $logFileFromDotEnv */
         $logFileFromDotEnv = Env::get('LOG_FILE');
         if (! $fromEnv && $logFileFromDotEnv && in_array($logFileFromDotEnv, $std, true)) {
             return self::$filePaths[$append] = $logFileFromDotEnv;
@@ -171,7 +172,8 @@ final class Logger
 
         if (Environment::isConsole()) {
             $scriptUserInfo = posix_getpwuid(posix_getuid());
-            $name .= sprintf('-cli-%s', $scriptUserInfo['name'] ?? 'unknown');
+            $scriptUserName = is_array($scriptUserInfo) ? $scriptUserInfo['name'] : 'unknown';
+            $name .= sprintf('-cli-%s', $scriptUserName);
         }
 
         $name .= '-'.date('Y-m-d');

@@ -67,9 +67,15 @@ final class NexusContext
     public function setFromRequest(Request $request): void
     {
         $this->laravelRequest = $request;
-        $this->server = $request->server->all();
-        $this->cookie = $request->cookies->all();
-        $this->get = $request->query->all();
+        /** @var array<string, mixed> $serverBag */
+        $serverBag = $request->server->all();
+        /** @var array<string, mixed> $cookieBag */
+        $cookieBag = $request->cookies->all();
+        /** @var array<string, mixed> $queryBag */
+        $queryBag = $request->query->all();
+        $this->server = $serverBag;
+        $this->cookie = $cookieBag;
+        $this->get = $queryBag;
 
     }
 
@@ -126,7 +132,7 @@ final class NexusContext
             $value = $default;
         }
 
-        return is_string($value) || $value === null ? $value : (string) $value;
+        return is_string($value) || $value === null ? $value : Cast::toStr($value);
     }
 
     public function getQuery(string $key, mixed $default = null): mixed

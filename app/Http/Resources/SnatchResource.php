@@ -19,7 +19,7 @@ class SnatchResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  mixed  $request
+     * @param  \Illuminate\Http\Request  $request
      * @return array<int|string, mixed>
      *
      * @see viewsnatches.php
@@ -40,7 +40,7 @@ class SnatchResource extends JsonResource
     }
 
     /**
-     * @param  mixed  $request
+     * @param  \Illuminate\Http\Request  $request
      */
     private function revealSnatchUser($request): bool
     {

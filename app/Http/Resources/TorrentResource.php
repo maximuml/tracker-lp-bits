@@ -22,7 +22,7 @@ class TorrentResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  mixed  $request
+     * @param  \Illuminate\Http\Request  $request
      * @return array<int|string, mixed>
      */
     public function toArray($request): array
@@ -76,13 +76,15 @@ class TorrentResource extends JsonResource
             'thanks' => ThankResource::collection($this->whenLoaded('thanks')),
             'reward_logs' => RewardResource::collection($this->whenLoaded('reward_logs')),
         ];
+        /** @var \App\Models\Torrent $torrent */
+        $torrent = $this->resource;
         $subCategories = [];
         foreach (SearchBox::$taxonomies as $field => $info) {
             $relation = "basic_$field";
-            if ($this->resource->{$field} > 0 && $this->resource->relationLoaded($relation)) {
+            if ($torrent->{$field} > 0 && $torrent->relationLoaded($relation)) {
                 $subCategories[$field] = [
-                    'label' => $this->resource->getSubCategoryLabel($field),
-                    'value' => $this->resource->{$relation}->name ?? '',
+                    'label' => $torrent->getSubCategoryLabel($field),
+                    'value' => $torrent->{$relation} instanceof \Illuminate\Database\Eloquent\Model ? \App\Support\Cast::toStr($torrent->{$relation}->getAttribute('name') ?? '') : '',
                 ];
             }
         }
@@ -93,10 +95,9 @@ class TorrentResource extends JsonResource
     }
 
     /**
-     * @param  mixed  $matches
-     * @return mixed
+     * @param  array<int, string>  $matches
      */
-    protected function hex_esc($matches)
+    protected function hex_esc(array $matches): string
     {
         return sprintf('%02x', ord($matches[0]));
     }

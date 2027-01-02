@@ -9,6 +9,7 @@ use App\Exceptions\TrackerException;
 use App\Exceptions\TrackerWarningException;
 use App\Models\Peer;
 use App\Models\Torrent;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Strings;
 
@@ -49,25 +50,27 @@ final class ResponseBuilder
         $annInterThree = (int) SiteConfig::current()->main->anninterthree(0);
         $autocleanIntervalOne = (int) SiteConfig::current()->main->autocleanIntervalOne(900);
 
+        /** @var array{ts: int|string, times_completed: int|string, ...} $torrentRow */
+        $torrentRow = $this->torrent ?? [];
         $begin = (int) ($announceInterval / 2);
         $end1 = (int) (($announceInterval + $annInterTwo) / 2);
         $end2 = (int) (($annInterTwo + $annInterThree) / 2);
 
         $realInterval = random_int($begin, $end1);
-        if ($annInterThreeAge && $annInterThree > MIN_ANNOUNCE_WAIT_SECOND && (TIMENOW - (int) ($this->torrent['ts'] ?? 0)) >= ($annInterThreeAge * 86400)) {
+        if ($annInterThreeAge && $annInterThree > MIN_ANNOUNCE_WAIT_SECOND && (TIMENOW - Cast::toInt($torrentRow['ts'] ?? null)) >= ($annInterThreeAge * 86400)) {
             $realInterval = random_int($end2, $annInterThree);
-        } elseif ($annInterTwoAge && $annInterTwo > MIN_ANNOUNCE_WAIT_SECOND && (TIMENOW - (int) ($this->torrent['ts'] ?? 0)) >= ($annInterTwoAge * 86400)) {
+        } elseif ($annInterTwoAge && $annInterTwo > MIN_ANNOUNCE_WAIT_SECOND && (TIMENOW - Cast::toInt($torrentRow['ts'] ?? null)) >= ($annInterTwoAge * 86400)) {
             $realInterval = random_int($end1, $end2);
         }
 
         $counts = $this->countPeers($torrentId) ?: (object) ['seeders' => 0, 'leechers' => 0];
-
+        /** @var \stdClass&object{seeders: int|string, leechers: int|string} $counts */
         $response = [
             'interval' => $realInterval,
             'min interval' => MIN_ANNOUNCE_WAIT_SECOND,
             'complete' => (int) ($counts->seeders ?? 0),
             'incomplete' => (int) ($counts->leechers ?? 0),
-            'downloaded' => (int) (($this->torrent['times_completed'] ?? 0)),
+            'downloaded' => Cast::toInt($torrentRow['times_completed'] ?? null),
             'peers' => $this->dto->compact ? '' : [],
             'peers6' => '',
         ];
@@ -81,9 +84,10 @@ final class ResponseBuilder
     public function peerList(int $torrentId, int $userId, bool $seeder): array
     {
         $counts = $this->countPeers($torrentId) ?: (object) ['seeders' => 0, 'leechers' => 0];
+        /** @var \stdClass&object{seeders: int|string, leechers: int|string} $counts */
         $complete = (int) ($counts->seeders ?? 0);
         $incomplete = (int) ($counts->leechers ?? 0);
-        $downloaded = (int) (Torrent::query()->where('id', $torrentId)->value('times_completed') ?? 0);
+        $downloaded = Cast::toInt(Torrent::query()->where('id', $torrentId)->value('times_completed') ?? null);
 
         $peerIdBinary = $this->dto->peerId->toBinary();
 
@@ -104,7 +108,9 @@ final class ResponseBuilder
             }
 
             foreach ($query->toBase()->inRandomOrder()->get() as $row) {
+                /** @var object{ipv4: string|null, ipv6: string|null, port: int|string, peer_id: string} $row */
                 if ($this->dto->compact) {
+                    /** @var string $peers */
                     if (! empty($row->ipv4)) {
                         // Deep-audit №6: a malformed stored IP makes
                         // inet_pton return false — concatenated as an empty
@@ -122,6 +128,7 @@ final class ResponseBuilder
                         }
                     }
                 } else {
+                    /** @var array<int, array<string, mixed>> $peers */
                     $ip = ! empty($row->ipv4) ? $row->ipv4 : ($row->ipv6 ?? '');
                     $peers[] = [
                         'peer id' => Strings::padHash($row->peer_id),
@@ -164,7 +171,7 @@ final class ResponseBuilder
         }
 
         $torrentValues = is_array($this->torrent) ? $this->torrent : [];
-
+        /** @var array{seeders: int|string, leechers: int|string, times_completed: int|string, ...} $torrentValues */
         $base = [
             'interval' => $this->baseInterval,
             'min interval' => MIN_ANNOUNCE_WAIT_SECOND,

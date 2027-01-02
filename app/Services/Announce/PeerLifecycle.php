@@ -11,6 +11,7 @@ use App\Exceptions\TrackerException;
 use App\Models\Peer;
 use App\Models\Snatch;
 use App\Services\TorrentStatsService;
+use App\Support\Cast;
 use App\Support\Logger;
 use Illuminate\Support\Facades\DB;
 
@@ -20,7 +21,7 @@ final class PeerLifecycle
 
     private string $dt;
 
-    /** @var array<string, mixed> */
+    /** @var array{port: int|string, uploaded: int|string, downloaded: int|string, passkey: int|string, ...} */
     private array $params;
 
     private string $peerId = '';
@@ -43,10 +44,10 @@ final class PeerLifecycle
 
     private int $torrentId = 0;
 
-    /** @var array<string, mixed>|null */
+    /** @var array{last_action: string|null, prev_action: string|null, uploaded: int|string, downloaded: int|string, id: int|string, seeder: int|string, ...}|null */
     private ?array $self = null;
 
-    /** @var array<string, mixed>|false */
+    /** @var array{finished: int|string, id: int|string, ...}|false */
     private array|false $snatchInfo = false;
 
     /** @var array<string, mixed> */
@@ -66,7 +67,9 @@ final class PeerLifecycle
         $this->user = $user;
         $this->dt = $dt;
 
-        $this->params = $dto->toParams();
+        /** @var array{port: int|string, uploaded: int|string, downloaded: int|string, passkey: int|string, ...} $params */
+        $params = $dto->toParams();
+        $this->params = $params;
         $this->peerId = $dto->peerId->toBinary();
         $this->ip = $dto->ip;
         $this->ipv4 = $dto->ipv4;
@@ -76,7 +79,7 @@ final class PeerLifecycle
         $this->left = $dto->left;
         $this->event = $dto->event;
         $this->userId = $user->id;
-        $this->torrentId = (int) ($torrent['id'] ?? 0);
+        $this->torrentId = Cast::toInt($torrent['id'] ?? null);
     }
 
     /**
@@ -84,6 +87,7 @@ final class PeerLifecycle
      */
     public function setSnatchInfo(array|false $snatchInfo): void
     {
+        /** @var array{finished: int|string, id: int|string, ...}|false $snatchInfo */
         $this->snatchInfo = $snatchInfo;
     }
 
@@ -116,7 +120,9 @@ final class PeerLifecycle
             return null;
         }
 
-        $this->applySelfRow((array) $selfRecord);
+        /** @var array<string, mixed> $selfRow */
+        $selfRow = (array) $selfRecord;
+        $this->applySelfRow($selfRow);
 
         return $this->self;
     }
@@ -146,6 +152,7 @@ final class PeerLifecycle
      */
     private function applySelfRow(array $row): void
     {
+        /** @var array{last_action: string|null, prev_action: string|null, uploaded: int|string, downloaded: int|string, id: int|string, seeder: int|string, ...} $row */
         $this->self = $row;
         $this->self['last_action_unix_timestamp'] = $this->self['last_action']
             ? strtotime($this->self['last_action'])
@@ -238,11 +245,13 @@ final class PeerLifecycle
                 ->value('id');
 
             if ($existingSnatchId) {
-                Snatch::query()->where('id', (int) $existingSnatchId)->update([
+                Snatch::query()->where('id', Cast::toInt($existingSnatchId))->update([
                     'to_go' => $this->left,
                     'last_action' => $this->dt,
                 ]);
-                $this->snatchInfo = $this->torrentStats->getSnatchInfo($this->torrentId, $this->userId);
+                /** @var array{finished: int|string, id: int|string, ...}|false $snatchReloaded */
+                $snatchReloaded = $this->torrentStats->getSnatchInfo($this->torrentId, $this->userId);
+                $this->snatchInfo = $snatchReloaded;
             } else {
                 $snatchInsert = [
                     'torrentid' => $this->torrentId,
@@ -256,7 +265,9 @@ final class PeerLifecycle
                     'last_action' => $this->dt,
                 ];
                 Snatch::query()->insert($snatchInsert);
-                $this->snatchInfo = $this->torrentStats->getSnatchInfo($this->torrentId, $this->userId);
+                /** @var array{finished: int|string, id: int|string, ...}|false $snatchReloaded */
+                $snatchReloaded = $this->torrentStats->getSnatchInfo($this->torrentId, $this->userId);
+                $this->snatchInfo = $snatchReloaded;
             }
         } catch (\Exception $exception) {
             Logger::writeWithContext((string) ('[INSERT PEER] error: '.$exception->getMessage()), (string) 'info', (bool) false);

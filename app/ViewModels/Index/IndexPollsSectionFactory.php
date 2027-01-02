@@ -7,6 +7,7 @@ namespace App\ViewModels\Index;
 use App\Models\Poll;
 use App\Repositories\IndexRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 
 /**
@@ -39,6 +40,7 @@ final class IndexPollsSectionFactory
             }
         }
 
+        /** @var array{id: int|string, question: string, option0: string, option1: string, option2: string, option3: string, option4: string, option5: string, option6: string, option7: string, option8: string, option9: string, option10: string, option11: string, option12: string, option13: string, option14: string, option15: string, option16: string, option17: string, option18: string, option19: string}|null $pollArr */
         $pollExists = ! empty($pollArr);
 
         $section = new IndexPollsSection(
@@ -66,7 +68,7 @@ final class IndexPollsSectionFactory
             }
         }
 
-        $uservote = $this->indexRepository->getUserVote($pollid, (int) ($curUser['id'] ?? 0));
+        $uservote = $this->indexRepository->getUserVote($pollid, Cast::toInt($curUser['id'] ?? null));
 
         $bars = [];
         $totalVotes = '';
@@ -78,6 +80,7 @@ final class IndexPollsSectionFactory
                 $results = $this->indexRepository->getPollResults($pollid);
                 $this->cache->put('current_poll_result_'.$pollid, $results, 3652);
             }
+            /** @var array<int, array{count: int|float, option: string, index: int|string}> $results */
             $tvotes = array_sum(array_column($results, 'count'));
             foreach ($results as $item) {
                 $p = $tvotes == 0 ? 0 : (int) round($item['count'] / $tvotes * 100);

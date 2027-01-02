@@ -10,6 +10,7 @@ use App\Http\Resources\ThankResource;
 use App\Models\User;
 use App\Repositories\TorrentDetailRepository;
 use App\Services\ThankService;
+use App\Support\Cast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -27,7 +28,7 @@ class ThankController extends Controller
      */
     public function index(Request $request): array
     {
-        $torrentId = (int) $request->torrent_id;
+        $torrentId = Cast::toInt($request->torrent_id);
         Gate::authorize('view', $this->torrentRepository->findOrFailById($torrentId));
         $thanks = $this->torrentDetailRepository->paginateThanks($torrentId);
         $resource = ThankResource::collection($thanks);
@@ -46,7 +47,7 @@ class ThankController extends Controller
         if (! $user instanceof User) {
             throw new \RuntimeException('unauthenticated');
         }
-        $torrentId = (int) $request->torrent_id;
+        $torrentId = Cast::toInt($request->torrent_id);
         $torrent = $this->torrentRepository->findOrFailById($torrentId);
         Gate::forUser($user)->authorize('view', $torrent);
         $torrent->checkIsNormal();

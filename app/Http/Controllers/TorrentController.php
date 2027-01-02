@@ -23,6 +23,7 @@ use App\Models\User;
 use App\Repositories\TorrentApprovalRepository;
 use App\Repositories\TorrentModerationRepository;
 use App\Repositories\UploadRepository;
+use App\Support\Cast;
 use App\Support\Logger;
 use App\ViewModels\Torrent\TorrentApprovalPageViewModel;
 use Illuminate\Contracts\View\View;
@@ -117,7 +118,7 @@ class TorrentController extends Controller
     public function approvalPage(TorrentIdRequest $request): View
     {
         Permission::assertCan(PermissionEnum::TORRENT_APPROVAL);
-        $torrentId = (int) $request->torrent_id;
+        $torrentId = Cast::toInt($request->torrent_id);
         $torrent = $this->repository->findOrFailById($torrentId, Torrent::$commentFields);
         $denyReasons = $this->torrentApprovalRepository->listDenyReasons();
         $logs = $this->torrentApprovalRepository->paginateApprovalLogs($torrentId, [

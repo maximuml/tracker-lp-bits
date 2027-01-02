@@ -68,7 +68,7 @@
         },
         {
             "file": "app/Http/Controllers/RulesController.php",
-            "line": 30,
+            "line": 31,
             "op": "write",
             "family": "var:RulesController.php:$cacheKey"
         },
@@ -86,37 +86,37 @@
         },
         {
             "file": "app/Http/Controllers/StaffModerationController.php",
-            "line": 487,
+            "line": 488,
             "op": "invalidate",
             "family": "rules"
         },
         {
             "file": "app/Http/Controllers/StaffModerationController.php",
-            "line": 502,
+            "line": 503,
             "op": "invalidate",
             "family": "rules"
         },
         {
             "file": "app/Http/Controllers/StaffModerationController.php",
-            "line": 514,
+            "line": 515,
             "op": "invalidate",
             "family": "rules"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 269,
-            "op": "invalidate",
-            "family": "staff_new_report_count"
-        },
-        {
-            "file": "app/Http/Controllers/SystemBulkController.php",
-            "line": 272,
+            "line": 270,
             "op": "invalidate",
             "family": "staff_new_report_count"
         },
         {
             "file": "app/Http/Controllers/SystemBulkController.php",
             "line": 273,
+            "op": "invalidate",
+            "family": "staff_new_report_count"
+        },
+        {
+            "file": "app/Http/Controllers/SystemBulkController.php",
+            "line": 274,
             "op": "invalidate",
             "family": "staff_report_count"
         },

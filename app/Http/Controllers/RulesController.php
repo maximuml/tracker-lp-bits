@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Contracts\Repositories\InfoRepositoryInterface;
 use App\Models\Setting;
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\RedisGuard;
 use App\Support\Url;
@@ -45,7 +46,7 @@ class RulesController extends BasePageController
      */
     private function ruleView(array $rule): array
     {
-        $title = (string) ($rule['title'] ?? '');
+        $title = Cast::toStr($rule['title'] ?? null);
         $plain = static fn (string $html): string => trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $heading = $plain($title);
         $emphasis = '';
@@ -54,7 +55,7 @@ class RulesController extends BasePageController
             $emphasis = $plain($m[3]);
         }
 
-        return ['heading' => $heading, 'emphasis' => $emphasis, 'text' => (string) ($rule['text'] ?? '')];
+        return ['heading' => $heading, 'emphasis' => $emphasis, 'text' => Cast::toStr($rule['text'] ?? null)];
     }
 
     public function userAgreement(Request $request): View|RedirectResponse|Response

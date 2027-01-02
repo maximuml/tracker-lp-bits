@@ -9,6 +9,7 @@ use App\Http\Requests\AgentAllowIndexRequest;
 use App\Http\Requests\AgentAllowRequest;
 use App\Http\Resources\AgentAllowResource;
 use App\Repositories\AgentAllowRepository;
+use App\Support\Cast;
 
 class AgentAllowController extends Controller
 {
@@ -72,7 +73,7 @@ class AgentAllowController extends Controller
      */
     public function show($id): array
     {
-        $result = $this->repository->getDetail((int) $id);
+        $result = $this->repository->getDetail(Cast::toInt($id));
         $resource = new AgentAllowResource($result);
 
         return $this->success($resource);
@@ -87,7 +88,7 @@ class AgentAllowController extends Controller
     public function update(AgentAllowRequest $request, $id): array
     {
         $data = $this->normalizeBooleanFields($request->validated());
-        $result = $this->repository->update($data, (int) $id);
+        $result = $this->repository->update($data, Cast::toInt($id));
         $resource = new AgentAllowResource($result);
 
         return $this->success($resource);
@@ -101,7 +102,7 @@ class AgentAllowController extends Controller
      */
     public function destroy($id): array
     {
-        $result = $this->repository->delete((int) $id);
+        $result = $this->repository->delete(Cast::toInt($id));
 
         return $this->success($result);
     }

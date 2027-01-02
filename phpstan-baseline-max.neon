@@ -6403,52 +6403,10 @@ parameters:
 			path: app/ViewModels/Chrome/ChromeNav.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/ViewModels/Chrome/ChromeUserBar.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 14
-			path: app/ViewModels/Chrome/ChromeUserBar.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/ViewModels/Chrome/ChromeUserBar.php
-
-		-
 			message: '#^Method App\\ViewModels\\ClearcachePageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/ClearcachePageViewModel.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/ViewModels/Comment/CommentTableFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 5
-			path: app/ViewModels/Comment/CommentTableFactory.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/ViewModels/Comment/CommentTableFactory.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,App\\Models\\User\>\:\:get\(\) expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Comment/CommentTableFactory.php
 
 		-
 			message: '#^Method App\\ViewModels\\ComplainsPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
@@ -6731,72 +6689,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/Rss/TorrentRssViewModel.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Binary operation "\." between ''show'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Binary operation "\." between \(int\|string\) and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Cannot access offset ''torrent_field'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Parameter \$sectionName of class App\\ViewModels\\Search\\SearchCategoryTableViewModel constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Part \$item\-\>id \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'

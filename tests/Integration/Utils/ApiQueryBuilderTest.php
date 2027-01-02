@@ -32,7 +32,7 @@ final class ApiQueryBuilderTest extends TestCase
     }
 
     /**
-     * @return ApiQueryBuilder<\App\Models\Torrent>
+     * @return ApiQueryBuilder<Torrent>
      */
     private function builderFor(string $queryString): ApiQueryBuilder
     {

@@ -505,7 +505,23 @@ final class ForumTopicViewServiceTest extends TestCase
     private function viewTopicVm(array $curUser = [], array $forumRow = [], array $topicAttrs = [], array $posterAttrs = [], array $query = ['topicid' => 1], array $postAttrs = [], int $postCount = 1): ViewTopicViewModel
     {
         $repo = $this->mockForumRepo();
-        $this->mockCache();
+        $sigText = (string) ($posterAttrs['signature'] ?? '');
+        if ($sigText !== '') {
+            $sigKey = 'fmt_sig2_'.md5($sigText);
+            /** @var NexusCache&MockInterface $cache */
+            $cache = Mockery::mock(NexusCache::class);
+            $cache->shouldIgnoreMissing();
+            $cache->shouldReceive('get')->andReturn(false);
+            $cache->shouldReceive('put')->andReturn(true);
+            $cache->shouldReceive('forget')->andReturn(true);
+            $cache->shouldReceive('getMany')->once()
+                ->with(Mockery::on(static fn (mixed $keys): bool => is_array($keys) && in_array($sigKey, $keys, true)))
+                ->andReturn([]);
+            $this->app->instance(NexusCache::class, $cache);
+            $this->rebuildService(null, $cache);
+        } else {
+            $this->mockCache();
+        }
         $curUser = array_merge(['id' => 999, 'username' => 'test', 'class' => 10, 'forumpost' => 'yes',
             'clicktopic' => 0, 'avatars' => 'yes', 'signatures' => 'yes', 'last_catchup' => 0], $curUser);
         $userId = $this->setUser($curUser);

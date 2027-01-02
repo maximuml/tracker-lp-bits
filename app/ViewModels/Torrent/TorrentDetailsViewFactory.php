@@ -37,7 +37,7 @@ final class TorrentDetailsViewFactory
     ) {}
 
     /**
-     * @param  TorrentRowShape  $row
+     * @param  array<int|string, mixed>  $row
      * @param  array<int|string, mixed>  $currentUser
      * @param  array<string, mixed>  $requestFlags
      */
@@ -49,6 +49,7 @@ final class TorrentDetailsViewFactory
         bool $hasBuy,
         array $requestFlags,
     ): TorrentDetailsViewModel {
+        /** @var TorrentRowShape $row */
         $isOwner = Cast::toInt($currentUser['id'] ?? null) === Cast::toInt($row['owner'] ?? null);
         $owned = Permission::can(PermissionEnum::TORRENT_MANAGE) || $isOwner;
         $downloadAllowed = $isOwner || ! YesNo::isNo($currentUser['downloadpos'] ?? null);

@@ -57,7 +57,7 @@ final class TorrentListViewFactory
     ) {}
 
     /**
-     * @param  array<int, array{id: int|string, owner: int|string, comments: int|string, category: int|string, name: string, pos_state: int|string, sp_state: int|string, added: string|int|\DateTimeInterface, price: int|string|float, promotion_time_type: int|string, promotion_until: string|null, approval_status: int|string, search_box_id: int|string, cover: string|null, seeders: int|string, leechers: int|string, times_completed: int|string, anonymous: int|string, banned: int|string, size: int|string|float, ...}>  $rows
+     * @param  array<int, array<string, mixed>>  $rows
      */
     public function create(array $rows, int $searchBoxId, TorrentListView $viewMode = TorrentListView::List, string $basePath = '/web/torrents'): TorrentListViewModel
     {
@@ -72,6 +72,7 @@ final class TorrentListViewFactory
 
         $torrentIdArr = $ownerIdArr = [];
         foreach ($rows as $row) {
+            /** @var array{id: int|string, owner: int|string, comments: int|string, category: int|string, name: string, pos_state: int|string, sp_state: int|string, added: string|int|\DateTimeInterface, price: int|string|float, promotion_time_type: int|string, promotion_until: string|null, approval_status: int|string, search_box_id: int|string, cover: string|null, seeders: int|string, leechers: int|string, times_completed: int|string, anonymous: int|string, banned: int|string, size: int|string|float, ...} $row */
             $torrentIdArr[] = (int) $row['id'];
             $ownerIdArr[] = $row['owner'];
         }
@@ -129,6 +130,7 @@ final class TorrentListViewFactory
         if ($showComments && $showLastCom) {
             $commentedTorrentIds = [];
             foreach ($rows as $row) {
+                /** @var array{comments: int|string, id: int|string, ...} $row */
                 if ($row['comments']) {
                     $commentedTorrentIds[] = (int) $row['id'];
                 }
@@ -183,6 +185,7 @@ final class TorrentListViewFactory
         $lastcomTooltip = [];
         $counter = 0;
         foreach ($rows as $row) {
+            /** @var array{id: int|string, owner: int|string, comments: int|string, category: int|string, name: string, pos_state: int|string, sp_state: int|string, added: string|int|\DateTimeInterface, price: int|string|float, promotion_time_type: int|string, promotion_until: string|null, approval_status: int|string, search_box_id: int|string, cover: string|null, seeders: int|string, leechers: int|string, times_completed: int|string, anonymous: int|string, banned: int|string, size: int|string|float, ...} $row */
             $id = (int) $row['id'];
             $rowClass = Promotion::rowClassWithContext((int) $row['sp_state'], (string) $row['pos_state'], $row);
 

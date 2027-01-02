@@ -72,6 +72,9 @@ final class QueryLog
 
     private static function connection(): Connection
     {
-        return DB::connection(Config::get('nexus.database.default', null));
+        /** @var string|null $connectionName */
+        $connectionName = Config::get('nexus.database.default', null);
+
+        return DB::connection($connectionName);
     }
 }

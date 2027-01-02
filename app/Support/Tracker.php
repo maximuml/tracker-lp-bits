@@ -29,7 +29,7 @@ final class Tracker
 
         // Stored tracker URLs may be canonical (scheme://host/path) or legacy
         // host-only values; normalize() accepts both and never emits '://'.
-        $normalized = empty($url) ? null : Url::normalize((string) $url);
+        $normalized = empty($url) ? null : Url::normalize(Cast::toStr($url));
 
         if ($normalized === null) {
             $ssl_torrent = Url::isSecure() ? 'https://' : 'http://';

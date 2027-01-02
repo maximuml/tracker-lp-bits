@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Html;
 
 use App\Support\BBCode;
+use App\Support\Cast;
 use App\Support\Comment;
 use App\Support\Security;
 use App\Support\Smilies;
@@ -181,8 +182,8 @@ final class Tag
             // Passed as View objects — the container renders (and
             // trims) each via {{ }} instead of a trusted wrap.
             $children[] = view('components.support.tag.tooltip-child', [
-                'id' => (string) ($item['id'] ?? ''),
-                'content' => SafeHtml::fromTrustedHtml((string) ($item['content'] ?? '')),
+                'id' => Cast::toStr($item['id'] ?? ''),
+                'content' => SafeHtml::fromTrustedHtml(Cast::toStr($item['content'] ?? '')),
             ]);
         }
         if ($children === []) {

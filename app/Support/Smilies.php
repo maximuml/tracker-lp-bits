@@ -74,6 +74,7 @@ final class Smilies
             }
         }
 
+        /** @var array<int|string, string> $paths */
         return $paths[(string) $number] ?? null;
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Config;
 
+use App\Support\Cast;
+
 final class BackupConfig extends Config
 {
     public function exportPath(string $default = ''): string
@@ -22,6 +24,6 @@ final class BackupConfig extends Config
      */
     public function gpgRecipient(): string
     {
-        return (string) config('backup.gpg_recipient', '');
+        return Cast::toStr(config('backup.gpg_recipient', ''));
     }
 }

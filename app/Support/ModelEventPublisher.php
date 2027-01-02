@@ -30,9 +30,14 @@ final class ModelEventPublisher
      */
     public static function send(string $name, int $id, string $json = '', int $jsonFlags = 0): void
     {
+        /** @var string|null $channel */
         $channel = Env::get('CHANNEL_NAME_MODEL_EVENT', null);
         if (! empty($channel)) {
-            RedisGuard::attempt(static fn () => Redis::connection()->client()->publish($channel, json_encode(['event' => $name, 'id' => $id, 'json' => $json], $jsonFlags)));
+            RedisGuard::attempt(static function () use ($channel, $name, $id, $json, $jsonFlags) {
+                /** @var \Redis $client */
+                $client = Redis::connection()->client();
+                $client->publish($channel, (string) json_encode(['event' => $name, 'id' => $id, 'json' => $json], $jsonFlags));
+            });
         } else {
             Logger::writeWithContext("event: $name, id: $id, channel: ".(is_scalar($channel) ? (string) $channel : '').', channel is empty!', 'error');
         }

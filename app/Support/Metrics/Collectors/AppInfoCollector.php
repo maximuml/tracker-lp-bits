@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Metrics\Collectors;
 
+use App\Support\Cast;
 use App\Support\Metrics\MetricsCollector;
 use App\Support\Metrics\PrometheusFormatter;
 
@@ -21,8 +22,8 @@ final class AppInfoCollector implements MetricsCollector
     {
         $lines = $this->fmt->head('nexus_app_info', 'Application metadata', 'gauge');
         $lines[] = $this->fmt->line('nexus_app_info', 1, [
-            'version' => (string) config('app.version', 'unknown'),
-            'env' => (string) config('app.env', 'unknown'),
+            'version' => Cast::toStr(config('app.version', 'unknown')),
+            'env' => Cast::toStr(config('app.env', 'unknown')),
         ]);
 
         return $lines;

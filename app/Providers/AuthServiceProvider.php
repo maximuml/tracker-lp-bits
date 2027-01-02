@@ -48,8 +48,10 @@ use App\Policies\UserPolicy;
 use App\Repositories\AnnounceUserRepository;
 use App\Services\WebAuthService;
 use App\Support\AuthCookie;
+use App\Support\Cast;
 use App\Support\CurrentUser;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -98,12 +100,17 @@ class AuthServiceProvider extends ServiceProvider
     {
         // some plugin use this guard
         Auth::viaRequest('nexus-cookie', function (Request $request) {
-            return AuthCookie::userFromCookie($request->cookies->all(), (bool) false);
+            /** @var array<string, mixed> $cookies */
+            $cookies = $request->cookies->all();
+
+            return AuthCookie::userFromCookie($cookies, (bool) false);
         });
 
-        Auth::extend('nexus-web', function ($app, $name, array $config) {
+        Auth::extend('nexus-web', function (Application $app, $name, array $config) {
             // 返回 Illuminate\Contracts\Auth\Guard 的实例 ...
-            $guard = new NexusWebGuard($app['request'], new NexusWebUserProvider($app->make(AuthRepositoryInterface::class), $app->make(UserRepositoryInterface::class)), $app->make(WebAuthService::class), $app->make(CurrentUser::class), $app->make(UserRepositoryInterface::class));
+            /** @var Request $request */
+            $request = $app['request'];
+            $guard = new NexusWebGuard($request, new NexusWebUserProvider($app->make(AuthRepositoryInterface::class), $app->make(UserRepositoryInterface::class)), $app->make(WebAuthService::class), $app->make(CurrentUser::class), $app->make(UserRepositoryInterface::class));
             // Built-in drivers get request rebinding from AuthManager;
             // custom guards must register it themselves or they keep
             // reading cookies from a stale request.
@@ -113,7 +120,7 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         Auth::viaRequest('passkey', function (Request $request) {
-            $passkey = $request->passkey;
+            $passkey = Cast::toStr($request->passkey ?? '');
             if (strlen($passkey) != 32) {
                 return null;
             }
@@ -153,8 +160,8 @@ class AuthServiceProvider extends ServiceProvider
         }
 
         foreach ((array) $request->input('components', []) as $component) {
-            $snapshot = json_decode((string) (is_array($component) ? ($component['snapshot'] ?? '') : ''), true);
-            $name = is_array($snapshot) ? ($snapshot['memo']['name'] ?? null) : null;
+            $snapshot = json_decode(Cast::toStr(is_array($component) ? ($component['snapshot'] ?? '') : ''), true);
+            $name = is_array($snapshot) && is_array($snapshot['memo'] ?? null) ? ($snapshot['memo']['name'] ?? null) : null;
             if (is_string($name) && str_starts_with($name, 'App\\Filament\\')) {
                 return true;
             }

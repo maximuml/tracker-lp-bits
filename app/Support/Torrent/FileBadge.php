@@ -26,6 +26,7 @@ final class FileBadge
 
     private static function extCategory(string $ext): string
     {
+        /** @var array<string, list<string>> $map */
         static $map = [
             'video' => ['mkv', 'mp4', 'avi', 'mov', 'wmv', 'flv', 'ts', 'm2ts', 'mts', 'webm', 'mpg', 'mpeg', 'vob', 'rm', 'rmvb', 'm4v', '3gp', 'ogv', 'asf', 'divx', 'mxf'],
             'audio' => ['mp3', 'flac', 'wav', 'ogg', 'm4a', 'aac', 'opus', 'wma', 'ape', 'alac', 'dts', 'ac3', 'mka', 'mp2', 'mid', 'midi', 'tak', 'tta', 'wv'],

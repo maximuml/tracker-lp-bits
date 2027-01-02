@@ -55,6 +55,7 @@ final class Permissions
         }
 
         $userInfo = UserDisplay::row($uid);
+        /** @var array{class?: int|string}|false $userInfo */
         $class = $userInfo['class'] ?? '';
         $log .= ", userClass: $class";
 

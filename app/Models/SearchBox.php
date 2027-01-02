@@ -26,6 +26,7 @@ namespace App\Models;
 use App\Models\Traits\HasSearchBoxAccessors;
 use App\Models\Traits\HasSearchBoxRelationships;
 use App\Models\Traits\NexusActivityLogTrait;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
@@ -92,6 +93,7 @@ class SearchBox extends NexusModel
     const SECTION_SPECIAL = 'special';
 
     /** @var array<int|string, mixed> */
+    /** @var array<int|string, array{text: string}> */
     public static array $sections = [
         self::SECTION_BROWSE => ['text' => 'Browse'],
         self::SECTION_SPECIAL => ['text' => 'Special'],
@@ -139,19 +141,25 @@ class SearchBox extends NexusModel
      */
     public static function formatTaxonomyExtra(array $data): array
     {
+        /** @var array{extra: array<string, mixed>, other?: array<int, string>, custom_fields: array<int|string, mixed>} $data */
+        /** @var array<int, array{torrent_field: string}> $extraLabels */
+        $extraLabels = $data['extra'][self::EXTRA_TAXONOMY_LABELS] ?? [];
         Logger::writeWithContext((string) ('data: '.json_encode($data)), (string) 'info', (bool) false);
         foreach (self::$taxonomies as $field => $table) {
             $data["show{$field}"] = 0;
-            foreach ($data['extra'][self::EXTRA_TAXONOMY_LABELS] ?? [] as $item) {
+            foreach ($extraLabels as $item) {
                 if ($field == $item['torrent_field']) {
                     $data["show{$field}"] = 1;
                 }
             }
         }
-        $data['extra->'.self::EXTRA_TAXONOMY_LABELS] = $data['extra'][self::EXTRA_TAXONOMY_LABELS];
+        $data['extra->'.self::EXTRA_TAXONOMY_LABELS] = $extraLabels;
+        /** @var array<int, string> $other */
         $other = $data['other'] ?? [];
         $data['extra->'.self::EXTRA_DISPLAY_COVER_ON_TORRENT_LIST] = in_array(self::EXTRA_DISPLAY_COVER_ON_TORRENT_LIST, $other) ? 1 : 0;
-        $data['custom_fields'] = array_filter($data['custom_fields']);
+        /** @var array<int|string, mixed> $customFieldsRaw */
+        $customFieldsRaw = $data['custom_fields'];
+        $data['custom_fields'] = array_filter($customFieldsRaw);
 
         return $data;
     }
@@ -168,6 +176,7 @@ class SearchBox extends NexusModel
      */
     public static function listSections($field = null): array
     {
+        /** @var string|null $field */
         $result = [];
         foreach (self::$sections as $key => $value) {
             $value['text'] = Locale::trans("searchbox.sections.{$key}", [], null);
@@ -201,14 +210,19 @@ class SearchBox extends NexusModel
      */
     public static function listTaxonomyItems($searchBox, $torrentField): Collection
     {
+        /** @var string $torrentField */
         if (! $searchBox instanceof self) {
-            $searchBox = self::get(intval($searchBox));
+            $searchBox = self::get(Cast::toInt($searchBox));
         }
         if (! isset(self::$taxonomies[$torrentField])) {
-            return collect();
+            /** @var Collection<int, \stdClass> $empty */
+            $empty = collect();
+
+            return $empty;
         }
         $table = self::$taxonomies[$torrentField]['table'];
 
+        /** @var self $searchBox */
         return self::query()->from($table)->toBase()->where(function (Builder $query) use ($searchBox) {
             return $query->whereIn('mode', [$searchBox->id, 0]);
         })->orderBy('sort_index', 'desc')->orderBy('id', 'desc')->get();
@@ -221,6 +235,7 @@ class SearchBox extends NexusModel
      */
     public static function pluckTaxonomyNames(string $table): Collection
     {
+        /** @var Collection<int|string, string> */
         return self::query()->from($table)->pluck('name', 'id');
     }
 
@@ -231,6 +246,7 @@ class SearchBox extends NexusModel
      */
     public static function pluckTaxonomyNamesSorted(string $table): Collection
     {
+        /** @var Collection<int|string, string> */
         return self::query()->from($table)->orderBy('sort_index')->orderBy('id')->pluck('name', 'id');
     }
 
@@ -286,6 +302,8 @@ class SearchBox extends NexusModel
      */
     public static function listCategoryId($searchBoxId, $glue = null): array|string|null
     {
+        /** @var int|string $searchBoxId */
+        /** @var string|null $glue */
         $key = (string) $searchBoxId;
         if (! isset(SearchBoxModelState::instance()->categoryIdsBySearchBox[$key])) {
             $results = [];
@@ -295,6 +313,7 @@ class SearchBox extends NexusModel
             }
             SearchBoxModelState::instance()->categoryIdsBySearchBox[$key] = $results;
         }
+        /** @var array<int, int|string> $results */
         $results = SearchBoxModelState::instance()->categoryIdsBySearchBox[$key];
         if ($glue !== null) {
             return implode($glue, $results);

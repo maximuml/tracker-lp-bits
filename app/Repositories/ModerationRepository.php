@@ -71,7 +71,7 @@ class ModerationRepository extends BaseRepository
     }
 
     /**
-     * @return array<int, array{dealtwith: int|string, dealtby: int|string, type: int|string, reportid: int|string, added: string, addedby: int|string, ...}>
+     * @return array<int, array{id: int|string, dealtwith: int|string, dealtby: int|string, type: int|string, reportid: int|string, added: string, addedby: int|string, ...}>
      */
     public function getReports(int $offset, int $limit): array
     {
@@ -82,7 +82,7 @@ class ModerationRepository extends BaseRepository
             ->limit($limit)
             ->get()
             ->map(function (\stdClass $r): array {
-                /** @var array{dealtwith: int|string, dealtby: int|string, type: int|string, reportid: int|string, added: string, addedby: int|string, ...} */
+                /** @var array{id: int|string, dealtwith: int|string, dealtby: int|string, type: int|string, reportid: int|string, added: string, addedby: int|string, ...} */
                 return (array) $r;
             })
             ->all();

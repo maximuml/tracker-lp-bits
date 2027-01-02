@@ -4090,18 +4090,6 @@ parameters:
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 2
-			path: tests/Integration/Repositories/ModerationRepositoryTest.php
-
-		-
-			message: '#^Offset ''id'' might not exist on array\{dealtwith\: int\|string, dealtby\: int\|string, type\: int\|string, reportid\: int\|string, added\: string, addedby\: int\|string, \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: tests/Integration/Repositories/ModerationRepositoryTest.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
 			path: tests/Integration/Repositories/ModtaskRepositoryTest.php
 
 		-

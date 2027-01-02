@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Repositories\TopicReadStateRepository;
 use App\Repositories\TopicRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html;
@@ -61,7 +62,7 @@ final class ForumTopicViewService
             PageResponses::abort(__('forums.std_forum_error'), __('forums.std_topic_not_found'));
         }
         $arr = $topic->toArray();
-
+        /** @var array{forumid: int|string, locked: bool|int|string, subject: string, sticky: int|string, views: int|string, ...} $arr */
         $forumid = (int) ($arr['forumid'] ?? 0);
         $locked = (bool) ($arr['locked'] ?? false);
         $orgsubject = (string) ($arr['subject'] ?? '');
@@ -72,6 +73,7 @@ final class ForumTopicViewService
         $views = (int) ($arr['views'] ?? 0);
 
         $row = $this->index->getForumRow($forumid);
+        /** @var array{name: string, minclassread: int|string, minclasswrite: int|string, ...} $row */
         $forumname = (string) ($row['name'] ?? '');
         $isForummod = $this->forumAccess->isModerator($forumid, 'forum');
         $isMod = Permission::can(PermissionEnum::POST_MANAGE) || $isForummod;
@@ -141,7 +143,7 @@ final class ForumTopicViewService
         foreach ($uidArr as $posterId) {
             $cached = $cachedCounts['user_'.$posterId.'_post_count'] ?? false;
             if ($cached !== false) {
-                $postCounts[(int) $posterId] = (int) $cached;
+                $postCounts[(int) $posterId] = Cast::toInt($cached);
             } else {
                 $uncachedPosterIds[] = (int) $posterId;
             }
@@ -159,7 +161,9 @@ final class ForumTopicViewService
             $fmtKeys = array_map(static fn ($p) => 'fmt_post_'.md5((string) ($p['body'] ?? '')), $allPosts);
             if ($actor->yes('signatures')) {
                 foreach ($allPosts as $p) {
-                    $sig = (string) (optional($userInfoArr->get((int) ($p['userid'] ?? 0)))->signature ?? '');
+                    /** @var array{userid: int|string, body: string, ...} $p */
+                    $sigUser = $userInfoArr->get((int) ($p['userid'] ?? 0));
+                    $sig = $sigUser instanceof User ? Cast::toStr($sigUser->signature ?? null) : '';
                     if ($sig !== '') {
                         $fmtKeys[] = 'fmt_sig2_'.md5($sig);
                     }
@@ -172,6 +176,7 @@ final class ForumTopicViewService
             if (is_string($hit)) {
                 return SafeHtml::fromRenderedContent($hit);
             }
+            /** @var SafeHtml $html */
             $html = $render();
             $this->cache?->put($key, (string) $html, 86400);
             $renderedFmt[$key] = (string) $html;
@@ -182,13 +187,14 @@ final class ForumTopicViewService
         $posts = [];
         $pn = 0;
         foreach ($allPosts as $arr) {
+            /** @var array{id: int|string, userid: int|string, body: string, editedby: int|string, editdate: string|null, added: string, ...} $arr */
             $pn++;
             $postid = (int) ($arr['id'] ?? 0);
             $posterid = (int) ($arr['userid'] ?? 0);
 
             $userInfo = $userInfoArr->get($posterid) ?: User::defaultUser();
             $arr2 = $userInfo->toArray();
-
+            /** @var array{signature: string|null, avatar: string|null, class: int|string, uploaded: int|string|float, downloaded: int|string|float, last_access: string, username: string, ...} $arr2 */
             $forumposts = $postCounts[$posterid] ?? 0;
 
             $signature = $actor->yes('signatures') ? (string) ($arr2['signature'] ?? '') : '';
@@ -199,7 +205,7 @@ final class ForumTopicViewService
 
             $isLast = $pn === $pc;
             if ($isLast && $postid > $lpr) {
-                $this->readStateRepository->markPostRead($userId, $topicid, $postid, (int) $actor->value('last_catchup', 0));
+                $this->readStateRepository->markPostRead($userId, $topicid, $postid, Cast::toInt($actor->value('last_catchup', 0)));
                 $this->cache?->forget('user_'.$actor->id.'_last_read_post_list');
             }
 
@@ -234,8 +240,8 @@ final class ForumTopicViewService
                 avatarImage: UserDisplay::avatarImageWithContext(htmlspecialchars($avatar)),
                 className: $className,
                 postCount: (int) $forumposts,
-                uploaded: Format::size($arr2['uploaded'] ?? 0),
-                downloaded: Format::size($arr2['downloaded'] ?? 0),
+                uploaded: Format::size(Cast::toFloat($arr2['uploaded'] ?? null)),
+                downloaded: Format::size(Cast::toFloat($arr2['downloaded'] ?? null)),
                 ratio: Ratio::forUserId($posterid),
                 body: $bodyContent,
                 signature: $signature !== ''
@@ -255,6 +261,7 @@ final class ForumTopicViewService
         $moveForums = [];
         if ($isMod) {
             foreach ($this->index->getForumRow(0) ?? [] as $forumRow) {
+                /** @var array{id: int|string, minclasswrite: int|string, name: string} $forumRow */
                 if ($forumRow['id'] != $forumid && UserDisplay::currentClass() >= (int) $forumRow['minclasswrite']) {
                     $moveForums[] = ['id' => (int) $forumRow['id'], 'name' => (string) $forumRow['name']];
                 }
@@ -285,7 +292,7 @@ final class ForumTopicViewService
             deniedNotice: ! $maypost
                 ? view('components.forums.denied-notice', ['locked' => $locked])
                 : null,
-            keyScript: Html::keyShortcutScript($page, max(0, $pages - 1), (string) $request->attributes->get('csp_nonce', '')),
+            keyScript: Html::keyShortcutScript($page, max(0, $pages - 1), Cast::toStr($request->attributes->get('csp_nonce', ''))),
         );
     }
 }

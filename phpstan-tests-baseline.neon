@@ -2251,11 +2251,6 @@ parameters:
 			count: 3
 			path: tests/Integration/Repositories/PostRepositoryTest.php
 		-
-			message: '#^Offset ''name'' might not exist on array\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Integration/Repositories/SearchBoxRepositoryTest.php
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1

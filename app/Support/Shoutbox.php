@@ -50,13 +50,17 @@ final class Shoutbox
     {
         $secret = '';
         if (function_exists('config')) {
-            $secret = (string) (config('app.key') ?: '');
+            /** @var string $configKey */
+            $configKey = config('app.key') ?: '';
+            $secret = (string) $configKey;
         }
         if ($secret === '') {
             $secret = (string) (getenv('APP_KEY') ?: '');
         }
         if ($secret === '' && function_exists('nexus_env')) {
-            $secret = (string) (Env::get('APP_KEY', null) ?: '');
+            /** @var string $envKey */
+            $envKey = Env::get('APP_KEY', null) ?: '';
+            $secret = (string) $envKey;
         }
 
         return $secret;
@@ -128,6 +132,7 @@ final class Shoutbox
                 UC_STAFFLEADER => ['CHIEF', 'staffleader'],
             ];
         }
+        /** @var array<int, array{string, string}> $map */
         $class = (int) $class;
         if (! isset($map[$class])) {
             return null;
@@ -151,6 +156,7 @@ final class Shoutbox
      */
     public static function actionsData(array $message, int $currentUserId, bool $isStaff): ?array
     {
+        /** @var array{userid?: int|string, date?: int|string, id?: int|string} $message */
         $msgUserId = (int) ($message['userid'] ?? 0);
         $msgDate = (int) ($message['date'] ?? 0);
         $msgId = (int) ($message['id'] ?? 0);
@@ -288,21 +294,23 @@ final class Shoutbox
                 if (! array_key_exists($key, ShoutboxState::instance()->mentionUserCache)) {
                     ShoutboxState::instance()->mentionUserCache[$key] = self::shoutboxRepository()->findUserByUsername($nick) ?? false;
                 }
-                if (! ShoutboxState::instance()->mentionUserCache[$key]) {
+                $mentionRow = ShoutboxState::instance()->mentionUserCache[$key];
+                if (! $mentionRow) {
                     return $m[0];
                 }
-                $isMe = $currentUserId > 0 && ShoutboxState::instance()->mentionUserCache[$key]['id'] === $currentUserId;
+                /** @var array{id?: int, name?: string} $mentionRow */
+                $isMe = $currentUserId > 0 && ($mentionRow['id'] ?? 0) === $currentUserId;
                 if ($isMe) {
                     $mentionsMe = true;
                 }
                 $cls = $isMe ? 'shout-mention shout-mention-me' : 'shout-mention';
-                $name = ShoutboxState::instance()->mentionUserCache[$key]['name'];
+                $name = $mentionRow['name'] ?? '';
                 $tooltip = __('shoutbox.tooltip_nick_reply');
                 $title = $tooltip !== 'shoutbox.tooltip_nick_reply' ? (string) $tooltip : '';
 
                 return trim(view('components.shoutbox.mention', [
                     'cls' => $cls,
-                    'userId' => ShoutboxState::instance()->mentionUserCache[$key]['id'],
+                    'userId' => $mentionRow['id'] ?? 0,
                     'name' => $name,
                     'title' => $title,
                     'mention' => '@'.$name,
@@ -351,8 +359,11 @@ final class Shoutbox
     public static function decorateRows(iterable $rows, array $currentUser, int $currentUserId, bool $isStaff, array $reactionData): array
     {
         $reactionCounts = (array) ($reactionData['counts'] ?? []);
+        /** @var array<int, array<string, int>> $reactionCounts */
         $reactionMine = (array) ($reactionData['mine'] ?? []);
+        /** @var array<int, list<string>> $reactionMine */
         $reactionUsers = (array) ($reactionData['users'] ?? []);
+        /** @var array<int, array<string, list<string>>> $reactionUsers */
         $showAvatars = YesNo::isYes($currentUser['avatars'] ?? null);
         $tooltipAvatar = (string) (__('shoutbox.tooltip_avatar'));
         $tooltipReply = (string) (__('shoutbox.tooltip_nick_reply'));
@@ -365,6 +376,7 @@ final class Shoutbox
         $prevDate = 0;
         foreach ($rows as $row) {
             $arr = (array) $row;
+            /** @var array{userid?: int|string, date?: int|string, id?: int|string, edited_at?: int|string, text?: string} $arr */
             $currUserId = (int) ($arr['userid'] ?? 0);
             $currDate = (int) ($arr['date'] ?? 0);
             $shoutId = (int) ($arr['id'] ?? 0);
@@ -383,6 +395,7 @@ final class Shoutbox
             if ($currUserId > 0) {
                 $userRow = UserDisplay::row($currUserId);
                 $userRow = is_array($userRow) ? $userRow : [];
+                /** @var array{username?: string, class?: int|string, avatar?: string} $userRow */
                 $nickReplyName = trim((string) ($userRow['username'] ?? ''));
                 $linkExt = null;
                 if ($nickReplyName !== '' && $currentUserId > 0) {

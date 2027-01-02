@@ -479,11 +479,15 @@ final class SearchBoxRepositoryTest extends TestCase
         $cache = app(NexusCache::class);
         $cache->forget('category_content');
         Category::resetState();
-        $this->assertSame('Before', Category::row($cache, $catId)['name']);
+        $catRow = Category::row($cache, $catId);
+        /** @var array{name: string} $catRow */
+        $this->assertSame('Before', $catRow['name']);
 
         // An admin rename inside the same worker stays memoized…
         DB::table('categories')->where('id', $catId)->update(['name' => 'After']);
-        $this->assertSame('Before', Category::row($cache, $catId)['name']);
+        $catRow = Category::row($cache, $catId);
+        /** @var array{name: string} $catRow */
+        $this->assertSame('Before', $catRow['name']);
 
         // …the admin action drops the Redis payload (EditCategory path)…
         Cache::clearCategory();
@@ -491,6 +495,8 @@ final class SearchBoxRepositoryTest extends TestCase
         // …and the per-request reset drops the in-worker memoization —
         // long-lived workers must see the rename.
         Category::resetState();
-        $this->assertSame('After', Category::row($cache, $catId)['name']);
+        $catRowAfter = Category::row($cache, $catId);
+        /** @var array{name: string} $catRowAfter */
+        $this->assertSame('After', $catRowAfter['name']);
     }
 }

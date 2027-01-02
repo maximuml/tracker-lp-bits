@@ -596,13 +596,13 @@
         },
         {
             "file": "app/Services/AttachmentRenderService.php",
-            "line": 116,
+            "line": 119,
             "op": "write",
             "family": "attachment_{\u2026}_content"
         },
         {
             "file": "app/Services/AttachmentRenderService.php",
-            "line": 182,
+            "line": 187,
             "op": "write",
             "family": "attachment_{\u2026}_content"
         },
@@ -764,25 +764,25 @@
         },
         {
             "file": "app/Services/ForumTopicViewService.php",
-            "line": 88,
+            "line": 90,
             "op": "write",
             "family": "topic_{\u2026}_post_count"
         },
         {
             "file": "app/Services/ForumTopicViewService.php",
-            "line": 152,
+            "line": 154,
             "op": "write",
             "family": "user_{\u2026}_post_count"
         },
         {
             "file": "app/Services/ForumTopicViewService.php",
-            "line": 176,
+            "line": 181,
             "op": "write",
             "family": "var:ForumTopicViewService.php:$key"
         },
         {
             "file": "app/Services/ForumTopicViewService.php",
-            "line": 203,
+            "line": 209,
             "op": "invalidate",
             "family": "user_{\u2026}_last_read_post_list"
         },
@@ -1064,25 +1064,25 @@
         },
         {
             "file": "app/Support/Category.php",
-            "line": 43,
+            "line": 44,
             "op": "write",
             "family": "category_icon_content"
         },
         {
             "file": "app/Support/Category.php",
-            "line": 67,
+            "line": 69,
             "op": "write",
             "family": "category_content"
         },
         {
             "file": "app/Support/Category.php",
-            "line": 134,
+            "line": 137,
             "op": "write",
             "family": "category_list_mode_{\u2026}"
         },
         {
             "file": "app/Support/Category.php",
-            "line": 190,
+            "line": 201,
             "op": "write",
             "family": "secondicon_{\u2026}"
         },

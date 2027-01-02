@@ -8,6 +8,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\BookmarkSubmitRequest;
 use App\Http\Requests\ThanksTorrentRequest;
 use App\Services\TorrentBookmarkService;
+use App\Support\Cast;
 use App\Support\PageResponses;
 use App\Support\SafeExceptionMessage;
 use App\ViewModels\ThanksPageViewModel;
@@ -37,7 +38,7 @@ class TorrentBookmarkController extends BasePageController
             return response('failed', 200, $headers);
         }
 
-        $torrentId = (int) $request->input('torrentid', 0);
+        $torrentId = Cast::toInt($request->input('torrentid', 0));
         if ($torrentId <= 0) {
             return response('failed', 200, $headers);
         }

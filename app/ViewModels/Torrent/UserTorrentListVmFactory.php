@@ -8,6 +8,7 @@ use App\Enums\Permission\PermissionEnum;
 use App\Models\Torrent;
 use App\Repositories\TorrentModerationRepository;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Category;
 use App\Support\Format;
 use App\Support\Locale;
@@ -16,6 +17,7 @@ use App\Support\Ratio;
 use App\Support\Strings;
 use App\Support\TorrentAccess;
 use App\Support\YesNo;
+use Illuminate\Support\Collection;
 
 /**
  * Builds the UserTorrentListViewModel for the getusertorrentlistajax
@@ -54,16 +56,19 @@ final class UserTorrentListVmFactory
                 break;
         }
 
-        $currentUserId = (int) ($currentUser['id'] ?? 0);
+        $currentUserId = Cast::toInt($currentUser['id'] ?? null);
         $shouldShowClient = $showClient
             && ($this->permissionChecker->userCan(PermissionEnum::VIEW_USER_CONFIDENTIAL_INFO->value, false, $currentUserId) || $currentUserId == $id);
         $maxNameLength = ($currentUser['fontsize'] ?? null) == 'large' ? 70 : 80;
 
         $vmRows = [];
         foreach ($rows as $row) {
+            /** @var array{torrent: int|string, torrentname: string, uploaded: int|string|float, downloaded: int|string|float, added: string, category: int|string, sp_state: int|string, banned: int|string, approval_status: int|string, seedtime: int|string, seeders: int|string, leechers: int|string, size: int|string|float, agent: string, anonymous: int|string, completedat: string|null, leechtime: int|string, ipv4: string|null, ipv6: string|null, port: int|string, ...} $arr */
             $arr = (array) $row;
             if ($mode === 'uploaded') {
-                $seedTimeAndUploadedData = $seedTimeAndUploaded->get($arr['torrent']);
+                /** @var Collection<int, object{seedtime: int|string, uploaded: int|string}> $seedTimeAndUploaded */
+                $seedTimeAndUploadedData = $seedTimeAndUploaded->get((int) $arr['torrent']);
+                /** @var object{seedtime: int|string, uploaded: int|string}|null $seedTimeAndUploadedData */
                 $arr['seedtime'] = $seedTimeAndUploadedData ? $seedTimeAndUploadedData->seedtime : 0;
                 $arr['uploaded'] = $seedTimeAndUploadedData ? $seedTimeAndUploadedData->uploaded : 0;
             }
@@ -102,7 +107,7 @@ final class UserTorrentListVmFactory
                 displayName: $displayName,
                 isBanned: YesNo::isYes($arr['banned'] ?? null),
                 badges: new TorrentBadgeSet(
-                    promotion: Promotion::badgeWithContext((int) $arr['sp_state'], '', false, '', 0, '', $arr['__ignore_global_sp_state'] ?? false),
+                    promotion: Promotion::badgeWithContext((int) $arr['sp_state'], '', false, '', 0, '', (bool) ($arr['__ignore_global_sp_state'] ?? false)),
                     hitAndRun: TorrentAccess::requiresHrIcon($arr),
                     approval: $torrentRep->shouldShowApprovalStatusIcon($arr['approval_status'])
                         ? new ApprovalBadge(

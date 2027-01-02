@@ -61,7 +61,10 @@ class UserActivity extends Model
 
     public function getConnectionName(): string
     {
-        return Config::get('nexus.database.default', null);
+        /** @var string $name */
+        $name = Config::get('nexus.database.default', null);
+
+        return $name;
     }
 
     /** @return BelongsTo<User, $this> */

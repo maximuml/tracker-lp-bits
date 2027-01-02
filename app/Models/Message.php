@@ -18,6 +18,7 @@ namespace App\Models;
 
 use App\Events\MessageCreated;
 use App\Support\Cache;
+use App\Support\Cast;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Message extends NexusModel
@@ -49,7 +50,7 @@ class Message extends NexusModel
         $message = self::query()->create($data);
         // Audit5 K5: invalidate only after the write lands (see
         // MessageRepository::store).
-        Cache::clearInboxCount($data['receiver']);
+        Cache::clearInboxCount(Cast::toInt($data['receiver'] ?? 0));
         event(new MessageCreated($message));
 
         return $message;

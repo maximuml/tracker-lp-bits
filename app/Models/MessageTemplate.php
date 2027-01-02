@@ -69,8 +69,10 @@ class MessageTemplate extends NexusModel
     {
         if ($template && $template->content) {
             $search = array_map(fn ($value) => ":$value", array_keys($placeholders));
+            /** @var list<string> $replaceValues */
+            $replaceValues = array_values($placeholders);
 
-            return str_replace($search, array_values($placeholders), $template->content);
+            return str_replace($search, $replaceValues, $template->content);
         }
 
         return null;

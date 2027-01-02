@@ -30,6 +30,7 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
         }
         $result = [];
         foreach ($abilities as $ability) {
+            /** @var string $ability */
             if ($ability != '*') {
                 $result[] = Locale::trans("route-permission.{$ability}.text", [], null);
             }

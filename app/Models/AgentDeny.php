@@ -34,13 +34,13 @@ class AgentDeny extends NexusModel
     /** @return  mixed */
     protected static function booted()
     {
-        static::created(function ($model) {
+        static::created(function (self $model) {
             event(new AgentDenyCreated($model));
         });
-        static::updated(function ($model) {
+        static::updated(function (self $model) {
             event(new AgentDenyUpdated($model));
         });
-        static::deleted(function ($model) {
+        static::deleted(function (self $model) {
             event(new AgentDenyDeleted($model->toArray()));
         });
     }

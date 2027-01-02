@@ -60,13 +60,13 @@ class AgentAllow extends NexusModel
     /** @return  mixed */
     protected static function booted()
     {
-        static::created(function ($model) {
+        static::created(function (self $model) {
             event(new AgentAllowCreated($model));
         });
-        static::updated(function ($model) {
+        static::updated(function (self $model) {
             event(new AgentAllowUpdated($model));
         });
-        static::deleted(function ($model) {
+        static::deleted(function (self $model) {
             event(new AgentAllowDeleted($model->toArray()));
         });
     }

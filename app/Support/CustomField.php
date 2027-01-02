@@ -99,15 +99,18 @@ class CustomField
             throw new \RuntimeException("Invalid search box: $searchBoxId");
         }
         $customValues = $this->listTorrentCustomField($torrentId, $searchBoxId);
+        /** @var array<int|string, int|string>|string|int|null $customFieldsRaw */
         $customFieldsRaw = $searchBox->custom_fields;
         $customFieldIds = array_filter(array_map('intval', is_array($customFieldsRaw) ? $customFieldsRaw : explode(',', (string) ($customFieldsRaw ?? ''))));
+        /** @var array<int, int> $customFieldIds */
         $res = $this->customFieldRepository->listFieldsByIdsOrdered($customFieldIds);
-        $cspNonce = (string) request()->attributes->get('csp_nonce', '');
+        $cspNonce = Cast::toStr(request()->attributes->get('csp_nonce', ''));
         $baseUrl = '';
         $fields = [];
         foreach ($res as $row) {
             $row = (array) $row;
-            $type = (int) $row['type'];
+            /** @var array{type: int|string, id: int|string, options: string, label: string, required: bool|int} $row */
+            $type = (int) ($row['type'] ?? 0);
             $name = "custom_fields[$searchBoxId][{$row['id']}]";
             $currentValue = $overrideValues[$row['id']] ?? $customValues[$row['id']]['custom_field_value'] ?? '';
             if (is_array($currentValue) && ! in_array($type, [self::TYPE_CHECKBOX, self::TYPE_SELECT], true)) {
@@ -128,7 +131,7 @@ class CustomField
                         'value' => $value,
                         'label' => substr($option, $pos + 1),
                         'checked' => $type === self::TYPE_RADIO
-                            ? (string) $currentValue === $value
+                            ? Cast::toStr($currentValue) === $value
                             : in_array($value, (array) $currentValue),
                     ];
                 }
@@ -148,9 +151,9 @@ class CustomField
                 $callbackFunc = 'preview_custom_field_image_'.$row['id'];
                 $previewHtml = '';
                 if (! empty($currentValue)) {
-                    $previewHtml = substr((string) $currentValue, 0, 4) === 'http'
-                        ? Html::formatImg((string) $currentValue, true, 700, 0, 'attach'.$row['id'])
-                        : (string) Format::formatComment((string) $currentValue);
+                    $previewHtml = substr(Cast::toStr($currentValue), 0, 4) === 'http'
+                        ? Html::formatImg(Cast::toStr($currentValue), true, 700, 0, 'attach'.$row['id'])
+                        : (string) Format::formatComment(Cast::toStr($currentValue));
                 }
                 $params += [
                     'callbackFunc' => $callbackFunc,
@@ -183,8 +186,10 @@ class CustomField
         if (empty($searchBox)) {
             throw new \RuntimeException("Invalid search box: $searchBoxId");
         }
+        /** @var array<int|string, int|string>|string|int|null $customFieldsRaw */
         $customFieldsRaw = $searchBox->custom_fields;
         $customFieldIds = array_filter(array_map('intval', is_array($customFieldsRaw) ? $customFieldsRaw : explode(',', (string) ($customFieldsRaw ?? ''))));
+        /** @var array<int, int> $customFieldIds */
         if (empty($customFieldIds)) {
             return [];
         }
@@ -195,7 +200,8 @@ class CustomField
         $result = [];
         foreach ($res as $row) {
             $row = (array) $row;
-            $typeInfo = self::$types[$row['type']];
+            /** @var array{type: int|string, id: int|string, torrent_id: int|string, options: string, custom_field_value: string} $row */
+            $typeInfo = self::$types[(int) ($row['type'] ?? 0)];
             if ($typeInfo['has_option']) {
                 $options = preg_split('/[\r\n]+/', trim((string) $row['options'])) ?: [];
                 $optionsArr = [];
@@ -229,12 +235,14 @@ class CustomField
     public function renderOnTorrentDetailsPage(int $torrentId, int $searchBoxId): SafeHtml
     {
         $displayName = SearchBox::valueWithContext($searchBoxId, 'custom_fields_display_name');
+        /** @var string $displayName */
         $customFields = $this->listTorrentCustomField($torrentId, $searchBoxId);
         $mixedRowContent = SearchBox::valueWithContext($searchBoxId, 'custom_fields_display');
         $mixedRowContent = is_string($mixedRowContent) ? $mixedRowContent : '';
         $result = SafeHtml::fromPlainText('');
         $shouldRenderMixRow = false;
         foreach ($customFields as $field) {
+            /** @var array{name: string, label: string, is_single_row: bool|int, display: string, custom_field_value?: mixed} $field */
             if (empty($field['custom_field_value'])) {
                 // No value, remove special tags
                 $mixedRowContent = str_replace("<%{$field['name']}.label%>", '', $mixedRowContent);
@@ -269,18 +277,19 @@ class CustomField
     /** @param  array<int|string, mixed>  $customFieldWithValue */
     protected function formatCustomFieldValue(array $customFieldWithValue, bool $doFormatComment = false): string
     {
+        /** @var array{custom_field_value?: mixed, type: int|string, id: int|string, options?: array<string, string>} $customFieldWithValue */
         $result = '';
-        $fieldValue = $customFieldWithValue['custom_field_value'];
+        $fieldValue = $customFieldWithValue['custom_field_value'] ?? '';
         switch ($customFieldWithValue['type']) {
             case self::TYPE_TEXT:
             case self::TYPE_TEXTAREA:
-                $result .= $doFormatComment ? Format::formatComment((string) $fieldValue) : (string) $fieldValue;
+                $result .= $doFormatComment ? Format::formatComment(Cast::toStr($fieldValue)) : Cast::toStr($fieldValue);
                 break;
             case self::TYPE_IMAGE:
-                if (substr((string) $fieldValue, 0, 4) == 'http') {
-                    $result .= $doFormatComment ? Html::formatImg((string) $fieldValue, true, 700, 0, "attach{$customFieldWithValue['id']}") : (string) $fieldValue;
+                if (substr(Cast::toStr($fieldValue), 0, 4) == 'http') {
+                    $result .= $doFormatComment ? Html::formatImg(Cast::toStr($fieldValue), true, 700, 0, "attach{$customFieldWithValue['id']}") : Cast::toStr($fieldValue);
                 } else {
-                    $result .= $doFormatComment ? Format::formatComment((string) $fieldValue) : (string) $fieldValue;
+                    $result .= $doFormatComment ? Format::formatComment(Cast::toStr($fieldValue)) : Cast::toStr($fieldValue);
                 }
                 break;
             case self::TYPE_RADIO:
@@ -288,6 +297,7 @@ class CustomField
             case self::TYPE_SELECT:
                 $fieldContent = [];
                 foreach ((array) $fieldValue as $item) {
+                    /** @var string $item */
                     $fieldContent[] = $customFieldWithValue['options'][$item] ?? '';
                 }
                 $result .= implode(' ', $fieldContent);
@@ -303,7 +313,9 @@ class CustomField
     public function saveFieldValues(int $searchBoxId, int $torrentId, array $data): void
     {
         $searchBox = $this->searchBoxRepository->findOrFailById($searchBoxId);
-        $enabledFields = $this->customFieldRepository->findFieldsByIds($searchBox->custom_fields);
+        /** @var array<int, int>|null $customFieldsForSave */
+        $customFieldsForSave = $searchBox->custom_fields;
+        $enabledFields = $this->customFieldRepository->findFieldsByIds($customFieldsForSave);
         $insert = [];
         $now = now();
         foreach ($enabledFields as $field) {

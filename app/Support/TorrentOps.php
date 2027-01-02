@@ -52,6 +52,10 @@ final class TorrentOps
         $snatch,
         $promotionInfo,
     ): array {
+        /** @var array{id: int|string, owner: int|string, sp_state: int|string} $torrent */
+        /** @var array{uploaded: int|string|float, downloaded: int|string|float} $queries */
+        /** @var array{uploaded: int|string, downloaded: int|string}|false|null $peer */
+        /** @var array{sp_state: int|string}|array{} $promotionInfo */
         $log = sprintf(
             'torrent: %s, owner: %s, user: %s, peerUploaded: %s, peerDownloaded: %s, queriesUploaded: %s, queriesDownloaded: %s',
             $torrent['id'], $torrent['owner'], $user->id, $peer['uploaded'] ?? '', $peer['downloaded'] ?? '', $queries['uploaded'], $queries['downloaded'],
@@ -83,6 +87,7 @@ final class TorrentOps
                 $spStateReal = $torrent['sp_state'];
             }
 
+            /** @var int|string $spStateReal */
             $promotion = TorrentPromotion::fromIntSafe((int) $spStateReal);
             $log .= ", spStateReal = $spStateReal, promotion: {$promotion->label()}";
 
@@ -111,6 +116,8 @@ final class TorrentOps
             $log .= ", [PEER_NOT_EXISTS], realUploaded: $realUploaded, realDownloaded: $realDownloaded, upRatio: $upRatio, downRatio: $downRatio";
         }
 
+        /** @var int|float|numeric-string $realUploaded */
+        /** @var int|float|numeric-string $realDownloaded */
         $uploadedIncrementForUser = $realUploaded * $upRatio;
         $downloadedIncrementForUser = $realDownloaded * $downRatio;
         $log .= ", uploadedIncrementForUser: $uploadedIncrementForUser, downloadedIncrementForUser: $downloadedIncrementForUser";

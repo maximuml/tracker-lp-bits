@@ -19,6 +19,8 @@ final class ResetQueryLog
 {
     public function handle(RouteMatched $event): void
     {
-        DB::connection(Config::get('nexus.database.default', null))->flushQueryLog();
+        /** @var string|null $connectionName */
+        $connectionName = Config::get('nexus.database.default', null);
+        DB::connection($connectionName)->flushQueryLog();
     }
 }

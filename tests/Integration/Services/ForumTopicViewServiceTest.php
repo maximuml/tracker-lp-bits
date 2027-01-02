@@ -1021,4 +1021,155 @@ final class ForumTopicViewServiceTest extends TestCase
 
         $this->assertSame(2, $vm->page);
     }
+
+    public function test_viewtopic_renders_signature_when_present_and_enabled(): void
+    {
+        $vm = $this->viewTopicVm(['signatures' => 'yes'], [], [], ['signature' => 'my signature text']);
+
+        $this->assertNotNull($vm->posts[0]->signature);
+        $this->assertStringContainsString('my signature text', (string) $vm->posts[0]->signature);
+    }
+
+    public function test_viewtopic_mod_sees_move_forums_with_writable_forums_only(): void
+    {
+        $mod = User::factory()->create(['class' => 15]);
+        /** @var User $mod */
+        DB::table('forummods')->insert(['forumid' => 1, 'userid' => $mod->id]);
+
+        $repo = $this->mockForumRepo();
+        $this->mockCache();
+        $curUser = ['id' => $mod->id, 'username' => 'test', 'class' => 15, 'forumpost' => 'yes',
+            'clicktopic' => 0, 'avatars' => 'yes', 'signatures' => 'yes', 'last_catchup' => 0];
+        $userId = $this->setUser($curUser);
+        $this->setRequest(['topicid' => 1]);
+
+        $topic = new Topic;
+        $topic->id = 1;
+        $topic->setAttribute('userid', $userId);
+        $topic->subject = 'Test Topic';
+        $topic->locked = false;
+        $topic->forumid = 1;
+        $topic->sticky = false;
+        $topic->hlcolor = 0;
+        $topic->views = 5;
+
+        $post = new Post;
+        $post->id = 1;
+        $post->topicid = 1;
+        $post->setAttribute('userid', $userId);
+        $post->added = Carbon::parse('2024-01-01 12:00:00');
+        $post->body = 'Hello world';
+        $post->editedby = 0;
+
+        $user = new User;
+        $user->id = $userId;
+        $user->username = 'user'.$userId;
+        $user->class = 10;
+        $user->enabled = true;
+        $user->donor = false;
+        $user->leechwarn = false;
+        $user->warned = false;
+        $user->avatar = '';
+        $user->signature = '';
+        $user->uploaded = 0;
+        $user->downloaded = 0;
+        $user->last_access = '2024-01-01 00:00:00';
+        $user->title = '';
+
+        $this->topicRepo->shouldReceive('getTopic')->with(1)->andReturn($topic);
+        $repo->shouldReceive('getForumsList')->andReturn([
+            1 => ['id' => 1, 'name' => 'Test Forum', 'minclassread' => 0, 'minclasswrite' => 0, 'minclasscreate' => 0],
+            2 => ['id' => 2, 'name' => 'Forum Two', 'minclassread' => 0, 'minclasswrite' => 0, 'minclasscreate' => 0],
+            3 => ['id' => 3, 'name' => 'Restricted', 'minclassread' => 0, 'minclasswrite' => 999, 'minclasscreate' => 0],
+        ]);
+        $this->topicRepo->shouldReceive('incrementTopicViews')->with(1)->andReturn(true);
+        $this->postRepo->shouldReceive('countTopicPosts')->with(1, null)->andReturn(1);
+        $this->postRepo->shouldReceive('getTopicPosts')->withAnyArgs()->andReturn(new EloquentCollection([$post]));
+        $repo->shouldReceive('getUsersByIds')->andReturn(new EloquentCollection([$userId => $user]));
+        $this->postRepo->shouldReceive('countUserPosts')->andReturn(0);
+        $this->readStateRepo->shouldReceive('markPostRead')->andReturn(true);
+        $this->topicRepo->shouldReceive('getTopicById')->with(1)->andReturn($topic);
+
+        $result = $this->callWithSuppressedErrors(fn () => $this->service->buildViewTopic($this->actor($curUser),
+            (int) $curUser['id'],
+            Request::create('/forums.php', 'GET', ['topicid' => 1]),
+            10,
+        ));
+
+        $this->assertInstanceOf(ViewTopicViewModel::class, $result);
+        $this->assertSame([['id' => 2, 'name' => 'Forum Two']], $result->moveForums);
+    }
+
+    public function test_viewtopic_non_mod_gets_empty_move_forums(): void
+    {
+        $vm = $this->viewTopicVm();
+
+        $this->assertSame([], $vm->moveForums);
+    }
+
+    public function test_viewtopic_marks_last_post_read_exactly_once(): void
+    {
+        $repo = $this->mockForumRepo();
+        $this->mockCache();
+        $curUser = ['id' => 999, 'username' => 'test', 'class' => 10, 'forumpost' => 'yes',
+            'clicktopic' => 0, 'avatars' => 'yes', 'signatures' => 'yes', 'last_catchup' => 0];
+        $userId = $this->setUser($curUser);
+        $this->setRequest(['topicid' => 1]);
+
+        $topic = new Topic;
+        $topic->id = 1;
+        $topic->setAttribute('userid', $userId);
+        $topic->subject = 'Test Topic';
+        $topic->locked = false;
+        $topic->forumid = 1;
+        $topic->sticky = false;
+        $topic->hlcolor = 0;
+        $topic->views = 5;
+
+        $post = new Post;
+        $post->id = 1;
+        $post->topicid = 1;
+        $post->setAttribute('userid', $userId);
+        $post->added = Carbon::parse('2024-01-01 12:00:00');
+        $post->body = 'Hello world';
+        $post->editedby = 0;
+
+        $user = new User;
+        $user->id = $userId;
+        $user->username = 'user'.$userId;
+        $user->class = 10;
+        $user->enabled = true;
+        $user->donor = false;
+        $user->leechwarn = false;
+        $user->warned = false;
+        $user->avatar = '';
+        $user->signature = '';
+        $user->uploaded = 0;
+        $user->downloaded = 0;
+        $user->last_access = '2024-01-01 00:00:00';
+        $user->title = '';
+
+        $this->topicRepo->shouldReceive('getTopic')->with(1)->andReturn($topic);
+        $repo->shouldReceive('getForumsList')->andReturn([
+            1 => ['id' => 1, 'name' => 'Test Forum', 'minclassread' => 0, 'minclasswrite' => 0, 'minclasscreate' => 0],
+        ]);
+        $this->topicRepo->shouldReceive('incrementTopicViews')->with(1)->andReturn(true);
+        $this->postRepo->shouldReceive('countTopicPosts')->with(1, null)->andReturn(1);
+        $this->postRepo->shouldReceive('getTopicPosts')->withAnyArgs()->andReturn(new EloquentCollection([$post]));
+        $repo->shouldReceive('getUsersByIds')->andReturn(new EloquentCollection([$userId => $user]));
+        $this->postRepo->shouldReceive('countUserPosts')->andReturn(0);
+        $this->readStateRepo->shouldReceive('markPostRead')
+            ->once()
+            ->with($userId, 1, 1, 0)
+            ->andReturn(true);
+        $this->topicRepo->shouldReceive('getTopicById')->with(1)->andReturn($topic);
+
+        $result = $this->callWithSuppressedErrors(fn () => $this->service->buildViewTopic($this->actor($curUser),
+            (int) $curUser['id'],
+            Request::create('/forums.php', 'GET', ['topicid' => 1]),
+            10,
+        ));
+
+        $this->assertInstanceOf(ViewTopicViewModel::class, $result);
+    }
 }

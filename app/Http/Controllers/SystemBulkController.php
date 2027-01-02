@@ -19,6 +19,7 @@ use App\Repositories\ModerationRepository;
 use App\Repositories\UserDetailRepository;
 use App\Services\PermissionChecker;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Email;
 use App\Support\Locale;
@@ -278,8 +279,8 @@ class SystemBulkController extends BasePageController
 
     public function setlistLookup(Request $request): JsonResponse
     {
-        $name = trim((string) $request->input('name', ''));
-        $url = trim((string) $request->input('url', ''));
+        $name = trim(Cast::toStr($request->input('name', '')));
+        $url = trim(Cast::toStr($request->input('url', '')));
 
         if ($name === '' && $url === '') {
             return response()->json(['success' => false, 'error' => 'Torrent name or setlist URL is required.']);

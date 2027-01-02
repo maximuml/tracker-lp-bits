@@ -7,6 +7,7 @@ namespace App\ViewModels\Torrent;
 use App\Enums\Permission\PermissionEnum;
 use App\Enums\UserPrivacy;
 use App\Services\PermissionChecker;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
 use App\Support\Ratio;
@@ -31,23 +32,25 @@ final class PeerTableFactory
     {
         $rows = [];
         $now = time();
-        $currentUserId = (int) ($curUser['id'] ?? 0);
+        $currentUserId = Cast::toInt($curUser['id'] ?? null);
         $locationEnabled = YesNo::isYes($enablelocationTweak);
         $canViewAnonymous = $this->permissionChecker->userCan(PermissionEnum::VIEW_ANONYMOUS->value, false, $currentUserId);
         $canViewConfidential = $this->permissionChecker->userCan(PermissionEnum::VIEW_USER_CONFIDENTIAL_INFO->value, false, $currentUserId);
 
         foreach ($arr as $e) {
+            /** @var array{anonymous: int|string, owner: int|string, size: int|string|float, ...} $torrent */
+            /** @var array{userid: int|string, id: int|string, la: int|string, st: int|string, uploaded: int|string|float, downloaded: int|string|float, uploadoffset: int|string|float, downloadoffset: int|string|float, finishedat: int|string, seeder: int|string, connectable: int|string, agent: string, to_go: int|string|float, ...} $e */
             $privacy = $privacyData[$e['userid']] ?? '';
-            $secs = max(1, $e['la'] - $e['st']);
+            $secs = max(1, Cast::toFloat($e['la']) - Cast::toFloat($e['st']));
             $isStrongPrivacy = UserPrivacy::isStrong($privacy) || (YesNo::isYes($torrent['anonymous'] ?? null) && $e['userid'] == $torrent['owner']);
             $canView = $canViewAnonymous || $e['userid'] == $currentUserId;
 
-            $uploaded = (float) $e['uploaded'];
-            $downloaded = (float) $e['downloaded'];
+            $uploaded = Cast::toFloat($e['uploaded']);
+            $downloaded = Cast::toFloat($e['downloaded']);
             if (YesNo::isNo($e['seeder'] ?? null)) {
-                $downloadRate = Format::size(($downloaded - $e['downloadoffset']) / $secs);
+                $downloadRate = Format::size(($downloaded - Cast::toFloat($e['downloadoffset'])) / $secs);
             } else {
-                $downloadRate = Format::size(($downloaded - $e['downloadoffset']) / max(1, $e['finishedat'] - $e['st']));
+                $downloadRate = Format::size(($downloaded - Cast::toFloat($e['downloadoffset'])) / max(1, Cast::toFloat($e['finishedat']) - Cast::toFloat($e['st'])));
             }
 
             if ($downloaded) {
@@ -85,14 +88,14 @@ final class PeerTableFactory
                         : []),
                 connectableYes: YesNo::isYes($e['connectable'] ?? null),
                 uploaded: Format::size($uploaded),
-                uploadRate: Format::size(($uploaded - $e['uploadoffset']) / $secs),
+                uploadRate: Format::size(($uploaded - Cast::toFloat($e['uploadoffset'])) / $secs),
                 downloaded: Format::size($downloaded),
                 downloadRate: $downloadRate,
                 ratioClass: $ratioClass,
                 ratioText: $ratioText,
-                completePercent: sprintf('%.2f%%', 100 * (1 - ($e['to_go'] / max(1, $torrent['size'])))),
-                connected: Format::prettyTimeWithLocale($now - $e['st']),
-                idle: Format::prettyTimeWithLocale($now - $e['la']),
+                completePercent: sprintf('%.2f%%', 100 * (1 - (Cast::toFloat($e['to_go']) / max(1, Cast::toFloat($torrent['size']))))),
+                connected: Format::prettyTimeWithLocale((int) ($now - Cast::toFloat($e['st']))),
+                idle: Format::prettyTimeWithLocale((int) ($now - Cast::toFloat($e['la']))),
                 client: Strings::userAgentClient($e['agent']),
             );
         }

@@ -2215,28 +2215,10 @@ parameters:
 			path: app/Filament/Widgets/UserTrend.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Http/Controllers/AgentAllowController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/Http/Controllers/Ajax/ShoutboxAjaxController.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
 			path: app/Http/Controllers/AnnounceController.php
-
-		-
-			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Http/Controllers/Auth/RegistrationController.php
 
 		-
 			message: '#^Parameter \$error of class App\\ViewModels\\Auth\\AuthPageViewModel constructor expects string\|null, mixed given\.$#'
@@ -2299,88 +2281,10 @@ parameters:
 			path: app/Http/Controllers/HitAndRunController.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Http/Controllers/IndexController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/IndexController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Cannot call method isNotEmpty\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/PeerController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/PeerController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/RulesController.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/SnatchController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/StaffModerationController.php
-
-		-
-			message: '#^Parameter \#1 \$text of static method App\\Support\\Format\:\:formatComment\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/StaffModerationController.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Http/Controllers/SystemBulkController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/TagController.php
-
-		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/TagController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/Http/Controllers/ThankController.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -2417,12 +2321,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Http/Controllers/TorrentBookmarkController.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Http/Controllers/TorrentController.php
 
 		-
 			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\SearchBoxRepositoryInterface\:\:listSections\(\) expects array\<int\>\|int, array\<int\|string, mixed\> given\.$#'
@@ -6301,60 +6199,6 @@ parameters:
 			path: app/ViewModels/BonusLogPageViewModel.php
 
 		-
-			message: '#^Cannot access offset ''begin'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Cannot access offset ''deadline'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Cannot access offset ''global_sp_state'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Cannot access offset ''remark'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 8
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Parameter \#1 \$lastHome of method App\\Contracts\\Repositories\\PageLayoutRepositoryInterface\:\:getUnreadNewsCount\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 4
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 3
@@ -6403,52 +6247,10 @@ parameters:
 			path: app/ViewModels/Chrome/ChromeNav.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/ViewModels/Chrome/ChromeUserBar.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 14
-			path: app/ViewModels/Chrome/ChromeUserBar.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/ViewModels/Chrome/ChromeUserBar.php
-
-		-
 			message: '#^Method App\\ViewModels\\ClearcachePageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/ClearcachePageViewModel.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 9
-			path: app/ViewModels/Comment/CommentTableFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 5
-			path: app/ViewModels/Comment/CommentTableFactory.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''intval'' given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/ViewModels/Comment/CommentTableFactory.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,App\\Models\\User\>\:\:get\(\) expects int\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Comment/CommentTableFactory.php
 
 		-
 			message: '#^Method App\\ViewModels\\ComplainsPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
@@ -6565,6 +6367,72 @@ parameters:
 			path: app/ViewModels/Index/IndexNewsItem.php
 
 		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Binary operation "/" between mixed and \(float\|int\<min, \-1\>\|int\<1, max\>\) results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot access offset ''count'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot access offset ''index'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot access offset ''option'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot access offset ''option0''\|''option1''\|''option10''\|''option11''\|''option12''\|''option13''\|''option14''\|''option15''\|''option16''\|''option17''\|''option18''\|''option19''\|''option2''\|''option3''\|''option4''\|''option5''\|''option6''\|''option7''\|''option8''\|''option9'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot access offset ''question'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/ViewModels/Index/IndexPollsSectionFactory.php
+
+		-
 			message: '#^Method App\\ViewModels\\InvitePageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6665,72 +6533,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/Rss/TorrentRssViewModel.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Binary operation "\." between ''show'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Binary operation "\." between \(int\|string\) and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Cannot access offset ''torrent_field'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Parameter \$sectionName of class App\\ViewModels\\Search\\SearchCategoryTableViewModel constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Part \$item\-\>id \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 3
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/ViewModels/Search/SearchCategoryTableFactory.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
@@ -6871,52 +6673,64 @@ parameters:
 			path: app/ViewModels/ToptenPageViewModel.php
 
 		-
-			message: '#^Binary operation "\-" between float and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: app/ViewModels/Torrent/PeerTableFactory.php
-
-		-
-			message: '#^Binary operation "\-" between int\<1, max\> and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
 			count: 2
-			path: app/ViewModels/Torrent/PeerTableFactory.php
+			path: app/ViewModels/Torrent/MagicSectionFactory.php
 
 		-
-			message: '#^Binary operation "\-" between mixed and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
+			message: '#^Cannot access property \$userid on mixed\.$#'
+			identifier: property.nonObject
 			count: 2
-			path: app/ViewModels/Torrent/PeerTableFactory.php
-
-		-
-			message: '#^Binary operation "/" between mixed and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Torrent/PeerTableFactory.php
+			path: app/ViewModels/Torrent/MagicSectionFactory.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
-			count: 2
-			path: app/ViewModels/Torrent/PeerTableFactory.php
+			count: 1
+			path: app/ViewModels/Torrent/MagicSectionFactory.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: app/ViewModels/Torrent/PeerTableFactory.php
+			count: 8
+			path: app/ViewModels/Torrent/MagicSectionFactory.php
 
 		-
-			message: '#^Parameter \#1 \$agent of static method App\\Support\\Strings\:\:userAgentClient\(\) expects string, mixed given\.$#'
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/ViewModels/Torrent/MagicSectionFactory.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: app/ViewModels/Torrent/ThanksSectionFactory.php
+
+		-
+			message: '#^Binary operation "\." between string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/ViewModels/Torrent/ThanksSectionFactory.php
+
+		-
+			message: '#^Cannot access property \$userid on mixed\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/ViewModels/Torrent/ThanksSectionFactory.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 5
+			path: app/ViewModels/Torrent/ThanksSectionFactory.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/ViewModels/Torrent/PeerTableFactory.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 5
-			path: app/ViewModels/Torrent/PeerTableFactory.php
+			path: app/ViewModels/Torrent/ThanksSectionFactory.php
 
 		-
 			message: '#^Method App\\ViewModels\\Torrent\\TorrentApprovalPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
@@ -6943,154 +6757,10 @@ parameters:
 			path: app/ViewModels/Torrent/TorrentUploadPageViewModel.php
 
 		-
-			message: '#^Binary operation "\." between ''/web/details/'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Binary operation "\." between ''/web/torrents…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Cannot access property \$seedtime on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Cannot access property \$uploaded on mixed\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 5
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 6
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 7
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Parameter \#1 \$categoryId of static method App\\Support\\Category\:\:iconData\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Parameter \#3 \$torrent of static method App\\Support\\Promotion\:\:rowClassWithContext\(\) expects array\<string, mixed\>\|null, array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Parameter \#7 \$ignoreGlobal of static method App\\Support\\Promotion\:\:badgeWithContext\(\) expects bool, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
-			message: '#^Part \$arr\[''approval_status''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/ViewModels/Torrent/UserTorrentListVmFactory.php
-
-		-
 			message: '#^Method App\\ViewModels\\TorrentInfoPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/TorrentInfoPageViewModel.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Binary operation "\." between ''\#'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Binary operation "\." between ''show'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Cannot access offset ''torrent_field'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 9
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Method App\\ViewModels\\TorrentSearchPanelFactory\:\:withTaxonomies\(\) should return array\<string, string\> but returns array\<string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Parameter \$approvalStatuses of class App\\ViewModels\\TorrentSearchPanelViewModel constructor expects array\<int\|string, string\>, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Parameter \$taxonomySections of class App\\ViewModels\\TorrentSearchPanelViewModel constructor expects list\<array\{label\: string, rows\: list\<list\<array\{selectAll\: false, checkPrefix\: string, id\: int, name\: string, checked\: bool, checkboxName\: string\}\|array\{selectAll\: true, checkPrefix\: string\}\>\>\}\>, list\<array\{label\: mixed, rows\: list\<list\<array\{selectAll\: false, checkPrefix\: string, id\: int, name\: string, checked\: bool, checkboxName\: string\}\|array\{selectAll\: true, checkPrefix\: string\}\>\>\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Part \$item\-\>id \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 8
-			path: app/ViewModels/TorrentSearchPanelFactory.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: app/ViewModels/TorrentSearchPanelFactory.php
 
 		-
 			message: '#^Method App\\ViewModels\\UncoPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'

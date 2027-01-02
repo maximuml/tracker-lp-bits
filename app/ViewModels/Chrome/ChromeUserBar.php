@@ -10,6 +10,7 @@ use App\Models\HitAndRun;
 use App\Models\User;
 use App\Support\AssetAppender;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Env;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -67,7 +68,7 @@ final class ChromeUserBar
             return self::empty();
         }
 
-        $userId = (int) $user['id'];
+        $userId = Cast::toInt($user['id']);
         $cache = $context->cache;
 
         $peerCounts = null;
@@ -79,13 +80,13 @@ final class ChromeUserBar
         $connectable = $connect === 1 ? true : ($connect === 0 ? false : null);
 
         $slotsEnabled = $context->maxdlSystem === 'yes' && $context->userClass() < $context->vipClass;
-        $maxSlots = $slotsEnabled ? Slots::maxDownloadSlots((int) $user['uploaded'], (int) $user['downloaded']) : 0;
+        $maxSlots = $slotsEnabled ? Slots::maxDownloadSlots(Cast::toInt($user['uploaded']), Cast::toInt($user['downloaded'])) : 0;
 
         $attendance = $chrome->attendance->getAttendance($userId, date('Ymd'));
 
         $managementHref = '';
         if ($context->userClass() >= User::getAccessAdminClassMin()) {
-            $managementHref = '/'.ltrim((string) Env::get('FILAMENT_PATH', 'nexusphp'), '/');
+            $managementHref = '/'.ltrim(Cast::toStr(Env::get('FILAMENT_PATH', 'nexusphp')), '/');
         }
 
         $hitAndRunEnabled = HitAndRun::getIsEnabled();
@@ -113,21 +114,21 @@ final class ChromeUserBar
         return new self(
             usernameHtml: UserDisplay::username($userId),
             ratio: Ratio::forUserId($userId),
-            uploaded: Format::size((int) ($user['uploaded'] ?? 0)),
-            downloaded: Format::size((int) ($user['downloaded'] ?? 0)),
-            seedbonus: number_format((float) ($user['seedbonus'] ?? 0), 1),
+            uploaded: Format::size(Cast::toInt($user['uploaded'] ?? null)),
+            downloaded: Format::size(Cast::toInt($user['downloaded'] ?? null)),
+            seedbonus: number_format(Cast::toFloat($user['seedbonus'] ?? null), 1),
             inboxCount: (int) self::cachedCount($cache, 'user_'.$userId.'_inbox_count', fn () => $repo->getInboxCount($userId), 900),
             outboxCount: (int) self::cachedCount($cache, 'user_'.$userId.'_outbox_count', fn () => $repo->getOutboxCount($userId), 900),
             unreadCount: (int) self::cachedCount($cache, 'user_'.$userId.'_unread_message_count', fn () => $repo->getUnreadMessageCount($userId), 60),
             activeSeed: (int) self::cachedCount($cache, 'user_'.$userId.'_active_seed_count', fn () => $resolvePeerCounts()['seed'], 60),
             activeLeech: (int) self::cachedCount($cache, 'user_'.$userId.'_active_leech_count', fn () => $resolvePeerCounts()['leech'], 60),
-            invites: (string) ($user['invites'] ?? '0'),
+            invites: Cast::toStr($user['invites'] ?? null),
             pendingInvites: (int) $repo->getPendingInviteCount($userId),
             isModerator: $context->userClass() >= $context->moderatorClass,
             isSysop: $context->userClass() >= $context->sysopClass,
             attendanceDone: $attendance !== null,
             attendancePoints: $attendance ? (int) $attendance->points : 0,
-            attendanceCard: $attendance ? (int) ($user['attendance_card'] ?? 0) : 0,
+            attendanceCard: $attendance ? Cast::toInt($user['attendance_card'] ?? null) : 0,
             managementHref: $managementHref,
             connectable: $connectable,
             maxSlots: $maxSlots,
@@ -136,7 +137,7 @@ final class ChromeUserBar
             canStaffmem: $canStaffmem,
             cheaterCount: $cheaterCount,
             reportCount: $reportCount,
-            staffMessageTotal: (int) $staffMessageTotal,
+            staffMessageTotal: Cast::toInt($staffMessageTotal),
         );
     }
 
@@ -191,7 +192,7 @@ final class ChromeUserBar
         AssetAppender::js('js/toast.js', 'footer', true);
     }
 
-    private static function cachedCount(?NexusCache $cache, string $key, callable $producer, int $ttl): mixed
+    private static function cachedCount(?NexusCache $cache, string $key, callable $producer, int $ttl): int
     {
         $value = $cache?->get($key);
         if ($value === false || $value === null || $value === '') {
@@ -199,6 +200,6 @@ final class ChromeUserBar
             $cache?->put($key, $value, $ttl);
         }
 
-        return $value;
+        return Cast::toInt($value);
     }
 }

@@ -29,8 +29,10 @@ final class UserStatsService
     {
         $minSize = SiteConfig::current()->bonus->minSize(0);
         $data = $this->torrentRepository->listSeedingLeechingForUsers($userIdArr, $minSize);
+        /** @var array<int, array{seeding_count: int, seeding_size: int, leeching_count: int, leeching_size: int}> $result */
         $result = [];
         foreach ($data as $row) {
+            /** @var array{userid: int, seeder: int|string, size: int} $row */
             $row = (array) $row;
             if (! isset($result[$row['userid']])) {
                 $result[$row['userid']] = [

@@ -14,7 +14,9 @@ use App\Models\User;
 use App\Repositories\TokenRepository;
 use App\Services\Usercp\UsercpHomeBuilder;
 use App\Support\Cache\NexusCache;
+use App\Support\Network;
 use App\Support\Settings;
+use App\Support\Strings;
 use App\ViewModels\Usercp\UsercpHomeSection;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -210,15 +212,17 @@ final class UsercpHomeBuilderTest extends TestCase
 
         $s = $this->builder()->build($this->curUser(), $this->userInfo());
 
-        $this->assertStringContainsString('127.0.0.1', (string) $s->ipLocation);
-        $this->assertStringContainsString('<span', (string) $s->ipLocation);
+        [$locPub, $locMod] = Network::ipLocationWithContext('127.0.0.1');
+        $expected = (string) Strings::hidden(e('127.0.0.1')." <span title='".e($locMod, false)."'>[".e($locPub).']</span>');
+        $this->assertSame($expected, (string) $s->ipLocation);
     }
 
     public function test_ip_location_hidden_markup_when_disabled(): void
     {
         $s = $this->builder()->build($this->curUser(), $this->userInfo());
 
-        $this->assertStringContainsString('127.0.0.1', (string) $s->ipLocation);
+        $expected = (string) Strings::hidden(e('127.0.0.1'));
+        $this->assertSame($expected, (string) $s->ipLocation);
     }
 
     public function test_passkey_login_form_rendered_only_with_valid_config(): void

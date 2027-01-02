@@ -21,7 +21,7 @@ interface UsercpLookupRepositoryInterface
     public function getTopicPostCounts(array $topicIds): array;
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{id: int, userid: int, subject: string, lastpost: int|null, views: int}>
      */
     public function getReadTopics(int $userId, int $limit = 5): array;
 

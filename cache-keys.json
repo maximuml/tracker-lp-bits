@@ -626,13 +626,13 @@
         },
         {
             "file": "app/Services/EmailConfirmation.php",
-            "line": 192,
+            "line": 193,
             "op": "write",
             "family": "var:EmailConfirmation.php:$cacheKey"
         },
         {
             "file": "app/Services/EmailConfirmation.php",
-            "line": 193,
+            "line": 194,
             "op": "write",
             "family": "var:EmailConfirmation.php:$cacheKey"
         },
@@ -842,13 +842,13 @@
         },
         {
             "file": "app/Services/MessageService.php",
-            "line": 150,
+            "line": 151,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },
         {
             "file": "app/Services/MessageService.php",
-            "line": 223,
+            "line": 224,
             "op": "invalidate",
             "family": "user_{\u2026}_outbox_count"
         },

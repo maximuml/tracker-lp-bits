@@ -506,7 +506,8 @@ final class ForumTopicViewServiceTest extends TestCase
     {
         $repo = $this->mockForumRepo();
         $sigText = (string) ($posterAttrs['signature'] ?? '');
-        if ($sigText !== '') {
+        $sigsEnabled = ($curUser['signatures'] ?? 'yes') !== 'no';
+        if ($sigText !== '' && $sigsEnabled) {
             $sigKey = 'fmt_sig2_'.md5($sigText);
             /** @var NexusCache&MockInterface $cache */
             $cache = Mockery::mock(NexusCache::class);

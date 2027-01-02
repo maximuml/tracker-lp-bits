@@ -33,6 +33,7 @@ final class StaffmessPageViewModel extends ViewModel
      */
     public static function fromPageData(array $data): self
     {
+        /** @var array{classes: array<int, array<int, mixed>>, body: SafeHtml, receiver: int, username: SafeHtml, sent: int, showReturnto: bool, returnto: string} $data */
         return new self(...array_intersect_key($data, array_flip(['classes', 'body', 'receiver', 'username', 'sent', 'showReturnto', 'returnto'])));
     }
 
@@ -41,6 +42,7 @@ final class StaffmessPageViewModel extends ViewModel
      */
     public function toArray(): array
     {
+        /** @var array<string, mixed> */
         return get_object_vars($this);
     }
 }

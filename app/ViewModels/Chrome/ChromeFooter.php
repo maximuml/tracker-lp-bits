@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ViewModels\Chrome;
 
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\Html\SafeHtml;
 use App\Support\PageLayoutContext;
 use App\Support\QueryLog;
@@ -78,11 +79,11 @@ final class ChromeFooter
             versionHtml: SafeHtml::fromTrustedHtml(defined('VERSION') ? (string) \constant('VERSION') : ''),
             debugEnabled: $debugEnabled,
             debugQueries: array_values(array_map(
-                static fn (array $query): array => ['query' => (string) ($query['query'] ?? ''), 'time' => (string) ($query['time'] ?? '')],
-                $context->queryName,
+                static fn (mixed $query): array => ['query' => Cast::toStr(is_array($query) ? ($query['query'] ?? null) : null), 'time' => Cast::toStr(is_array($query) ? ($query['time'] ?? null) : null)],
+                (array) $context->queryName,
             )),
             debugLaravelQueries: array_values(array_map(
-                static fn (array $query): array => ['query' => (string) ($query['raw_query'] ?? ''), 'time' => (string) ($query['time'] ?? '')],
+                static fn (array $query): array => ['query' => Cast::toStr($query['raw_query'] ?? null), 'time' => Cast::toStr($query['time'] ?? null)],
                 $laravelQueries,
             )),
             debugRedisReads: $context->cache?->keyHits('read') ?? [],

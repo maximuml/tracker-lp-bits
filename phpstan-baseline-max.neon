@@ -6271,30 +6271,6 @@ parameters:
 			path: app/ViewModels/BitbucketlogPageViewModel.php
 
 		-
-			message: '#^Binary operation "\*" between mixed and 1\|float results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/ViewModels/Bonus/BonusTableViewFactory.php
-
-		-
-			message: '#^Binary operation "\*" between mixed and float\<5\.0E\-324, max\> results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: app/ViewModels/Bonus/BonusTableViewFactory.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 2
-			path: app/ViewModels/Bonus/BonusTableViewFactory.php
-
-		-
-			message: '#^Parameter \#1 \$num of function number_format expects float, mixed given\.$#'
-			identifier: argument.type
-			count: 4
-			path: app/ViewModels/Bonus/BonusTableViewFactory.php
-
-		-
 			message: '#^Method App\\ViewModels\\BonusLogPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6353,54 +6329,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: app/ViewModels/Chrome/ChromeAlerts.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/ViewModels/Chrome/ChromeFooter.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\)\: array\{query\: string, time\: string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Chrome/ChromeFooter.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/ViewModels/Chrome/ChromeHead.php
-
-		-
-			message: '#^Cannot access offset ''cssfile'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Chrome/ChromeHead.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/ViewModels/Chrome/ChromeHead.php
-
-		-
-			message: '#^Cannot access offset string on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/ViewModels/Chrome/ChromeNav.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/ViewModels/Chrome/ChromeNav.php
-
-		-
-			message: '#^Method App\\ViewModels\\Chrome\\ChromeNav\:\:items\(\) should return list\<array\{key\: string, href\: string, label\: string, selected\: bool, attrs\: string\}\> but returns non\-empty\-list\<array\{key\: ''contactstaff'', href\: ''/web/contactstaff'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''faq'', href\: ''/web/faq'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''forums'', href\: ''/forums'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''home'', href\: ''/web/index'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''latestcomments'', href\: ''/web/latestcomments'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''log'', href\: ''/web/log'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''offers'', href\: ''/web/offers'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''rules'', href\: ''/web/rules'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''staff'', href\: ''/web/staff'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''topten'', href\: ''/web/topten'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\|array\{key\: ''torrents'', href\: ''/web/torrents'', label\: mixed, selected\: bool, attrs\: ''''\}\|array\{key\: ''upload'', href\: ''/web/upload'', label\: \(array\|string\), selected\: bool, attrs\: ''''\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/ViewModels/Chrome/ChromeNav.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'
@@ -6539,30 +6467,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/HitAndRun/MyHrPageViewModel.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 5
-			path: app/ViewModels/Index/IndexForumPostItem.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/ViewModels/Index/IndexForumPostItem.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/ViewModels/Index/IndexNewsItem.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 3
-			path: app/ViewModels/Index/IndexNewsItem.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -6799,30 +6703,6 @@ parameters:
 			path: app/ViewModels/Search/SearchCategoryTableFactory.php
 
 		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/ViewModels/SelfEnablePageViewModel.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/ViewModels/SelfEnablePageViewModel.php
-
-		-
-			message: '#^Method App\\ViewModels\\SelfEnablePageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/ViewModels/SelfEnablePageViewModel.php
-
-		-
-			message: '#^Parameter \$t of class App\\ViewModels\\SelfEnablePageViewModel constructor expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/SelfEnablePageViewModel.php
-
-		-
 			message: '#^Method App\\ViewModels\\SendmessagePageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6853,18 +6733,6 @@ parameters:
 			path: app/ViewModels/StaffPageViewModel.php
 
 		-
-			message: '#^Method App\\ViewModels\\StaffmessPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/ViewModels/StaffmessPageViewModel.php
-
-		-
-			message: '#^Parameter \#1 \$classes of class App\\ViewModels\\StaffmessPageViewModel constructor expects array\<int, array\<int, mixed\>\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/StaffmessPageViewModel.php
-
-		-
 			message: '#^Method App\\ViewModels\\StaffpanelPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -6887,54 +6755,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/ThanksPageViewModel.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 4
-			path: app/ViewModels/Topten/ToptenSection.php
-
-		-
-			message: '#^Parameter \$limits of class App\\ViewModels\\Topten\\ToptenSection constructor expects list\<int\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Topten/ToptenSection.php
-
-		-
-			message: '#^Parameter \$rows of class App\\ViewModels\\Topten\\ToptenSection constructor expects list\<array\<string, mixed\>\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/Topten/ToptenSection.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 2
-			path: app/ViewModels/ToptenPageViewModel.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/ViewModels/ToptenPageViewModel.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(array\)\: App\\ViewModels\\Topten\\ToptenSection given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/ToptenPageViewModel.php
-
-		-
-			message: '#^Parameter \#1 \$section of static method App\\ViewModels\\Topten\\ToptenSection\:\:fromArray\(\) expects array\<string, mixed\>, array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/ToptenPageViewModel.php
-
-		-
-			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/ToptenPageViewModel.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -7231,18 +7051,6 @@ parameters:
 			path: app/ViewModels/UploadersPageViewModel.php
 
 		-
-			message: '#^Method App\\ViewModels\\UserBanLogPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/ViewModels/UserBanLogPageViewModel.php
-
-		-
-			message: '#^Parameter \#1 \$q of class App\\ViewModels\\UserBanLogPageViewModel constructor expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/UserBanLogPageViewModel.php
-
-		-
 			message: '#^Method App\\ViewModels\\UserDetailPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -7255,18 +7063,6 @@ parameters:
 			path: app/ViewModels/UseragreementPageViewModel.php
 
 		-
-			message: '#^Method App\\ViewModels\\UserhistoryPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/ViewModels/UserhistoryPageViewModel.php
-
-		-
-			message: '#^Parameter \#1 \$action of class App\\ViewModels\\UserhistoryPageViewModel constructor expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/UserhistoryPageViewModel.php
-
-		-
 			message: '#^Method App\\ViewModels\\UsersPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -7277,15 +7073,3 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/ViewModels/ViewFileListViewModel.php
-
-		-
-			message: '#^Method App\\ViewModels\\ViewsnatchesPageViewModel\:\:toArray\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/ViewModels/ViewsnatchesPageViewModel.php
-
-		-
-			message: '#^Parameter \#1 \$id of class App\\ViewModels\\ViewsnatchesPageViewModel constructor expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/ViewModels/ViewsnatchesPageViewModel.php

@@ -76,6 +76,8 @@ class UploadFileService
             Logger::writeWithContext((string) ('Bencode load error:'.$e->getMessage()), (string) 'error', (bool) false);
             throw new UploadValidationException('upload.not_bencoded_file', 'file');
         }
+        /** @var array{info: array<int|string, mixed>, ...} $dict */
+        /** @var array<int|string, mixed> $info */
         $info = $this->checkTorrentDict($dict, 'info');
         if (isset($dict['piece layers']) || isset($info['files tree']) || (isset($info['meta version']) && $info['meta version'] == 2)) {
             throw new UploadValidationException('Torrent files created with Bittorrent Protocol v2, or hybrid torrents are not supported.', 'file');
@@ -85,7 +87,9 @@ class UploadFileService
         if ($pieceLength <= 0) {
             throw new UploadValidationException(Locale::trans('upload.invalid_entry_in_dictionary', [], null), 'file');
         }
+        /** @var string $dname */
         $dname = $this->checkTorrentDict($info, 'name', 'string');
+        /** @var string $pieces */
         $pieces = $this->checkTorrentDict($info, 'pieces', 'string');
         if (strlen($pieces) % 20 != 0) {
             throw new UploadValidationException(Locale::trans('upload.invalid_pieces', [], null), 'file');
@@ -140,6 +144,8 @@ class UploadFileService
      */
     public function checkTorrentDict($dict, $key, $type = null)
     {
+        /** @var int|string $key */
+        /** @var string|null $type */
         if (! is_array($dict)) {
             throw new UploadValidationException(Locale::trans('upload.not_a_dictionary', [], null), 'file');
         }
@@ -179,12 +185,14 @@ class UploadFileService
             $filelist[] = [$dname, $totallen];
             $type = TorrentType::SINGLE->stringValue();
         } else {
+            /** @var array<int, array<int|string, mixed>> $flist */
             $flist = $this->checkTorrentDict($info, 'files', 'array');
 
             if (! count($flist)) {
                 throw new NexusException(Locale::trans('upload.empty_file', [], null));
             }
             foreach ($flist as $fn) {
+                /** @var array<int|string, mixed> $fn */
                 $llRaw = $this->checkTorrentDict($fn, 'length', 'integer');
                 $ll = is_int($llRaw) ? $llRaw : 0;
                 if ($ll < 0) {

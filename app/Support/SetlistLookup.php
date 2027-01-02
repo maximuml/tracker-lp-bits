@@ -153,6 +153,7 @@ class SetlistLookup
         $bodies = self::httpGetBatch($urls, 10);
 
         foreach ($pages as $i => $page) {
+            /** @var string|null $markdown */
             $markdown = $bodies[$urls[$i]] ?? null;
             if (! self::isLinkinpediaShowPage($markdown)) {
                 break;
@@ -162,6 +163,7 @@ class SetlistLookup
             if (! $data || empty($data['sets'])) {
                 continue;
             }
+            /** @var array{artist: string, ...} $data */
             if (! self::artistsMatch((string) $data['artist'], $meta['artist'])) {
                 continue;
             }
@@ -608,6 +610,7 @@ class SetlistLookup
      */
     private static function formatForDescription(array $data): string
     {
+        /** @var array{artist?: string, venue?: string, date?: string, source?: string, sets: array<int, array{name: string, songs: array<int, array{name: string, note?: string}>}>} $data */
         $lines = [];
 
         if (! empty($data['artist'])) {

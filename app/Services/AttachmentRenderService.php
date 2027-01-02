@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\Repositories\AttachmentRepositoryInterface;
 use App\Support\AttachmentStorage;
+use App\Support\Cast;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
 use App\Support\Json;
@@ -42,6 +43,7 @@ final class AttachmentRenderService
         SafeHtml $timeText,
         array $labels,
     ): string {
+        /** @var array{id: int|string, filename: string, isimage: int|string, filetype: string, downloads: int|string, driver: string|null, location: string, filesize: int|string|float, added: string, thumb: int|string, ...} $row */
         $id = (int) ($row['id'] ?? 0);
         $filename = (string) ($row['filename'] ?? '');
 
@@ -84,6 +86,7 @@ final class AttachmentRenderService
         SafeHtml $timeText,
         string $downloadsLabel,
     ): string {
+        /** @var array{id: int|string, filename: string, isimage: int|string, filetype: string, downloads: int|string, driver: string|null, location: string, filesize: int|string|float, added: string, thumb: int|string, ...} $row */
         $icon = $this->iconForFileType((string) ($row['filetype'] ?? ''));
         $downloadCount = number_format((int) ($row['downloads'] ?? 0));
         $href = "/web/getattachment?id=$id&dlkey=$dlkey";
@@ -120,6 +123,7 @@ final class AttachmentRenderService
             return [null, ''];
         }
 
+        /** @var array{id: int|string, filename: string, isimage: int|string, filetype: string, downloads: int|string, driver: string|null, location: string, filesize: int|string|float, added: string, thumb: int|string, ...} $row */
         $driver = $row['driver'] ?? 'local';
         if ($driver == 'local') {
             // nginx serves /attachments/ as `internal` (X-Accel-Redirect
@@ -151,13 +155,14 @@ final class AttachmentRenderService
             ])->render());
         }
 
+        /** @var array{id: int|string, filename: string, isimage: int|string, filetype: string, downloads: int|string, driver: string|null, location: string, filesize: int|string|float, added: string, thumb: int|string, ...} $row */
         return $this->render(
             $row,
             $dlkey,
             $enableImage,
             $imageResizer,
             $url,
-            Format::size($row['filesize']),
+            Format::size(Cast::toFloat($row['filesize'])),
             Time::formatHtml($row['added']),
             [
                 'size' => Locale::trans('attachment.size'),
@@ -181,6 +186,7 @@ final class AttachmentRenderService
             $row = is_array($cached) ? $cached : ($this->attachmentRepository->findByDlkey($dlkey) ?? []);
             Cache::put('attachment_'.$dlkey.'_content', $row, 86400);
 
+            /** @var array{id: int|string, filename: string, isimage: int|string, filetype: string, downloads: int|string, driver: string|null, location: string, filesize: int|string|float, added: string, thumb: int|string, ...} $row */
             if (empty($row) || ($row['isimage'] ?? 0) != 1) {
                 Logger::writeWithContext(sprintf('dlkey: %s get attachment %s not exists or not image', $dlkey, Json::encode($row)));
 
@@ -206,6 +212,7 @@ final class AttachmentRenderService
      */
     private static function inlineUrl(array $row, string $dlkey): string
     {
+        /** @var array{id: int|string, filename: string, isimage: int|string, filetype: string, downloads: int|string, driver: string|null, location: string, filesize: int|string|float, added: string, thumb: int|string, ...} $row */
         $url = sprintf('/web/getattachment?id=%d&dlkey=%s&inline=1', (int) ($row['id'] ?? 0), $dlkey);
         if (($row['thumb'] ?? 0) == 1) {
             $url .= '&thumb=1';

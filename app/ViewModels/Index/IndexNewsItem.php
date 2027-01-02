@@ -21,6 +21,7 @@ final readonly class IndexNewsItem
      */
     public static function fromRow(array $row): self
     {
+        /** @var array{id: int|string, added: string, title: string, body: string} $row */
         return new self(
             id: (int) ($row['id'] ?? 0),
             added: (string) ($row['added'] ?? ''),

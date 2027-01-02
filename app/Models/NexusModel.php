@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Cast;
 use App\Support\Locale;
 use App\Support\UserDisplay;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -29,14 +30,17 @@ class NexusModel extends Model
     /** @return  string */
     public function getConnectionName()
     {
-        return Config::get('nexus.database.default', null);
+        /** @var string $name */
+        $name = Config::get('nexus.database.default', null);
+
+        return $name;
     }
 
     /** @return  Attribute<mixed, mixed> */
     protected function usernameForAdmin(): Attribute
     {
         return Attribute::make(
-            get: fn (mixed $value, array $attributes) => UserDisplay::adminUsername($attributes['uid'] ?? $attributes['userid'] ?? $attributes['user_id'])
+            get: fn (mixed $value, array $attributes) => UserDisplay::adminUsername(Cast::toInt($attributes['uid'] ?? $attributes['userid'] ?? $attributes['user_id'] ?? 0))
         );
     }
 
@@ -54,12 +58,13 @@ class NexusModel extends Model
      */
     public function getDeadlineText($field = 'deadline')
     {
+        /** @var string $field */
         $raw = $this->getRawOriginal($field);
         if (in_array($raw, [null, '0000-00-00 00:00:00', ''], true)) {
             return Locale::trans('label.permanent', [], null);
         }
 
-        return sprintf('%s: %s', Locale::trans('label.deadline', [], null), $raw);
+        return sprintf('%s: %s', Locale::trans('label.deadline', [], null), Cast::toStr($raw));
     }
 
     /**
@@ -71,6 +76,9 @@ class NexusModel extends Model
      */
     public static function listStaticProps($dataSource, $textTransPrefix, $onlyKeyValue = false, $valueField = 'text'): array
     {
+        /** @var array<int|string, array<string, mixed>> $dataSource */
+        /** @var string $textTransPrefix */
+        /** @var string $valueField */
         $result = $dataSource;
         $keyValue = [];
         foreach ($result as $key => &$info) {

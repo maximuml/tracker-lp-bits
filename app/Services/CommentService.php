@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Repositories\CommentRepository;
 use App\Repositories\MessageRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Url;
@@ -45,7 +46,7 @@ final class CommentService
 
         $newId = $this->commentRepository->create($parentId, $type, $body, (int) $user->id, $anonymous);
         $this->deleteCache($type, $parentId);
-        $this->sendCommentPm($type, $parentId, (int) $parent['owner'], (string) $parent['name'], (int) $user->id);
+        $this->sendCommentPm($type, $parentId, Cast::toInt($parent['owner'] ?? null), Cast::toStr($parent['name'] ?? null), (int) $user->id);
         $this->applyBonus('+', (int) $user->id);
 
         return $newId;

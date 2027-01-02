@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Installer;
 
+use App\Support\Cast;
+
 /**
  * Environment requirements check for `app:install`/`app:upgrade`.
  *
@@ -83,7 +85,7 @@ final class InstallRequirements
             $rows[] = [
                 'label' => "PHP extension gd $capability",
                 'required' => 'true',
-                'current' => (string) ($gdInfo[$capability] ?? ''),
+                'current' => Cast::toStr($gdInfo[$capability] ?? null),
                 'result' => ($gdInfo[$capability] ?? false) ? 'YES' : 'NO',
             ];
         }

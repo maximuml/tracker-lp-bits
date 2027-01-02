@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Traits\NexusActivityLogTrait;
+use App\Support\Cast;
 use App\Support\RedisGuard;
 use App\Support\RequestValues;
 use App\Support\Settings;
@@ -110,6 +111,7 @@ class Setting extends NexusModel
         // Audit2-13: same RedisGuard fail-soft as every other Redis touch —
         // a stopped Redis must not throw out of a settings save.
         RedisGuard::attempt(static function () use ($allowed): void {
+            /** @var \Redis $redis */
             $redis = Redis::connection()->client();
             $key = self::USER_TOKEN_PERMISSION_ALLOWED_CACHE_KRY;
             $redis->unlink($key);
@@ -118,6 +120,7 @@ class Setting extends NexusModel
                 $allowed = self::getFromDb('permission.user_token_allowed');
             }
             if (! empty($allowed)) {
+                /** @var array<int|string, mixed> $allowed */
                 $redis->sAdd($key, ...$allowed);
             }
         });
@@ -125,7 +128,7 @@ class Setting extends NexusModel
 
     public static function getDefaultLang(): string
     {
-        return (string) (self::get('main.defaultlang') ?: 'en');
+        return Cast::toStr(self::get('main.defaultlang') ?: 'en');
     }
 
     public static function getIsUploadOpenAtWeekend(): bool
@@ -145,23 +148,29 @@ class Setting extends NexusModel
             $result = RequestValues::serverValue('HTTP_HOST', 'localhost');
         }
 
-        return rtrim($result, '/');
+        return rtrim(Cast::toStr($result), '/');
     }
 
     public static function getSiteName(): string
     {
-        return self::get('basic.SITENAME');
+        return Cast::toStr(self::get('basic.SITENAME'));
     }
 
     /** @return  array<int|string, mixed> */
     public static function getPermissionUserTokenAllowed(): array
     {
-        return self::get('permission.user_token_allowed');
+        /** @var array<int|string, mixed> $allowed */
+        $allowed = self::get('permission.user_token_allowed');
+
+        return $allowed;
     }
 
     public static function getBackupExportPath(): ?string
     {
-        return self::get('backup.export_path');
+        /** @var string|null $path */
+        $path = self::get('backup.export_path');
+
+        return $path;
     }
 
     public static function getIsRequireSeedSectionEnabled(): bool
@@ -171,28 +180,31 @@ class Setting extends NexusModel
 
     public static function getRequireSeedSectionSeederGte(): int
     {
-        return (int) self::get('require_seed_section.seeder_gte');
+        return Cast::toInt(self::get('require_seed_section.seeder_gte'));
     }
 
     public static function getRequireSeedSectionSeederLte(): int
     {
-        return (int) self::get('require_seed_section.seeder_lte');
+        return Cast::toInt(self::get('require_seed_section.seeder_lte'));
     }
 
     public static function getRequireSeedSectionPromotionState(): int
     {
-        return self::get('require_seed_section.promotion_state', Torrent::REQUIRE_SEED_SECTION_DEFAULT_PROMOTION_STATE);
+        return Cast::toInt(self::get('require_seed_section.promotion_state', Torrent::REQUIRE_SEED_SECTION_DEFAULT_PROMOTION_STATE));
     }
 
     /** @return  array<int|string, mixed> */
     public static function getRequireSeedSectionTags(): array
     {
-        return self::get('require_seed_section.require_tags', []);
+        /** @var array<int|string, mixed> $tags */
+        $tags = self::get('require_seed_section.require_tags', []);
+
+        return $tags;
     }
 
     public static function getRequireSeedSectionTorrentCountMax(): int
     {
-        return self::get('require_seed_section.torrent_count_max', Torrent::REQUIRE_SEED_SECTION_DEFAULT_TORRENT_COUNT_MAX);
+        return Cast::toInt(self::get('require_seed_section.torrent_count_max', Torrent::REQUIRE_SEED_SECTION_DEFAULT_TORRENT_COUNT_MAX));
     }
 
     /** @return  array<int|string, mixed> */
@@ -210,12 +222,12 @@ class Setting extends NexusModel
 
     public static function getBonusRewardTimesLimit(): int
     {
-        return (int) self::get('torrent.reward_times_limit', 0);
+        return Cast::toInt(self::get('torrent.reward_times_limit', 0));
     }
 
     public static function getSelfEnableBonus(): int
     {
-        return (int) self::get('bonus.self_enable', BonusLogs::DEFAULT_BONUS_SELF_ENABLE);
+        return Cast::toInt(self::get('bonus.self_enable', BonusLogs::DEFAULT_BONUS_SELF_ENABLE));
     }
 
     public static function getIsSiteOnline(): bool

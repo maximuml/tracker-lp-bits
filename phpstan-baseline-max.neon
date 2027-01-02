@@ -2971,93 +2971,117 @@ parameters:
 			path: app/Livewire/TorrentFileList.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
+			message: '#^Cannot call method toArray\(\) on mixed\.$#'
+			identifier: method.nonObject
 			count: 1
-			path: app/Models/NexusModel.php
+			path: app/Models/AgentAllow.php
+
+		-
+			message: '#^Parameter \#1 \$data of class App\\Events\\AgentAllowDeleted constructor expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/AgentAllow.php
+
+		-
+			message: '#^Parameter \#1 \$model of class App\\Events\\AgentAllowCreated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/AgentAllow.php
+
+		-
+			message: '#^Parameter \#1 \$model of class App\\Events\\AgentAllowUpdated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/AgentAllow.php
+
+		-
+			message: '#^Cannot call method toArray\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/AgentDeny.php
+
+		-
+			message: '#^Parameter \#1 \$data of class App\\Events\\AgentDenyDeleted constructor expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/AgentDeny.php
+
+		-
+			message: '#^Parameter \#1 \$model of class App\\Events\\AgentDenyCreated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/AgentDeny.php
+
+		-
+			message: '#^Parameter \#1 \$model of class App\\Events\\AgentDenyUpdated constructor expects Illuminate\\Database\\Eloquent\\Model, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/AgentDeny.php
 
 		-
 			message: '#^Cannot access offset ''text'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: app/Models/NexusModel.php
+			path: app/Models/HitAndRun.php
 
 		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/NexusModel.php
+			message: '#^Parameter \#1 \$hitAndRun of static method App\\Models\\HitAndRun\:\:clearCache\(\) expects App\\Models\\HitAndRun, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Models/HitAndRun.php
 
 		-
-			message: '#^Method App\\Models\\NexusModel\:\:getConnectionName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Method App\\Models\\NexusModel\:\:listStaticProps\(\) should return array\<int\|string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#1 \$format of function sprintf expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Models/NexusModel.php
+			path: app/Models/HitAndRun.php
 
 		-
-			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#1 \$id of static method App\\Support\\UserDisplay\:\:adminUsername\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Illuminate\\Database\\Eloquent\\Model\:\:getRawOriginal\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Part \$key \(mixed\) of encapsed string cannot be cast to string\.$#'
+			message: '#^Part \$name \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
-			path: app/Models/NexusModel.php
+			path: app/Models/HitAndRun.php
 
 		-
-			message: '#^Part \$textTransPrefix \(mixed\) of encapsed string cannot be cast to string\.$#'
+			message: '#^Binary operation "\.\=" between mixed and non\-falsy\-string results in an error\.$#'
+			identifier: assignOp.invalid
+			count: 1
+			path: app/Models/IpLog.php
+
+		-
+			message: '#^Parameter \#1 \$ip of method App\\Models\\IpLog\:\:getIpLocation\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/IpLog.php
+
+		-
+			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, list\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/IpLog.php
+
+		-
+			message: '#^Parameter \#1 \$uid of static method App\\Support\\Cache\:\:clearInboxCount\(\) expects array\<int\>\|int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, list\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/MessageTemplate.php
+
+		-
+			message: '#^Part \$ability \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
-			path: app/Models/NexusModel.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Models/NexusModel.php
+			path: app/Models/PersonalAccessToken.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 2
+			count: 1
 			path: app/Models/SearchBox.php
 
 		-
@@ -3067,31 +3091,7 @@ parameters:
 			path: app/Models/SearchBox.php
 
 		-
-			message: '#^Cannot access offset ''mode'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access offset ''taxonomy_labels'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access offset ''text'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
 			message: '#^Cannot access offset ''torrent_field'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access offset mixed on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: app/Models/SearchBox.php
@@ -3099,12 +3099,6 @@ parameters:
 		-
 			message: '#^Cannot access offset string on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Cannot access property \$id on mixed\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: app/Models/SearchBox.php
 
@@ -3129,53 +3123,11 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:listCategoryId\(\) should return array\<int\|string, mixed\>\|string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:listTaxonomyItems\(\) should return Illuminate\\Support\\Collection\<int, stdClass\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:pluckTaxonomyNames\(\) should return Illuminate\\Support\\Collection\<int\|string, string\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Method App\\Models\\SearchBox\:\:pluckTaxonomyNamesSorted\(\) should return Illuminate\\Support\\Collection\<int\|string, string\> but returns Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_filter expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$catmode of static method App\\Support\\Category\:\:listByModeWithContext\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Models/SearchBox.php
 
 		-
 			message: '#^Parameter \#1 \$searchBoxId of method App\\Repositories\\TagRepository\:\:listAll\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#1 \$separator of function implode expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Models/SearchBox.php
@@ -3187,27 +3139,9 @@ parameters:
 			path: app/Models/SearchBox.php
 
 		-
-			message: '#^Parameter \#1 \$value of function intval expects array\|bool\|float\|GMP\|int\|resource\|SimpleXMLElement\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#2 \$array of function implode expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SearchBox.php
-
-		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'
 			identifier: argument.type
 			count: 2
-			path: app/Models/SearchBox.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Models/SearchBox.php
 
 		-
@@ -3217,76 +3151,28 @@ parameters:
 			path: app/Models/SearchBox.php
 
 		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
+			message: '#^Cannot access offset mixed on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/SecondIcon.php
+
+		-
+			message: '#^Cannot access offset ''downloaded'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: app/Models/SearchBox.php
+			path: app/Models/Snatch.php
 
 		-
-			message: '#^Cannot call method sAdd\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Setting.php
+			message: '#^Cannot access offset ''uploaded'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/Snatch.php
 
 		-
-			message: '#^Cannot call method unlink\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getBackupExportPath\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getPermissionUserTokenAllowed\(\) should return array\<int\|string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getRequireSeedSectionPromotionState\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getRequireSeedSectionTags\(\) should return array\<int\|string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getRequireSeedSectionTorrentCountMax\(\) should return int but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Method App\\Models\\Setting\:\:getSiteName\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Setting.php
-
-		-
-			message: '#^Parameter \#1 \$string of function rtrim expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$bytes of static method App\\Support\\Format\:\:size\(\) expects float\|int, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: app/Models/Setting.php
+			count: 4
+			path: app/Models/Snatch.php
 
 		-
 			message: '#^Binary operation "\." between ''torrent\.approval…'' and mixed results in an error\.$#'
@@ -3391,6 +3277,30 @@ parameters:
 			path: app/Models/TorrentState.php
 
 		-
+			message: '#^Cannot call method hset\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/TrackerUrl.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/TrackerUrl.php
+
+		-
+			message: '#^Cannot call method unlink\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/TrackerUrl.php
+
+		-
+			message: '#^Parameter \#1 \$redis of static method App\\Models\\TrackerUrl\:\:getFromRedisWithRetry\(\) expects Redis, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Models/TrackerUrl.php
+
+		-
 			message: '#^Binary operation "\." between ''user\.genders\.'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
@@ -3461,6 +3371,24 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\UserActivity\:\:getConnectionName\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/UserActivity.php
+
+		-
+			message: '#^Method App\\Models\\UserPreference\:\:getConnectionName\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/UserPreference.php
+
+		-
+			message: '#^Method App\\Models\\UserSeedStats\:\:getConnectionName\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/UserSeedStats.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -3613,156 +3541,6 @@ parameters:
 			path: app/Repositories/TorrentSearch/SortingBuilder.php
 
 		-
-			message: '#^Binary operation "/" between int\<1, max\> and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/Announce/CheaterDetector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 3
-			path: app/Services/Announce/CheaterDetector.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Services/Announce/PeerLimitGuard.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/Bonus/PerkExchangeService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Bonus/PerkExchangeService.php
-
-		-
-			message: '#^Cannot cast mixed to float\.$#'
-			identifier: cast.double
-			count: 1
-			path: app/Services/BonusService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 2
-			path: app/Services/BonusService.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Contracts\\Repositories\\UserModerationRepositoryInterface\:\:destroy\(\) expects Illuminate\\Support\\Collection\<int, mixed\>\|int, Illuminate\\Support\\Collection\<int, App\\Models\\User\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Cleanup/Tasks/InactiveUserCleanupTask.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Cleanup/Tasks/InactiveUserCleanupTask.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/CleanupService.php
-
-		-
-			message: '#^Parameter \#1 \$message of method App\\Services\\CleanupService\:\:formatProgress\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/CleanupService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Services/CommentService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/CommentService.php
-
-		-
-			message: '#^Method App\\Services\\ForumLookupService\:\:moderatorIds\(\) should return list\<int\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/ForumLookupService.php
-
-		-
-			message: '#^Parameter \#1 \$ids of static method App\\Support\\UserDisplay\:\:preload\(\) expects array\<int, int\|string\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/ForumLookupService.php
-
-		-
-			message: '#^Binary operation "\." between ''\[H&R_UNREACHED\], '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/HitAndRunStatusService.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/HitAndRunStatusService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Installer/EnvFileWriter.php
-
-		-
-			message: '#^Part \$value \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/Installer/EnvFileWriter.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Installer/InstallRequirements.php
-
-		-
-			message: '#^Binary operation "\." between ''has section_name,…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/Installer/UpgradeService.php
-
-		-
-			message: '#^Cannot call method exists\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Installer/UpgradeService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Services/Installer/UpgradeService.php
-
-		-
-			message: '#^Cannot call method del\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/PasskeyUserLookup.php
-
-		-
-			message: '#^Method App\\Services\\PasskeyUserLookup\:\:find\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/PasskeyUserLookup.php
-
-		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 2
@@ -3779,30 +3557,6 @@ parameters:
 			identifier: cast.int
 			count: 1
 			path: app/Support/Attachment/AttachmentService.php
-
-		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 4
-			path: app/Support/AuthCookie.php
-
-		-
-			message: '#^Method App\\Support\\AuthCookie\:\:encrypter\(\) should return Illuminate\\Encryption\\Encrypter but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/AuthCookie.php
-
-		-
-			message: '#^Parameter \#1 \$data of static method App\\Support\\AuthCookie\:\:normalizePayload\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/AuthCookie.php
-
-		-
-			message: '#^Parameter \#1 \$token of static method App\\Support\\AuthCookie\:\:verifyToken\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/AuthCookie.php
 
 		-
 			message: '#^Binary operation "\." between mixed and ''''\|''\:go''\|''\:php'' results in an error\.$#'
@@ -3903,30 +3657,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 2
-			path: app/Support/Database.php
-
-		-
-			message: '#^Method App\\Support\\Database\:\:getMysqlColumnInfo\(\) should return array\<string, mixed\> but returns array\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Database.php
-
-		-
-			message: '#^Method App\\Support\\Database\:\:getMysqlColumnInfo\(\) should return array\<string, mixed\> but returns array\<array\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Database.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Support/Database.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
 			count: 3
 			path: app/Support/DestructiveEnvironmentGuard.php
 
@@ -3935,30 +3665,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Support/Environment.php
-
-		-
-			message: '#^Parameter \#1 \$qualifiedName of method Dom\\Element\:\:getAttribute\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Html/HtmlSanitizer.php
-
-		-
-			message: '#^Parameter \#1 \$qualifiedName of method Dom\\Element\:\:removeAttribute\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: app/Support/Html/HtmlSanitizer.php
-
-		-
-			message: '#^Parameter \#1 \$qualifiedName of method Dom\\Element\:\:setAttribute\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Support/Html/HtmlSanitizer.php
-
-		-
-			message: '#^Parameter \#1 \$string of function strtolower expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Html/HtmlSanitizer.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
@@ -4039,30 +3745,6 @@ parameters:
 			path: app/Support/Metrics/Collectors/DatabaseMetricsCollector.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 5
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Part \$key \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
-			message: '#^Part \$status \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Metrics/Collectors/HttpMetricsCollector.php
-
-		-
 			message: '#^Parameter \#3 \$labels of method App\\Support\\Metrics\\PrometheusFormatter\:\:line\(\) expects array\<string, string\>, array\<string, mixed\> given\.$#'
 			identifier: argument.type
 			count: 3
@@ -4117,24 +3799,6 @@ parameters:
 			path: app/Support/PageResponses.php
 
 		-
-			message: '#^Cannot access offset int\<1, max\> on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: app/Support/Permissions.php
-
-		-
-			message: '#^Method App\\Support\\Permissions\:\:userCan\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Permissions.php
-
-		-
-			message: '#^Part \$class \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Support/Permissions.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -4175,42 +3839,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Support/Smilies.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Support/Style.php
-
-		-
-			message: '#^Method App\\Support\\Style\:\:cssRow\(\) should return array\<string, mixed\>\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Style.php
-
-		-
-			message: '#^Property App\\Support\\State\\StyleState\:\:\$stylesheetRows \(array\<int, array\<string, mixed\>\>\|null\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Support/Style.php
-
-		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Support/Torrent/FileBadge.php
-
-		-
-			message: '#^Method App\\Support\\Torrent\\FileBadge\:\:extCategory\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Support/Torrent/FileBadge.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Support/Torrent/FileBadge.php
 
 		-
 			message: '#^Cannot cast mixed to float\.$#'

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Repositories\UserCleanupRepository;
 use App\Repositories\UserDetailRepository;
 use App\Services\Cleanup\Contracts\CleanupTask;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Locale;
 use App\Support\Logger;
@@ -127,6 +128,7 @@ final class InactiveUserCleanupTask implements CleanupTask
         $userRep = $this->userRepository;
 
         $this->userCleanupRepository->chunkDisabledUsersBefore($dt, 2000, function (Collection $users) use ($userRep): void {
+            /** @var Collection<int, mixed> $users */
             $userRep->destroy($users, 'cleanup.destroy_disabled_account');
         });
     }
@@ -160,7 +162,7 @@ final class InactiveUserCleanupTask implements CleanupTask
             $uid = $user->id;
             $enableCacheResult = Cache::get(User::getUserEnableLatelyCacheKey($uid));
             if ($enableCacheResult) {
-                Logger::writeWithContext((string) sprintf('user: %s just enable at: %s, skip', $uid, $enableCacheResult), (string) 'info', (bool) false);
+                Logger::writeWithContext((string) sprintf('user: %s just enable at: %s, skip', $uid, Cast::toStr($enableCacheResult)), (string) 'info', (bool) false);
 
                 continue;
             }

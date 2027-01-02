@@ -9,6 +9,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Http\Requests\LocationPostRequest;
 use App\Http\Requests\UserBanLogRequest;
 use App\Repositories\UserModerationRepository;
+use App\Support\Cast;
 use App\Support\Html\SafeHtml;
 use App\Support\Network;
 use App\Support\Pagination;
@@ -41,7 +42,7 @@ class AdminToolsController extends BasePageController
 
         $perPage = 50;
         if ($isModerator) {
-            $q = is_scalar($request->input('q', '')) ? (string) $request->input('q', '') : '';
+            $q = is_scalar($request->input('q', '')) ? Cast::toStr($request->input('q', '')) : '';
             $queryParam = $q === '' ? null : $q;
             $total = $this->userModerationRepository->countBanLogs($queryParam);
             [, , , $offset, , , $pager] = Pagination::pager($perPage, $total, '?');
@@ -163,16 +164,16 @@ class AdminToolsController extends BasePageController
         $edited = (string) ($request->post('edited') ?? '');
         if ($edited === '1') {
             $id = (int) ($request->post('id') ?? 0);
-            $name = (string) $request->post('name');
-            $flagpic = (string) $request->post('flagpic');
-            $locationMain = (string) $request->post('location_main');
-            $locationSub = (string) $request->post('location_sub');
-            $startIp = (string) $request->post('start_ip');
-            $endIp = (string) $request->post('end_ip');
-            $theoryUpspeed = (string) $request->post('theory_upspeed');
-            $practicalUpspeed = (string) $request->post('practical_upspeed');
-            $theoryDownspeed = (string) $request->post('theory_downspeed');
-            $practicalDownspeed = (string) $request->post('practical_downspeed');
+            $name = Cast::toStr($request->post('name'));
+            $flagpic = Cast::toStr($request->post('flagpic'));
+            $locationMain = Cast::toStr($request->post('location_main'));
+            $locationSub = Cast::toStr($request->post('location_sub'));
+            $startIp = Cast::toStr($request->post('start_ip'));
+            $endIp = Cast::toStr($request->post('end_ip'));
+            $theoryUpspeed = Cast::toStr($request->post('theory_upspeed'));
+            $practicalUpspeed = Cast::toStr($request->post('practical_upspeed'));
+            $theoryDownspeed = Cast::toStr($request->post('theory_downspeed'));
+            $practicalDownspeed = Cast::toStr($request->post('practical_downspeed'));
 
             if (! Network::isValidIpv4Format($startIp) || ! Network::isValidIpv4Format($endIp)) {
                 $error = 'Invalid IP Address Format !!!';
@@ -200,16 +201,16 @@ class AdminToolsController extends BasePageController
 
         $add = (string) ($request->post('add') ?? '');
         if ($add === 'true') {
-            $name = (string) $request->post('name');
-            $flagpic = (string) $request->post('flagpic');
-            $locationMain = (string) $request->post('location_main');
-            $locationSub = (string) $request->post('location_sub');
-            $startIp = (string) $request->post('start_ip');
-            $endIp = (string) $request->post('end_ip');
-            $theoryUpspeed = (string) $request->post('theory_upspeed');
-            $practicalUpspeed = (string) $request->post('practical_upspeed');
-            $theoryDownspeed = (string) $request->post('theory_downspeed');
-            $practicalDownspeed = (string) $request->post('practical_downspeed');
+            $name = Cast::toStr($request->post('name'));
+            $flagpic = Cast::toStr($request->post('flagpic'));
+            $locationMain = Cast::toStr($request->post('location_main'));
+            $locationSub = Cast::toStr($request->post('location_sub'));
+            $startIp = Cast::toStr($request->post('start_ip'));
+            $endIp = Cast::toStr($request->post('end_ip'));
+            $theoryUpspeed = Cast::toStr($request->post('theory_upspeed'));
+            $practicalUpspeed = Cast::toStr($request->post('practical_upspeed'));
+            $theoryDownspeed = Cast::toStr($request->post('theory_downspeed'));
+            $practicalDownspeed = Cast::toStr($request->post('practical_downspeed'));
 
             if (! Network::isValidIpv4Format($startIp) || ! Network::isValidIpv4Format($endIp)) {
                 $error = 'Invalid IP Address Format !!!';
@@ -244,7 +245,7 @@ class AdminToolsController extends BasePageController
         $hasRangeFilter = false;
         $message = '';
 
-        $checkRange = (string) ($request->input('check_range') ?? '');
+        $checkRange = Cast::toStr($request->input('check_range') ?? '');
         if ($checkRange === 'true') {
             if (! Network::isValidIpv4Format($rangeStartIp) || ! Network::isValidIpv4Format($rangeEndIp)) {
                 $error = 'Invalid IP Address Format !!!';
@@ -264,13 +265,15 @@ class AdminToolsController extends BasePageController
 
         $locations = $this->locationService->listLocations($offset, $rpp, $rangeStartInt, $rangeEndInt);
 
+        /** @var array<int, array<string, mixed>> $rows */
         $rows = [];
         foreach ($locations as $loc) {
+            /** @var array<string, mixed> $row */
             $row = (array) $loc;
-            $row['flagpic_url'] = $row['flagpic'] !== '' ? asset('pic/location/'.$row['flagpic']) : '';
-            $countSub = strlen((string) $row['location_sub']);
+            $row['flagpic_url'] = $row['flagpic'] !== '' ? asset('pic/location/'.Cast::toStr($row['flagpic'] ?? null)) : '';
+            $countSub = strlen(Cast::toStr($row['location_sub'] ?? null));
             if ($countSub > 40) {
-                $row['location_sub'] = substr((string) $row['location_sub'], 0, 40).'..';
+                $row['location_sub'] = substr(Cast::toStr($row['location_sub'] ?? null), 0, 40).'..';
             }
             $rows[] = $row;
         }

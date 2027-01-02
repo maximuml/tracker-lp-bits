@@ -52,11 +52,11 @@ class ModerationRepository extends BaseRepository
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @return array{topicid: int|string, subject: string, postuserid: int|string}|null
      */
     public function getForumPost(int $postId): ?array
     {
-        /** @var array<string, mixed> $row */
+        /** @var array{topicid: int|string, subject: string, postuserid: int|string} $row */
         $row = (array) DB::table('topics')
             ->leftJoin('posts', 'posts.topicid', '=', 'topics.id')
             ->where('posts.id', $postId)
@@ -71,7 +71,7 @@ class ModerationRepository extends BaseRepository
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{id: int|string, dealtwith: int|string, dealtby: int|string, type: int|string, reportid: int|string, added: string, addedby: int|string, ...}>
      */
     public function getReports(int $offset, int $limit): array
     {
@@ -82,7 +82,7 @@ class ModerationRepository extends BaseRepository
             ->limit($limit)
             ->get()
             ->map(function (\stdClass $r): array {
-                /** @var array<string, mixed> */
+                /** @var array{id: int|string, dealtwith: int|string, dealtby: int|string, type: int|string, reportid: int|string, added: string, addedby: int|string, ...} */
                 return (array) $r;
             })
             ->all();

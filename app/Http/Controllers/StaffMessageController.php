@@ -14,6 +14,7 @@ use App\Jobs\BulkUserMessageJob;
 use App\Models\User;
 use App\Repositories\StaffMessageRepository;
 use App\Support\Cache;
+use App\Support\Cast;
 use App\Support\Html\SafeHtml;
 use App\Support\Http\SafeReturnUrl;
 use App\Support\RequestValues;
@@ -85,13 +86,13 @@ class StaffMessageController extends BasePageController
             return $this->abortResponse('Error', 'No valid filter');
         }
         foreach ($selectedClasses as $class) {
-            $classId = (int) $class;
+            $classId = Cast::toInt($class);
             if (! Validators::isId($classId) && $classId !== 0) {
                 return $this->abortResponse('Error', 'Invalid Class');
             }
         }
 
-        $classIds = array_map('intval', $selectedClasses);
+        $classIds = array_values(array_map(static fn ($v): int => Cast::toInt($v), $selectedClasses));
 
         $dryRun = (bool) $request->post('dry_run', false);
         $idempotencyKey = (string) $request->post('idempotency_key', Str::uuid()->toString());
@@ -141,8 +142,8 @@ class StaffMessageController extends BasePageController
 
         if (UserDisplay::currentClass() < $moderatorClass) {
             $last = $this->actor->value('last_staffmsg', null);
-            if ($last !== null && strtotime((string) $last) > ($timeNow - 60)) {
-                $secs = 60 - ($timeNow - strtotime((string) $last));
+            if ($last !== null && strtotime(Cast::toStr($last)) > ($timeNow - 60)) {
+                $secs = 60 - ($timeNow - strtotime(Cast::toStr($last)));
 
                 return $this->abortResponse(
                     __('takecontact.std_error'),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\Cast;
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Route;
@@ -64,11 +65,14 @@ final class RouteInventoryCommand extends Command
      */
     private function buildRow(Route $route): array
     {
+        /** @var array<int, string> $methods */
         $methods = array_filter($route->methods(), fn ($m) => $m !== 'OPTIONS' && $m !== 'HEAD');
         $methodsStr = implode('|', $methods);
         $action = $route->getActionName();
         $uri = $route->uri();
-        $middleware = implode(', ', $route->gatherMiddleware());
+        /** @var list<string> $middlewareList */
+        $middlewareList = $route->gatherMiddleware();
+        $middleware = implode(', ', $middlewareList);
         $guard = $this->detectGuard($middleware);
         $isMutation = $this->isMutation($methods);
         $hasFormRequest = $this->hasFormRequest($route) ? 'yes' : 'no';
@@ -119,13 +123,14 @@ final class RouteInventoryCommand extends Command
 
     private function hasFormRequest(Route $route): bool
     {
+        /** @var array<string, mixed> $action */
         $action = $route->getAction();
 
         if (! isset($action['controller'])) {
             return false;
         }
 
-        $controllerAction = $action['controller'];
+        $controllerAction = Cast::toStr($action['controller']);
         if (! str_contains($controllerAction, '@')) {
             return false;
         }

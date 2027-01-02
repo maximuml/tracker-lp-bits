@@ -50,6 +50,7 @@ final class SettingsSchemaValidator
             }
             $decoded = json_decode($contents, true);
             if (is_array($decoded)) {
+                /** @var array<string, mixed> $decoded */
                 $this->schemas[$prefix] = $decoded;
                 // Also keep the stdClass version for the JsonSchema validator,
                 // which requires nested objects to be stdClass, not arrays.
@@ -90,6 +91,7 @@ final class SettingsSchemaValidator
         $errors = [];
         if (! $validator->isValid()) {
             foreach ($validator->getErrors() as $error) {
+                /** @var array{property: string, message: string} $error */
                 $errors[] = sprintf(
                     '%s.%s: %s',
                     $prefix,
@@ -110,9 +112,12 @@ final class SettingsSchemaValidator
     public function validateAll(): array
     {
         $allSettings = Settings::fromDb();
+        /** @var array<string, mixed> $allSettings */
         $results = [];
 
         foreach ($allSettings as $prefix => $values) {
+            /** @var int|string $prefix */
+            /** @var array<string, mixed> $values */
             if (! is_array($values)) {
                 continue;
             }

@@ -30,6 +30,7 @@ final class ToptenSection
      */
     public static function fromArray(array $section): self
     {
+        /** @var array{view: string, data: list<array<string, mixed>>, caption: string, limits: list<int>, subtype: string, what: string} $section */
         return new self(
             view: (string) $section['view'],
             rows: $section['data'] ?? [],

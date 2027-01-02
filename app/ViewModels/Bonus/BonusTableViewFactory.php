@@ -33,6 +33,7 @@ final class BonusTableViewFactory
         float $haremAddition,
         array $options = []
     ): array {
+        /** @var array{seed_bonus: int|float, official_bonus: int|float, torrent_peer_count: int, size: int|float, A: int|float, official_torrent_peer_count: int, official_size: int|float, official_a: int|float} $bonusResult */
         $baseBonusFactor = 1;
         if ($isDonor && $donortimesBonus != 0) {
             $baseBonusFactor = $donortimesBonus;

@@ -830,13 +830,13 @@
         },
         {
             "file": "app/Services/MessagePageService.php",
-            "line": 352,
+            "line": 353,
             "op": "invalidate",
             "family": "user_{\u2026}_unread_message_count"
         },
         {
             "file": "app/Services/MessagePageService.php",
-            "line": 440,
+            "line": 442,
             "op": "write",
             "family": "fmt_pm_{\u2026}"
         },
@@ -908,25 +908,25 @@
         },
         {
             "file": "app/Services/Usercp/UsercpHomeBuilder.php",
-            "line": 67,
+            "line": 68,
             "op": "write",
             "family": "user_{\u2026}_post_count"
         },
         {
             "file": "app/Services/Usercp/UsercpHomeBuilder.php",
-            "line": 86,
+            "line": 87,
             "op": "write",
             "family": "total_posts_count"
         },
         {
             "file": "app/Services/Usercp/UsercpHomeBuilder.php",
-            "line": 185,
+            "line": 186,
             "op": "write",
             "family": "topic_{\u2026}_post_count"
         },
         {
             "file": "app/Services/Usercp/UsercpHomeBuilder.php",
-            "line": 209,
+            "line": 210,
             "op": "write",
             "family": "post_{\u2026}_content"
         },

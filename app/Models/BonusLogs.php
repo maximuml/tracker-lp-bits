@@ -105,8 +105,7 @@ class BonusLogs extends NexusModel
         ];
     }
 
-    /** @return  mixed */
-    public function getBusinessTypeTextAttribute()
+    public function getBusinessTypeTextAttribute(): string
     {
         return Locale::trans('bonus-log.business_types.'.$this->business_type, [], null);
     }

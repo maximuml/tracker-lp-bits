@@ -12,6 +12,7 @@ use App\Enums\UserFontsize;
 use App\Enums\UserTheme;
 use App\Services\ShoutboxService;
 use App\Support\AssetAppender;
+use App\Support\Cast;
 use App\Support\NotificationFeed;
 use App\Support\Shoutbox;
 use App\Support\SseEventId;
@@ -47,7 +48,7 @@ class ShoutboxController extends BasePageController
 
     public function shoutboxPost(Request $request, ShoutboxService $shoutboxService): RedirectResponse
     {
-        $text = trim((string) $request->input('shbox_text', $request->input('text', '')));
+        $text = trim(Cast::toStr($request->input('shbox_text', $request->input('text', ''))));
         if ($text !== '' && mb_strlen($text) <= Shoutbox::MAX_MESSAGE_LENGTH) {
             $shoutboxService->postMessage($this->actorContext, $text);
         }
@@ -63,16 +64,16 @@ class ShoutboxController extends BasePageController
 
         $isAjax = ! empty($request->input('ajax'));
         $where = 'shoutbox';
-        $refresh = (int) ($currentUser['sbrefresh'] ?? 120);
-        $limit = (int) ($currentUser['sbnum'] ?? 70);
+        $refresh = Cast::toInt($currentUser['sbrefresh'] ?? 120);
+        $limit = Cast::toInt($currentUser['sbnum'] ?? 70);
 
         $lastId = $this->repository->maxId();
         $rows = $this->repository->listLatest($limit);
 
-        $shoutIds = array_values($rows->pluck('id')->map(fn ($id) => (int) $id)->all());
+        $shoutIds = array_values($rows->pluck('id')->map(fn ($id) => Cast::toInt($id))->all());
         $reactionData = Shoutbox::prefetchReactions($shoutIds, $currentUserId);
 
-        $userIds = array_filter(array_unique($rows->pluck('userid')->map(fn ($id) => (int) $id)->all()));
+        $userIds = array_filter(array_unique($rows->pluck('userid')->map(fn ($id) => Cast::toInt($id))->values()->all()));
         UserDisplay::preload(array_values($userIds));
 
         $isStaff = $actor->can(PermissionEnum::SB_MANAGE);
@@ -98,19 +99,20 @@ class ShoutboxController extends BasePageController
 
         $currentUser = $this->actorContext->toLegacyArray();
         $currentUserId = (int) ($this->actorContext->id);
-        $rows = (array) ($result['data'] ?? []);
-        $shoutIds = array_map(fn ($r) => (int) ($r['id'] ?? 0), $rows);
-        $userIds = array_filter(array_unique(array_map(fn ($r) => (int) ($r['userid'] ?? 0), $rows)));
+        /** @var list<array{id: int|string, userid: int|string, ...}> $rows */
+        $rows = array_values((array) ($result['data'] ?? []));
+        $shoutIds = array_map(fn ($r) => Cast::toInt($r['id'] ?? null), $rows);
+        $userIds = array_filter(array_unique(array_map(fn ($r) => Cast::toInt($r['userid'] ?? null), $rows)));
 
         UserDisplay::preload(array_values($userIds));
 
         $isStaff = Permission::can(PermissionEnum::SB_MANAGE);
         $reactionData = Shoutbox::prefetchReactions(array_values($shoutIds), $currentUserId);
         $filters = (array) ($result['filters'] ?? []);
-        $perPage = (int) ($result['per_page'] ?? 50);
-        $total = (int) ($result['total'] ?? 0);
+        $perPage = Cast::toInt($result['per_page'] ?? 50);
+        $total = Cast::toInt($result['total'] ?? 0);
         $totalPages = $perPage > 0 ? (int) ceil($total / $perPage) : 0;
-        $page = (int) ($result['page'] ?? 1);
+        $page = Cast::toInt($result['page'] ?? 1);
         $paginationBase = $totalPages > 1
             ? '/web/shoutbox_history?'.http_build_query(array_filter($filters, fn ($v) => $v !== '')).'&page='
             : '';
@@ -118,7 +120,7 @@ class ShoutboxController extends BasePageController
         $items = Shoutbox::decorateRows($rows, $currentUser, $currentUserId, $isStaff, $reactionData);
         $prevDayLabel = null;
         foreach ($items as &$item) {
-            $ts = (int) ($item['ts'] ?? 0);
+            $ts = Cast::toInt($item['ts'] ?? null);
             $carbon = $ts > 0 ? Carbon::createFromTimestamp($ts, date_default_timezone_get()) : null;
             $item['clock'] = $carbon !== null ? $carbon->format('H:i') : '';
             $item['dayLabel'] = $carbon !== null ? $carbon->translatedFormat('j F') : '';
@@ -164,25 +166,25 @@ class ShoutboxController extends BasePageController
             return new SymfonyResponse('', 403);
         }
 
-        $type = (string) $request->input('type', 'shoutbox');
+        $type = Cast::toStr($request->input('type', 'shoutbox'));
         $isNotifications = $type === 'notifications';
-        $lastId = (int) ($request->header('Last-Event-ID') ?: $request->input('last_id', 0));
+        $lastId = Cast::toInt($request->header('Last-Event-ID') ?: $request->input('last_id', 0));
         $feedCursors = SseEventId::applyTo(
-            (string) ($request->header('Last-Event-ID') ?? ''),
+            Cast::toStr($request->header('Last-Event-ID') ?? ''),
             [
-                'pm' => (int) $request->input('last_pm_id', 0),
-                'shout' => (int) $request->input('last_shout_id', 0),
-                'comment' => (int) $request->input('last_comment_id', 0),
-                'topic_reply' => (int) $request->input('last_reply_id', 0),
-                'staff' => (int) $request->input('last_staff_id', 0),
+                'pm' => Cast::toInt($request->input('last_pm_id', 0)),
+                'shout' => Cast::toInt($request->input('last_shout_id', 0)),
+                'comment' => Cast::toInt($request->input('last_comment_id', 0)),
+                'topic_reply' => Cast::toInt($request->input('last_reply_id', 0)),
+                'staff' => Cast::toInt($request->input('last_staff_id', 0)),
             ]
         );
         $userId = (int) ($this->actorContext->id);
 
         // Bounded stream lifetime: the client reconnects after the loop
         // ends and resumes via Last-Event-ID/cursor params.
-        $maxLoops = max(1, min(30, (int) $request->input('loops', 30)));
-        $interval = max(0, min(2, (int) $request->input('interval', 2)));
+        $maxLoops = max(1, min(30, Cast::toInt($request->input('loops', 30))));
+        $interval = max(0, min(2, Cast::toInt($request->input('interval', 2))));
         $ttl = $maxLoops * ($interval + 1) + 10;
         $maxStreams = 30;
         $globalKey = 'shoutbox_sse_global';
@@ -192,8 +194,9 @@ class ShoutboxController extends BasePageController
         // callback starts the status line is committed and a refusal
         // could no longer carry a real HTTP status.
         try {
+            /** @var \Redis|\RedisCluster $redis */
             $redis = Redis::connection()->client();
-            $active = (int) $redis->incr($globalKey);
+            $active = Cast::toInt($redis->incr($globalKey));
             if ($active < 1) {
                 // The key lapsed while displaced streams still held
                 // slots — their later decr() drove the count negative.
@@ -319,7 +322,7 @@ class ShoutboxController extends BasePageController
 
             $rows = $query->get();
             if (! $rows->isEmpty()) {
-                $maxId = (int) $rows->last()->id;
+                $maxId = Cast::toInt($rows->last()->id ?? null);
                 $this->sseWriter->event('refresh', (string) json_encode(['count' => $rows->count()]), $maxId);
                 $this->sseCount('events', 'shoutbox');
                 $lastId = $maxId;
@@ -374,7 +377,9 @@ class ShoutboxController extends BasePageController
     private function sseCount(string $name, string $label): void
     {
         try {
-            Redis::connection()->client()->incr('metrics:sse_'.$name.':'.$label);
+            /** @var \Redis|\RedisCluster $sseClient */
+            $sseClient = Redis::connection()->client();
+            $sseClient->incr('metrics:sse_'.$name.':'.$label);
         } catch (\Throwable) {
         }
     }
@@ -386,13 +391,15 @@ class ShoutboxController extends BasePageController
     {
         $newest = 0;
         foreach ($items as $item) {
-            $newest = max($newest, (int) ($item['timestamp'] ?? 0));
+            $newest = max($newest, Cast::toInt($item['timestamp'] ?? null));
         }
         if ($newest === 0) {
             return;
         }
         try {
-            Redis::connection()->client()->set(
+            /** @var \Redis|\RedisCluster $lagClient */
+            $lagClient = Redis::connection()->client();
+            $lagClient->set(
                 'metrics:sse_lag_seconds:'.$type,
                 (string) max(0, time() - $newest)
             );

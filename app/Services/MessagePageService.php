@@ -8,6 +8,7 @@ use App\DTOs\Auth\ActorContext;
 use App\Repositories\MailboxRepository;
 use App\Repositories\MessageRepository;
 use App\Support\Cache\NexusCache;
+use App\Support\Cast;
 use App\Support\Config\SiteConfig;
 use App\Support\Format;
 use App\Support\Html\SafeHtml;
@@ -67,7 +68,7 @@ class MessagePageService
         $actor = $this->actor;
         $userId = $actor->id;
 
-        $action = (string) $request->input('action', '');
+        $action = Cast::toStr($request->input('action'));
         if ($action === '') {
             $action = 'viewmailbox';
         }
@@ -123,10 +124,7 @@ class MessagePageService
      */
     private function buildViewMailbox(ActorContext $actor, int $userId, Request $request, Collection $pmBoxes): array
     {
-        $mailbox = (int) ($request->input('box', 0) ?: self::PM_INBOX);
-        if ($mailbox === 0) {
-            $mailbox = self::PM_INBOX;
-        }
+        $mailbox = Cast::toInt($request->input('box')) ?: self::PM_INBOX;
 
         // Mailbox name
         if ($mailbox !== self::PM_INBOX && $mailbox !== self::PM_SENT_BOX) {
@@ -146,15 +144,15 @@ class MessagePageService
             : __('messages.text_receiver');
 
         // Search params
-        $keyword = trim((string) $request->input('keyword', ''));
-        $place = (string) $request->input('place', '');
+        $keyword = trim(Cast::toStr($request->input('keyword')));
+        $place = Cast::toStr($request->input('place'));
         $unreadRaw = $request->input('unread');
         $unreadBool = match (true) {
             $unreadRaw === 'yes' || $unreadRaw === '1' => true,
             $unreadRaw === 'no' || $unreadRaw === '0' => false,
             default => null,
         };
-        $perpage = (int) ($this->actor->value('pmnum', 0)) ?: 20;
+        $perpage = Cast::toInt($this->actor->value('pmnum')) ?: 20;
 
         $count = $this->messageRepository->countMailboxMessages($userId, $mailbox, $keyword, $place, $unreadBool);
 
@@ -162,7 +160,7 @@ class MessagePageService
             .'&box='.$mailbox
             .($place ? '&place='.$place : '')
             .($keyword ? '&keyword='.rawurlencode($keyword) : '')
-            .($unreadRaw ? '&unread='.$unreadRaw : '')
+            .($unreadRaw ? '&unread='.Cast::toStr($unreadRaw) : '')
             .'&';
 
         [$pagertop, $pagerbottom, , $offset, $perpage, , $pager] = Pagination::pager($perpage, $count, $pagerHref);
@@ -205,6 +203,7 @@ class MessagePageService
             ['id' => self::PM_SENT_BOX, 'label' => __('messages.text_sentbox'), 'url' => '/web/messages?action=viewmailbox&box=-1'],
         ];
         foreach ($pmBoxes as $box) {
+            /** @var array{boxnumber: int|string, name: string} $boxArr */
             $boxArr = (array) $box;
             $boxnumber = (int) $boxArr['boxnumber'];
             $mailboxTabs[] = [
@@ -253,6 +252,7 @@ class MessagePageService
     {
         $boxes = [];
         foreach ($pmBoxes as $box) {
+            /** @var array{id: int|string, name: string} $boxArr */
             $boxArr = (array) $box;
             $boxes[] = [
                 'id' => (int) $boxArr['id'],
@@ -279,6 +279,7 @@ class MessagePageService
             new MessageBoxOption(self::PM_SENT_BOX, __('messages.select_sentbox'), $selected === self::PM_SENT_BOX),
         ];
         foreach ($pmBoxes as $row) {
+            /** @var array{boxnumber: int|string, name: string} $rowArr */
             $rowArr = (array) $row;
             $boxnumber = (int) $rowArr['boxnumber'];
             $options[] = new MessageBoxOption($boxnumber, (string) $rowArr['name'], $boxnumber === $selected);
@@ -295,7 +296,7 @@ class MessagePageService
      */
     private function buildViewMessage(ActorContext $actor, int $userId, Request $request, Collection $pmBoxes): array
     {
-        $pmId = (int) $request->input('id', 0);
+        $pmId = Cast::toInt($request->input('id'));
         if ($pmId <= 0) {
             throw ValidationException::withMessages(['id' => __('messages.std_no_permission')]);
         }
@@ -363,6 +364,7 @@ class MessagePageService
         // Move-to boxes
         $moveBoxes = [];
         foreach ($pmBoxes as $box) {
+            /** @var array{boxnumber: int|string, name: string} $boxArr */
             $boxArr = (array) $box;
             $moveBoxes[] = new MessageBoxOption((int) $boxArr['boxnumber'], (string) $boxArr['name']);
         }
@@ -391,7 +393,7 @@ class MessagePageService
      */
     private function buildForward(int $userId, Request $request): array
     {
-        $pmId = (int) $request->input('id', 0);
+        $pmId = Cast::toInt($request->input('id'));
 
         $messageModel = $this->messageRepository->getMessageForForward($pmId, $userId);
         if (! $messageModel) {

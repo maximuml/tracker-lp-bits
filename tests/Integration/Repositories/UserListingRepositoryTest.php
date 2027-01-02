@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\Repositories;
 
 use App\Repositories\UserListingRepository;
+use App\Support\Cast;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Attributes\TestCategory;
@@ -139,7 +140,7 @@ final class UserListingRepositoryTest extends TestCase
         $result = $this->repository->listUsers([], 0, 25);
 
         $this->assertCount(2, $result);
-        $this->assertSame('amy', $result[0]['username'] ?? $this->fetchUsername($result[0]['id']));
+        $this->assertSame('amy', $this->fetchUsername(Cast::toInt($result[0]['id'])));
     }
 
     public function test_list_users_respects_offset_and_limit(): void

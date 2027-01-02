@@ -51,6 +51,7 @@ final class PasskeyUserLookup
         $cached = RedisGuard::attempt(static fn () => Cache::get($cacheKey));
 
         if (is_array($cached) && $cached !== []) {
+            /** @var array<string, mixed> $cached */
             return $cached;
         }
 
@@ -58,7 +59,9 @@ final class PasskeyUserLookup
         if ($user !== []) {
             RedisGuard::attempt(static function () use ($cacheKey, $user, $passkey) {
                 Cache::put($cacheKey, $user, self::CACHE_TTL);
-                Redis::connection()->client()->del(self::invalidKey($passkey));
+                /** @var \Redis|\RedisCluster $redisClient */
+                $redisClient = Redis::connection()->client();
+                $redisClient->del(self::invalidKey($passkey));
             });
         }
 

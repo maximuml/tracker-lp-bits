@@ -78,6 +78,7 @@ final class ForumLookupService implements ForumLookupServiceInterface
             }
         }
 
+        /** @var list<int> $userIds */
         $userIds = $this->forumState->moderatorsArray[$forumId] ?? [];
         UserDisplay::preload($userIds);
 

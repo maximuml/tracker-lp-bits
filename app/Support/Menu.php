@@ -43,14 +43,16 @@ final class Menu
             ];
         }
 
-        $userId = (int) ($user['id'] ?? 0);
-        $normalSectionName = SearchBox::value($cache, (int) (Settings::get('main.browsecat') ?? 1), 'section_name');
+        $userId = Cast::toInt($user['id'] ?? 0);
+        /** @var array<string, string>|string|null $normalSectionName */
+        $normalSectionName = SearchBox::value($cache, Cast::toInt(Settings::get('main.browsecat') ?? 1), 'section_name');
 
         $items = [];
         $items[] = $this->item($selected, 'home', 'index.php', __('functions.text_home'));
         $items[] = $this->item($selected, 'forums', '/forums', __('functions.text_forums'));
         $items[] = $this->item($selected, 'latestcomments', '/web/latestcomments', __('functions.text_latest_comments'));
-        $items[] = $this->item($selected, 'torrents', '/web/torrents', $normalSectionName[$langDir] ?? (__('functions.text_torrents')), true);
+        $normalSectionLabel = is_array($normalSectionName) ? ($normalSectionName[$langDir] ?? null) : null;
+        $items[] = $this->item($selected, 'torrents', '/web/torrents', $normalSectionLabel ?? (__('functions.text_torrents')), true);
 
         if ($enableOffer === 'yes') {
             $items[] = $this->item($selected, 'offers', '/web/offers', __('functions.text_offers'));

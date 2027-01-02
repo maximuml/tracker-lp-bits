@@ -80,7 +80,7 @@ final class UserPartitionSync
     {
         $grouped = [];
         foreach ($rows as $row) {
-            $userId = (int) ($row['id'] ?? 0);
+            $userId = Cast::toInt(($row['id'] ?? 0));
             if ($userId <= 0) {
                 continue;
             }

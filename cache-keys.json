@@ -218,13 +218,13 @@
         },
         {
             "file": "app/Models/TorrentState.php",
-            "line": 125,
+            "line": 127,
             "op": "write",
             "family": "const:Setting::TORRENT_GLOBAL_STATE_CACHE_KEY"
         },
         {
             "file": "app/Models/TorrentState.php",
-            "line": 139,
+            "line": 143,
             "op": "invalidate",
             "family": "const:Setting::TORRENT_GLOBAL_STATE_CACHE_KEY"
         },
@@ -1100,13 +1100,13 @@
         },
         {
             "file": "app/Support/Metrics/Collectors/SearchMetricsCollector.php",
-            "line": 34,
+            "line": 35,
             "op": "write",
             "family": "metrics:meili_up"
         },
         {
             "file": "app/Support/Metrics/Collectors/SearchMetricsCollector.php",
-            "line": 37,
+            "line": 38,
             "op": "write",
             "family": "metrics:meili_lag"
         },
@@ -1136,7 +1136,7 @@
         },
         {
             "file": "app/Support/TorrentBookmark.php",
-            "line": 35,
+            "line": 36,
             "op": "write",
             "family": "user_{\u2026}"
         },

@@ -286,7 +286,10 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function getConnectionName(): string
     {
-        return Config::get('nexus.database.default', null);
+        /** @var string $name */
+        $name = Config::get('nexus.database.default', null);
+
+        return $name;
     }
 
     public static function getUserEnableLatelyCacheKey(int $userId): string

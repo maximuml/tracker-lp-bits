@@ -6,6 +6,7 @@ namespace App\Support\Torrent;
 
 use App\Repositories\PeerRepository;
 use App\Repositories\SnatchRepository;
+use App\Support\Cast;
 
 class TorrentStatus
 {
@@ -41,11 +42,11 @@ class TorrentStatus
                     $activeStatus = 'leeching';
                 }
             }
-            $torrentSize = (float) $row['size'];
+            $torrentSize = Cast::toFloat($row['size']);
             if ($torrentSize <= 0) {
                 $progress = '100.0000';
             } else {
-                $realDownloaded = $torrentSize - (float) $row['to_go'];
+                $realDownloaded = $torrentSize - Cast::toFloat($row['to_go']);
                 $progress = sprintf('%.4f', $realDownloaded / $torrentSize);
             }
             $snatchedList[$id] = [

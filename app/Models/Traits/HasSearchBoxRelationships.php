@@ -9,6 +9,8 @@ use App\Contracts\Repositories\TagRepositoryInterface;
 use App\Models\Category;
 use App\Models\SearchBox;
 use App\Models\Tag;
+use App\Support\Cast;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -28,6 +30,7 @@ trait HasSearchBoxRelationships
             $relationName = 'taxonomy_'.$name;
             $show = 'show'.$name;
             if ($this->{$show} && isset(SearchBox::$taxonomies[$name])) {
+                /** @var class-string<Model> $modelName */
                 $modelName = SearchBox::$taxonomies[$name]['model'];
                 $this->setRelation(
                     $relationName,
@@ -48,7 +51,7 @@ trait HasSearchBoxRelationships
 
     public function loadTags(): void
     {
-        $allTags = app(TagRepositoryInterface::class)->listAll($this->getKey());
+        $allTags = app(TagRepositoryInterface::class)->listAll(Cast::toInt($this->getKey()));
         if (! Permission::canSetTorrentSpecialTag()) {
             $specialTagIdList = Tag::listSpecial();
             $allTags = $allTags->filter(fn ($item) => ! in_array($item->id, $specialTagIdList));
